@@ -1,0 +1,104 @@
+# Reviewing Robot Lab motion
+
+In **Simulate → Show → Show statistics**, open **Motion review**. Select a
+moving body to inspect the configured and solver masses in grams and the
+norms of the inertia tensors in kg·mm². The norm summarizes all nine
+entries. The response about a specific shaft also depends on its direction
+and distance from the centre of mass.
+
+Run a program, pause, then select a hinge or slider. The graph shows degrees
+or millimetres over the last 20 seconds of accepted poses. Scrubbing moves
+the existing replay cursor. Resuming continues at the live state.
+
+Select a second body and choose **Check replay**. **Show parts** displays
+the earliest overlap observed during the search and highlights the parts in
+the 3D view. This is a temporary view. It leaves the program, physics,
+measurements, drawing ink and saved project untouched.
+
+## What the results mean
+
+* **Small inertia repaired** means Jolt substituted a one-metre sphere for
+  the shape. Robot Lab restores the scaled collider tensor, then checks the
+  full local matrix, including off-diagonal entries. The relative Frobenius
+  error limit is 100 ppm and the mass limit is 10 ppm. An invalid transfer
+  stops initialization. The displayed error is measured at that stage.
+* **Solver adjustment** covers subsequent tuning such as gear floors and
+  rotor contributions. A body can have both labels. The collider mass
+  distribution is a modelling assumption. For physical parts, measure the
+  actual values separately.
+* A motion check uses the compiled collision shapes and honours whole-body
+  and per-part exclusions, including lists that allow only specific contacts.
+  Linear interpolation of body origins and shortest-arc rotation approximate
+  travel between samples. A separating projection wider than the remaining
+  travel bound rules out an overlap beyond the 0.2 mm allowance. The search
+  refines possible hits in time order. Narrow gaps, depth or work limits can
+  leave unresolved checks. An excluded connection gives no clearance result.
+* Round shapes can give conservative hits. Flexible elements, full turns
+  between samples, exact tooth shapes and events missing from the recorded
+  path require separate checks. Inspect the highlighted pose before changing
+  the build. The slider follows recorded frames and the highlighted preview
+  can fall between them.
+
+## Reproducing the checks
+
+Use a linked checkout with the GUI overlay applied. Run these from the root.
+
+```sh
+node --import ./scripts/lib/register-gui-scope.mjs scripts/review-robot-lab.mjs > bodies.json
+node --import ./scripts/lib/register-gui-scope.mjs scripts/compare-robot-rates.mjs --floors > rates.json
+node --import ./scripts/lib/register-gui-scope.mjs scripts/compare-robot-rates.mjs --hz 400 --strict
+node --import ./scripts/lib/register-gui-scope.mjs --test --test-concurrency=1 \
+  test/bw-sim-motion-precision.test.mjs test/bw-sim-motion-review.test.mjs \
+  test/bw-sim-travel.test.mjs test/bw-sim-gear-trains.test.mjs \
+  test/bw-sim-replay-readings.test.mjs test/bw-sim-physics-worker.test.mjs
+```
+
+The catalogue check initializes each distinct standard LDraw model once.
+The 2026-12-27 run covered 147 files and 984 dynamic bodies. All passed,
+with a maximum relative tensor error of 1.242 ppm. It counted 297 repairs,
+278 inertia adjustments and 194 mass adjustments. These sets overlap.
+
+In the signed creep test the native solver reported movement at 0.005°/s
+while leaving the orientation fixed at 200 Hz. The core now applies an
+angular increment only on an active body when the rotation is unchanged and
+the increment is between 10⁻¹² and 10⁻⁶ radians. It preserves the solved
+centre of mass, samples again after rollback and leaves native changes alone.
+The tests cover both directions, 200 through 1,600 Hz, offset bodies,
+sleep, limits, a geared load, impulse and a 100 g weight on a 100 mm lever.
+
+## Loaded comparisons
+
+The virtual hub and control loop run every 5 ms. Only the number of physics
+steps per tick changes. Compare a base rate of 200, 400 or 800 Hz against
+twice that rate. Torque is averaged over each tick. Signed work is integrated
+at each physics step. The JSON reports peak torque, position, anchor drift,
+gear phase, work and matching effort directions separately.
+
+These are the initial results with production settings. Work is for the
+observed motor, including the selector on the gearbox.
+
+| Mechanism | 200 Hz work (mJ) | 400 Hz work (mJ) | Movement | Rate comparison |
+| --- | ---: | ---: | --- | --- |
+| Free arm | 6.481 | 6.423 | 300°/s drive | Pass |
+| Blocked arm | 10.674 | 3.447 | Both stall around 14° | Angle, torque, work and phase differ |
+| Gearbox | 0.413 | 0.255 | Both select −⅓ and −1 | Work differs |
+| Excavator | 18.444 | 17.262 | Slews and reverses | Pass |
+| Crane | 6.327 | 6.142 | Raises load 14.02 and 14.34 mm | Pass |
+
+A functional failure exits with status 2. With `--strict`, a production
+comparison also exits with status 2 if any of the following fail.
+
+* The same effort direction in at least one comparable window and in every
+  window where both magnitudes exceed 1 mN·m.
+* At most 1° of paired motor position difference and 10 mN·m of paired
+  mean torque difference.
+* A work difference within 10% of the larger magnitude or 0.1 mJ,
+  whichever is larger.
+* At most 0.1 mm of anchor drift and 0.5° of gear phase error.
+
+Treat impact work and peak loads with caution. Even at 800 versus 1,600 Hz
+the blocked arm's paired mean torque differs by 20.98 mN·m. The
+`--floors` option adds half-strength and disabled gear mass and inertia
+floors as offline controls. With both disabled, peak slip against the stop
+at 200 Hz rose from 1.23° to 92.79° and the motor kept turning at 38.4°/s.
+The production settings remain unchanged.

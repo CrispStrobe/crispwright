@@ -1,0 +1,54 @@
+// SPDX-License-Identifier: BSD-3-Clause
+
+// Verify the collider transfer before any rotor, screw or gear conditioning.
+// Use the entire tensor so a swapped eigenbasis cannot pass on moments alone.
+export const checkTransfer = (id, mass, solverMass, expected, actual) => {
+    const reference = expected.flat();
+    const relativeError = Math.hypot(...actual.flat().map((v, i) => v - reference[i])) / Math.hypot(...reference);
+    if (!(Math.abs(solverMass / mass - 1) <= 1e-5 && relativeError <= 1e-4)) {
+        throw new Error(`Invalid native mass or inertia for ${id} (relative tensor error ${relativeError})`);
+    }
+    return relativeError;
+};
+
+// Jolt can return a nonzero solved rate and skip a sub-microradian increment.
+// Never overwrite a native rotation or a constraint's position correction.
+// The scratch values are refreshed every step, including after rollback.
+export const trackRotations = (J, api, bodies) => {
+    const samples = bodies.map(body => ({body, before: new Float32Array(4)}));
+    return {
+        capture () {
+            for (const {body, before} of samples) {
+                const q = body.GetRotation();
+                before[0] = q.GetX(); before[1] = q.GetY(); before[2] = q.GetZ(); before[3] = q.GetW();
+            }
+        },
+        finish (dt) {
+            for (const {body, before} of samples) {
+                if (!body.IsActive()) continue;
+                const v = body.GetAngularVelocity();
+                const x = v.GetX() * dt, y = v.GetY() * dt, z = v.GetZ() * dt;
+                const square = x*x + y*y + z*z;
+                if (!(square > 1e-24 && square <= 1e-12)) continue;
+                const [a,b,c,d] = before, q = body.GetRotation();
+                if (q.GetX() !== a || q.GetY() !== b || q.GetZ() !== c || q.GetW() !== d) continue;
+                // World angular velocity multiplies on the left.
+                const delta = [a + (x*d + y*c - z*b)/2, b + (y*d + z*a - x*c)/2,
+                    c + (z*d + x*b - y*a)/2, d - (x*a + y*b + z*c)/2];
+                const length = Math.hypot(...delta);
+                const next = delta.map(n => Math.fround(n / length));
+                if (next.every((n,i) => n === before[i])) continue;
+                const [i,j,k,w] = next;
+                // SetPositionAndRotation takes the shape origin. Hold the solved COM fixed.
+                const local = body.GetShape().GetCenterOfMass(), center = body.GetCenterOfMassPosition();
+                const u = local.GetX(), v2 = local.GetY(), r = local.GetZ();
+                const tx = 2*(j*r - k*v2), ty = 2*(k*u - i*r), tz = 2*(i*v2 - j*u);
+                const pos = new J.RVec3(center.GetX() - (u + w*tx + j*tz - k*ty),
+                    center.GetY() - (v2 + w*ty + k*tx - i*tz), center.GetZ() - (r + w*tz + i*ty - j*tx));
+                const rot = new J.Quat(...next);
+                try { api.SetPositionAndRotation(body.GetID(), pos, rot, J.EActivation_DontActivate); }
+                finally { J.destroy(rot); J.destroy(pos); }
+            }
+        }
+    };
+};

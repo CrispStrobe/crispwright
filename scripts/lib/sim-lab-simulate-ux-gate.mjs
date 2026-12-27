@@ -172,6 +172,24 @@ const checks = async (page, {shotsDir}) => {
     assert.ok(moved > 0.01, `the replayed pose is an earlier one (${moved.toFixed(3)} m from now)`);
     assert.match(await page.getByTestId('bw-sim-lab-replay-time').textContent(), /^−\d+\.\d s$/);
     out.replayBackM = moved;
+
+    // The statistics drawer uses the worker's checked mass properties and
+    // shares a cursor with the same archived poses in the WebGL view.
+    await tool(page, 'show-stats');
+    const review = page.getByTestId('bw-sim-motion');
+    await review.locator('summary').click();
+    await review.getByRole('img', {name: 'Joint travel'}).waitFor();
+    assert.match(await review.textContent(), /Tensor error .*ppm/);
+    const cursor = review.getByRole('slider');
+    assert.equal(await cursor.inputValue(), '0');
+    await cursor.fill(await cursor.getAttribute('max'));
+    await page.waitForFunction(() => window.__bwSimLab._pane.state.replayAt === null);
+    await cursor.fill('0');
+    await page.waitForFunction(() => window.__bwSimLab._pane.state.replayAt === 0);
+    await review.getByRole('button', {name: 'Check replay'}).click();
+    await review.getByRole('status').filter({hasText: /Possible overlap|No overlap detected|Connection excluded|Unresolved checks/}).waitFor();
+    await page.getByRole('button', {name: 'Close statistics'}).click();
+
     await tool(page, 'run');
     await page.waitForFunction(() => window.__bwSimLab.status === 'running' && window.__bwSimLab._pane.state.replayAt === null, null, {timeout: 10000});
     assert.equal(await page.getByTestId('bw-sim-lab-replay').count(), 0, 'the slider leaves while running');

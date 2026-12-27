@@ -18,7 +18,7 @@ const historyMethods = range('    record (', '    applyMeasurementControlPair ('
 const frameMethods = range('    frame (now) {', '    // ---- Simulate:');
 const clockMethods = range('    startClock () {', '    releaseView (');
 const firmwareMethod = range('    async runFirmware () {', '    /** Pause on the firmware route:');
-const rowsAndRays = range('    readingsRows () {', '    /** Paused with a recorded run:');
+const rowsAndRays = range('    readingsRows () {', '    renderMotionReview () {');
 const RuntimePane = new Function('READINGS_STEP_MS', 'deviceReadingRows', 'readDistance', 'updateReadings',
     'requestAnimationFrame', 'fillText', 'MAX_FRAME_MS', `${range('const REPLAY_MS =', '/** A challenge is judged')}
     return class {${frameMethods}${historyMethods}${rowsAndRays}${clockMethods}${firmwareMethod}};
@@ -567,5 +567,38 @@ test('the replay slider ignores a replaced scene and preserves the frame shown b
     p.session = {};
     p.state.replayAt = null;
     slider.props.onChange({target: {value: '2'}});
+    assert.equal(p.state.replayAt, null);
+});
+
+test('motion review seeks a transient pose, highlights its parts and refuses stale picks', () => {
+    const gui = createRequire(new URL('../packages/scratch-gui/package.json', import.meta.url));
+    const {code} = gui('@babel/core').transformSync(
+        `class Review { ${range('    renderMotionReview () {', '    renderReplay () {')} }`,
+        {babelrc: false, configFile: false, presets: [gui.resolve('@babel/preset-react')]});
+    const Review = new Function('React', 'SimLabMotion', code + '\nreturn Review;')(gui('react'), 'review');
+    const {p, seen} = pane({status: 'paused'});
+    p.state.mode = 'simulate';
+    p.session.mechanism = {};
+    p.session.core = {};
+    p.setState = (patch, done) => { Object.assign(p.state, patch); done?.(); };
+    p.record(true);
+    p.session.time = 100;
+    p.record(true);
+    let picked;
+    p.focusIssue = issue => { picked = issue.parts; };
+    const props = () => Review.prototype.renderMotionReview.call(p).props;
+    const {seek, frames} = props();
+    const snapshot = {...frames[0].snapshot, bodies: Float32Array.of(23,0,0,0,0,0,1)};
+    seek(0, snapshot, ['arm','post'], 23);
+    assert.deepEqual(picked, ['arm','post']);
+    assert.equal(props().previewTime, 23);
+    assert.equal(seen.at(-1)[0], snapshot);
+    assert.equal(seen.at(-1)[1].sampleInk, false);
+    assert.equal(frames[0].snapshot.bodies[0], 0);
+    seek(1);
+    assert.equal(seen.at(-1)[0].bodies[0], 100);
+    assert.equal(p.state.replayAt, null);
+    p.replay.revision++;
+    seek(0);
     assert.equal(p.state.replayAt, null);
 });

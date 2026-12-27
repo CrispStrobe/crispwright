@@ -128,6 +128,17 @@ test('the gearbox fixtures are real builds: only meshing gears share volume', ()
     }
 });
 
+test('an 8T gear can drive the 24T below a microradian per step in either direction', async () => {
+    const {mech} = compileOnBench('8-24');
+    const driven = hingeTurning(mech, 'g24');
+    for (const speed of [-0.005, 0.005]) {
+        const r = await runMotor(mech, {watch: [driven], seconds: 1, degPerSec: speed});
+        r.core.destroy();
+        assert.ok(relErr(r.motor * DEG, speed) < REL_TOL, String(r.motor * DEG));
+        assert.ok(relErr(r[driven.id] * DEG, -speed / 3) < REL_TOL, String(r[driven.id] * DEG));
+    }
+});
+
 test('P5 §1 8T → 24T: the 24T turns −1/3 of the motor', async t => {
     const {mech} = compileOnBench('8-24');
     assert.deepEqual(mech.diagnostics, []);

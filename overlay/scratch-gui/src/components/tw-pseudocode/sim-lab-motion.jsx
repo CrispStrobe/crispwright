@@ -1,0 +1,142 @@
+// SPDX-License-Identifier: BSD-3-Clause
+import React from 'react';
+import PropTypes from 'prop-types';
+import {previewPose,reviewTravel} from '../../lib/bw-sim/measurements/travel.js';
+
+const words = {
+    en: {
+        title:'Motion review', body:'Moving body', mass:'Mass', inertia:'Inertia', order:'Collider → solver',
+        repaired:'Small inertia repaired', changed:'Solver adjustment', plot:'Joint travel', compare:'Check against',
+        check:'Check replay', working:'Checking…', excluded:'Connection excluded', clear:'No overlap detected',
+        uncertain:'Unresolved checks', hit:'Possible overlap', jump:'Show parts', replay:'Pause after a run to inspect motion.',
+        note:'Collider shapes between recorded poses, allowing 0.2 mm overlap. Round parts can give conservative results.',
+        transfer:'Tensor error', norm:'tensor norm', invalid:'Review unavailable', seek:'Replay time'
+    },
+    de: {
+        title:'Bewegung prüfen', body:'Beweglicher Körper', mass:'Masse', inertia:'Trägheit', order:'Kollisionskörper → Solver',
+        repaired:'Kleine Trägheit korrigiert', changed:'Solver-Anpassung', plot:'Gelenkbewegung', compare:'Prüfen gegen',
+        check:'Wiedergabe prüfen', working:'Prüfe…', excluded:'Verbindung ausgenommen', clear:'Keine Überlappung erkannt',
+        uncertain:'Ungeklärte Prüfungen', hit:'Mögliche Überlappung', jump:'Teile zeigen', replay:'Nach einem Lauf pausieren, um die Bewegung zu prüfen.',
+        note:'Kollisionskörper zwischen aufgezeichneten Posen, mit 0,2 mm Überlappung. Runde Teile können zu vorsichtigen Ergebnissen führen.',
+        transfer:'Tensorfehler', norm:'Tensornorm', invalid:'Prüfung nicht verfügbar', seek:'Wiedergabezeit'
+    }
+};
+const control = {width:'100%',minHeight:44,fontSize:13,margin:'4px 0',border:'1px solid #94a3b8',borderRadius:6,background:'#fff',color:'#173047'};
+const label = b => b.id + (b.parts?.length ? ' · ' + b.parts.slice(0,2).join(', ') : '');
+const norm = t => Math.hypot(...t.flat());
+const Plot = ({frames,joint,at,seek,T,previewTime}) => {
+    const turn = joint.type === 'hinge', scale = turn ? 180/Math.PI : 1000;
+    const values = frames.map(f => f.joints?.[2*joint.index]*scale);
+    if (!values.every(Number.isFinite)) return null;
+    const low = Math.min(...values), high = Math.max(...values);
+    const start = frames[0].t, span = frames[frames.length-1].t - start;
+    const time = previewTime ?? frames[at].t;
+    const next = frames[at+1];
+    const fraction = next ? (time-frames[at].t)/(next.t-frames[at].t) : 0;
+    const value = next ? values[at] + fraction*(values[at+1]-values[at]) : values[at];
+    const axis = t => 4 + 232*(t-start)/(span || 1);
+    const x = i => axis(frames[i].t);
+    const y = v => high === low ? 34 : 62 - 56*(v-low)/(high-low);
+    return (
+        <div>
+            <strong>{value.toFixed(4)} {turn ? '°' : 'mm'}</strong> · {(time/1000).toFixed(3)} s
+            <svg viewBox="0 0 240 68" width="100%" role="img" aria-label={T.plot} style={{display:'block',background:'#eef6fc'}}>
+                <polyline stroke="#006a88" strokeWidth="2" fill="none" points={values.map((v,i) => x(i)+','+y(v)).join(' ')} />
+                <line x1={axis(time)} x2={axis(time)} y1="0" y2="68" stroke="#ad4815" />
+                <circle cx={axis(time)} cy={y(value)} r="4" fill="#ad4815" />
+            </svg>
+            <input aria-label={T.seek} type="range" min={0} max={frames.length-1} value={at} style={{width:'100%',height:44}}
+                onChange={event => seek(Number(event.target.value))} />
+        </div>
+    );
+};
+Plot.propTypes = {frames:PropTypes.array,joint:PropTypes.object,at:PropTypes.number,previewTime:PropTypes.number,seek:PropTypes.func,T:PropTypes.object};
+
+class SimLabMotion extends React.Component {
+    state = {first:null,second:null,joint:null,result:null};
+    componentDidUpdate (previous) {
+        if (previous.session !== this.props.session) this.choose({first:null,second:null,joint:null});
+    }
+    componentWillUnmount () { this.cancel(); }
+    cancel () {
+        if (this.timer !== undefined) clearTimeout(this.timer);
+        this.timer = undefined;
+    }
+    choose (update) {
+        this.cancel();
+        this.setState({...update,result:null});
+    }
+    review (first,second) {
+        const {session,frames} = this.props;
+        const it = reviewTravel(session.mechanism,frames,first,second);
+        const batch = () => {
+            try {
+                const end = performance.now() + 6;
+                do {
+                    const step = it.next();
+                    if (step.done) { this.setState({result:step.value}); return; }
+                } while (performance.now() < end);
+                this.timer = setTimeout(batch,0);
+            } catch (_) { this.setState({result:{invalid:true}}); }
+        };
+        this.setState({result:{working:true}});
+        this.timer = setTimeout(batch,0);
+    }
+    render () {
+        const {locale,session,frames,at,seek} = this.props;
+        const T = words[locale] || words.en;
+        const {bodies,joints} = session.mechanism;
+        const moving = bodies.filter(b => b.motion === 'dynamic');
+        if (!moving.length) return null;
+        const first = moving.find(b => b.id === this.state.first) || moving[0];
+        const others = bodies.filter(b => b !== first);
+        const second = others.find(b => b.id === this.state.second) || others.find(b => b.id !== 'ground') || others[0];
+        const d = session.core.bodyDynamics?.(first.id);
+        const axes = joints.map((j,index) => ({...j,index})).filter(j => ['hinge','slider'].includes(j.type));
+        const joint = axes.find(j => j.id === this.state.joint) || axes.find(j => [j.body1,j.body2].includes(first.id)) || axes[0];
+        const {result} = this.state, hit = result?.hit;
+        const number = v => v.toLocaleString(locale,{maximumSignificantDigits:4});
+        const option = b => <option key={b.id} value={b.id}>{label(b)}</option>;
+        return (
+            <details data-testid="bw-sim-motion">
+                <summary style={{lineHeight:'44px',fontWeight:600,cursor:'pointer'}}>{T.title}</summary>
+                <label>{T.body}<select style={control} value={first.id}
+                    onChange={e => this.choose({first:e.target.value,joint:null})}>{moving.map(option)}</select></label>
+                {d?.colliderInertiaKgM2 && <div>
+                    <b>{T.order}</b>
+                    <div>{T.mass} · {number(d.configuredMassKg*1000)} → {number(d.solverMassKg*1000)} g</div>
+                    <div>{T.inertia} ({T.norm}) · {number(norm(d.colliderInertiaKgM2)*1e6)} → {number(norm(d.inertiaKgM2)*1e6)} kg·mm²</div>
+                    <div>{T.transfer} · {number(d.transferError*1e6)} ppm</div>
+                    {d.smallInertiaRepaired && <div style={{color:'#006c59'}}>{T.repaired}</div>}
+                    {(d.inertiaAdjusted || d.massAdjusted) && <div style={{color:'#91460d'}}>{T.changed}</div>}
+                </div>}
+                {frames.length < 2 ? <p>{T.replay}</p> : <React.Fragment>
+                    {joint && <label>{T.plot}<select style={control} value={joint.id}
+                        onChange={e => this.setState({joint:e.target.value})}>{axes.map(j =>
+                            <option key={j.id} value={j.id}>{j.id} · {j.body1} / {j.body2}</option>)}</select></label>}
+                    {joint && <Plot joint={joint} frames={frames} at={at} previewTime={this.props.previewTime} seek={seek} T={T} />}
+                    {second && <React.Fragment>
+                        <label>{T.compare}<select style={control} value={second.id}
+                            onChange={e => this.choose({second:e.target.value})}>{others.map(option)}</select></label>
+                        <div>{T.note}</div>
+                        <button style={control} type="button" disabled={result?.working} onClick={() => this.review(first.id,second.id)}>
+                            {result?.working ? T.working : T.check}
+                        </button>
+                        <div role="status">
+                            {result && !result.working && (result.invalid ? T.invalid : result.excluded ? T.excluded :
+                                hit ? T.hit+' · '+(hit.time/1000).toFixed(4)+' s' : !result.unresolved && T.clear)}
+                            {result?.unresolved > 0 && <div>{T.uncertain} ≥ {result.unresolved}</div>}
+                        </div>
+                        {hit && <button type="button" style={control} onClick={() => {
+                            const a = frames[hit.index], b = frames[hit.index+1] || a;
+                            seek(hit.index,previewPose(a.snapshot,b.snapshot,hit.fraction),
+                                hit.parts.length ? hit.parts : [...first.parts,...second.parts],hit.time);
+                        }}>{T.jump} · {hit.parts.join(' / ')}</button>}
+                    </React.Fragment>}
+                </React.Fragment>}
+            </details>
+        );
+    }
+}
+SimLabMotion.propTypes = {locale:PropTypes.string,session:PropTypes.object,frames:PropTypes.array,at:PropTypes.number,previewTime:PropTypes.number,seek:PropTypes.func};
+export default SimLabMotion;

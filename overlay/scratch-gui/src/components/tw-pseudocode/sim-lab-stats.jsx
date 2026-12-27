@@ -42,12 +42,12 @@ export const statisticsRows = ({locale, status, rtf, simMs, timeScale, worker, l
     ];
 };
 
-const SimLabStats = ({locale, measurement, onClose}) => {
+const SimLabStats = ({locale, measurement, onClose, children}) => {
     const T = TEXT[locale] || TEXT.en;
     return (
         <section data-testid="bw-sim-lab-stats" aria-label={T.title}
             style={{position: 'absolute', top: 8, left: 8, zIndex: 5, width: 285, boxSizing: 'border-box',
-                maxWidth: 'calc(100% - 16px)', maxHeight: 'calc(100% - 48px)', overflow: 'auto',
+                maxWidth: 'calc(100% - 16px)', maxHeight: 'calc(100% - 76px)', overflow: 'auto',
                 background: 'rgba(255,255,255,0.96)', border: '1px solid #cbd5e1', borderRadius: 8,
                 padding: '6px 10px', fontSize: 12, color: '#1e293b', boxShadow: '0 4px 14px rgba(15,23,42,0.15)'}}>
             <div style={{display: 'flex', alignItems: 'center', gap: 8}}>
@@ -63,8 +63,9 @@ const SimLabStats = ({locale, measurement, onClose}) => {
                     </div>
                 ))}
             </dl>
+            {children}
         </section>
     );
 };
-SimLabStats.propTypes = {locale: PropTypes.string.isRequired, measurement: PropTypes.object.isRequired, onClose: PropTypes.func.isRequired};
+SimLabStats.propTypes = {children: PropTypes.node, locale: PropTypes.string.isRequired, measurement: PropTypes.object.isRequired, onClose: PropTypes.func.isRequired};
 export default SimLabStats;

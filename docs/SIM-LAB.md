@@ -3,6 +3,9 @@
 For an example run, assembly edit, or recorded experiment, start with the
 [Robot Lab workflows](ROBOT-LAB-WORKFLOWS.md).
 
+Use [Motion review](ROBOT-LAB-MOTION.md) to inspect mass and inertia,
+plot a joint, or check a paused replay for collisions between two bodies.
+
 Live physical readings are available in **Simulate → Show → Measurements**:
 model-derived presets and custom distances, angles, assembly masses, speeds and
 supported loads, with optional updating scene overlays. See

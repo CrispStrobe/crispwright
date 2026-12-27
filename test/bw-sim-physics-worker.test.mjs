@@ -77,7 +77,7 @@ test('host alone: driving base moves forward', async () => {
     assert.ok(chassisZ < -0.3, `chassis z ${chassisZ} should be < -0.3 (forward -z)`);
 });
 
-test('worker thread gives byte-identical snapshots', async () => {
+test('worker thread gives byte-identical snapshots', async t => {
     const mechanism = compiled();
     // Host alone run
     const hostMessages = [];
@@ -97,6 +97,7 @@ test('worker thread gives byte-identical snapshots', async () => {
     // Run the actual integrated worker and retain the test identity for the
     // GUI-scope hook if a worker import ever crosses the package boundary.
     const worker = new Worker(path.join(ROOT, 'scripts/lib/sim-physics-node-worker.mjs'), {argv: [fileURLToPath(import.meta.url)]});
+    t.after(() => worker.terminate());
     const port = {
         postMessage: (msg, transfer) => worker.postMessage(msg, transfer),
         on: (ev, fn) => worker.on(ev, fn),
@@ -116,7 +117,6 @@ test('worker thread gives byte-identical snapshots', async () => {
     assert.equal(workerSnap.t, hostSnap.t);
     assert.deepEqual(workerSnap.bodies, hostSnap.bodies);
     assert.deepEqual(workerSnap.joints, hostSnap.joints);
-    await worker.terminate();
 });
 
 test('errors: step before load, invalid mechanism, unknown type', async () => {

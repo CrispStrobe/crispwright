@@ -32,6 +32,7 @@
 // way in metres (velocity / position / coast / brake / hold), force limited.
 // Per-step JavaScript state is in the state registry (state-registry.js).
 
+import {checkTransfer, trackRotations} from './motion-precision.js';
 import {internalEdgeRemovalPlan, requireInternalEdgeRemovalAPI, configureInternalEdgeRemovalPairs, disposeInternalEdgeRemovalSetup} from './internal-edge-pairs.js';
 import { validateCompiledMechanism, upgradeMechanismV1, colliderVolume } from '../contracts.js';
 import { BUILTIN_KINDS } from '../kinds/index.js';
@@ -397,6 +398,15 @@ export const createPhysicsCore = (J, compiled, { stepHz = 120, recordContacts = 
     // Joints holding a light body against a far heavier one solve with more iterations (mechanism.solver.lightLinks,
     // mech/compile.js: models from elsewhere): {massKg, ratio, velocity, position}.
     const lightLinks = experiments.lightLinks ?? mechanism.solver?.lightLinks ?? null;
+    if (!(stepHz > 0 && Number.isFinite(stepHz))) throw new Error('Invalid solver rate');
+    for (const steps of [lightLinks?.velocity, lightLinks?.position]) {
+        if (steps !== undefined && !(Number.isInteger(steps) && steps >= 0 && steps <= 255)) {
+            throw new RangeError('Joint iteration override must fit in 0..255');
+        }
+    }
+    // Offline comparison only. Keep the empirically tested production floors.
+    const floorScale = experiments.gearFloorScale ?? 1;
+    if (!Number.isFinite(floorScale) || floorScale < 0 || floorScale > 1) throw new RangeError('Invalid gear floor scale');
     const LAYER_DYNAMIC = 0;
     const LAYER_STATIC = 1;
     // A static body made of model parts is the machine's own fixed frame (a
@@ -515,18 +525,20 @@ export const createPhysicsCore = (J, compiled, { stepHz = 120, recordContacts = 
      * a thousand times too slowly. Here the body gets its shape's own inertia, scaled to
      * its mass, whenever the fallback struck.
      */
-    const fixSmallInertia = (body, massKg) => {
+    const verifyInertia = (body, id, massKg) => {
         const mp = body.GetMotionProperties();
         const d = mp.GetInverseInertiaDiagonal();
         const fallback = 1 / (0.4 * massKg);
         const isFallback = [d.GetX(), d.GetY(), d.GetZ()].every(x => Math.abs(x - fallback) <= 1e-6 * fallback);
-        if (!isFallback) return false;
         const props = body.GetShape().GetMassProperties();
         const k = massKg / props.mMass;
         const I = props.mInertia;
         const cols = [I.GetAxisX(), I.GetAxisY(), I.GetAxisZ()].map(c => [c.GetX() * k, c.GetY() * k, c.GetZ() * k]);
         const sym = [0, 1, 2].map(r => [0, 1, 2].map(c => 0.5 * (cols[c][r] + cols[r][c])));
-        return setInertia(mp, sym);
+        if (isFallback && !setInertia(mp, sym)) throw new Error('Invalid collider tensor for ' + id);
+        const baselineInertia = inertiaOf(mp);
+        const transferError = checkTransfer(id, massKg, 1 / mp.GetInverseMass(), sym, baselineInertia);
+        return {smallInertiaRepaired: isFallback, baselineInertia, transferError};
     };
     /**
      * How well a contact on a body can turn it about a hinge axis, in one solver iteration: the body's
@@ -688,16 +700,24 @@ export const createPhysicsCore = (J, compiled, { stepHz = 120, recordContacts = 
 
         const body = bodyInterface.CreateBody(bcs);
         const bodyID = body.GetID();
-        const smallInertiaRepaired = b.motion === 'dynamic' && fixSmallInertia(body, Math.max(b.massKg, massFloorKg)) === true;
-        bodyInterface.AddBody(bodyID, J.EActivation_Activate);
-        bodyMap.set(b.id, { body, bodyID, motionType, layer, shape,
-            configuredMassKg: b.massKg, massFloorKg: massFloorKg > b.massKg ? massFloorKg : 0, smallInertiaRepaired, baselineInertia: b.motion === 'dynamic' ? inertiaOf(body.GetMotionProperties()) : null });
-        allBodyIDs.push(bodyID);
-        J.destroy(bcs);
-        for (const o of releaseAfterBody) {
-            if (typeof o === 'function') o(); else J.destroy(o);
+        try {
+            const transfer = b.motion === 'dynamic' ? verifyInertia(body, b.id, Math.max(b.massKg, massFloorKg)) : {};
+            bodyInterface.AddBody(bodyID, J.EActivation_Activate);
+            bodyMap.set(b.id, {body, bodyID, motionType, layer, shape, ...transfer,
+                configuredMassKg: b.massKg, massFloorKg: massFloorKg > b.massKg ? massFloorKg : 0});
+            allBodyIDs.push(bodyID);
+        } catch (error) {
+            J.destroy(joltInterface);
+            throw error;
+        } finally {
+            J.destroy(bcs);
+            for (const o of releaseAfterBody) {
+                if (typeof o === 'function') o(); else J.destroy(o);
+            }
         }
     }
+    const rotations = experiments.smallRotations === false ? null : trackRotations(J, bodyInterface,
+        mechanism.bodies.filter(b => b.motion === 'dynamic').map(b => bodyMap.get(b.id).body));
 
     // Session configuration, unchanged across checkpoint/rollback. Body IDs and
     // policies are recreated together when a model edit builds a new core.
@@ -1013,7 +1033,7 @@ export const createPhysicsCore = (J, compiled, { stepHz = 120, recordContacts = 
      * first touch 13.3°): 3e-5 stops the arm at 13.9° with the motor stalled; 1e-5 and 3e-6 let it
      * bounce back off the block (8.4°, 2.5°) with the motor still turning (17, 30 °/s). Kept.
      */
-    const GEAR_MIN_INERTIA = 3e-5;
+    const GEAR_MIN_INERTIA = 3e-5 * floorScale;
     /**
      * Gear bodies get a mass of at least GEAR_MIN_MASS_KG (their weight kept: the gravity factor is
      * scaled down by the same ratio; their inertia is kept, GEAR_MIN_INERTIA floors that), as
@@ -1026,7 +1046,7 @@ export const createPhysicsCore = (J, compiled, { stepHz = 120, recordContacts = 
      * reported stalled) without it, and stalls with it (measured). A numerical floor like GEAR_MIN_INERTIA: a light
      * gear accelerates along a line more slowly on its own, which nothing on a hinge notices.
      */
-    const GEAR_MIN_MASS_KG = 0.02;
+    const GEAR_MIN_MASS_KG = 0.02 * floorScale;
     const floorMass = id => {
         const e = bodyMap.get(id);
         if (!e || e.motionType === J.EMotionType_Static) return;
@@ -1928,12 +1948,14 @@ export const createPhysicsCore = (J, compiled, { stepHz = 120, recordContacts = 
                 if (rolling) rolling.apply();
                 // Re-base every mesh's phase on its hinges' angles now (see the gears' header comment).
                 for (const m of meshes) m.constraint.SetConstraints(m.hinge1, m.hinge2);
+                rotations?.capture();
                 const sweepIDs = floorRiskBodies();
                 if (sweepIDs.length) {
                     withFloorSweeps(sweepIDs, (id, quality) => bodyInterface.SetMotionQuality(id, quality),
                         J.EMotionQuality_Discrete, J.EMotionQuality_LinearCast,
                         () => joltInterface.Step(dtFixed, experiments.collisionSteps || 1));
                 } else joltInterface.Step(dtFixed, experiments.collisionSteps || 1);
+                rotations?.finish(dtFixed);
                 timeSteps += 1;
                 acc -= dtFixed;
                 if (acc < 0 && acc > -1e-12) acc = 0;
@@ -2192,6 +2214,8 @@ export const createPhysicsCore = (J, compiled, { stepHz = 120, recordContacts = 
             return {configuredMassKg: e.configuredMassKg, solverMassKg,
                 centerOfMassWorld: [c.GetX(), c.GetY(), c.GetZ()], inertiaKgM2,
                 motion: fixed ? 'static' : 'dynamic', gravityFactor: fixed ? null : mp.GetGravityFactor(),
+                transferError: fixed ? null : e.transferError,
+                colliderInertiaKgM2: fixed ? null : e.baselineInertia.map(row => row.slice()),
                 smallInertiaRepaired: !fixed && Boolean(e.smallInertiaRepaired),
                 massFloorKg: fixed ? null : e.massFloorKg || 0,
                 massAdjusted: !fixed && (e.massFloorKg || 0) > e.configuredMassKg,
