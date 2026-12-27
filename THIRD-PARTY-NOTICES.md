@@ -1084,6 +1084,20 @@ set it distributes them under their MIT option:
 
 <!-- END GENERATED RUST CRATE LIST -->
 
+## crisp-arcade — MPL-2.0
+
+Copyright © 2026 Christian Ströbele (CrispStrobe).
+
+The web and Android export tools use the [Crisp Arcade compiler and runtime](https://github.com/CrispStrobe/crisp-arcade).
+The new export adapters in `scripts/probes/arcade-android` and the
+`build.mjs` and `sdk.mjs` files in `scripts/probes/arcade-web` use the
+[Mozilla Public License 2.0](https://www.mozilla.org/MPL/2.0/).
+The root development dependency is pinned by `vendor-pins.json`. Its
+`LICENSE` and `NOTICE.md` preserve the MPL 2.0 terms and identify the
+earlier BSD code, PXT packages, extensions and toolchain notices. Exports
+carry runtime notices in the HTML document or the APK's `assets/NOTICES.txt`.
+The TypeScript compiler dependency is licensed under Apache-2.0.
+
 ## cw-circuit-ui — MPL-2.0
 
 **Installed location:** `node_modules/cw-circuit-ui/` (root tooling) and
