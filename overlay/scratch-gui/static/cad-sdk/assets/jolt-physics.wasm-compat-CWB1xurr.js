@@ -1,7 +1,7 @@
 async function hOt(_Ot = {}) {
   var r = _Ot, jOt = !!globalThis.window, aOt = !!globalThis.WorkerGlobalScope, pi = globalThis.process?.versions?.node && globalThis.process?.type != "renderer";
   if (pi) {
-    let { createRequire: t } = await import("./simulation.worker--Yd3xzn_.js").then(function(A) {
+    let { createRequire: t } = await import("./simulation.worker-D1OWSPX1.js").then(function(A) {
       return A._;
     });
     var zo = t(import.meta.url);

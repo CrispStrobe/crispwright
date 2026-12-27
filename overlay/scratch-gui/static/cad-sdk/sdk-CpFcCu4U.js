@@ -74599,7 +74599,7 @@ return subtract(` + (p.length ? "union(" + [f, ...p].join(",") + ")" : f) + ",un
 function mk1() {
   const t = new Worker(new URL(
     /* @vite-ignore */
-    "" + new URL("assets/simulation.worker--Yd3xzn_.js", import.meta.url).href,
+    "" + new URL("assets/simulation.worker-D1OWSPX1.js", import.meta.url).href,
     import.meta.url
   ), { type: "module" });
   let e = 0, n = !1;
@@ -99421,7 +99421,7 @@ function d81(t) {
     m && t.onPaste?.(m, n.selectionStart === 0 && n.selectionEnd === n.value.length) && f.preventDefault();
   }), n.addEventListener("keydown", (f) => {
     f.isComposing || (f.key === "Tab" && !f.shiftKey ? (f.preventDefault(), n.setRangeText("  ", n.selectionStart, n.selectionEnd, "end"), t.onChange()) : f.key === "Enter" && (f.metaKey || f.ctrlKey) && (f.preventDefault(), t.onRun()));
-  }), import("./code-editor-cm-BimYr1HQ.js").then(({ createCodeEditor: f }) => {
+  }), import("./code-editor-cm-Cvc-dCZa.js").then(({ createCodeEditor: f }) => {
     if (o)
       return;
     const m = e.getRootNode(), g = m.activeElement === n, b = n.selectionStart, q = n.selectionEnd;
@@ -119864,7 +119864,7 @@ function E$1(t, e) {
   async function M2(U) {
     if (!M) {
       if (!s2) {
-        const { mountModelLibraryPanel: c1 } = await import("./model-library-panel-C7QCqXv3.js");
+        const { mountModelLibraryPanel: c1 } = await import("./model-library-panel-yy0mKv2f.js");
         if (M)
           return;
         s2 ?? (s2 = c1(r, n, (w1) => O.evaluate(w1), e.modelLibrary, async () => {
@@ -123525,7 +123525,7 @@ function E$1(t, e) {
 }
 let iP, iY;
 async function Xe1() {
-  const [{ createBundledModelLibraryOptions: t }, { createModelLibraryBrowserCache: e }] = await Promise.all([import("./model-library-local-Bey-JMK6.js"), import("./model-library-cache-DiMFGzp9.js")]);
+  const [{ createBundledModelLibraryOptions: t }, { createModelLibraryBrowserCache: e }] = await Promise.all([import("./model-library-local-qmVZ6nOd.js"), import("./model-library-cache-DiMFGzp9.js")]);
   return iP ?? (iP = t()), { ...iP, cache: e() };
 }
 async function V$1() {
@@ -123533,7 +123533,7 @@ async function V$1() {
   return { ...e, localFiles: iY ?? (iY = t.materialize()) };
 }
 async function C$1(t) {
-  const { readPortableHistory: e } = await import("./dist-CIhM89Sh.js"), n = await e(t);
+  const { readPortableHistory: e } = await import("./dist-i0KfjDJS.js"), n = await e(t);
   return n.readDocument(n.project.headId);
 }
 function H$1(t, e) {
