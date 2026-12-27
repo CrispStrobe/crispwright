@@ -71,6 +71,8 @@ const unwrap = node => {
 /** A function's text without the numbers PXT gives to names and call sites in one program. */
 const shape = node => createHash('sha256').update(node.body.getText().replace(/___\d+|__P\d+|s\.callLocIdx = \d+;/g, '')
   .replace(/\s+/g, ' ')).digest('hex');
+// Lines of C. One function in the corpus, a drawing block, has 87,000; optimizing it with its reads in place takes 4 GB.
+const LARGE = 20000;
 // helpers.sortHelper of the pinned PXT, and the comparison of sprites its scene gives to it.
 const SORT = 'e317073ceb12d1ec4288cba3fd8c621cd307fab36f81f1978d7ea1718c110345';
 const DRAW_ORDER = 'd5e1fe5ed976216472b5f35110f9d78547cd0e18357abdd44f04816a352c500b';
@@ -246,13 +248,15 @@ class Translator {
     }
     fn.drawOrder = /^scene_Scene_render_/.test(fn.name) && shape(fn.node) === DRAW_ORDER;
     const origin = fn.origin ? `// from ${fn.origin.line} ${JSON.stringify(fn.origin.file)}\n` : '';
-    return `${origin}static Frame *${fn.id}(Frame *s) {
+    const large = lines.length > LARGE;
+    const code = lines.join('\n');
+    return `${origin}${large ? 'RT_LARGE ' : ''}static Frame *${fn.id}(Frame *s) {
 V r0 = s->r0; int32_t step = s->pc; s->pc = -1;
 V *L = rt_enter(s, LOCALS_${fn.id});
 for (;;) {
 if (rt_yield(s, step, r0)) return NULL;
 switch (step) {
-${lines.join('\n')}
+${large ? code.replace(/\b(?:js_truthy|rec_get|arr_has|px_Array__getAt)(?=\()/g, '$&_call') : code}
 } } }${fn.read || ''}`;
   }
 

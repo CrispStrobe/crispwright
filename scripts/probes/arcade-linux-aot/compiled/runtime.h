@@ -109,6 +109,12 @@ static inline V v_int(int64_t i) { return v_num((double)i); }
 static inline V v_bool(bool b) { return b ? TRUEV : FALSEV; }
 static inline V v_obj(const void *o) { return V_OBJECT | (V)(uintptr_t)o; }
 #define RT_INLINE static inline __attribute__((always_inline)) // reads every game makes all the time
+// A function too large to optimize; it makes those reads through the calls of the same name.
+#ifdef __clang__
+#define RT_LARGE __attribute__((optnone, noinline))
+#else
+#define RT_LARGE __attribute__((optimize("O0"), noinline))
+#endif
 static inline bool is_num(V v) { return v < V_SPECIAL; }
 static inline bool is_obj(V v) { return v >= V_OBJECT; }
 static inline double as_num(V v) { double d; memcpy(&d, &v, 8); return d; }
@@ -386,4 +392,8 @@ static inline V arr_set(V a, V i, V v) {
 #define px_Array__length arr_length
 #define px_Array__getAt arr_get
 #define px_Array__setAt arr_set
+bool js_truthy_call(V v);
+V rec_get_call(V o, uint32_t sym);
+bool arr_has_call(V a, V i);
+V px_Array__getAt_call(V a, V i);
 #endif

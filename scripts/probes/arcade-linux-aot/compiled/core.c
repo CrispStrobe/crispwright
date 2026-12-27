@@ -845,28 +845,37 @@ Frame *rt_property(Frame *s, V o, uint32_t sym, V key, int32_t pc) {
     else if (!fn_is_getter(fn)) s->retval = bind_method(o, fn);
     else {
         const Func *getter = (const Func *)as_obj(fn);
-        if (!getter->read) {
+        if (!getter->read || rt_yield_steps < 1) { // the clock is due in the getter or on return
             Frame *f = as_frame(rt_mk(s, fn, getter->locals, 1));
             f->a[0] = o;
             s->pc = pc;
             return f;
         }
         s->retval = getter->read(o);
+        rt_yield_steps -= 2;
     }
     return NULL;
 }
 
-typedef struct Drawn { double z, id; V sprite; } Drawn;
-static int compare_drawn(const void *a, const void *b) {
-    const Drawn *x = a, *y = b;
-    return x->z != y->z ? (x->z < y->z ? -1 : 1) : x->id < y->id ? -1 : x->id > y->id;
+// PXT yields by counting: a function's entry, each jump in it and each return to it is a step, every 102nd
+// looks at the clock. A shortcut must leave the count where the calls it saves would have left it.
+static bool count_steps(uint64_t n) {
+    const uint64_t left = (uint64_t)(rt_yield_steps + 1);
+    if (n > left && rt_now() - last_yield >= 20) return false; // the program yields within these steps
+    rt_yield_steps = (int32_t)((left + 102 - n % 102) % 102) - 1;
+    return true;
 }
-static bool plain_number(V o, uint32_t sym, double *number) {
+
+typedef struct Drawn { double z, id; V sprite; uint32_t z_steps, id_steps; } Drawn;
+static bool plain_number(V o, uint32_t sym, double *number, uint32_t *steps) {
     const V fn = vt_iface(o, sym);
     V v;
+    *steps = 0;
     if (is_nullish(fn)) v = rec_get(o, sym);
-    else if (is_kind(fn, K_FUNC) && ((const Func *)as_obj(fn))->is_getter && ((const Func *)as_obj(fn))->read) v = ((const Func *)as_obj(fn))->read(o);
-    else return false;
+    else if (is_kind(fn, K_FUNC) && ((const Func *)as_obj(fn))->is_getter && ((const Func *)as_obj(fn))->read) {
+        v = ((const Func *)as_obj(fn))->read(o);
+        *steps = 2;
+    } else return false;
     if (!is_num(v)) return false;
     *number = as_num(v);
     return isfinite(*number);
@@ -874,7 +883,7 @@ static bool plain_number(V o, uint32_t sym, double *number) {
 
 /**
  * Sorts sprites for drawing. PXT compares every pair, which takes most of a game's time once it has
- * hundreds of sprites. No two have the same number, so only one order is right, whatever finds it.
+ * hundreds of sprites. This is the same sort on numbers read once, with the steps PXT would count.
  * Returns false, and changes nothing, for any other array or comparison.
  */
 bool rt_sort_draw_order(V array, V compare, uint32_t z, uint32_t id) {
@@ -884,16 +893,27 @@ bool rt_sort_draw_order(V array, V compare, uint32_t z, uint32_t id) {
     static uint32_t room;
     Array *a = as_arr(array);
     if (a->len > room) drawn = grow(drawn, (room = a->len * 2) * sizeof(Drawn));
-    bool sorted = true;
     for (uint32_t i = 0; i < a->len; i++) {
         Drawn *d = drawn + i;
         d->sprite = a->d[i];
-        if (!is_kind(d->sprite, K_RECORD) || !plain_number(d->sprite, z, &d->z) || !plain_number(d->sprite, id, &d->id)) return false;
-        if (i && compare_drawn(d - 1, d) >= 0) sorted = false;
+        if (!is_kind(d->sprite, K_RECORD) || !plain_number(d->sprite, z, &d->z, &d->z_steps) ||
+            !plain_number(d->sprite, id, &d->id, &d->id_steps)) return false;
     }
-    if (sorted) return true;
-    qsort(drawn, a->len, sizeof(Drawn), compare_drawn);
-    for (uint32_t i = 1; i < a->len; i++) if (!compare_drawn(drawn + i - 1, drawn + i)) return false;
+    uint64_t steps = a->len ? 3 : 2;
+    for (uint32_t i = 0; i + 1 < a->len; i++) {
+        for (uint32_t j = i + 1; j < a->len; j++) {
+            const Drawn x = drawn[i], y = drawn[j];
+            const bool level = x.z == y.z;
+            steps += 5 + x.z_steps + y.z_steps + (level ? x.id_steps + y.id_steps : 0);
+            if (level ? x.id > y.id : x.z > y.z) {
+                drawn[i] = y;
+                drawn[j] = x;
+                steps++;
+            }
+        }
+        steps += 2;
+    }
+    if (!count_steps(steps)) return false;
     for (uint32_t i = 0; i < a->len; i++) a->d[i] = drawn[i].sprite;
     return true;
 }
@@ -1552,6 +1572,10 @@ V px_Array__setLength(V v, V n) {
 V px_Array__length_set(V a, V n) { (void)a; (void)n; rt_throw("TypeError: pxsim_Array_.length_set is not a function"); }
 V px_Array__push(V a, V v) { array(a); arr_push(a, v); return UNDEF; }
 V px_Array__pop(V v) { Array *a = array(v); return a->len ? a->d[--a->len] : UNDEF; }
+bool js_truthy_call(V v) { return js_truthy(v); }
+V rec_get_call(V o, uint32_t sym) { return rec_get(o, sym); }
+bool arr_has_call(V a, V i) { return arr_has(a, i); }
+V px_Array__getAt_call(V a, V i) { return arr_get(a, i); }
 V arr_get_slow(V v, V i) {
     const Array *a = array(v);
     const int64_t n = array_index(i);
