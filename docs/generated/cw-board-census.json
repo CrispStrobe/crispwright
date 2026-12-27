@@ -21,10 +21,10 @@
     {
       "id": "386-native-ram-coherence-report",
       "kind": "fixture",
-      "present": false,
+      "present": true,
       "ciAvailable": true,
       "ci": "yes — the committed fixture runs in ordinary CI without a native Bochs build.",
-      "via": "tried test/fixtures/i80386-native-ram-coherence-capture.json.gz",
+      "via": "test/fixtures/i80386-native-ram-coherence-capture.json.gz",
       "gates": [
         "test/i80386-native-ram-coherence-report.test.mjs"
       ],
@@ -33,10 +33,10 @@
     {
       "id": "386-native-cold-reset-report",
       "kind": "fixture",
-      "present": false,
+      "present": true,
       "ciAvailable": true,
       "ci": "yes — the committed fixture runs in ordinary CI without a native Bochs build.",
-      "via": "tried test/fixtures/i80386-native-cold-reset-capture.json.gz",
+      "via": "test/fixtures/i80386-native-cold-reset-capture.json.gz",
       "gates": [
         "test/i80386-native-cold-reset-report.test.mjs"
       ],

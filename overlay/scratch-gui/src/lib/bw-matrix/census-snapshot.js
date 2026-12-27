@@ -13,13 +13,13 @@ export const CENSUS_ROWS = Object.freeze([
     {
         "id": "386-native-ram-coherence-report",
         "kind": "fixture",
-        "present": false,
+        "present": true,
         "ciAvailable": true
     },
     {
         "id": "386-native-cold-reset-report",
         "kind": "fixture",
-        "present": false,
+        "present": true,
         "ciAvailable": true
     },
     {
