@@ -308,9 +308,8 @@ export default [
         extensionId: 'ev3comprehensive',
         iconURL: 'static/extension-posters/lego.png',
         insetIconURL: 'https://crispstrobe.github.io/extensions/images/CrispStrobe/ev3_universal.svg',
-        description: 'LEGO MINDSTORMS EV3 — connects over Web Serial, Scratch Link, ' +
-            'a local bridge or HTTP, detected automatically; live control and LMS ' +
-            'transpiling. Bundled built-in.',
+        description: 'Control an EV3 over Web Serial, Scratch Link, an ESP32 bridge ' +
+            'or a network connection. Includes LMS transpiling.',
         featured: true
     },
     {
@@ -327,8 +326,8 @@ export default [
         // No insetIconURL: the gallery serves no images/CrispStrobe/lego_rcx.svg
         // (checked 2026-09-21, 404). Pointing at one anyway would render a
         // broken image in the picker rather than no image.
-        description: 'LEGO MINDSTORMS RCX — blocks that transpile to NQC and compile to ' +
-            'an .rcx image in the browser. Bring your own firmware. Bundled built-in.',
+        description: 'Compile NQC to an RCX image locally or control the brick through ' +
+            'an ESP32 infrared bridge. Bring your own firmware.',
         featured: true
     },
     {
@@ -336,7 +335,15 @@ export default [
         extensionId: 'legonxt',
         iconURL: 'static/extension-posters/lego.png',
         insetIconURL: 'https://crispstrobe.github.io/extensions/images/CrispStrobe/legonxt_transpile_universal.svg',
-        description: 'LEGO NXT — bundled built-in.',
+        description: 'Control a LEGO NXT with Scratch Link or an ESP32 Bluetooth bridge.',
+        featured: true
+    },
+    {
+        name: 'Power Functions & 2.4 GHz',
+        extensionId: 'powerfunctions',
+        iconURL: 'static/extension-posters/lego.png',
+        description: 'Control LEGO Power Functions, Mould King and 2.4 GHz receivers. ' +
+            'Requires an ESP32 bridge and Web Bluetooth.',
         featured: true
     },
     {
