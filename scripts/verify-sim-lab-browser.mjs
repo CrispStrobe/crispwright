@@ -1487,7 +1487,14 @@ try {
             assert.ok(post >= 0, 'ground overlap available for preview');
             await finding.selectOption(String(post));
             await motion.getByRole('button', {name:/Show parts/}).tap();
-            await page.waitForFunction(() => !!window.__bwSimLab._pane.motionPreview);
+            const seconds = options[post].match(/· (\d+\.\d+) s ·/)[1];
+            await page.waitForFunction(target => {
+                const {replay, state, motionPreview} = window.__bwSimLab._pane;
+                const frame = replay.frames[state.replayAt ?? replay.frames.length - 1];
+                const time = motionPreview?.time ?? frame.t;
+                return (time / 1000).toFixed(4) === target &&
+                    (!motionPreview || motionPreview.frame === frame && time > frame.t);
+            }, seconds);
             assert.equal(await page.evaluate(() => window.__bwSimLab._pane.session.time), stoppedAt);
             await page.screenshot({path:resolve(artifacts, 'sim-lab-whole-robot.png')});
             console.log('PASS whole robot: driving base and excavator, all 325 excavator pairs, result selection and preview');

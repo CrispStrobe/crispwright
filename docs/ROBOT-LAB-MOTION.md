@@ -70,6 +70,57 @@ narrow probes. The full scan admits up to a million collider samples and
 A limit produces an incomplete result. A connection excluded from the
 simulation gives no clearance evidence.
 
+### Script a recording from the terminal
+
+Run the [crane scenario](../test/fixtures/bw-sim/crane-reverse.json) from
+the repository root. It changes the stop in memory through the Build
+editor, winds the line, reverses and checks the length after each phase.
+The original LDraw file stays unchanged.
+
+```sh
+node --import ./scripts/lib/register-gui-scope.mjs scripts/review-robot-replay.mjs \
+  --scenario test/fixtures/bw-sim/crane-reverse.json --trace > crane.json
+```
+
+```json
+{
+  "model": "crane.ldr",
+  "hoistStopsMm": {"hoistCord": 36},
+  "phases": [
+    {"ms": 5200, "motors": {"C": -300}, "expect": {"freeMm": {"hoistCord": [35, 36]}}},
+    {"ms": 1500, "motors": {"C": 300}, "expect": {"freeMm": {"hoistCord": [54, 57]}}}
+  ]
+}
+```
+
+Use a shipped model name or a path relative to the JSON file. Use
+`./crane.ldr` for a local file that shares a catalogue name. The optional
+`hoistStopsMm` map uses rope identifiers from the model. A value of
+`null` removes that stop for the run.
+
+* Give each phase a positive `ms` duration in multiples of the 5 ms
+  controller tick. The full script fits in the editor's 20 s replay window.
+* Set multiple motors together in `motors`. A number requests a signed
+  speed in degrees per second. The strings `"hold"`, `"brake"` and
+  `"coast"` select a stop action. Omitted motors keep their command.
+  The keys in `initial.angleDeg` list motor ports, using actuator IDs
+  for repeated ports on a model with multiple hubs.
+* Each optional `expect` entry checks an inclusive range at the end of
+  that phase. Use `angleDeg` or `speedDps` by motor and `freeMm` or
+  `tensionN` by rope. Check the names in `initial` when two ropes follow
+  the same route.
+* The command prints a JSON array with a single recording. `phases`
+  reports cumulative end times, commands and measurements. Add `--trace`
+  for `samples` every 35 ms plus every command boundary. For example, the
+  5,200 ms reversal falls between the 5,180 and 5,215 ms samples.
+  The same poses go through the whole-robot collision check.
+
+An input or simulation error exits with status 1. Incomplete collision
+coverage gives status 2. A missed range gives status 3 after all phases
+finish. If both happen, status 2 takes precedence and `failures` still
+lists the missed ranges. Check `findings` and `unresolved` even on
+success. A contact can be part of the design, such as a wheel on the floor.
+
 ### Five example recordings
 
 The replay CLI drives one motor continuously on each example. It records
@@ -106,6 +157,11 @@ Changes support undo, redo and saving. Older ropes have no stop.
 Pause in **Simulate** and open **Motion review**. A configured rope
 shows the threshold and its free length at the selected sample. At an
 interpolated contact the panel labels the recorded sample it used.
+A hit exactly on a recorded pose selects that frame for the slider,
+readings and 3D view. For example, the scripted crane's right front
+outrigger meets the floor at the 350 ms sample. Selecting this finding
+used to show 85.631 mm of line from 315 ms. The matching 350 ms sample
+shows 85.113 mm. The exact onset remains uncertain.
 Free length means line available below the guide. It can exceed the
 actual distance to the tie when there is slack.
 

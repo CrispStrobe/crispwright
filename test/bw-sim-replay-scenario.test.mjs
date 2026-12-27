@@ -1,0 +1,67 @@
+// SPDX-License-Identifier: BSD-3-Clause
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {fileURLToPath} from 'node:url';
+import {reviewReplay} from '../scripts/review-robot-replay.mjs';
+import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {validateScenario} from '../scripts/lib/robot-replay-scenario.mjs';
+
+const root = new URL('../', import.meta.url);
+test('replay rejects misspelled commands, invalid limits and partial controller ticks', () => {
+    const input = {model: 'crane.ldr', phases: [{ms: 5}]};
+    for (const phase of [{ms: 0}, {ms: 34}, {ms: 20005}, {ms: 5, motor: {C: 100}},
+        {ms: 5, motors: {C: 'stop'}}, {ms: 5, motors: {C: Infinity}}, {ms: 5, expect: null},
+        {ms: 5, expect: {freeMm: {line: [5, 2]}}}, {ms: 5, expect: {speed: {A: [1, 2]}}}]) {
+        assert.throws(() => validateScenario({...input, phases: [phase]}));
+    }
+    assert.throws(() => validateScenario({...input, phases: [{ms: 20000}, {ms: 5}]}), /20 s/);
+    assert.throws(() => validateScenario({...input, hoistStopsMm: {line: '32'}}), /stop/);
+    assert.throws(() => validateScenario({...input, phases: []}), /phases/);
+});
+
+test('the replay CLI drives the edited crane through both phases and checks the whole recording', async () => {
+    const file = fileURLToPath(new URL('test/fixtures/bw-sim/crane-reverse.json', root));
+    const {results: [r], exitCode} = await reviewReplay(['--scenario', file, '--trace']);
+    assert.equal(exitCode, 0);
+    assert.equal(r.durationMs, 6700);
+    assert.equal(r.checked, r.total);
+    assert.equal(r.exhausted, false);
+    assert.deepEqual(r.failures, []);
+    assert.ok(Math.abs(r.hoistStopsMm.hoistCord - 36) < 1e-8);
+    assert.deepEqual(r.phases.map(p => p.ms), [5200, 6700]);
+    assert.ok(r.phases[1].freeMm.hoistCord - r.phases[0].freeMm.hoistCord > 19);
+    assert.ok(r.phases[1].speedDps.C > 295);
+    assert.ok(r.phases[1].tensionN.hoistCord > 0);
+    assert.equal(r.samples.length, r.frames);
+    assert.deepEqual(r.samples[0], r.initial);
+    assert.deepEqual(r.samples.filter(s => s.ms >= 5180 && s.ms <= 5215).map(s => s.ms), [5180, 5200, 5215]);
+    assert.equal(r.samples.at(-1).ms, 6700);
+});
+
+test('a local hubless model runs from the script directory and reports failed checks without losing later phases', async t => {
+    const folder = mkdtempSync(join(tmpdir(), 'robot-lab-script-'));
+    t.after(() => rmSync(folder, {recursive: true, force: true}));
+    const original = readFileSync(new URL('overlay/scratch-gui/static/sim-lab/models/motor-bench.ldr', root));
+    const local = join(folder, 'my motor.ldr'), file = join(folder, 'replay.json');
+    writeFileSync(local, original);
+    writeFileSync(file, JSON.stringify({model: './my motor.ldr', phases: [
+        {ms: 250, motors: {A: 150}, expect: {angleDeg: {A: [10000, 10001]}, speedDps: {A: [145, 155]}}},
+        {ms: 80, motors: {A: 'hold'}}, {ms: 100, motors: {A: 'coast'}}, {ms: 175, motors: {A: 'brake'}}
+    ]}));
+    const {results: [r], exitCode} = await reviewReplay(['--scenario', file]);
+    assert.equal(exitCode, 3);
+    assert.equal(r.samples, undefined);
+    assert.equal(r.durationMs, 605);
+    assert.deepEqual(r.failures, [{phase: 1, ms: 250, metric: 'angleDeg', key: 'A', min: 10000, max: 10001,
+        value: r.phases[0].angleDeg.A}]);
+    assert.deepEqual(readFileSync(local), original);
+});
+
+test('invalid CLI switches fail before launching an unrelated default run', async () => {
+    await assert.rejects(reviewReplay(['--hoist', '--scenario', 'missing.json']), /--scenario FILE/);
+    await assert.rejects(reviewReplay(['--trace']), /--scenario FILE/);
+    await assert.rejects(reviewReplay(['--scenaro', 'missing.json']), /scenaro/);
+    assert.match((await reviewReplay(['--help'])).help, /--scenario FILE/);
+});

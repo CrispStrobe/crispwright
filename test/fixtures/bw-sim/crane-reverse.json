@@ -1,0 +1,8 @@
+{
+  "model": "crane.ldr",
+  "hoistStopsMm": {"hoistCord": 36},
+  "phases": [
+    {"ms": 5200, "motors": {"C": -300}, "expect": {"freeMm": {"hoistCord": [35, 36]}}},
+    {"ms": 1500, "motors": {"C": 300}, "expect": {"freeMm": {"hoistCord": [54, 57]}}}
+  ]
+}

@@ -96,3 +96,12 @@ The analogous CrispCAD change is in 96f6aabb. The LEGO implementation
 runs independently of the CAD SDK. The SDK in #3057 still targets
 f3776939. The next SDK build, GUI build and integrated browser checks
 remain pending under high machine load.
+
+The replay CLI now accepts `--scenario FILE` with an optional `--trace`.
+The crane script used the editor's 36 mm stop, reversed at 5,200 ms and
+recorded 194 samples. All 91 body pairs were accounted for, including
+14 exclusions. The outrigger contact with the floor still has two
+unresolved checks. Selecting the hit at 350 ms now shows the rope
+reading from that frame. A local motor bench with a deliberately
+missed target finished its later phases and returned status 3.
+All 53 focused tests and the dependency scope check passed.

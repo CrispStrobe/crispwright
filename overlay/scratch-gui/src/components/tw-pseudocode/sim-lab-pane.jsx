@@ -2871,8 +2871,12 @@ class SimLabPane extends React.Component {
             replay?.revision === revision && this.state.mode === 'simulate' && !['running','stopping'].includes(this.state.status);
         const seek = (index,snapshot,parts,time) => {
             if (!current() || !frames[index]) return;
-            this.motionPreview = snapshot ? {snapshot,frame:frames[index],time} : null;
-            this.setState({replayAt:index === frames.length-1 ? null : index}, () => {
+            // A search hit names the interval's left frame, even when it
+            // lands on the right endpoint. Use that saved frame for both
+            // the pose and its readings. Only interior hits need a preview.
+            const at = snapshot && frames[index+1]?.t === time ? index+1 : index;
+            this.motionPreview = snapshot && frames[at].t !== time ? {snapshot,frame:frames[at],time} : null;
+            this.setState({replayAt:at === frames.length-1 ? null : at}, () => {
                 if (!current()) return;
                 this.renderScene({force:true,sampleInk:false});
                 if (parts) this.focusIssue({parts});

@@ -579,10 +579,14 @@ test('motion review seeks a transient pose, highlights its parts and refuses sta
     const {p, seen} = pane({status: 'paused'});
     p.state.mode = 'simulate';
     p.session.mechanism = {};
-    p.session.core = {};
+    p.session.core = {ropeState: () => [{free: p.session.time / 1000}]};
     p.setState = (patch, done) => { Object.assign(p.state, patch); done?.(); };
     p.record(true);
-    p.session.time = 100;
+    p.session.time = 315;
+    p.record(true);
+    p.session.time = 350;
+    p.record(true);
+    p.session.time = 500;
     p.record(true);
     let picked;
     p.focusIssue = issue => { picked = issue.parts; };
@@ -595,9 +599,17 @@ test('motion review seeks a transient pose, highlights its parts and refuses sta
     assert.equal(seen.at(-1)[0], snapshot);
     assert.equal(seen.at(-1)[1].sampleInk, false);
     assert.equal(frames[0].snapshot.bodies[0], 0);
-    seek(1);
-    assert.equal(seen.at(-1)[0].bodies[0], 100);
+    // A hit at the end of 315–350 ms belongs to the saved 350 ms frame.
+    seek(1, {...frames[2].snapshot}, ['outriggerRF'], 350);
+    assert.deepEqual(picked, ['outriggerRF']);
+    assert.equal(props().at, 2);
+    assert.equal(props().previewTime, undefined);
+    assert.equal(frames[props().at].ropes[0].free, 0.35);
+    assert.equal(seen.at(-1)[0], frames[2].snapshot);
+    seek(2, {...frames[3].snapshot}, ['arm'], 500);
+    assert.equal(seen.at(-1)[0].bodies[0], 500);
     assert.equal(p.state.replayAt, null);
+    assert.equal(props().previewTime, undefined);
     p.replay.revision++;
     seek(0);
     assert.equal(p.state.replayAt, null);
