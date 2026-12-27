@@ -34,7 +34,14 @@ successful SD sector reads. CrispWright `b06e5da4df` then used its regular
 terminal code on the same verified tape and disk. It compiled, linked and ran the
 Machines sample, printing `Hello from Pascal!` in an 88.6-second session, and
 compiled and ran edited source that printed `48` in a 71.6-second session.
-Rendered Controller and the save/reopen flow were outside this check.
+
+A separate save/reopen run used CrispWright `18c30c0708`, the same board pin,
+and the app's local ZIP loader. It compiled the edited source, exported a
+32 MiB disk through the browser download boundary, and recovered the exact
+source from it. A fresh CP/M guest loaded the exported disk and ran
+`PINT DEMO.OBB`, which printed `48` and returned to `A>`. This took 101.2
+seconds on the VPS. The probe supplied a Node download anchor with both
+`click()` and `remove()`. The rendered Controller still needs a browser check.
 
 In Machines, a CPU with both launch paths offers **All paths**, **Circuits** and **Functional (fast)**. Circuits opens examples in the Circuit editor and includes firmware for the current board when available. Functional (fast) starts the virtual machine and opens its console or display in Controller. The Circuit firmware entry starts on Circuits when it has presets. For example, 8086 offers the wired blink board and the virtual CGA test under the same CPU. The available choices depend on the CPU and the firmware. A circuit can still contain functional chip models, and a virtual guest needs its own hardware qualification before it can run through a circuit.
 
