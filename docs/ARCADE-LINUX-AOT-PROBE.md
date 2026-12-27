@@ -3673,8 +3673,12 @@ radio (`input.c`) and an SDL2 host (`host.c`).
   getter that only calculates makes no call. Small objects come from blocks of equal
   cells. PXT's sort compares every pair of sprites, so a game that keeps creating
   sprites slowed down without limit. The sort and the comparison are recognized by a
-  hash of PXT's own code and replaced by one with the same result; other code
-  runs PXT's sort.
+  hash of PXT's own code and done on numbers read once; other code runs PXT's sort.
+  PXT lets other parts of a program run by counting function entries, jumps and
+  returns, so both shortcuts add what the calls they save would have counted. When
+  the clock is due within those steps, the calls are made.
+- **A function of more than 20,000 lines of C is not optimized.** One corpus project
+  has a drawing block with 87,000, and optimizing it took 4 GB of memory.
 - Settings and high scores are kept in the SDL preference directory, in a file
   named after the project's contents.
 
