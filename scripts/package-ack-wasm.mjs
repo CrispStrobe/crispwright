@@ -15,17 +15,19 @@ const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const revisionPattern = /^[a-f0-9]{40}$/;
 const assetNamePattern = /^[A-Za-z0-9_][A-Za-z0-9_.-]*$/;
 
-function readManifest (bytes) {
+function readManifest (bytes, allowTestOnly = false) {
     const manifest = JSON.parse(bytes.toString('utf8'));
     assert.equal(manifest.source.repository.replace(/\.git$/, ''), 'https://github.com/CrispStrobe/ack');
     assert.match(manifest.source.revision, revisionPattern);
     assert.equal(manifest.source.dirty, false);
+    assert.ok(allowTestOnly || !Object.hasOwn(manifest, 'testOnlyRuntimeOverride'),
+        'Test-only runtime cannot be installed as an ACK release');
     assert.ok(manifest.files.every(file => assetNamePattern.test(file.path) && file.path !== 'manifest.json'));
     return manifest;
 }
 
-export async function verifyAckPackage (directory) {
-    const manifest = readManifest(await readFile(join(directory, 'manifest.json')));
+export async function verifyAckPackage (directory, {allowTestOnly = false} = {}) {
+    const manifest = readManifest(await readFile(join(directory, 'manifest.json')), allowTestOnly);
     const files = await readdir(directory, {withFileTypes: true});
     assert.ok(files.every(entry => entry.isFile()), 'Each packaged ACK entry must be a regular file');
     assert.deepEqual(files.map(entry => entry.name).sort(), ['manifest.json', ...manifest.files.map(file => file.path)].sort());

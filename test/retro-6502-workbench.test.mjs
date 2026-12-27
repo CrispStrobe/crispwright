@@ -545,7 +545,15 @@ test('ACK Eater ROMs use the VIA machine and stop on completion in the debugger'
     const compiler = available ? createCompiler() : null;
     t.after(() => compiler?.dispose());
     for (const [language, file, source] of [
-        ['c', 'main.c', '#include <stdio.h>\nint main(void) { puts("ACK VIA C"); return 0; }'],
+        // A print inside main can succeed even when the startup corrupts the
+        // stack on return. Force a stack access from a registered exit handler.
+        ['c', 'main.c', `#include <stdio.h>
+#include <stdlib.h>
+static void done(void) {
+    volatile int value = 42;
+    if (value == 42) puts("ACK VIA C");
+}
+int main(void) { return atexit(done); }`],
         ['pascal', 'main.p', "program probe(output); begin writeln('ACK VIA PASCAL') end."]
     ]) {
         const route = ackRouteFor(language, 'eater6502', 'eater65c02');
