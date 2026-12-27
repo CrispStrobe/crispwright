@@ -166,6 +166,7 @@ const lazyBuiltinExtensions = {
     cadshapes: () => import(/* webpackChunkName: "ext-cadshapes" */ '../extensions/crispstrobe/cadshapes/index.js'),
     robotlab: () => import(/* webpackChunkName: "ext-robotlab" */ '../extensions/crispstrobe/robotlab/index.js'),
     planetemaths: () => import(/* webpackChunkName: "ext-planetemaths" */ '../extensions/crispstrobe/planetemaths/index.js'),
+    powerfunctions: () => import(/* webpackChunkName: "ext-powerfunctions" */ '../extensions/crispstrobe/powerfunctions/index.js'),
     legopoweredup: () => import(/* webpackChunkName: "ext-legopoweredup" */ '../extensions/crispstrobe/legopoweredup/index.js'),
     legoboostunified: () => import(/* webpackChunkName: "ext-legoboostunified" */ '../extensions/crispstrobe/legoboostunified/index.js'),
     wedo2unified: () => import(/* webpackChunkName: "ext-wedo2unified" */ '../extensions/crispstrobe/wedo2unified/index.js'),
