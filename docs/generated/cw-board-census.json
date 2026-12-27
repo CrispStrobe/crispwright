@@ -2,8 +2,8 @@
   "schema": 1,
   "source": {
     "repo": "https://github.com/CrispStrobe/cw-board",
-    "sha": "49c12b224af48b1c5599841867ff0e594b6da04a",
-    "read": "2026-12-26"
+    "sha": "50cba17bb65b085b00da85f4303e7c010ed62f9b",
+    "read": "2026-12-27"
   },
   "rows": [
     {
@@ -304,8 +304,8 @@
       "id": "stc-examples",
       "kind": "fixture",
       "present": false,
-      "ciAvailable": false,
-      "ci": "no — the `test` job checks out emu8051-stc only",
+      "ciAvailable": true,
+      "ci": "yes — the `test` job checks it out into stc/ at a pinned ref",
       "via": "tried [local path omitted], [local path omitted], [local path omitted]",
       "gates": [
         "test/example-manifest.test.js"
