@@ -104,6 +104,7 @@ const DETECTORS = [
     // classed, not silent.
     ['arm', /developer\.arm\.com\/[^\s'"`)\\]+/g],
     ['ifarchive', /www\.ifarchive\.org\/[^\s'"`)\\]+/g],
+    ['git-fetch', /\bgit\(\[\s*['"]fetch['"],[^\n]+?\]\)/g],
     ['git', /git\s+(?:clone|ls-remote)\s[^\n]*/g],
     // `uses:` is a GitHub Actions keyword, so it is matched ONLY in workflow
     // files and only at a `uses:` key (job or step). An unanchored `/uses:/` reads
@@ -327,6 +328,7 @@ const assertDetectorLiveness = () => {
             `curl ${H}codeload.` + 'github.com/o/r/tar.gz/main',
             `${H}git` + 'hub.com/o/r/releases/download/v1/a.zip',
             `${H}git` + 'hub.com/o/r/archive/main.tar.gz',
+            "git(['fetch', remote, 'main'])",
             `git clone ${H}git` + 'hub.com/o/r /tmp/r',
             `${H}micropython.` + 'org/resources/firmware/RPI_PICO.uf2',
             `${H}developer.` + 'arm.com/-/media/Files/downloads/gnu/x/binrel/arm-gnu-toolchain.tar.xz',
@@ -717,20 +719,26 @@ const CENSUS = [
             'test/makecode-extensions.test.mjs re-derives the committed blob shas offline.'
     },
     {
-        file: 'scripts/sync-gallery-pins.mjs',
-        kind: 'raw',
-        text: 'raw.githubusercontent.com/${REPO}/${commit}/build-snippets/${name}.js',
-        class: 'resolved-var',
-        why: 'commit comes from resolveRef() before any extension or builder-snippet content is read. '
-           + 'The snippets are used to verify the exact generated suffix served by the gallery.'
+        file: 'scripts/lib/sim-lab-measurement-dynamics-gate.mjs',
+        kind: 'git-fetch',
+        text: "git(['fetch','--no-tags','--depth=1','origin',PIN])",
+        class: 'sha-const',
+        why: 'The robot measurement fixture reads the model and manifest at PIN, checked below.'
+    },
+    {
+        file: 'scripts/package-crispbasic-compiler.mjs',
+        kind: 'git-fetch',
+        text: "git(['fetch', '--quiet', '--no-tags', '--depth=1', lock.repository, lock.commit])",
+        class: 'validated-input',
+        why: 'The C99 compiler lock requires a full commit and checks each admitted source before packaging.'
     },
     {
         file: 'scripts/sync-gallery-pins.mjs',
-        kind: 'raw',
-        text: 'raw.githubusercontent.com/${REPO}/${commit}/${repoPath(slug',
+        kind: 'git-fetch',
+        text: "git(['fetch', '--quiet', '--depth=1', '--no-tags', '--', remote, commit])",
         class: 'resolved-var',
-        why: 'commit comes from resolveRef() before the 120-extension content sweep. The resulting '
-           + 'served-byte hashes are recorded for runtime verification before evaluation.'
+        why: 'The completed Pages deployment identifies the full commit. Verify FETCH_HEAD, then read '
+           + 'only regular blobs from that exact tree for both the extensions and the builder snippets.'
     },
     {
         file: 'scripts/sync-examples.mjs',
@@ -1302,6 +1310,7 @@ const SHA_CONSTANTS = [
     ['scripts/build-cowgol-cpm-wasm.sh', /^emscripten_commit=(\S+)/m],
     ['scripts/vendor.mjs', /const GUI_COMMIT = '([0-9a-zA-Z]+)'/],
     ['scripts/sync-emu8051-wasm.mjs', /const PIN = '([0-9a-zA-Z]+)'/],
+    ['scripts/lib/sim-lab-measurement-dynamics-gate.mjs', /const PIN = '([0-9a-zA-Z]+)'/],
     ['scripts/sync-labwired-wasm.mjs', /const PIN = '([0-9a-zA-Z]+)'/],
     ['overlay/scratch-gui/src/lib/runtime-package-inventory.json',
         /"sourceBaseUrl"\s*:\s*"https:\/\/raw\.githubusercontent\.com\/CrispStrobe\/sdcc-wasm\/([^/]+)\//],
