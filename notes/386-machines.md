@@ -30,10 +30,13 @@ For a headless check, supply [the reviewed boot floppy](https://raw.githubuserco
 and [the Sieve binary](https://raw.githubusercontent.com/CrispStrobe/brickwright-media-lab/c8dc584d39b69b1ed9f98af69e548d9da3d5b240/projects/x86-benchmarks/native-sieve/SIEVE.BIN).
 The probe checks both hashes. NASM assembles a small boot sector for the
 second guest so the original binary runs at its normal virtual address with
-paging enabled. Run each command again with `--native`.
+paging enabled. The two assembly probes require an absolute `BW_NASM`
+path and verify the assembled boot sector before execution. NASM 2.16.01
+and 3.02 produced identical bytes. Run each command again with `--native`.
 
 ```sh
 node scripts/verify-386-worker.mjs freedos-1200.img
+export BW_NASM="$(command -v nasm)"
 node scripts/verify-386-worker.mjs SIEVE.BIN --sieve
 node scripts/verify-386-worker.mjs --io
 ```

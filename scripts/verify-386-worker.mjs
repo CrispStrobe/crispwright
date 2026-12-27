@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // node scripts/verify-386-worker.mjs /path/to/Media-Lab/freedos-1200.img [--native]
+// For --sieve and --io, set BW_NASM to the absolute path of NASM.
 // node scripts/verify-386-worker.mjs /path/to/SIEVE.BIN --sieve [--native] (requires NASM)
 // node scripts/verify-386-worker.mjs --io [--native] (NASM, no external guest disk)
 import assert from 'node:assert/strict';
@@ -7,7 +8,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync, mkdtempSync, rmSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {isAbsolute, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {MessageChannel, Worker} from 'node:worker_threads';
 import {setTimeout as delay} from 'node:timers/promises';
@@ -41,11 +42,20 @@ if (!io) assert.equal(createHash('sha256').update(input).digest('hex'), sieve ?
     'ec78198054f2c65a49db577c7110c40f807437dc6dea6163231422a5306d8db8' : guestWebMedia.freedos14.sha256);
 const floppy = sieve || io ? new Uint8Array(1200 * 1024) : new Uint8Array(input);
 if (sieve || io) {
+    const nasm = process.env.BW_NASM;
+    assert.ok(nasm && isAbsolute(nasm), 'Set BW_NASM to the absolute path of NASM for --io or --sieve.');
     const dir = mkdtempSync(join(tmpdir(), 'worker-boot-'));
     try {
         const boot = join(dir, 'boot.bin');
-        execFileSync('nasm', ['-f', 'bin', '-o', boot, fileURLToPath(new URL(io ? './worker-io-boot.asm' : './worker-sieve-boot.asm', import.meta.url))]);
-        floppy.set(readFileSync(boot));
+        execFileSync(nasm, ['-f', 'bin', '-o', boot, fileURLToPath(new URL(io ? './worker-io-boot.asm' : './worker-sieve-boot.asm', import.meta.url))]);
+        const sector = readFileSync(boot);
+        // Both NASM 2.16.01 and 3.02 emit these bytes. A different guest
+        // cannot provide comparable worker and interpreter measurements.
+        assert.equal(createHash('sha256').update(sector).digest('hex'), io ?
+            'c6c9318da4d1a11548f0091029f192abe7d693d5aef908d2d2f50264c4d5ece1' :
+            '3537a058cefb8d303bd147b59154166673d9383dd42b89a56cd17a8b1502a7fd',
+        'Unexpected worker boot sector. Check the NASM version and assembly source.');
+        floppy.set(sector);
         floppy.set(input, 512);
     } finally {
         rmSync(dir, {recursive: true, force: true});
