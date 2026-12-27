@@ -425,6 +425,12 @@ export const motionReviewInteractions = async (page, {shotsDir, tap = false}) =>
     }), 'the replay result should be fully visible inside Statistics');
     await page.screenshot({path: resolve(shotsDir, 'sim-lab-motion-review.png')});
     if (tap) {
+        await activate(review.getByRole('button', {name:'Check whole robot'}));
+        const scan = review.getByRole('status').filter({hasText:'Body pairs'});
+        await scan.filter({hasText:'10/10'}).waitFor();
+        assert.match(await scan.innerText(), /Excluded · 3/);
+        assert.doesNotMatch(await scan.innerText(), /incomplete/i);
+        assert.equal(await cursor.inputValue(), '0');
         const original = await page.evaluateHandle(() => {
             const pane = window.__bwSimLab._pane;
             const {replay, session} = pane;

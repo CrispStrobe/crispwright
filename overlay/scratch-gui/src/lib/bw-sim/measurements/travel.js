@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Review the saved poses only. All lengths in this module are in metres.
 // Between samples the origin moves linearly and orientation follows the short arc.
-import {collidersOf, primitivesOverlap} from '../editor/overlap.js';
+import {collidersOf, primitivesOverlap, projectionRadius, roundSeparation} from '../editor/overlap.js';
 import {vecSub, vecDot, vecLen, vecCross, vecScale, quatNormalize} from '../mech/vec.js';
 
 export const rotationMatrix = ([x,y,z,w]) => [
@@ -49,34 +49,167 @@ const allowed = (mechanism,a,b) => {
     return () => !blocked;
 };
 const reach = c => vecLen(c.position || [0,0,0]) +
-    (c.halfExtents ? vecLen(c.halfExtents) : Math.hypot(c.radius,c.halfHeight || 0));
+    (c.shape === 'sphere' ? 0 : c.halfExtents ? vecLen(c.halfExtents) : Math.hypot(c.radius,c.halfHeight || 0));
 const axes = c => c.axes || (c.axis ? [c.axis] : []);
-const extent = (c,n) => {
-    if (c.axes) return c.axes.reduce((s,x,i) => s+Math.abs(vecDot(x,n))*c.halfExtents[i],0);
-    if (!c.axis) return c.radius;
-    const k = Math.min(1,Math.abs(vecDot(c.axis,n)));
-    return c.halfHeight*k+c.radius*Math.sqrt(1-k*k);
-};
 // Any separating direction proves a lower bound. Missing a direction causes
 // subdivision or uncertainty, never a clearance certificate.
-const separated = (a,b,margin) => {
+const separated = (a,b,translation,half,angular,tolerance) => {
     const delta = vecSub(a.centre,b.centre), x = axes(a), y = axes(b);
     const test = direction => {
         const size = vecLen(direction);
         if (size < 1e-12) return false;
         const n = vecScale(direction,1/size);
-        return Math.abs(vecDot(delta,n))-extent(a,n)-extent(b,n) > margin+1e-9;
+        // Motion parallel to a separating plane cannot close the gap.
+        const margin = half*(Math.abs(vecDot(translation,n))+angular) - tolerance;
+        return Math.abs(vecDot(delta,n))-projectionRadius(a,n)-projectionRadius(b,n) > margin+1e-9;
     };
-    return test(delta) || x.some(test) || y.some(test) || x.some(u => y.some(v => test(vecCross(u,v))));
+    return test(delta) || x.some(test) || y.some(test) || x.some(u => y.some(v => test(vecCross(u,v)))) ||
+        roundSeparation(a,b,test);
 };
 const placed = (route,t,body) => {
     const p = route.at(t);
-    return collidersOf({...p,rotation:rotationMatrix(p.rotation)},body);
+    const transform = {position:p.position,rotation:rotationMatrix(p.rotation)};
+    // A surviving pair often refers to just one part on a large frame.
+    const cache = [];
+    return i => {
+        if (!cache[i]) cache[i] = collidersOf(transform,{colliders:[body.colliders[i]]})[0];
+        return cache[i];
+    };
+};
+
+// Sweep eight intervals per leaf, then combine adjacent leaves. Each node
+// holds one box per collider. Only a disjoint pair of boxes can skip a span.
+// For a point at radius r, the second derivative of the rotated point on a
+// unit interval is bounded by r θ². Linear interpolation therefore misses
+// each coordinate by at most r θ²/8. This encloses the *arc*, even when the
+// endpoints are clear. Translation is linear and needs no extra padding.
+const BLOCK = 8;
+const coordinates = [[1,0,0],[0,1,0],[0,0,1]];
+function* sweepBounds (body,frames,cache) {
+    if (cache.has(body)) return cache.get(body);
+    const count = body.colliders.length, stride = count*6;
+    const leaves = 2 ** Math.ceil(Math.log2(Math.ceil(frames.length/BLOCK)));
+    const bounds = new Float64Array(2*leaves*stride).fill(Infinity);
+    const radii = body.colliders.map(reach);
+    let last, previous, work = 0;
+    for (let k=0; k<frames.length; k++) {
+        const p = pose(frames[k].snapshot,body.id);
+        const angle = last ? path(last,p).angle : 0;
+        const placed = collidersOf({position:p.position,rotation:rotationMatrix(p.rotation)},body);
+        const start = (leaves + Math.floor(k/BLOCK))*stride;
+        const current = new Float64Array(stride);
+        for (let i=0; i<count; i++) {
+            if (!(++work % 256)) yield;
+            const pad = radii[i]*angle*angle/8 + 1e-9;
+            const c = placed[i];
+            // Store minimum and negated maximum so unions use a minimum everywhere.
+            for (let j=0; j<3; j++) {
+                const r = projectionRadius(c,coordinates[j]), n = i*6+2*j;
+                current[n] = c.centre[j]-r;
+                current[n+1] = -c.centre[j]-r;
+            }
+            for (let j=i*6; j<(i+1)*6; j++) {
+                const edge = previous ? Math.min(current[j],previous[j]) : current[j];
+                bounds[start+j] = Math.min(bounds[start+j],edge-pad);
+            }
+        }
+        last = p;
+        previous = current;
+    }
+    for (let parent=leaves-1; parent>0; parent--) {
+        const left = 2*parent*stride;
+        for (let i=0; i<stride; i++) {
+            if (!(++work % 4096)) yield;
+            bounds[parent*stride+i] = Math.min(bounds[left+i],bounds[left+stride+i]);
+        }
+    }
+    const result = {bounds,stride,leaves};
+    cache.set(body,result);
+    return result;
+}
+const boxesMeet = (a,b,node,pair,tolerance) => {
+    const x = node*a.stride + 6*pair.i, y = node*b.stride + 6*pair.j;
+    for (let i=0; i<6; i+=2) {
+        if (a.bounds[x+i]+b.bounds[y+i+1] > -tolerance ||
+            b.bounds[y+i]+a.bounds[x+i+1] > -tolerance) return false;
+    }
+    return true;
 };
 
 // Generator so the viewer can yield to input. A hit is an observed proxy
 // overlap, possibly at an interpolated pose. Oblique cylinders are conservative.
-export function* reviewTravel (mechanism,frames,first,second,{budget=50000,tolerance=0.0002}={}) {
+export function* reviewTravel (mechanism,frames,first,second,options) {
+    const pair = yield* checkPair(mechanism,frames,first,second,new Map(),options);
+    return withSamplingWarning(pair,first,second,turns(mechanism,frames));
+}
+
+// The shortest quaternion arc can hide whole revolutions. An unwrapped
+// hinge change of half a turn or more makes the relative path ambiguous.
+// Count it once per interval, without inferring which end of the joint moved.
+const turns = (mechanism,frames) => {
+    const intervals = new Map();
+    for (const [j,joint] of (mechanism.joints || []).entries()) {
+        if (joint.type !== 'hinge') continue;
+        for (let k=1; k<frames.length; k++) {
+            const a = frames[k-1].joints, b = frames[k].joints;
+            if (!a && !b) continue;
+            const delta = b?.[2*j] - a?.[2*j];
+            if (!Number.isFinite(delta)) throw new Error('Invalid replay joint');
+            if (Math.abs(delta) < Math.PI-1e-6) continue;
+            for (const id of [joint.body1,joint.body2]) {
+                if (!intervals.has(id)) intervals.set(id,new Set());
+                intervals.get(id).add(k);
+            }
+        }
+    }
+    return intervals;
+};
+const withSamplingWarning = (pair,a,b,intervals) => {
+    if (pair.excluded || (!intervals.has(a) && !intervals.has(b))) return pair;
+    const ambiguous = new Set([...(intervals.get(a) || []),...(intervals.get(b) || [])]).size;
+    return {...pair,ambiguous,unresolved:pair.unresolved+ambiguous};
+}
+
+const MAX_SAMPLES = 1000000;
+
+// Each run owns its cache. A new recording, even with the same bodies,
+// cannot reuse an old bound. Only static/static pairs are omitted.
+export function* reviewRobotTravel (mechanism,frames,{maxPairs=4096,...options}={}) {
+    if (!frames.length || !Number.isInteger(maxPairs) || maxPairs < 1) throw new Error('Invalid robot review');
+    const bodies = mechanism.bodies, cache = new Map(), findings = [];
+    const moving = bodies.filter(b => b.motion === 'dynamic').length;
+    const total = moving*(bodies.length-moving) + moving*(moving-1)/2;
+    let checked = 0, excluded = 0, probes = 0, unresolved = 0, exhausted = false;
+    const result = () => {
+        findings.sort((x,y) => (x.hit?.time ?? Infinity) - (y.hit?.time ?? Infinity));
+        return {total,checked,excluded,probes,unresolved,exhausted,findings};
+    };
+    if (bodies.reduce((n,b) => n+b.colliders.length,0)*frames.length > MAX_SAMPLES) {
+        return {...result(),exhausted:true,unresolved:total};
+    }
+    const intervals = turns(mechanism,frames);
+    for (let i=0; i<bodies.length; i++) for (let j=0; j<i; j++) {
+        const a = bodies[i], b = bodies[j];
+        if (a.motion !== 'dynamic' && b.motion !== 'dynamic') continue;
+        if (checked >= maxPairs || probes >= 2000000) {
+            return {...result(),exhausted:true,unresolved:unresolved+total-checked};
+        }
+        const first = a.motion === 'dynamic' ? a.id : b.id;
+        const second = first === a.id ? b.id : a.id;
+        const checkedPair = yield* checkPair(mechanism,frames,first,second,cache,options);
+        const pair = withSamplingWarning(checkedPair,first,second,intervals);
+        checked++;
+        if (pair.excluded) excluded++;
+        probes += pair.probes;
+        unresolved += pair.unresolved;
+        if (pair.exhausted) exhausted = true;
+        if (pair.hit || pair.unresolved) findings.push({first,second,...pair});
+        yield {checked,total};
+    }
+    return result();
+}
+
+function* checkPair (mechanism,frames,first,second,cache,{budget=50000,tolerance=0.0002}={}) {
     const [a,b] = [first,second].map(id => mechanism.bodies.find(body => body.id === id));
     if (!a || !b || a === b || !frames.length || !Number.isInteger(budget) || budget <= 0 ||
         !Number.isFinite(tolerance) || tolerance < 0) throw new Error('Invalid travel request');
@@ -89,38 +222,60 @@ export function* reviewTravel (mechanism,frames,first,second,{budget=50000,toler
         if (permit(x.part,y.part)) pairs.push({i,j,r:reach(x),s:reach(y),parts:[x.part,y.part].filter(Boolean)});
     }
     if (!pairs.length) return {excluded:true,probes,unresolved};
-    for (let k=0; k<frames.length; k++) {
-        const start = frames[Math.max(0,k-1)], end = frames[k];
-        const route = id => path(pose(start.snapshot,id),pose(end.snapshot,id));
-        const l = route(first), r = route(second);
-        const relative = vecLen(vecSub(l.travel,r.travel));
-        // Depth-first in time. Keep a witnessed overlap as the upper bound
-        // while checking the earlier half for another part or earlier contact.
-        let hit;
-        const stack = k ? [[1,1,pairs],[0,1,pairs]] : [[0,0,pairs]];
-        while (stack.length) {
-            const [lo,hi,active] = stack.pop(), t = (lo+hi)/2, half = (hi-lo)/2;
-            if (hit && lo >= hit.fraction) continue;
-            const left = placed(l,t,a), right = placed(r,t,b), split = [];
-            for (const pair of active) {
-                if (probes >= budget) return {probes,unresolved:unresolved+1,exhausted:true,hit};
-                if (!(++probes % 256)) yield;
-                const x = left[pair.i], y = right[pair.j];
-                const travel = half*(relative+l.angle*pair.r+r.angle*pair.s);
-                if (separated(x,y,travel-tolerance)) continue;
-                if (primitivesOverlap(x,y,tolerance)) {
-                    hit = {index:Math.max(0,k-1),fraction:t,
-                        time:start.t+t*(end.t-start.t),parts:pair.parts};
-                    if (travel >= 0.00001 && half >= 1/4096) split.push(pair);
-                    continue;
-                }
-                if (!half) continue;
-                if (travel < 0.00001 || half < 1/4096) unresolved++;
-                else split.push(pair);
-            }
-            if (split.length) stack.push([t,hi,split],[lo,t,split]);
+    if ((a.colliders.length+b.colliders.length)*frames.length > MAX_SAMPLES) {
+        return {probes,unresolved:1,exhausted:true};
+    }
+    const leftBounds = yield* sweepBounds(a,frames,cache);
+    const rightBounds = yield* sweepBounds(b,frames,cache);
+    const pending = [[1,pairs]];
+    while (pending.length) {
+        const [node,candidates] = pending.pop();
+        const nearby = [];
+        for (const pair of candidates) {
+            if (++work > budget) return {probes,unresolved:unresolved+1,exhausted:true};
+            if (!(work % 512)) yield;
+            if (boxesMeet(leftBounds,rightBounds,node,pair,tolerance)) nearby.push(pair);
         }
-        if (hit) return {probes,unresolved,hit};
+        if (!nearby.length) continue;
+        if (node < leftBounds.leaves) {
+            pending.push([node*2+1,nearby],[node*2,nearby]);
+            continue;
+        }
+        const begin = (node-leftBounds.leaves)*BLOCK;
+        for (let k=begin; k<Math.min(begin+BLOCK,frames.length); k++) {
+            const start = frames[Math.max(0,k-1)], end = frames[k];
+            const route = id => path(pose(start.snapshot,id),pose(end.snapshot,id));
+            const l = route(first), r = route(second);
+            const translation = vecSub(l.travel,r.travel), relative = vecLen(translation);
+            // Depth-first in time. Keep a witnessed overlap as the upper bound
+            // while checking the earlier half for another part or earlier contact.
+            let hit;
+            const stack = k ? [[1,1,nearby],[0,1,nearby]] : [[0,0,nearby]];
+            while (stack.length) {
+                const [lo,hi,active] = stack.pop(), t = (lo+hi)/2, half = (hi-lo)/2;
+                if (hit && lo >= hit.fraction) continue;
+                const left = placed(l,t,a), right = placed(r,t,b), split = [];
+                for (const pair of active) {
+                    if (probes >= budget) return {probes,unresolved:unresolved+1,exhausted:true,hit};
+                    if (!(++probes % 128)) yield;
+                    const x = left(pair.i), y = right(pair.j);
+                    const angular = l.angle*pair.r+r.angle*pair.s;
+                    const travel = half*(relative+angular);
+                    if (separated(x,y,translation,half,angular,tolerance)) continue;
+                    if (primitivesOverlap(x,y,tolerance)) {
+                        hit = {index:Math.max(0,k-1),fraction:t,
+                            time:start.t+t*(end.t-start.t),parts:pair.parts};
+                        if (travel >= 0.00001 && half >= 1/4096) split.push(pair);
+                        continue;
+                    }
+                    if (!half) continue;
+                    if (travel < 0.00001 || half < 1/4096) unresolved++;
+                    else split.push(pair);
+                }
+                if (split.length) stack.push([t,hi,split],[lo,t,split]);
+            }
+            if (hit) return {probes,unresolved,hit};
+        }
     }
     return {probes,unresolved};
 }

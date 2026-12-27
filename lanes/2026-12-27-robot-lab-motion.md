@@ -42,3 +42,16 @@ Touch Chromium exercised both drive directions, both solvers, the
 two speed readings and the finer comparison. The original robot,
 simulation clock and replay stayed intact. The catalogue audit was
 byte-identical for all 147 files and 984 dynamic bodies.
+
+Whole-robot replay completed five 4.2 s and five 19.985 s simulations.
+Each set covered 598 pairs including 87 exclusions. The earlier checker
+exhausted 29 pairs in the short set. All four ground findings remain.
+The extended crane run shows two possible contacts during continued
+hoisting and later sampling ambiguity. See docs/ROBOT-LAB-MOTION.md.
+
+All 166 focused geometry, motion and editor tests passed. A separate
+117-test run including worker sessions and replay passed after moving
+sampling to accepted advances. In the rebuilt touch editor the longest
+excavator sample gap was 33.3 ms. All 325 pairs completed, the selected
+overlap appeared in the viewer and the settled clock stayed paused.
+The final app matched all 957 SDK assets and 22 projects.

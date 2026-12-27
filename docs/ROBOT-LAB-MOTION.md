@@ -15,6 +15,92 @@ the earliest overlap observed during the search and highlights the parts in
 the 3D view. This is a temporary view. It leaves the program, physics,
 measurements, drawing ink and saved project untouched.
 
+## Checking a whole recording
+
+Choose **Check whole robot** to include every body pair with at least one
+moving body. The ground and static obstacles participate. The count includes
+excluded pairs. Open **Review finding** to select a body pair. The list
+starts with observed overlaps in time order, followed by pairs that need
+more samples. **Show parts** jumps to the selected pair's earliest observed
+overlap. **Cancel check** stops the scan without changing the recording.
+
+A finding describes the collision proxies. A tyre or outrigger reported
+against the ground can indicate a loaded support. Check the part names
+and the pose before interpreting it as a build error. An unresolved
+interval can precede a witnessed overlap. Its exact onset is then unknown.
+A hinge turning half a revolution or more between recorded poses is flagged
+on the affected pairs. A short quaternion arc alone cannot tell which
+direction the shaft travelled or how many turns it made. The checker
+retains a warning even when the two saved orientations are identical.
+
+The editor samples accepted simulation advances at a target interval of
+33 ms. The VM clock can advance repeatedly between paints. In a touch
+browser run with software rendering, sampling only on screen updates
+saved 20 poses across 4.67 s. One gap spanned 822° of hinge travel.
+The recorder now listens for accepted advances and keeps the final
+paused pose. A slow display no longer discards intermediate advances.
+Large individual solver batches and very fast shafts can still leave
+uncertain intervals.
+
+### How the search stays bounded
+
+The checker encloses each collider's path in boxes for groups of eight
+intervals. Adjacent groups form a tree. For an angular change θ and a
+point at distance r from the body origin, each coordinate's interpolation
+error is bounded by r θ² / 8. This follows from the second derivative of
+constant-speed rotation. Translation of the body origin is linear.
+Expanding the endpoint boxes by this amount encloses intermediate motion,
+including a tip swinging past an obstacle clear of both endpoints. A
+sphere needs only the offset of its centre. Each scan builds these bounds
+once and shares them across pairs.
+
+The narrow check projects relative translation onto the separating
+direction. A tyre moving along a surface therefore incurs no closing
+speed from its forward travel alone. For an oblique cylinder the bounding
+square can extend beyond the actual disk. Closest points on the two
+solids suggest additional directions. A direction can dismiss a candidate
+only when the full projected shapes and remaining travel allow it.
+The build editor uses the same disk projections and measures distances to
+a cylinder's flat caps and rim. Tolerances are lengths in the caller's
+units, LDraw units during building and metres during replay.
+
+Per pair, the default search allows 50,000 candidate checks and 50,000
+narrow probes. The full scan admits up to a million collider samples and
+4,096 body pairs. It stops starting pairs after two million narrow probes.
+A limit produces an incomplete result. A connection excluded from the
+simulation gives no clearance evidence.
+
+### Five example recordings
+
+The replay CLI drives one motor continuously on each example. It records
+a pose every seven 5 ms controller ticks. The short run spans 4.2 s and
+`--full` spans 19.985 s. Exit status 2 means the checker hit a work
+limit. Read the findings even when the command succeeds.
+
+| Model | Port and speed (°/s) | Body pairs | Excluded | Short run hits | Long run hits |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Driving base | A +300 | 10 | 3 | 0 | 0 |
+| Gearbox | A +300 | 36 | 15 | 0 | 0 |
+| Excavator | C +300 | 325 | 31 | 3 | 4 |
+| Crane | C −300 | 91 | 14 | 1 | 3 |
+| Differential car | A +300 | 136 | 24 | 0 | 0 |
+
+On the short recordings the previous pair checker reached its limit on
+29 pairs. The new scan finished all 598, including 87 excluded connections.
+Narrow probes fell from 4,173,103 to 39,044, excluding work to prepare
+the bounds. Both found the same four possible overlaps with the floor.
+Three checks near the onset of those contacts remain uncertain.
+
+During the longer stress run the crane winds past its usual lift.
+Inspect `loadCounterweight` against `boom` at 4.8371 s and `tipStopInner`
+against `loadAxlePin` at 4.9876 s. Later, hinge `j0` changes by at least
+half a turn in 198 sample intervals. Each interval affects 23 eligible
+body pairs. These repeated warnings describe one sampling problem.
+
+At 12.8625 s the differential car's front left tyre bounding box appeared
+to intersect the steering tie rod. Projecting the cylinder and rod along
+a separating direction gives at least 4.14 mm of clearance at that pose.
+
 ## Comparing a geared arm at two solver rates
 
 Pause, open **Motion review → Gear stop bench**, choose a motor speed and
@@ -79,6 +165,8 @@ Use a linked checkout with the GUI overlay applied. Run these from the root.
 
 ```sh
 node --import ./scripts/lib/register-gui-scope.mjs scripts/review-robot-lab.mjs > bodies.json
+node --import ./scripts/lib/register-gui-scope.mjs scripts/review-robot-replay.mjs > replay.json
+node --import ./scripts/lib/register-gui-scope.mjs scripts/review-robot-replay.mjs --full > replay-full.json
 node --import ./scripts/lib/register-gui-scope.mjs scripts/compare-robot-rates.mjs --floors --strict > rates.json
 node --import ./scripts/lib/register-gui-scope.mjs scripts/compare-robot-rates.mjs --only stop --extended --strict --trace > extended.json
 node --import ./scripts/lib/register-gui-scope.mjs scripts/compare-robot-rates.mjs --only stop --extended --strict --hz 400 > high.json
@@ -87,7 +175,7 @@ node --import ./scripts/lib/register-gui-scope.mjs scripts/compare-robot-rates.m
 node scripts/verify-sim-lab-browser.mjs --part=ui --ui-only=motion
 node --import ./scripts/lib/register-gui-scope.mjs --test --test-concurrency=1 \
   test/bw-sim-motion-precision.test.mjs test/bw-sim-motion-review.test.mjs \
-  test/bw-sim-travel.test.mjs test/bw-sim-gear-trains.test.mjs \
+  test/bw-sim-travel.test.mjs test/bw-sim-overlap.test.mjs test/bw-sim-gear-trains.test.mjs \
   test/bw-sim-replay-readings.test.mjs test/bw-sim-physics-worker.test.mjs
 ```
 

@@ -2674,7 +2674,17 @@ class SimLabPane extends React.Component {
         }
         const reset = this.replay?.session !== session || t < this.replay.t;
         if (reset || active) this.motionPreview = null;
-        if (reset) this.replay = {session, frames: [], t, revision: 0};
+        if (reset) {
+            this.replay?.unsubscribe?.();
+            const recording = this.replay = {session, frames: [], t, revision: 0};
+            // The VM clock can accept many worker advances between paints.
+            // Sample those poses at the same simulated-time cadence. The
+            // frame loop still provides the initial and final paused pose.
+            recording.unsubscribe = session.onAdvance?.(() => {
+                if (this.session === session && this.replay === recording &&
+                    (this.state.status === 'running' || this.state.status === 'stopping')) this.record(true);
+            });
+        }
         const replay = this.replay;
         replay.t = t;
         const {frames} = replay;
@@ -2709,6 +2719,7 @@ class SimLabPane extends React.Component {
     }
 
     clearReplay () {
+        this.replay?.unsubscribe?.();
         this.motionPreview = null;
         this.replay = null;
         this.readingsHistory = new Map();

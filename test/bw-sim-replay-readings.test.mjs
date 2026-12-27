@@ -602,3 +602,37 @@ test('motion review seeks a transient pose, highlights its parts and refuses sta
     seek(0);
     assert.equal(p.state.replayAt, null);
 });
+
+test('accepted advances between paints retain joint travel without duplicate frames or stale listeners', () => {
+    const {p} = pane({status:'running'});
+    const listeners = new Set();
+    p.session.onAdvance = fn => { listeners.add(fn); return () => listeners.delete(fn); };
+    const advance = t => {
+        p.session.time = t;
+        for (const fn of [...listeners]) fn();
+    };
+    const snapshot = p.session.viewSnapshot.bind(p.session);
+    p.session.viewSnapshot = () => ({...snapshot(),joints:[p.session.time/100,10]});
+    p.record(true);
+    const stale = [...listeners][0];
+    for (let t=5; t<=1050; t+=5) advance(t);
+    p.record(true);
+    assert.deepEqual(times(p),Array.from({length:31},(_,i) => 35*i));
+    assert.equal(p.replay.frames[10].joints[0],3.5);
+    p.state.status = 'paused';
+    advance(1060);
+    p.record(false);
+    assert.equal(times(p).at(-1),1060);
+    assert.equal(p.state.replayFrames,32);
+    p.state.status = 'running';
+    advance(0);
+    assert.equal(listeners.size,1);
+    assert.deepEqual(times(p),[0]);
+    p.session.time = 70;
+    stale();
+    assert.deepEqual(times(p),[0]);
+    p.clearReplay();
+    assert.equal(listeners.size,0);
+    advance(105);
+    assert.equal(p.replay,null);
+});

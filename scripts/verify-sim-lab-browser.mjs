@@ -1446,6 +1446,50 @@ try {
             await page.getByTestId('bw-sim-lab-replay-slider').fill('0');
             await page.waitForFunction(() => window.__bwSimLab._pane.state.replayAt === 0);
             await motionReviewInteractions(page, {shotsDir: artifacts, tap: true});
+            // On a larger model, check every moving pair and jump from the
+            // findings to the interpolated WebGL view without advancing time.
+            await page.getByTestId('bw-sim-lab-model').selectOption('excavator.ldr');
+            await page.waitForFunction(() => window.__bwSimLab.status === 'ready' &&
+                window.__bwSimLab._pane.state.modelFile === 'excavator.ldr' && window.__bwSimLab._pane.session);
+            await tool(page, 'run', {tap:true});
+            await page.waitForFunction(() => window.__bwSimLab.status === 'running');
+            await page.evaluate(() => window.__bwSimLab.api.setMotorSpeed('C',300));
+            await page.waitForFunction(() => window.__bwSimLab._pane.session.time >= 4200, null, {timeout:90000});
+            await tool(page, 'pause', {tap:true});
+            await page.waitForFunction(() => window.__bwSimLab.status === 'paused');
+            // A tick sent before Pause may still be returning from the worker.
+            const stoppedAt = await page.evaluate(async () => {
+                const {session} = window.__bwSimLab._pane;
+                await session.idle();
+                return session.time;
+            });
+            await page.waitForFunction(t => window.__bwSimLab._pane.replay.frames.at(-1)?.t === t, stoppedAt);
+            const recording = await page.evaluate(() => {
+                const {frames} = window.__bwSimLab._pane.replay;
+                return {count:frames.length, longest:Math.max(...frames.slice(1).map((f,i) => f.t-frames[i].t))};
+            });
+            console.log('Excavator recording', recording);
+            assert.ok(recording.count >= 60 && recording.longest <= 135,
+                'keep accepted advances when the display skips frames');
+            await tool(page, 'show-stats', {tap:true});
+            const motion = page.getByTestId('bw-sim-motion');
+            await motion.locator('summary').tap();
+            await motion.getByRole('button', {name:'Check whole robot'}).tap();
+            const status = motion.getByRole('status').filter({hasText:'325/325'});
+            await status.waitFor({timeout:60000});
+            assert.match(await status.innerText(), /Excluded · 31/);
+            assert.doesNotMatch(await status.innerText(), /incomplete/i);
+            const finding = motion.getByLabel('Review finding');
+            await finding.waitFor({timeout:5000});
+            const options = await finding.locator('option').allTextContents();
+            const post = options.findIndex(item => item.includes('ground') && item.includes(' s · '));
+            assert.ok(post >= 0, 'ground overlap available for preview');
+            await finding.selectOption(String(post));
+            await motion.getByRole('button', {name:/Show parts/}).tap();
+            await page.waitForFunction(() => !!window.__bwSimLab._pane.motionPreview);
+            assert.equal(await page.evaluate(() => window.__bwSimLab._pane.session.time), stoppedAt);
+            await page.screenshot({path:resolve(artifacts, 'sim-lab-whole-robot.png')});
+            console.log('PASS whole robot: driving base and excavator, all 325 excavator pairs, result selection and preview');
             console.log('PASS touch motion review with worker dynamics and signed work, joint plot, shared replay cursor and collision check');
         } catch (error) {
             await page.screenshot({path: resolve(artifacts, 'sim-lab-motion-failure.png')}).catch(() => {});

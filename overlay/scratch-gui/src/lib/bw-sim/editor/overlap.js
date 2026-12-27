@@ -105,40 +105,23 @@ const sphereSphereOverlap = (a, b, tolerance) => {
 };
 
 const sphereBoxOverlap = (sphere, box, tolerance) => {
-    // Closest point on box to sphere centre
-    let closest = box.centre.slice();
-    for (let i = 0; i < 3; i++) {
-        const axis = box.axes[i];
-        const he = box.halfExtents[i];
-        const d = vecDot(vecSub(sphere.centre, box.centre), axis);
-        const clamped = Math.max(-he, Math.min(he, d));
-        closest = vecAdd(closest, vecScale(axis, clamped));
-    }
-    const d = vecLen(vecSub(sphere.centre, closest));
+    // Inside the box, reaching the nearest face also contributes to depth.
+    const delta = vecSub(sphere.centre, box.centre);
+    const gaps = box.axes.map((axis,i) => Math.abs(vecDot(delta, axis)) - box.halfExtents[i]);
+    const d = Math.hypot(...gaps.map(v => Math.max(0, v))) + Math.min(0, Math.max(...gaps));
     return d < sphere.radius - tolerance - 1e-9;
 };
 
 const sphereCylinderOverlap = (sphere, cyl, tolerance) => {
-    // Cylinder as capsule? For exact, we can treat cylinder as sphere sweep along axis
-    // Closest point on cylinder's axis segment to sphere centre
-    const toSphere = vecSub(sphere.centre, cyl.centre);
-    const axial = vecDot(toSphere, cyl.axis);
-    const clampedAxial = Math.max(-cyl.halfHeight, Math.min(cyl.halfHeight, axial));
-    const closestOnAxis = vecAdd(cyl.centre, vecScale(cyl.axis, clampedAxial));
-    const radialVec = vecSub(sphere.centre, closestOnAxis);
-    const radialDist = vecLen(radialVec);
-    const axialInside = Math.abs(axial) <= cyl.halfHeight + 1e-9;
-    // If axialInside, radialDist < r + sr - tolerance
-    // If outside caps, distance to cap circle
-    let dist;
-    if (axialInside) {
-        dist = radialDist;
-        return dist < cyl.radius + sphere.radius - tolerance - 1e-9;
-    } else {
-        const capCentre = vecAdd(cyl.centre, vecScale(cyl.axis, clampedAxial));
-        dist = vecLen(vecSub(sphere.centre, capCentre));
-        return dist < cyl.radius + sphere.radius - tolerance - 1e-9;
-    }
+    // Signed distance to the finite cylinder. Its ends are flat disks.
+    // Outside both the slab and the radius, the closest point is on the rim.
+    const delta = vecSub(sphere.centre, cyl.centre);
+    const projection = vecDot(delta, cyl.axis);
+    const radial = vecLen(vecSub(delta, vecScale(cyl.axis, projection))) - cyl.radius;
+    const axial = Math.abs(projection) - cyl.halfHeight;
+    const distance = Math.hypot(Math.max(0, radial), Math.max(0, axial)) +
+        Math.min(0, Math.max(radial, axial));
+    return distance < sphere.radius - tolerance - 1e-9;
 };
 
 // Cylinder as box of half-sizes (r, hh, r) for SAT with box/cylinder
@@ -156,6 +139,53 @@ const cylinderAsBox = cyl => {
     };
 };
 
+// Extent along a unit vector. Use the actual disk for a cylinder, including
+// oblique projections near the rim. Shared with the continuous replay check.
+export const projectionRadius = (c, n) => {
+    if (c.axes) return boxProjection(c, n);
+    if (!c.axis) return c.radius;
+    const axial = Math.min(1, Math.abs(vecDot(c.axis, n)));
+    return c.halfHeight * axial + c.radius * Math.sqrt(1 - axial * axial);
+};
+
+const closestPoint = (c, point) => {
+    const delta = vecSub(point, c.centre);
+    const clamp = (value, limit) => Math.max(-limit, Math.min(value, limit));
+    if (c.axes) return c.axes.reduce((p, axis, i) =>
+        vecAdd(p, vecScale(axis, clamp(vecDot(delta, axis), c.halfExtents[i]))), c.centre);
+    const z = vecDot(delta, c.axis);
+    const radial = vecSub(delta, vecScale(c.axis, z));
+    const length = vecLen(radial);
+    return vecAdd(vecAdd(c.centre, vecScale(c.axis, clamp(z, c.halfHeight))),
+        length > c.radius ? vecScale(radial, c.radius / length) : radial);
+};
+
+// A square around a round wheel can touch a tie rod several mm outside
+// the tyre. Alternating closest points only suggests directions. The full
+// projected solids must separate on one of them to dismiss a candidate.
+// A short search can leave a conservative hit, never prove a gap by itself.
+export const roundSeparation = (a, b, separates) => {
+    if ((!a.axis && !b.axis) || a.shape === 'sphere' || b.shape === 'sphere') return false;
+    for (const [first, second] of [[a,b],[b,a]]) {
+        let p = first.centre;
+        for (let i=0; i<8; i++) {
+            const q = closestPoint(second, p);
+            p = closestPoint(first, q);
+            const delta = vecSub(p, q), length = vecLen(delta);
+            if (length < 1e-12) break;
+            if (separates(vecScale(delta, 1 / length))) return true;
+        }
+    }
+    return false;
+};
+
+const obliqueOverlap = (a, b, tolerance) => {
+    if (!boxBoxOverlap(a.axis ? cylinderAsBox(a) : a, b.axis ? cylinderAsBox(b) : b, tolerance)) return false;
+    const delta = vecSub(a.centre, b.centre);
+    return !roundSeparation(a, b, n => Math.abs(vecDot(delta, n)) >=
+        projectionRadius(a, n) + projectionRadius(b, n) - tolerance - 1e-9);
+};
+
 const cylinderBoxOverlap = (cyl, box, tolerance) => {
     // A beam end is a disk extruded through its thickness. When its axis is a
     // box face normal, closest-point distance in that face is exact. Bounding
@@ -164,16 +194,16 @@ const cylinderBoxOverlap = (cyl, box, tolerance) => {
     if (normal >= 0) {
         const delta = vecSub(cyl.centre, box.centre);
         if (Math.abs(vecDot(delta, cyl.axis)) >= cyl.halfHeight + box.halfExtents[normal] - tolerance - 1e-9) return false;
-        let distance2 = 0;
+        let distance2 = 0, inside = -Infinity;
         for (let i = 0; i < 3; i++) {
             if (i === normal) continue;
-            const outside = Math.max(0, Math.abs(vecDot(delta, box.axes[i])) - box.halfExtents[i]);
-            distance2 += outside * outside;
+            const gap = Math.abs(vecDot(delta, box.axes[i])) - box.halfExtents[i];
+            inside = Math.max(inside, gap);
+            distance2 += Math.max(0, gap) ** 2;
         }
-        return distance2 < Math.max(0, cyl.radius - tolerance) ** 2 - 1e-9;
+        return Math.sqrt(distance2) + Math.min(0, inside) < cyl.radius - tolerance - 1e-9;
     }
-    const cylBox = cylinderAsBox(cyl);
-    return boxBoxOverlap(cylBox, box, tolerance);
+    return obliqueOverlap(cyl, box, tolerance);
 };
 
 const cylinderCylinderOverlap = (a, b, tolerance) => {
@@ -182,7 +212,7 @@ const cylinderCylinderOverlap = (a, b, tolerance) => {
         const axial = vecDot(delta, a.axis);
         if (Math.abs(axial) >= a.halfHeight + b.halfHeight - tolerance - 1e-9) return false;
         const radial2 = Math.max(0, vecDot(delta, delta) - axial * axial);
-        return radial2 < Math.max(0, a.radius + b.radius - tolerance) ** 2 - 1e-9;
+        return Math.sqrt(radial2) < a.radius + b.radius - tolerance - 1e-9;
     }
     // For orthogonal shafts, the two axial slabs leave independent radial
     // distances. Their remaining intervals on the common normal must overlap.
@@ -199,9 +229,7 @@ const cylinderCylinderOverlap = (a, b, tolerance) => {
         const reach = Math.sqrt(ra * ra - gapB * gapB) + Math.sqrt(rb * rb - gapA * gapA);
         return Math.abs(vecDot(delta, normal)) < reach - 1e-9;
     }
-    const aBox = cylinderAsBox(a);
-    const bBox = cylinderAsBox(b);
-    return boxBoxOverlap(aBox, bBox, tolerance);
+    return obliqueOverlap(a, b, tolerance);
 };
 
 export const primitivesOverlap = (a, b, tolerance = 1) => {

@@ -2,12 +2,14 @@
 import React from 'react';
 import GearBench from './sim-lab-gear-bench.jsx';
 import PropTypes from 'prop-types';
-import {previewPose,reviewTravel} from '../../lib/bw-sim/measurements/travel.js';
+import {previewPose,reviewTravel,reviewRobotTravel} from '../../lib/bw-sim/measurements/travel.js';
 
 const words = {
     en: {
         title:'Motion review', body:'Moving body', mass:'Mass', inertia:'Inertia', order:'Collider → solver',
         repaired:'Small inertia repaired', changed:'Solver adjustment', plot:'Joint travel', compare:'Check against',
+        scan:'Check whole robot', cancel:'Cancel check', pairs:'Body pairs', skipped:'Excluded', finding:'Review finding',
+        limit:'Check incomplete', pending:'Pairs with uncertain intervals', fast:'At least half a turn between samples', contacts:'Possible overlaps',
         check:'Check replay', working:'Checking…', excluded:'Connection excluded', clear:'No overlap detected',
         uncertain:'Unresolved checks', hit:'Possible overlap', jump:'Show parts', replay:'Pause after a run to inspect motion.',
         note:'Collider shapes between recorded poses, allowing 0.2 mm overlap. Round parts can give conservative results.',
@@ -16,6 +18,8 @@ const words = {
     de: {
         title:'Bewegung prüfen', body:'Beweglicher Körper', mass:'Masse', inertia:'Trägheit', order:'Kollisionskörper → Solver',
         repaired:'Kleine Trägheit korrigiert', changed:'Solver-Anpassung', plot:'Gelenkbewegung', compare:'Prüfen gegen',
+        scan:'Ganzen Roboter prüfen', cancel:'Prüfung abbrechen', pairs:'Körperpaare', skipped:'Ausgenommen', finding:'Befund prüfen',
+        limit:'Prüfung unvollständig', pending:'Paare mit unsicheren Intervallen', fast:'Mindestens eine halbe Drehung zwischen Messpunkten', contacts:'Mögliche Überlappungen',
         check:'Wiedergabe prüfen', working:'Prüfe…', excluded:'Verbindung ausgenommen', clear:'Keine Überlappung erkannt',
         uncertain:'Ungeklärte Prüfungen', hit:'Mögliche Überlappung', jump:'Teile zeigen', replay:'Nach einem Lauf pausieren, um die Bewegung zu prüfen.',
         note:'Kollisionskörper zwischen aufgezeichneten Posen, mit 0,2 mm Überlappung. Runde Teile können zu vorsichtigen Ergebnissen führen.',
@@ -74,13 +78,24 @@ class SimLabMotion extends React.Component {
     }
     review (first,second) {
         const {session,frames} = this.props;
-        const it = reviewTravel(session.mechanism,frames,first,second);
+        this.cancel();
+        const it = first === undefined ? reviewRobotTravel(session.mechanism,frames) :
+            reviewTravel(session.mechanism,frames,first,second);
+        let lastUpdate = performance.now();
         const batch = () => {
             try {
                 const end = performance.now() + 6;
                 do {
                     const step = it.next();
-                    if (step.done) { this.setState({result:step.value}); return; }
+                    if (step.done) {
+                        this.timer = undefined;
+                        this.setState({result:step.value,finding:0});
+                        return;
+                    }
+                    if (step.value && performance.now()-lastUpdate > 100) {
+                        lastUpdate = performance.now();
+                        this.setState({result:{working:true,...step.value}});
+                    }
                 } while (performance.now() < end);
                 this.timer = setTimeout(batch,0);
             } catch (_) { this.setState({result:{invalid:true}}); }
@@ -100,7 +115,15 @@ class SimLabMotion extends React.Component {
         const d = session.core.bodyDynamics?.(first.id);
         const axes = joints.map((j,index) => ({...j,index})).filter(j => ['hinge','slider'].includes(j.type));
         const joint = axes.find(j => j.id === this.state.joint) || axes.find(j => [j.body1,j.body2].includes(first.id)) || axes[0];
-        const {result} = this.state, hit = result?.hit;
+        const {result,finding} = this.state;
+        const selected = result?.findings?.[finding] || result;
+        const hit = selected?.hit;
+        const excluded = result?.excluded === true || (result?.total > 0 && result.excluded === result.total);
+        const contacts = result?.findings?.filter(item => item.hit).length;
+        const uncertain = result?.findings?.filter(item => item.unresolved).length;
+        const pairName = item => item.first+' / '+item.second;
+        const describe = item => pairName(item)+' · '+(item.hit ?
+            (item.hit.time/1000).toFixed(4)+' s · '+item.hit.parts.join(' / ') : T.uncertain);
         const number = v => v.toLocaleString(locale,{maximumSignificantDigits:4});
         const option = b => <option key={b.id} value={b.id}>{label(b)}</option>;
         return (
@@ -125,20 +148,38 @@ class SimLabMotion extends React.Component {
                         <label>{T.compare}<select style={control} value={second.id}
                             onChange={e => this.choose({second:e.target.value})}>{others.map(option)}</select></label>
                         <div>{T.note}</div>
-                        <button style={control} type="button" disabled={result?.working} onClick={() => this.review(first.id,second.id)}>
-                            {result?.working ? T.working : T.check}
-                        </button>
+                        {result?.working ?
+                            <button style={control} type="button" onClick={() => this.choose({})}>{T.cancel}</button> :
+                            <React.Fragment>
+                                <button style={control} type="button" onClick={() => this.review(first.id,second.id)}>{T.check}</button>
+                                <button style={control} type="button" onClick={() => this.review()}>{T.scan}</button>
+                            </React.Fragment>}
                         <div ref={this.outcome} style={{overflowWrap:'anywhere',scrollMarginBottom:6}}>
                             <div role="status">
-                                {result && !result.working && (result.invalid ? T.invalid : result.excluded ? T.excluded :
-                                    hit ? T.hit+' · '+(hit.time/1000).toFixed(4)+' s' : !result.unresolved && T.clear)}
-                                {result?.unresolved > 0 && <div>{T.uncertain} ≥ {result.unresolved}</div>}
+                                {result?.working && T.working}
+                                {result?.total !== undefined && <div>{T.pairs} · {result.checked}/{result.total}
+                                    {result.excluded > 0 && ' · '+T.skipped+' · '+result.excluded}</div>}
+                                {result && !result.working && (result.invalid ? T.invalid : excluded ? T.excluded :
+                                    contacts ? T.contacts+' · '+contacts : hit ? T.hit+' · '+(hit.time/1000).toFixed(4)+' s' :
+                                        !result.unresolved && T.clear)}
+                                {result?.exhausted && <div>{T.limit}</div>}
+                                {uncertain > 0 && <div>{T.pending} · {uncertain}</div>}
+                                {selected?.unresolved > 0 && !selected.findings &&
+                                    <div>{T.uncertain} ≥ {selected.unresolved}</div>}
                             </div>
+                            {result?.findings?.length > 0 && <label>{T.finding}
+                                <select style={control} value={finding} onChange={event => this.setState({finding:Number(event.target.value)})}>
+                                    {result.findings.map((item,i) => <option key={i} value={i}>{describe(item)}</option>)}
+                                </select>
+                            </label>}
+                            {selected?.ambiguous > 0 && <div>{T.fast} · {selected.ambiguous}</div>}
                             {hit && <button type="button" style={control} onClick={() => {
                                 const a = frames[hit.index], b = frames[hit.index+1] || a;
-                                seek(hit.index,previewPose(a.snapshot,b.snapshot,hit.fraction),
-                                    hit.parts.length ? hit.parts : [...first.parts,...second.parts],hit.time);
-                            }}>{T.jump} · {hit.parts.join(' / ')}</button>}
+                                const parts = hit.parts.length ? hit.parts : bodies
+                                    .filter(body => [selected.first || first.id,selected.second || second.id].includes(body.id))
+                                    .flatMap(body => body.parts || []);
+                                seek(hit.index,previewPose(a.snapshot,b.snapshot,hit.fraction),parts,hit.time);
+                            }}>{T.jump} · {hit.parts.join(' / ') || pairName(selected.first ? selected : {first:first.id,second:second.id})}</button>}
                         </div>
                     </React.Fragment>}
                 </React.Fragment>}
