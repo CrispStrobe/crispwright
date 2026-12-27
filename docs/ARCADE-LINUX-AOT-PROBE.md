@@ -5546,11 +5546,21 @@ Known limits:
   collision checks.
 - `UnsignedArduino/3d-Test` draws 3D in game code and needs about 180 ms for a frame.
 - `Mr-R-Smith/github-sample`, `Foxy9898/assets_ed_steve` and `DannyPyPy/the-game` keep adding
-  sprites and never remove one, so each frame is slower than the one before.
+  sprites and never remove one, so each frame is slower than the one before. Since 2026-12-27
+  they play the 30 seconds in 21 to 33 seconds.
 
 Compiling the most frequent helpers in place everywhere (`always_inline`) made these games 6 to 17%
 faster, but building took 20 to 80% longer. It did not bring any of them within the budget, so it was
 not kept.
+
+### Speed of compiled programs, 2026-12-27
+
+The unchanged corpus gives **856 passes**, 270 empty programs and 73 failures: 36 in lowering, 29 at
+runtime and 8 while the project is read. No earlier pass or frame changed. All 1,060,166 compared
+frames of 30 seconds of play equal pinned PXT. Two programs do not finish that in 10 minutes:
+`UnsignedArduino/3d-Test`, whose 688 frames are equal, and `amathew4538/carnivalavinrac-carnival-2`,
+on which PXT's page crashes too. All programs together took 2,862 seconds, before this change 4,837,
+compiled without optimization on shared machines.
 
 ## Packed image literals and procedure parameters
 
