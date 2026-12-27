@@ -314,7 +314,8 @@ export default function MachineConsole({widget, title, displayAspect, keyIn, ser
                     }
                 }) : (captureDisk || cpmDrive || captureFloppy) && (() => runExport(async isCurrent => {
                     if (cpmDrive) return saveDiskImage('cpm-drive-a.img', cpmDrive.capture(), isCurrent);
-                    const bytes = captureDisk ? await captureDisk() : captureFloppy();
+                    const bytes = captureDisk ? await captureDisk() : await captureFloppy();
+                    if (!isCurrent()) return;
                     await saveDiskImage(captureDisk ? widget.config.diskImageFileName : 'freedos-session.img', bytes, isCurrent);
                 }))} exportBusy={exportBusy}>
                 {headerActions}

@@ -155,6 +155,9 @@ const T = {
         importB: 'Import', exportB: 'Export all',
         imported: 'Imported.', exported: 'Exported below — copy it.', removed: 'Deleted.',
         duped: 'Duplicated.', badImport: 'Could not import: ',
+        worker386: 'Run in background worker (experimental)',
+        workerHelp: 'Runs the virtual PC separately from the editor. Turn off for live memory inspection.',
+        nativeHelp: 'Eligible paged 32-bit code can use WebAssembly. The DOS prompt still uses the interpreter.',
         nativeBlocks: 'Native blocks (experimental)', nativeSaved: 'Execution setting saved.'
     },
     de: {
@@ -249,6 +252,9 @@ const T = {
         importB: 'Importieren', exportB: 'Alle exportieren',
         imported: 'Importiert.', exported: 'Exportiert. Kopiere die Daten unten.', removed: 'Gelöscht.',
         duped: 'Dupliziert.', badImport: 'Import fehlgeschlagen: ',
+        worker386: 'Im Hintergrund ausführen (experimentell)',
+        workerHelp: 'Der virtuelle PC läuft getrennt vom Editor. Für die Live-Speicheransicht ausschalten.',
+        nativeHelp: 'Geeigneter 32-Bit-Code mit Paging kann WebAssembly nutzen. Der DOS-Prompt läuft im Interpreter.',
         nativeBlocks: 'Native Blöcke (experimentell)', nativeSaved: 'Ausführungseinstellung gespeichert.'
     }
 };
@@ -404,6 +410,7 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
         };
     }, []);
     const [freeMedia, setFreeMedia] = React.useState({});
+    const [freeWorker, setFreeWorker] = React.useState(false);
     const [freeNativeBlocks, setFreeNativeBlocks] = React.useState(false);
     const t = k => tr(locale, k);
     const kim = (key, values) => kim1T(locale, key, values);
@@ -581,7 +588,7 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
             for (const {slot, file, label, size} of selected) {
                 files[slot] = await readGuestFileBytes(file, size, label, signal);
             }
-            const result = await onRun(cfg, {signal, fetcher: ref => {
+            const result = await onRun(cfg, {signal, worker386: freeWorker, fetcher: ref => {
                 const slot = ref.url.slice('local-media:'.length);
                 if (!Object.prototype.hasOwnProperty.call(files, slot)) {
                     throw new Error(`no selected ${slot} media`);
@@ -1713,7 +1720,13 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
                                                             setFreeMedia(current => ({...current, [slot]: file}));
                                                         }} />
                                                 </label>)}
-                                                <label>
+                                                <label title={t('workerHelp')}>
+                                                    <input type="checkbox" data-testid="bw-mm-free386-worker"
+                                                        checked={freeWorker} disabled={launching !== null}
+                                                        onChange={e => setFreeWorker(e.target.checked)} />
+                                                    {t('worker386')}
+                                                </label>
+                                                <label title={t('nativeHelp')}>
                                                     <input type="checkbox" data-testid="bw-mm-free386-native-blocks"
                                                         checked={freeNativeBlocks}
                                                         onChange={e => setFreeNativeBlocks(e.target.checked)} />

@@ -5,6 +5,39 @@ Detail for the `386-machines` lane. Open tasks with their definition of done are
 were moved here verbatim from the old PLAN.md and ROADMAP.md (ROADMAP.md was removed on
 2026-12-15); they are context and evidence, and any status they state is as of their own date.
 
+## Functional PC worker, 27 December 2026
+
+In Machines → 80386 → FreeDOS VGA, select a local boot disk and enable
+**Run in background worker**. The setting lasts for this dialog. The worker
+owns the functional PC and media. It can pause, step one instruction, stop at
+a code address and return a disk copy. Use the regular debugger for synchronous
+memory inspection. ACK runs and wired circuits keep their own execution paths.
+
+The worker option separates PC execution from the editor. The independent
+**Native blocks** option applies to eligible paged 32-bit code. It does
+nothing for the 16-bit prompt. Measure actual block counters before attributing
+a speed change to WebAssembly.
+
+For a headless check, supply [the reviewed boot floppy](https://raw.githubusercontent.com/CrispStrobe/brickwright-media-lab/23e7838ab732a5f0a1a2c15ebfe468e1bfe31403/projects/dos-guest-media/freedos-1200.img)
+and [the Sieve binary](https://raw.githubusercontent.com/CrispStrobe/brickwright-media-lab/c8dc584d39b69b1ed9f98af69e548d9da3d5b240/projects/x86-benchmarks/native-sieve/SIEVE.BIN).
+The probe checks both hashes. NASM assembles a small boot sector for the
+second guest so the original binary runs at its normal virtual address with
+paging enabled. Run each command again with `--native`.
+
+```sh
+node scripts/verify-386-worker.mjs freedos-1200.img
+node scripts/verify-386-worker.mjs SIEVE.BIN --sieve
+```
+
+With cw-board `50cba17bb65b`, both Sieve runs halted at 0x10144 with
+1,028 primes and sum 3,908,641. One interpreter run took 6.78 seconds.
+The native dispatcher retired 61,586 instructions in 20,591 batches and
+took 7.71 seconds. Both FreeDOS sessions ran DIR with zero native steps.
+These times include BIOS boot, breakpoint and media checks on a shared
+Linux host with a simulated frame clock at 4×. They exclude the restart
+check. Timings vary with scheduling. Browser input, repaint latency and
+packaged WebViews still require measurement.
+
 ## Wired lesson checkpoint on 16 December 2026
 
 [CrispWright #2781](https://github.com/CrispStrobe/crispwright/pull/2781)

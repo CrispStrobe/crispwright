@@ -4767,8 +4767,6 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
     // The named board profile owns the AT/VGA/CMOS map. Keep all four media
     // slots on cw-board's loader so this browser path matches the board API.
     async function attachI80386FreedosVgaProfile() {
-        const {createDebugTarget, createDebugSession, applyMedia} =
-            await import(/* webpackChunkName: "bw-board-i80386" */ 'cw-board');
         const biosUrl = new URL('static/roms/free-386-bochs-bios.rom', document.baseURI).href;
         const vgaUrl = new URL('static/roms/free-386-vgabios-lgpl.bin', document.baseURI).href;
         const fallback = async (url, label) => {
@@ -4787,6 +4785,33 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         const targetOpts = {profile: 'freedos-vga'};
         if (bootMedia.ackDos386) targetOpts.rejectUnsupportedX87 = true;
         if (bootMedia?.nativeBlocks === true) targetOpts.nativeBlocks = true;
+        const name = bootMedia.name || S('noun.floppy');
+        const readyMsg = bootMedia.slot === 'floppy'
+            ? S('ready.free386Floppy', {name})
+            : S('ready.free386Disk', {name});
+        if (bootMedia.worker386 && !bootMedia.ackDos386) {
+            // This is the explicitly functional AT. Never transfer a designer
+            // board, its callbacks, or an ACK execution guard into the worker.
+            const {createWorkerBench} = await import('./i80386-worker-bench.js');
+            const signal = i8086ExecutionLifetime.signal;
+            const result = await createWorkerBench({...targetOpts, media: entries}, {
+                signal, onError: error => {
+                    if (destroyed || i8086ExecutionResult !== result) return;
+                    unschedule();
+                    setStatus('error', error.message);
+                }
+            });
+            signal.throwIfAborted();
+            i8086ExecutionResult = result;
+            wireMachineBench(result, result.createDebugSession);
+            delete runner.loadRom;
+            if (entries.floppy) runner.captureFloppy = result.adapter.captureFloppy;
+            runner.mouseIn = guardGuestInput(result.adapter.mouseIn);
+            setStatus('ready', readyMsg);
+            return session;
+        }
+        const {createDebugTarget, createDebugSession, applyMedia} =
+            await import(/* webpackChunkName: "bw-board-i80386" */ 'cw-board');
         const db = designerBoard();
         if (db.board) { targetOpts.board = db.board; board = db.board; }
         const result = await createDebugTarget('i80386', targetOpts);
@@ -4812,10 +4837,6 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
             };
             runner.captureFloppy = captureFloppy;
         }
-        const name = bootMedia.name || S('noun.floppy');
-        const readyMsg = bootMedia.slot === 'floppy'
-            ? S('ready.free386Floppy', {name})
-            : S('ready.free386Disk', {name});
         setStatus('ready', readyMsg);
         return session;
     }

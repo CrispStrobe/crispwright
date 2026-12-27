@@ -605,6 +605,7 @@ class DebugPanel extends React.Component {
             machineConfig8086,
             name: name || null,
             nativeBlocks: kind === 'i80386' && nativeBlocks === true,
+            worker386: kind === 'i80386' && machinePreset === 'freedos-vga' && e.detail?.worker386 === true,
             ackDos386: kind === 'i80386' && machinePreset === 'freedos-vga' ? e.detail?.ackDos386 : null,
             machinePreset: kind === 'i80386' || kind === 'z80' ||
                 (kind === 'i8086' && machinePreset === 'PCXT8086_FIRMWARE') ||
