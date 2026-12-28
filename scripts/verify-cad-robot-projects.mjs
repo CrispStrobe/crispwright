@@ -8,6 +8,7 @@ import {CAD_ROBOT_EXAMPLES} from '../overlay/scratch-gui/src/lib/bw-cad-robot-ca
 
 function checkQuasarCycle(frame,samples){
    const center=f=>{const p=f.poses.find(p=>p.id==='blank'),[x,y,z,w]=p.quaternion,[a,b,c]=[0,-20,46.2],u=2*(y*c-z*b),v=2*(z*a-x*c),t=2*(x*b-y*a);return[a+w*u+y*t-z*v+p.positionMm[0],b+w*v+z*u-x*t+p.positionMm[1],c+w*t+x*v-y*u+p.positionMm[2]];};
+   assert.ok(samples.some(f=>f.angles['dial-a']>85&&f.linearPositions['ram-b']>0),'the dial must index with the ram raised');
    const pressed=samples.filter(f=>f.linearPositions['ram-b'] < -3 && center(f)[2]>40);
    assert.ok(pressed.length,'the real VM must reach the pressing stage');
    assert.ok(Math.min(...pressed.map(f=>f.linearPositions['ram-b']))>-6,'ram must stop on the blank instead of collapsing into the dial');
@@ -250,10 +251,20 @@ try{
   api.__proofTiming=true;
  }Object.assign(window.__proofDraws,{count:0,duplicate:0,lastFrame:-1});window.__proofHeartbeat={last:performance.now(),max:0,ticks:0};window.__proofHeartbeatTimer=setInterval(()=>{const h=window.__proofHeartbeat,n=performance.now();h.max=Math.max(h.max,n-h.last);h.last=n;h.ticks++;},50);return window.__bwCad.editor.session.serialize();});await page.evaluate(value=>{window.__robotProofSeconds=value;},Number(process.env.PROOF_SIM_SECONDS||(item.id==='robot-quasar-press'?15:6)));const runStarted=performance.now();if(process.env.PROOF_BLUR_PREPARATION==='1')await page.evaluate(()=>{let attempts=0;const timer=setInterval(()=>{if(window.__bwCad.editor.simulation.state.state==='preparing')window.dispatchEvent(new Event('blur'));if(++attempts>40)clearInterval(timer);},25);});await page.getByTestId('bw-cad-run').click();console.log('Run pressed',item.id);
   if(item.id==='robot-quasar-press'&&process.env.PROOF_DEFAULT==='1'){
-   await wait(()=>{const f=window.__bwCad.editor.simulation.snapshot();return f.angles['dial-a']>85&&f.linearPositions['ram-b']>0;});
-   await page.screenshot({path:`${out}/quasar-indexed.png`});
-   await wait(()=>window.__bwCad.editor.simulation.snapshot().linearPositions['ram-b'] < -3);
-   await page.screenshot({path:`${out}/quasar-pressed.png`});
+   // The VM keeps advancing during a screenshot. A slow capture can
+   // span an entire press. Validate both milestones in the saved frames,
+   // and only request a live image while the corresponding phase is active.
+   for(const stage of ['indexed','pressed']){
+    const live=await page.waitForFunction(stage=>{
+     const matches=f=>stage==='indexed'?f.angles['dial-a']>85&&f.linearPositions['ram-b']>0:f.linearPositions['ram-b']< -3;
+     const frame=window.__bwCad.editor.simulation.snapshot();
+     if(matches(frame)&&window.__proofSamples.some(matches))return 'live';
+     if(window.__proofSamples.some(matches)||frame.time>=window.__robotProofSeconds)return 'past';
+     return window.__crispwrightStore.getState().scratchGui.vm.runtime.cadCircuitSimulation.state().phase==='error'?'error':false;
+    },stage,{timeout:180000,polling:100});
+    if(await live.jsonValue()==='live')await page.screenshot({path:`${out}/quasar-${stage}.png`});
+    await live.dispose();
+   }
   }
   if(process.env.PROOF_PROFILE==='1'&&browserType===chromium){
    const cdp=await page.context().newCDPSession(page);await cdp.send('Profiler.enable');await cdp.send('Profiler.start');

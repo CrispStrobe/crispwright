@@ -212,8 +212,22 @@ Chromium with the CAD documents from these three archives. Quasar turned
 Titan's opening was 16.007 mm at 250 ms and 16.000 mm at 600 ms, when
 the indexer reached 120°. At 250 ms Cyclone had moved its puck 20.13 mm
 along Y and its centre was 5.992 mm above the sorting surface.
-The integrated browser checks covered the
-earlier build at `f3776939` and still need a rerun at `5205377e`.
+
+The production GUI built on the stacked Robot Lab branch at `f195664b7b`
+preserved all 957 SDK assets and 22 projects. All seven CAD browser
+variants passed in Chromium, including emulated iPad touch. The shipped
+Quasar, Titan and Cyclone programs ran through the widgets, circuit and
+CAD joints with their original defaults, then passed Stop and Reset.
+With CAD disabled, a saved preference could neither expose the controls
+nor fetch the SDK. The pin check detected all 19 mutations and restored
+all nine files byte for byte.
+
+Quasar's dial screenshot can take longer than the entire press on a
+software renderer. The check now verifies indexing and pressing in the
+recorded trajectory and takes each screenshot only if the phase is still
+live. In this run the ram was below −3 mm in 66 samples from 4.065 to
+5.030 s. It reached −5.03 mm and the ejector reached 80.27 mm. The
+checks for blank position, contact depth, landing and return still apply.
 
 ## CrispCAD 0.2.0: document version 109, sketcher, curves in space, work on single faces (25 December 2026)
 
