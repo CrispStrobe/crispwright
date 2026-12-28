@@ -14,13 +14,15 @@ import CodeIdeProblems from './code-ide-problems.jsx';
 import {CodeProblemsSession, captureCodeProblemContext} from '../../lib/code-problems.js';
 import {LLVM_ROUTE_ID, LLVM_PROFILES, LLVM_PRODUCER, LLVM_FILENAME, DEFAULT_LLVM_PROFILE, llvmProfile, llvmProfileForRoute, llvmBuildRequest, llvmProblemValue,
     llvmBuildSummary, runLlvmExport, llvmLibrarySupported, llvmSignatureAvailable, llvmNavigationAvailable} from '../../lib/llvm-wasm/llvm-route.js';
-import {llvmPackRecord, llvmPackIdentity, createLlvmCompiler, installLlvmPack, inspectLlvmPack}
+import {LLVM_PACKAGE_ID, llvmPackRecord, llvmPackIdentity, createLlvmCompiler, inspectLlvmPack}
     from '../../lib/llvm-wasm/llvm-pack.js';
-import {FTLC_PIN, FTLC_PROFILES, FTLC_PRODUCER, ftlcProfile, ftlcProfileForAction, ftlcSupported, ftlcProblemValue, ftlcBuildSummary}
+import {FTLC_PROFILES, FTLC_PRODUCER, ftlcProfile, ftlcProfileForAction, ftlcSupported, ftlcProblemValue, ftlcBuildSummary}
     from '../../lib/ftlc-wasm/ftlc-route.js';
 import {createFtlcClient, runFtlcProgram} from '../../lib/ftlc-wasm/ftlc-client.js';
+import {FTLC_PACKAGE_ID, inspectFtlcPack} from '../../lib/ftlc-wasm/ftlc-pack.js';
+import {assetDownloads, assetPack} from '../../lib/asset-packs/asset-catalog.js';
 import {llvmRv32Available} from '../../lib/llvm-wasm/llvm-rv32.js';
-import {compileMosWithLlvm, mosEaterDetail, mosPackRecord} from '../../lib/llvm-wasm/llvm-mos.js';
+import {MOS_ID, compileMosWithLlvm, mosEaterDetail, mosPackRecord} from '../../lib/llvm-wasm/llvm-mos.js';
 
 import {exportBasicForWasi, basicRuntimeError, BASIC_C_FILENAME} from '../../lib/llvm-wasm/llvm-basic.js';
 import {compileStm32WithLlvm, stm32LabwiredDetail} from '../../lib/llvm-wasm/llvm-stm32.js';
@@ -2293,7 +2295,7 @@ class PseudocodeImporter extends React.Component {
         this.updateCompactChrome();
         window.addEventListener('beforeunload', this._onAcademyBeforeUnload);
         window.addEventListener('bw-stop-all', this._onExplicitStopCodeRun);
-        window.addEventListener('bw-llvm-pack-changed', this.refreshMosInstallation);
+        this.watchAssetPacks();
         this.bindCodeStopRuntime();
         this._unmounted = false;
         this.syncCodeRunRoute();
@@ -4205,7 +4207,8 @@ class PseudocodeImporter extends React.Component {
     exportMakeCodeSource (...args) { return importerAction(this, 'exportMakeCodeSource', args); }
 
     componentWillUnmount () {
-        window.removeEventListener('bw-llvm-pack-changed', this.refreshMosInstallation);
+        window.removeEventListener('bw-asset-pack-changed', this.onAssetPackChanged);
+        this._unsubscribeDownloads?.();
         this._electronPicker = this._electronRoms = this._electronPicture = this._electronTape = null;
         this._restoringResource?.abort();
         window.removeEventListener('bw-code-debug-slot', this.onCodeDebugSlot);
@@ -5063,25 +5066,79 @@ class PseudocodeImporter extends React.Component {
         }
     };
 
-    async installLlvmPackNow (record = llvmPackRecord()) {
-        if (!remoteToolchainsAllowed() || !record || this.state.llvmInstalling || this._unmounted) return;
-        const de = pickLocale(this.props.locale) === 'de';
-        this.setState({llvmInstalling: true, status: de ? 'Clang-Paket wird geladen…' : 'Downloading the Clang pack…'});
-        try {
-            await installLlvmPack({record, onProgress: ({done, total}) => {
-                if (!this._unmounted) this.setState({status: `${de ? 'Clang-Paket' : 'Clang pack'}: ${done}/${total}`});
-            }});
-            const state = await inspectLlvmPack({record});
-            if (!state.complete) throw new Error(de ? 'Prüfung fehlgeschlagen' : 'Verification failed');
-            const mos = record.id === mosPackRecord()?.id;
-            if (mos) this._mosProbe = null;
-            if (!this._unmounted) this.setState({llvmInstalling: false,
-                ...(mos ? {mosPackInstalled: true} : {llvmPackState: state}),
-                status: de ? 'Clang-Paket installiert und geprüft.' : 'Clang pack installed and verified.'});
-        } catch (error) {
-            if (!this._unmounted) this.setState({llvmInstalling: false,
-                status: `${de ? 'Clang-Paket nicht installiert' : 'Clang pack not installed'}: ${error.message}`});
+    watchAssetPacks () {
+        window.addEventListener('bw-asset-pack-changed', this.onAssetPackChanged);
+        this._unsubscribeDownloads = assetDownloads().subscribe(this.onAssetDownloads);
+        this.onAssetDownloads(assetDownloads().items());
+        this.refreshFtlcInstallation();
+    }
+
+    refreshFtlcInstallation = async () => {
+        const state = await inspectFtlcPack().catch(() => null);
+        if (!this._unmounted && state) this.setState({ftlcPackState: state});
+    };
+
+    // A pack was installed or removed, here or in the Assets Manager.
+    onAssetPackChanged = async event => {
+        const {id} = event.detail;
+        this.refreshMosInstallation(event);
+        if (id === FTLC_PACKAGE_ID) {
+            this._ftlc?.dispose();
+            this._ftlc = null;
+            await this.refreshFtlcInstallation();
+        } else if (id === llvmPackRecord()?.id && this.state.llvmPackState) {
+            const state = await inspectLlvmPack().catch(() => null);
+            if (!this._unmounted && state) this.setState({llvmPackState: state});
         }
+        if (this._requestedPack !== id || this._unmounted) return;
+        this._requestedPack = null;
+        this.setState({status: pickLocale(this.props.locale) === 'de' ? `${assetPack(id).name} installiert und geprüft.` :
+            `${assetPack(id).name} installed and verified.`});
+    };
+
+    // Re-render for a new state or whole percent, not for every piece of data.
+    onAssetDownloads = items => {
+        const rows = items.map(({id, status, done, total, error}) =>
+            ({id, status, error, percent: total ? Math.floor(done / total * 100) : 0}));
+        const key = JSON.stringify(rows);
+        if (this._unmounted || key === this._downloadsKey) return;
+        this._downloadsKey = key;
+        const mine = rows.find(row => row.id === this._requestedPack);
+        // Taken out of the queue: do not leave its last percentage in the status line.
+        const gone = !mine && this.state.packDownloads?.some(row => row.id === this._requestedPack);
+        this.setState({packDownloads: rows, ...(mine ? {status: this.packDownloadLabel(mine)} : gone ? {status: ''} : {})});
+    };
+
+    packDownloadLabel ({id, status, percent, error}) {
+        const de = pickLocale(this.props.locale) === 'de';
+        const text = {
+            queued: de ? 'in der Warteschlange' : 'queued',
+            downloading: `${percent} %`,
+            paused: de ? `angehalten bei ${percent} %` : `paused at ${percent} %`,
+            stopped: de ? 'gestoppt' : 'stopped',
+            failed: `${de ? 'fehlgeschlagen' : 'failed'}${error ? ` (${error})` : ''}`
+        }[status];
+        return `${assetPack(id).name}: ${text}`;
+    }
+
+    installAssetPack (id) {
+        if (!remoteToolchainsAllowed() || this._unmounted) return;
+        this._requestedPack = id;
+        assetDownloads().add(id);
+    }
+
+    // Install a pack, or open the Assets Manager once it is in the queue.
+    renderPackButton (id, testId, style) {
+        const listed = this.state.packDownloads?.find(row => row.id === id);
+        const {name, downloadBytes} = assetPack(id);
+        const megabytes = Math.round(downloadBytes / 1e6);
+        return (
+            <button data-code-action="download" type="button" data-testid={testId} style={style}
+                onClick={() => (listed ? window.dispatchEvent(new CustomEvent('bw-open-asset-manager')) : this.installAssetPack(id))}>
+                {listed ? this.packDownloadLabel(listed) : pickLocale(this.props.locale) === 'de' ?
+                    `${name} installieren (${megabytes} MB)` : `Install ${name} (${megabytes} MB)`}
+            </button>
+        );
     }
 
     /**
@@ -5234,7 +5291,7 @@ class PseudocodeImporter extends React.Component {
         }
     }
 
-    // C and C++ console programs with the packaged FTLC compiler. It shares the
+    // C and C++ console programs with the installed FTLC pack. It shares the
     // Clang route's request slot, so Stop, a source edit and unmounting end it alike.
     async runCWithFtlc (profileId) {
         if (this._unmounted || this.state.busy || this.state.running || this._llvmRequest || this.state.lang !== 'c') return;
@@ -5260,11 +5317,18 @@ class PseudocodeImporter extends React.Component {
         const problems = {producer: FTLC_PRODUCER, sourceKind: 'authored', filename};
         this.setState({busy: true, status: de ? 'FTLC übersetzt…' : 'Compiling with FTLC…', output: null, codeProblems: null});
         try {
+            const packState = await inspectFtlcPack();
+            if (!current()) return;
+            if (!packState.complete) {
+                this.setState({ftlcPackState: packState, status: packState.stale ?
+                    (de ? 'Eine andere FTLC-Version ist installiert. Bitte neu installieren.' :
+                        'A different FTLC version is installed. Install the current one.') :
+                    (de ? 'FTLC ist nicht installiert (optionaler Download).' : 'FTLC is not installed (optional download).')});
+                return;
+            }
             this._ftlc ||= createFtlcClient();
-            const megabytes = Math.round(FTLC_PIN.downloadBytes / 1e6);
             request.job = this._ftlc.submit({target: 'wasm32-wasi-console', opt: profile.opt, units: [filename],
-                files: {[filename]: source}}, {onLoading: () => this.setState({status: de ?
-                `FTLC wird geladen (${megabytes} MB)…` : `Loading FTLC (${megabytes} MB)…`})});
+                files: {[filename]: source}});
             const result = await request.job.result;
             if (!current()) return;
             if (!result.ok) {
@@ -6634,8 +6698,8 @@ class PseudocodeImporter extends React.Component {
             const packState = await inspectLlvmPack();
             if (!current()) return;
             if (!packState.complete) {
-                this.setState({llvmPackState: packState, status: de ? 'Das Clang-Paket ist nicht installiert (Einstellungen → Werkzeuge).' :
-                    'The Clang pack is not installed (Settings → Toolchains).'});
+                this.setState({llvmPackState: packState, status: de ? 'Das Clang-Paket ist nicht installiert (Einstellungen → Paketverwaltung).' :
+                    'The Clang pack is not installed (Settings → Assets Manager).'});
                 return;
             }
             const exported = await exportBasicForWasi(source, {filename});
@@ -10500,15 +10564,9 @@ class PseudocodeImporter extends React.Component {
                                             {german ? `CrispLLVM ${llvmPackRecord()?.version} verwenden` : `Use CrispLLVM ${llvmPackRecord()?.version}`}
                                         </button>
                                     ) : null}
-                                    {remoteToolchainsAllowed() && this.state.llvmPackState && !this.state.llvmPackState.complete ? (
-                                        <button data-code-action="download" type="button" onClick={() => this.installLlvmPackNow()}
-                                            disabled={Boolean(this.state.llvmInstalling)}
-                                            data-testid={menu ? 'bw-install-llvm-pack-menu' : 'bw-install-llvm-pack'}
-                                            style={actionBtn}>
-                                            {this.state.llvmInstalling ? (german ? 'Clang-Paket wird geladen…' : 'Downloading Clang pack…') :
-                                                (german ? 'Clang-Paket installieren' : 'Install Clang pack')}
-                                        </button>
-                                    ) : null}
+                                    {remoteToolchainsAllowed() && this.state.llvmPackState && !this.state.llvmPackState.complete ?
+                                        this.renderPackButton(LLVM_PACKAGE_ID, menu ? 'bw-install-llvm-pack-menu' : 'bw-install-llvm-pack', actionBtn) :
+                                        null}
                                 </span>
                             ) : null}
                         {hasCProfile('llvm-mos') ? (
@@ -10519,10 +10577,7 @@ class PseudocodeImporter extends React.Component {
                                     title={german ? 'Für den Eater W65C02 übersetzen und starten' : 'Compile and run on the Eater W65C02'}
                                     style={actionBtn}>▶ LLVM-MOS · Eater W65C02</button>
                                 {remoteToolchainsAllowed() && this.state.mosPackInstalled === false &&
-                                    <button data-code-action="download" type="button" disabled={Boolean(this.state.llvmInstalling)}
-                                        onClick={() => this.installLlvmPackNow(mosPackRecord())}
-                                        data-testid={menu ? 'bw-install-llvm-mos-menu' : 'bw-install-llvm-mos'}
-                                        style={actionBtn}>{german ? 'LLVM-MOS installieren' : 'Install LLVM-MOS'}</button>}
+                                    this.renderPackButton(MOS_ID, menu ? 'bw-install-llvm-mos-menu' : 'bw-install-llvm-mos', actionBtn)}
                             </span>
                         ) : null}
                         {hasCProfile('llvm-stm32') ? (
@@ -10583,6 +10638,9 @@ class PseudocodeImporter extends React.Component {
                                     ▶ {german ? 'FTLC · C++23-Konsole (schnell)' : FTLC_PROFILES['ftlc-cxx'].label}
                                 </button>
                             ) : null}
+                        {hasCProfile('ftlc-c') && remoteToolchainsAllowed() && this.state.ftlcPackState && !this.state.ftlcPackState.complete ?
+                            this.renderPackButton(FTLC_PACKAGE_ID, menu ? 'bw-install-ftlc-pack-menu' : 'bw-install-ftlc-pack', actionBtn) :
+                            null}
                         {hasCProfile('smallerc') ? (
                                 <button data-code-action="run" onClick={this.runCOn8086} disabled={this.state.busy}
                                     data-testid={menu ? "bw-run-c-8086-menu" : "bw-run-c-8086"}

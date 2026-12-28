@@ -111,10 +111,10 @@ const ABOUT_GROUPS = [
                 name: 'FTLC',
                 url: 'https://github.com/rysana-os/ftlc',
                 license: 'MIT',
-                licenseUrl: 'static/ftlc/LICENSE.txt',
-                role: 'C23 and C++23 compiler by Rysana, Inc., built to WebAssembly for the fast console routes',
+                licenseUrl: 'https://github.com/rysana-os/ftlc/blob/17864652475cad8da4daf2b5b71571fd75eecd27/LICENSE',
+                role: 'C23 and C++23 compiler by Rysana, Inc., built to WebAssembly; optional download',
                 note: 'Its runtime includes code from LLVM libc and Arm Optimized Routines ' +
-                    '(Apache-2.0 WITH LLVM-exception); the text ships in static/ftlc/apache-2.0.txt'
+                    '(Apache-2.0 WITH LLVM-exception); the texts download with it'
             },
             {
                 name: 'PicoBB',

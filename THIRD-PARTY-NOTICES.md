@@ -3130,14 +3130,15 @@ The original licence ships in
 
 ### FTLC for the C and C++ console
 
-The Code tab's FTLC routes ship [FTLC](https://github.com/rysana-os/ftlc) 0.4.28
+The Code tab's FTLC routes use an optional download that is not part of the app:
+[FTLC](https://github.com/rysana-os/ftlc) 0.4.28
 (MIT, Copyright (c) 2026 Rysana, Inc.), built unmodified from commit
 `17864652475cad8da4daf2b5b71571fd75eecd27` by `tools/ftlc-wasm/build.sh`. The
 unpacked module has SHA-256
 `c7e1810aafbbe72057f0c0ada17afdffac586862b31f58623c3c79770b98f1ee`.
 Its licence, with the notices for LLVM libc and Arm Optimized Routines, and the
-Apache-2.0 text ship in `overlay/scratch-gui/static/ftlc/`. Programs you compile
-with it carry no notice obligation.
+Apache-2.0 text download with it. Programs you compile with it carry no notice
+obligation.
 
 ```text
 MIT License

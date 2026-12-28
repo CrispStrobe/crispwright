@@ -53,8 +53,6 @@ const BUNDLED_LICENCES = [
     ['Pico Logo: musl (MIT)', 'static/pico-logo/licenses/musl-MIT.txt'],
     ['Pico Logo: musl additional notices', 'static/pico-logo/licenses/musl-extra-notices.txt'],
     ['Pico Logo: musl math notices', 'static/pico-logo/licenses/musl-math-notices.txt'],
-    ['FTLC (MIT)', 'static/ftlc/LICENSE.txt'],
-    ['FTLC: LLVM libc and Arm Optimized Routines (Apache-2.0 WITH LLVM-exception)', 'static/ftlc/apache-2.0.txt'],
     // The Robot Lab's parts (vendored, and those added from the LDraw catalogue):
     ['LDraw Parts Library: CAreadme', 'static/ldraw/CAreadme.txt'],
     ['LDraw Parts Library (CC BY 4.0)', 'static/ldraw/CAlicense4.txt'],
@@ -124,8 +122,7 @@ const L10N = {
             'Mega Satish, MIT. The virtual SPIKE Prime hub and arena use CrispWright’s independent simulator. ' +
             'The Logo interpreter is Pico Logo, Copyright (c) 2025-2026 Blair Leduc, MIT, built to ' +
             'WebAssembly with the Emscripten runtime (MIT/NCSA), LLVM compiler-rt (Apache-2.0 WITH ' +
-            'LLVM-exception) and musl (MIT). The fast C and C++ console compiler is FTLC, ' +
-            'Copyright (c) 2026 Rysana, Inc., MIT.',
+            'LLVM-exception) and musl (MIT).',
         thanksTexts: 'Licence texts (offline):',
         notices: 'Full third-party notices',
         affil: 'Affiliation',
@@ -182,8 +179,7 @@ const L10N = {
             'Copyright (c) 2021 Amey Thakur und Mega Satish, MIT. Der virtuelle SPIKE-Prime-Hub und die Arena nutzen CrispWrights eigenen Simulator. ' +
             'Der Logo-Interpreter ist Pico Logo, Copyright (c) 2025-2026 Blair Leduc, MIT, nach ' +
             'WebAssembly uebersetzt mit der Emscripten-Laufzeit (MIT/NCSA), LLVM compiler-rt ' +
-            '(Apache-2.0 WITH LLVM-exception) und musl (MIT). Der schnelle Compiler fuer die C- und ' +
-            'C++-Konsole ist FTLC, Copyright (c) 2026 Rysana, Inc., MIT.',
+            '(Apache-2.0 WITH LLVM-exception) und musl (MIT).',
         thanksTexts: 'Lizenztexte (offline):',
         licenseNote: 'Quelloffen unter BSD-3-Clause, Apache-2.0, MIT, MPL-2.0 und LGPL-2.1. CrispWright nutzt ' +
             'den letzten BSD-Scratch-Stack sowie eigene Editoren und Engines; es ist kein TurboWarp-Fork.',

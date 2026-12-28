@@ -42,7 +42,7 @@ export async function compileAvrWithLlvm (source, {device, signal, opt = '-Os', 
     const board = sketchBoardFor(device);
     const state = await inspect({record});
     if (!state.complete) {
-        throw new LlvmAvrError('the Clang pack is not installed; download it in Settings → Toolchains', {reason: 'transport'});
+        throw new LlvmAvrError('the Clang pack is not installed; download it in Settings → Assets Manager', {reason: 'transport'});
     }
     signal?.throwIfAborted();
     if (!shared) shared = createCompiler({record});

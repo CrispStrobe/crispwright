@@ -909,6 +909,21 @@ const CENSUS = [
            + 'equality; SHA_CONSTANTS also checks the full immutable ref in this generated entry.'
     },
     {
+        file: 'overlay/scratch-gui/src/lib/runtime-package-inventory.json',
+        kind: 'raw',
+        text: 'raw.githubusercontent.com/CrispStrobe/crispwright/678cdb0229bf68a65a9fdf608e010ae53a989e7d/overlay/scratch-gui/static/ftlc/',
+        class: 'sha-const',
+        why: 'Origin of the optional FTLC pack: a full commit, and every member is verified against its '
+           + 'pinned byte length and SHA-256 before it is stored. SHA_CONSTANTS below checks the ref.'
+    },
+    {
+        file: 'overlay/scratch-gui/src/lib/runtime-package-inventory.mjs',
+        kind: 'raw',
+        text: 'raw.githubusercontent.com/CrispStrobe/crispwright/678cdb0229bf68a65a9fdf608e010ae53a989e7d/overlay/scratch-gui/static/ftlc/',
+        class: 'sha-const',
+        why: 'Generated ESM copy of the canonical FTLC pack record, held to it by the inventory generator check.'
+    },
+    {
         file: 'overlay/scratch-gui/src/lib/bw-lang/ack-pdp11.js',
         kind: 'raw',
         text: 'raw.githubusercontent.com/CrispStrobe/brickwright-media-lab/d8b9d8c97f9bb69ef52cdde4b29f76cd256a4dbb/projects/pdp11-unix-v7/uv7swre.zip',
@@ -1323,6 +1338,10 @@ const SHA_CONSTANTS = [
         /"sourceBaseUrl"\s*:\s*"https:\/\/raw\.githubusercontent\.com\/CrispStrobe\/sdcc-wasm\/([^/]+)\//],
     ['overlay/scratch-gui/src/lib/runtime-package-inventory.mjs',
         /\\"sourceBaseUrl\\"\s*:\s*\\"https:\/\/raw\.githubusercontent\.com\/CrispStrobe\/sdcc-wasm\/([^/]+)\//],
+    ['overlay/scratch-gui/src/lib/runtime-package-inventory.json',
+        /"origin"\s*:\s*"https:\/\/raw\.githubusercontent\.com\/CrispStrobe\/crispwright\/([^/]+)\//],
+    ['overlay/scratch-gui/src/lib/runtime-package-inventory.mjs',
+        /\\"origin\\"\s*:\s*\\"https:\/\/raw\.githubusercontent\.com\/CrispStrobe\/crispwright\/([^/]+)\//],
     ['.github/workflows/build.yml', /^\s*FLOOR=(\S+)/m],
     // The unit job now decodes the registered local carrier instead of fetching
     // the supplier. Its admission constant must still name a complete commit.

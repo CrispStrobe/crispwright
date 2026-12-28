@@ -1,0 +1,157 @@
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 20000; /* above the stage and the toolbar toggle */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: max(0.5rem, env(safe-area-inset-top)) 0.5rem max(0.5rem, env(safe-area-inset-bottom));
+    background: rgba(0, 0, 0, 0.4);
+}
+
+.dialog {
+    display: flex;
+    flex-direction: column;
+    width: 46rem;
+    max-width: 100%;
+    max-height: 100%;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    outline: none;
+    background: var(--ui-white, #ffffff);
+    color: var(--text-primary, #575e75);
+    box-shadow: 0 0 1.5rem 0.5rem rgba(0, 0, 0, 0.25);
+    font-size: 0.875rem;
+    /* not the menu bar's */
+    font-weight: normal;
+    white-space: normal;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.25rem 0.5rem 0.25rem 1rem;
+    background: var(--looks-secondary, #855cd6);
+    color: #ffffff;
+}
+
+.header h2 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.close {
+    width: 2.5rem;
+    height: 2.5rem;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+
+.body {
+    padding: 0.5rem 1rem 1rem;
+    overflow: auto;
+}
+
+.heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.heading h3 {
+    margin: 0 auto 0 0;
+    font-size: 1rem;
+}
+
+.list {
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 0;
+    border-top: 1px solid var(--ui-black-transparent, rgba(0, 0, 0, 0.15));
+}
+
+.main {
+    display: flex;
+    flex: 1 1 16rem;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.note {
+    font-size: 0.8125rem;
+}
+
+.note a {
+    color: inherit;
+}
+
+.error {
+    color: #c62828;
+    font-size: 0.8125rem;
+}
+
+.progress {
+    width: 100%;
+    accent-color: var(--looks-secondary, #855cd6);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+}
+
+.button,
+.icon,
+.star {
+    min-height: 2rem;
+    border: 1px solid var(--ui-black-transparent, rgba(0, 0, 0, 0.15));
+    border-radius: 0.375rem;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.button {
+    padding: 0.25rem 0.75rem;
+}
+
+.icon,
+.star {
+    width: 2rem;
+    padding: 0;
+}
+
+.star {
+    border-color: transparent;
+    font-size: 1.25rem;
+}
+
+.button[aria-pressed="true"] {
+    border-color: var(--looks-secondary, #855cd6);
+    background: var(--looks-secondary, #855cd6);
+    color: #ffffff;
+}
+
+.button:disabled,
+.icon:disabled {
+    opacity: 0.45;
+    cursor: default;
+}

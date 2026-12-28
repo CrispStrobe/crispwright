@@ -3,6 +3,7 @@
 // Worker for each program. Stopping either terminates its Worker, because
 // running WebAssembly cannot be interrupted from inside.
 import {FTLC_PIN} from './ftlc-route.js';
+import {FTLC_COMPILER, ftlcPackRecord} from './ftlc-pack.js';
 
 const spawnWorker = () => new Worker(/* webpackChunkName: "ftlc-worker" */
     new URL('./ftlc-worker.js', import.meta.url), {type: 'module'});
@@ -24,12 +25,8 @@ const pending = worker => {
     return {result, finish, get open () { return open; }};
 };
 
-// sw.js serves static files from its cache first. The digest in the address keeps
-// an updated app from being handed the previous version's compiler.
-export const ftlcAssetUrl = (pin, base) => new URL(`${pin.asset}?v=${pin.sha256.slice(0, 16)}`, base).href;
-
 export function createFtlcClient ({spawn = spawnWorker, pin = FTLC_PIN,
-    url = ftlcAssetUrl(pin, document.baseURI)} = {}) {
+    name = ftlcPackRecord().cacheName} = {}) {
     let worker = null;
     let module = null; // compiled once per page; a restarted Worker reuses it
     let busy = null;
@@ -38,8 +35,8 @@ export function createFtlcClient ({spawn = spawnWorker, pin = FTLC_PIN,
         worker = null;
     };
     return {
-        /** Compile one build request (ftlc-compiler.js). `onLoading` runs before a download. */
-        submit (request, {onLoading} = {}) {
+        /** Compile one build request (ftlc-compiler.js) with the installed pack. Never downloads. */
+        submit (request) {
             if (busy) throw new Error('FTLC is already compiling.');
             const fresh = !worker;
             worker ||= spawn();
@@ -62,8 +59,7 @@ export function createFtlcClient ({spawn = spawnWorker, pin = FTLC_PIN,
                 crash(event.message || 'The FTLC worker stopped.');
             };
             target.onmessageerror = () => crash('The FTLC worker returned an unreadable message.');
-            if (!module) onLoading?.();
-            target.postMessage({request, ...(module ? fresh && {module} : {load: {url, sha256: pin.sha256, bytes: pin.bytes}})});
+            target.postMessage({request, ...(module ? fresh && {module} : {load: {name, path: FTLC_COMPILER, sha256: pin.sha256, bytes: pin.bytes}})});
             return {
                 result: job.result,
                 cancel () {

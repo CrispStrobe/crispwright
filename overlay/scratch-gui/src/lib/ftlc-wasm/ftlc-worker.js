@@ -2,36 +2,32 @@
 /**
  * Worker host for FTLC and for the programs it builds.
  *
- * In:  {request, load: {url, sha256, bytes}} or {request, module} for the first
+ * In:  {request, load: {name, path, sha256, bytes}} or {request, module} for the first
  *      build, {request} afterwards; {run: bytes} for one program.
- * Out: {module} once after a download, then {result} per build;
+ * Out: {module} once after loading the installed pack, then {result} per build;
  *      {fd, output}… then {exit: {exitCode, truncated}} for a program;
  *      {error, code} for either.
  */
 import {createFtlc} from './ftlc-compiler.js';
 import {runWasi} from './wasi-host.js';
+import {openInstallation} from '../asset-packs/pack-store.js';
 
 const unavailable = message => Object.assign(new Error(message), {code: 'unavailable'});
 
-async function load ({url, sha256, bytes: size}) {
-    let response;
-    try { response = await fetch(url, {credentials: 'same-origin'}); } catch (error) {
-        throw unavailable(`the compiler could not be downloaded (${error.message})`);
-    }
-    if (!response.ok) throw unavailable(`the compiler could not be downloaded (HTTP ${response.status})`);
-    let bytes = new Uint8Array(await response.arrayBuffer());
-    // Some servers send a .gz file with Content-Encoding: gzip, and fetch has
-    // then unpacked it already. The digest below covers the unpacked module.
-    if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
-        try {
-            bytes = new Uint8Array(await new Response(new Blob([bytes]).stream()
-                .pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
-        } catch { throw unavailable('the compiler download is damaged'); }
-    }
+async function load ({name, path, sha256, bytes: size}) {
+    const installation = await openInstallation(name);
+    let packed = null;
+    try { packed = await installation?.read(path); } finally { installation?.close(); }
+    if (!packed) throw Object.assign(new Error('FTLC is not installed.'), {code: 'not-installed'});
+    let bytes;
+    try {
+        bytes = new Uint8Array(await new Response(new Blob([packed]).stream()
+            .pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+    } catch { throw unavailable('the installed compiler is damaged; download it again'); }
     if (!crypto.subtle) throw unavailable('the compiler cannot be verified without HTTPS');
     const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
     if (bytes.length !== size || Array.from(digest, b => b.toString(16).padStart(2, '0')).join('') !== sha256) {
-        throw unavailable('the compiler download does not match its pinned SHA-256');
+        throw unavailable('the installed compiler does not match its pinned SHA-256; download it again');
     }
     return WebAssembly.compile(bytes);
 }

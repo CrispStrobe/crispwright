@@ -562,7 +562,7 @@ const cRows = context => {
             if (llvmCxxAvailable(llvmPackRecord(), profile)) rows.push(run(profile.route, profile.label, 'browser'));
         }
     }
-    // The packaged FTLC compiler: the same console programs, listed after Clang.
+    // The optional FTLC pack: the same console programs, listed after Clang.
     if (!device) for (const profile of Object.values(FTLC_PROFILES)) rows.push(run(profile.route, profile.label, 'browser'));
     // LLVM-06: C for the STM32F103 (a LabWired chip, not a project device) on the Debug panel.
     if (!device && llvmStm32Available()) rows.push(run(STM32_LLVM_ROUTE, 'Clang · STM32F103 Blue Pill (LabWired)', 'browser'));

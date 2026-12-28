@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// The FTLC client, Worker and packaged compiler in a real browser, without a GUI
-// build. The page tests itself and posts the result, so any browser that can be
+// The FTLC pack, client and Worker in a real browser, without a GUI build: install
+// the pack (with one pause), then compile and run from the installation. The page tests itself and posts the result, so any browser that can be
 // started with a URL works, whether or not Playwright drives it.
 //
 //   node scripts/verify-ftlc-engine.mjs                            Playwright's Chromium
@@ -10,15 +10,17 @@ import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
+import {ftlcCompiler} from '../test/helpers/ftlc-compiler.mjs';
 
 const [command, ...args] = process.argv.slice(2);
-const library = new URL('../overlay/scratch-gui/src/lib/ftlc-wasm/', import.meta.url);
-const assets = new URL('../overlay/scratch-gui/static/ftlc/', import.meta.url);
+const library = new URL('../overlay/scratch-gui/src/lib/', import.meta.url);
+const {packed, reason} = await ftlcCompiler();
+if (!packed) throw new Error(reason);
 
 // Runs in the page.
 async function check () {
-    const {createFtlcClient, runFtlcProgram} = await import('/lib/ftlc-client.js');
-    const {FTLC_PIN, ftlcSupported} = await import('/lib/ftlc-route.js');
+    const {createFtlcClient, runFtlcProgram} = await import('/lib/ftlc-wasm/ftlc-client.js');
+    const {FTLC_PIN, ftlcSupported} = await import('/lib/ftlc-wasm/ftlc-route.js');
     const report = {agent: navigator.userAgent, supported: ftlcSupported(), steps: {}};
     if (!report.supported) return report;
     const time = async (name, work) => {
@@ -27,7 +29,22 @@ async function check () {
         report.steps[name] = Math.round(performance.now() - start);
         return value;
     };
-    const client = createFtlcClient({url: new URL('/static/ftlc.wasm.gz', location.href).href});
+    const {ftlcPackRecord, inspectFtlcPack, installFtlcPack} = await import('/lib/ftlc-wasm/ftlc-pack.js');
+    const {deletePack} = await import('/lib/asset-packs/pack-store.js');
+    const client = createFtlcClient();
+    const pack = ftlcPackRecord();
+    await deletePack(pack.cacheName);
+    report.absent = await client.submit({units: []}).result.then(() => 'accepted', error => error.code);
+    // The compiler alone, from this server.
+    const record = {...pack, origin: new URL('/pack/', location.href).href, files: ['ftlc.wasm.gz']};
+    const pause = new AbortController();
+    report.paused = await installFtlcPack({record, signal: pause.signal,
+        onProgress: ({bytes}) => { if (bytes > 3e6) pause.abort(); }}).then(() => 'finished', error => error.name);
+    report.partial = await inspectFtlcPack();
+    let resumedAt = null;
+    await time('rest of the download', () => installFtlcPack({record, onProgress: ({bytes}) => { resumedAt ??= bytes; }}));
+    report.resumedAt = resumedAt;
+    report.installed = (await inspectFtlcPack()).complete;
     const compile = (filename, source, options) => client.submit({target: 'wasm32-wasi-console', opt: '-O2',
         units: [filename], files: {[filename]: source}}, options);
     const built = async (filename, source) => {
@@ -63,22 +80,23 @@ async function check () {
         .map(d => [d.severity, d.line, d.column]);
     const loop = await built('editor.c', '#include <stdio.h>\nint main(void) { puts("in"); for (;;) putchar(0), fflush(stdout); }\n');
     report.loop = await run(loop, {timeoutMs: 1000}).then(() => 'returned', error => error.code);
-    // Stop a build, then build again: a new Worker, but no second download.
+    // Stop a build, then build again: a new Worker, the same compiled module.
     const cancelled = compile('editor.c', hello);
     cancelled.cancel();
     report.cancelled = await cancelled.result.then(() => 'finished', error => error.code);
-    let loadedAgain = false;
-    const after = await time('build after Stop', () => compile('editor.c', hello, {onLoading: () => { loadedAgain = true; }}).result);
-    report.afterStop = {ok: after.ok, loadedAgain};
+    report.afterStop = (await time('build after Stop', () => compile('editor.c', hello).result)).ok;
     client.dispose();
-    const wrong = createFtlcClient({url: '/static/ftlc.wasm.gz', pin: {...FTLC_PIN, sha256: '0'.repeat(64)}});
+    const wrong = createFtlcClient({pin: {...FTLC_PIN, sha256: '0'.repeat(64)}});
     report.tampered = await wrong.submit({units: []}).result.then(() => 'accepted', error => error.code);
+    wrong.dispose();
+    await deletePack(pack.cacheName);
+    report.removed = await inspectFtlcPack();
     return report;
 }
 
 let finish;
 const posted = new Promise((resolve, reject) => { finish = {resolve, reject}; });
-let downloads = 0;
+const downloads = [];
 const server = createServer(async (request, response) => {
     const {pathname} = new URL(request.url, 'http://localhost');
     const send = (type, body) => response.writeHead(200, {'content-type': type, 'cache-control': 'no-store'}).end(body);
@@ -92,11 +110,18 @@ const server = createServer(async (request, response) => {
             send('text/html', `<!doctype html><meta charset="utf-8"><title>FTLC</title><script type="module">
 (${check})().catch(error => ({error: String(error?.stack || error)}))
     .then(report => fetch('/report', {method: 'POST', body: JSON.stringify(report)}));</script>`);
-        } else if (/^\/lib\/[\w-]+\.js$/.test(pathname)) {
+        } else if (/^\/lib\/([\w-]+\/)?[\w-]+\.m?js$/.test(pathname)) {
             send('text/javascript', await readFile(new URL(pathname.slice(5), library)));
-        } else if (pathname === '/static/ftlc.wasm.gz') {
-            downloads++;
-            send('application/gzip', await readFile(new URL('ftlc.wasm.gz', assets)));
+        } else if (pathname === '/pack/ftlc.wasm.gz') {
+            const from = Number(/^bytes=(\d+)-$/.exec(request.headers.range || '')?.[1] || 0);
+            downloads.push(from);
+            response.writeHead(from ? 206 : 200, {'content-type': 'application/gzip', 'content-length': packed.length - from});
+            // In pieces, so that the page can pause in the middle.
+            for (let at = from; at < packed.length && !response.destroyed; at += 262144) {
+                response.write(packed.subarray(at, at + 262144));
+                await new Promise(resolve => { setTimeout(resolve, 5); });
+            }
+            response.end();
         } else response.writeHead(404).end();
     } catch (error) { response.writeHead(500).end(); finish.reject(error); }
 });
@@ -129,9 +154,13 @@ try {
     assert.deepEqual(report.broken, [['error', 1, 28]]);
     assert.equal(report.loop, 'timeout');
     assert.equal(report.cancelled, 'cancelled');
-    assert.deepEqual(report.afterStop, {ok: true, loadedAgain: false});
+    assert.equal(report.afterStop, true);
     assert.equal(report.tampered, 'unavailable');
-    assert.equal(downloads, 2, 'one download for the client, one for the tampered pin');
+    assert.equal(report.absent, 'not-installed');
+    assert.deepEqual([report.paused, report.partial.complete, report.installed], ['AbortError', false, true]);
+    assert.equal(downloads.length, 2, 'the pause, the rest, and nothing for compiling');
+    assert.ok(downloads[1] > 2e6 && report.resumedAt === downloads[1], `resumed at ${downloads[1]}`);
+    assert.equal(report.removed.installed, false);
     console.log(`FTLC engine check: PASS`);
 } finally {
     clearTimeout(timer);

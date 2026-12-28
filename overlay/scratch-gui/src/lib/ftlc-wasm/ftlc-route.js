@@ -3,12 +3,10 @@
 // Only data and pure helpers: the Code tab, the route matrix and the examples
 // read this file without loading the compiler.
 
-/** The packaged compiler: tools/ftlc-wasm/build.sh builds exactly these bytes. */
+/** The unpacked compiler: tools/ftlc-wasm/build.sh builds exactly these bytes. */
 export const FTLC_PIN = Object.freeze({
     version: '0.4.28',
     commit: '17864652475cad8da4daf2b5b71571fd75eecd27',
-    asset: 'static/ftlc/ftlc.wasm.gz',
-    downloadBytes: 7158427,
     bytes: 22793098,
     sha256: 'c7e1810aafbbe72057f0c0ada17afdffac586862b31f58623c3c79770b98f1ee'
 });

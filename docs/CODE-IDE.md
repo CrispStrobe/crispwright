@@ -157,7 +157,7 @@ exponent at `&0700` on the 6502 with `&0704` on the Z80.
 
 On the C tab, select the in-app target and a Clang profile. Install the
 optional [v0.4.0 pack](https://github.com/CrispStrobe/CrispLLVM/releases/tag/v0.4.0)
-in **Settings → Toolchains → C compilers**. The pack contains 286 members plus its manifest.
+in **Settings → Assets Manager**. The pack contains 286 members plus its manifest.
 An older installation needs an explicit update. A saved WebAssembly document
 can retain its old pack identity until you choose to adopt the new one.
 
@@ -633,7 +633,7 @@ Every route must distinguish these three dimensions:
 | CrispBASIC interpreter | WASM runtime in the app | Runs BASIC source on the host. This does not produce board firmware or enable source debugging. |
 | CrispBASIC source generation | JavaScript compiler in the app | Emits target-specific C89/C99. The [compiled Clang profile](../overlay/scratch-gui/src/lib/llvm-wasm/llvm-basic.js) builds the generated `wasm32-wasi` C99 with the optional pack and runs it in the WASI console. The `wasm32-brickwright` exporter produces source only. |
 | [CrispLLVM v0.4.0](#c-with-crispllvm) | Optional Clang and LLD in a browser Worker | Freestanding Wasm and WASI applications run in the browser. RV32, STM32F103 and ATmega328P images run on the selected simulator. |
-| [FTLC 0.4.28](COMPILER-WORKFLOWS.md#run-c-and-c-quickly-with-ftlc) | Packaged WASM compiler in a browser Worker | C23 and C++23 WASI console programs run in their own Worker. No boards, editor services or debug information. |
+| [FTLC 0.4.28](COMPILER-WORKFLOWS.md#run-c-and-c-quickly-with-ftlc) | Optional WASM compiler in a browser Worker | C23 and C++23 WASI console programs run in their own Worker. No boards, editor services or debug information. |
 | [LLVM-MOS 0.1.0](COMPILER-WORKFLOWS.md#run-c-on-the-eater-w65c02) | Separate optional browser Worker package | Compiles freestanding C to a 32 KiB ROM for the Eater W65C02 simulator. |
 | ACK | Packaged WASM compiler, or the selected configured route | Produces the native target artifact, such as a CP/M `.COM`. A compiler running as WASM does not make its output WASM. A packaged target/language pair does not establish an integrated machine. |
 | Cowgol | Actual locally supported WASM pipeline or configured compiler service | Produces the selected native artifact or C source. Local CP/M, optional DOS/Eater tools and hosted targets have different availability gates. |

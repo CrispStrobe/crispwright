@@ -64,7 +64,7 @@ It also covers what CrispLLVM's C++ profiles leave out: exceptions, RTTI,
 - No threads, `dup`, processes, `<wasi/api.h>` or debug information.
 - **Very new.** First public release 25 December 2026, seven releases in three
   days, and upstream calls the WebAssembly target experimental. No published
-  Wasm binary, so we build it and ship it with the app.
+  Wasm binary, so we build it and offer it as an optional pack.
 - Upstream asks that modified versions use another name.
 
 `node:wasi` in Node 22 crashes on `path_open` during a garbage collection. Use
@@ -91,11 +91,14 @@ and `l_randomizePivot`, because the pack has no `<signal.h>` or `clock()`.
   headers it has read) and `ftlc-compiler.js` (CrispLLVM's request and result
   shape for one target).
 
-## Update the packaged compiler
+## Update the pack
 
 1. Change `commit` and `expected` in `build.sh`, and build.
-2. Copy `ftlc.wasm.gz` to `overlay/scratch-gui/static/ftlc/`, with FTLC's
-   `LICENSE` and `docs/apache-2.0.txt` if they changed.
-3. Update `FTLC_PIN` in `ftlc-route.js`, `THIRD-PARTY-NOTICES.md` and the version
-   in the docs.
+2. Publish `ftlc.wasm.gz` with FTLC's `LICENSE` (as `LICENSE.txt`) and
+   `docs/apache-2.0.txt` at an address that never changes its contents. The host
+   must allow cross-origin requests, and range requests for resuming.
+3. Update the `ftlc-wasm` record (origin, version, sizes, SHA-256) in
+   `overlay/scratch-gui/src/lib/runtime-package-inventory.json` and run
+   `node scripts/generate-runtime-package-inventory.mjs`. Update `FTLC_PIN` in
+   `ftlc-route.js`, `THIRD-PARTY-NOTICES.md` and the version in the docs.
 4. Run `node --test test/ftlc-wasm.test.mjs` and `scripts/verify-ftlc-route.mjs`.

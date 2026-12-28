@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// The FTLC console routes: the packaged compiler itself, its WASI host, the
+// The FTLC console routes: the pinned compiler itself, its WASI host, the
 // page-side client and the places that have to know about a run profile.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,7 +9,10 @@ import {gunzipSync} from 'node:zlib';
 import {FTLC_PIN, FTLC_PRODUCER, FTLC_PROFILES, ftlcProblemValue, ftlcProfile, ftlcProfileForAction, ftlcSupported}
     from '../overlay/scratch-gui/src/lib/ftlc-wasm/ftlc-route.js';
 import {createFtlc, parseDiagnostics} from '../overlay/scratch-gui/src/lib/ftlc-wasm/ftlc-compiler.js';
-import {createFtlcClient, ftlcAssetUrl, runFtlcProgram} from '../overlay/scratch-gui/src/lib/ftlc-wasm/ftlc-client.js';
+import {createFtlcClient, runFtlcProgram} from '../overlay/scratch-gui/src/lib/ftlc-wasm/ftlc-client.js';
+import {FTLC_COMPILER, ftlcPackRecord, inspectFtlcPack, installFtlcPack} from '../overlay/scratch-gui/src/lib/ftlc-wasm/ftlc-pack.js';
+import {ftlcCompiler} from './helpers/ftlc-compiler.mjs';
+import {memoryPackStore} from './helpers/pack-store-memory.mjs';
 import {runWasi} from '../overlay/scratch-gui/src/lib/ftlc-wasm/wasi-host.js';
 import {normalizeCodeProblems} from '../overlay/scratch-gui/src/lib/code-problems.js';
 import {createCodeDocument, editCodeDocument, restoreCodeDocumentState, selectFtlcProfile, selectLlvmBuild, serializeCodeDocument}
@@ -18,8 +21,10 @@ import {codeLanguageRoutes} from '../overlay/scratch-gui/src/lib/bw-matrix/code-
 import {examplesForCode, matchesCodeExampleScope} from '../overlay/scratch-gui/src/lib/code-example-library.js';
 
 const gui = new URL('../overlay/scratch-gui/', import.meta.url);
-const packed = readFileSync(new URL(FTLC_PIN.asset, gui));
-const wasm = gunzipSync(packed);
+const {packed, reason} = await ftlcCompiler();
+const wasm = packed && gunzipSync(packed);
+// Tests that run the compiler; without a network or a cached copy they are skipped.
+const compilerTest = (name, body) => test(name, {skip: reason}, body);
 let compiler;
 const build = async (filename, source, extra = {}) => {
     compiler ||= createFtlc(await WebAssembly.compile(wasm));
@@ -32,10 +37,16 @@ const run = async (artifact, options = {}) => {
     return {...result, chunks, text: chunks.map(([, text]) => text).join('')};
 };
 
-test('the packaged compiler is the pinned build, and its pins agree', () => {
-    assert.equal(packed.length, FTLC_PIN.downloadBytes);
+compilerTest('the downloaded compiler unpacks to the pinned build', () => {
+    assert.equal(packed.length, ftlcPackRecord().integrity.artifacts[FTLC_COMPILER].bytes);
     assert.equal(wasm.length, FTLC_PIN.bytes);
     assert.equal(createHash('sha256').update(wasm).digest('hex'), FTLC_PIN.sha256);
+});
+
+test('the pack, the build script and the notices name the same version', () => {
+    const {version, compilerLicense} = ftlcPackRecord();
+    assert.equal(version, FTLC_PIN.version);
+    assert.ok(compilerLicense.sourceUrl.includes(FTLC_PIN.commit));
     const script = readFileSync(new URL('../tools/ftlc-wasm/build.sh', import.meta.url), 'utf8');
     assert.ok(script.includes(`commit=${FTLC_PIN.commit}`));
     assert.ok(script.includes(`expected=${FTLC_PIN.sha256}`));
@@ -50,7 +61,7 @@ test('the engine probe refuses missing WebAssembly and validates where the compi
     assert.equal(ftlcSupported(null), false);
 });
 
-test('C streams line by line, sleeps, uses files and returns its exit code', async () => {
+compilerTest('C streams line by line, sleeps, uses files and returns its exit code', async () => {
     const built = await build('editor.c', `#include <stdio.h>
 #include <unistd.h>
 int main(void) {
@@ -75,7 +86,7 @@ int main(void) {
     assert.deepEqual(result.chunks, [[1, 'before\n'], [1, 'end of input\n'], [1, 'kept\n'], [2, 'to stderr\n']]);
 });
 
-test('C++ has streams, containers, exceptions and RTTI; an uncaught exception fails the run', async () => {
+compilerTest('C++ has streams, containers, exceptions and RTTI; an uncaught exception fails the run', async () => {
     const built = await build('editor.cpp', `#include <iostream>
 #include <map>
 #include <string>
@@ -100,7 +111,7 @@ int main() {
     assert.match(text, /terminate called/);
 });
 
-test('output is bounded, and split UTF-8 is joined', async () => {
+compilerTest('output is bounded, and split UTF-8 is joined', async () => {
     const flood = await build('editor.c', '#include <stdio.h>\nint main(void) { for (int i = 0; i < 1000; i++) puts("0123456789"); }');
     const result = await run(flood.artifact, {maxOutputBytes: 100});
     assert.equal(result.truncated, true);
@@ -109,7 +120,7 @@ test('output is bounded, and split UTF-8 is joined', async () => {
     assert.deepEqual((await run(split.artifact)).chunks, [[1, 'é']]);
 });
 
-test('diagnostics become located Problems and a readable log', async () => {
+compilerTest('diagnostics become located Problems and a readable log', async () => {
     const source = '/* é😀 */ int main(void) { return 42 }\n';
     const built = await build('editor.c', source);
     assert.equal(built.ok, false);
@@ -144,15 +155,12 @@ const workers = () => {
     return {made, spawn};
 };
 
-test('the client loads the compiler once, keeps its Worker and hands the module to the next', async () => {
+test('the client loads the installed compiler once, keeps its Worker and hands the module to the next', async () => {
     const {made, spawn} = workers();
-    const url = ftlcAssetUrl(FTLC_PIN, 'https://app.example/editor/');
-    assert.equal(url, 'https://app.example/editor/static/ftlc/ftlc.wasm.gz?v=c7e1810aafbbe720');
-    const client = createFtlcClient({spawn, url});
-    let loads = 0;
-    const submit = () => client.submit({units: []}, {onLoading: () => { loads++; }});
+    const client = createFtlcClient({spawn});
+    const submit = () => client.submit({units: []});
     const first = submit();
-    assert.deepEqual(made[0].sent[0].load, {url,
+    assert.deepEqual(made[0].sent[0].load, {name: 'bw-ftlc-wasm-v1', path: 'ftlc.wasm.gz',
         sha256: FTLC_PIN.sha256, bytes: FTLC_PIN.bytes});
     assert.throws(submit, /already compiling/);
     made[0].reply({module: 'compiled'});
@@ -171,11 +179,10 @@ test('the client loads the compiler once, keeps its Worker and hands the module 
     assert.equal(made[1].terminated, false);
     made[1].onerror({message: 'out of memory'});
     await assert.rejects(third.result, /out of memory/);
-    assert.equal(loads, 1);
 
     const failed = submit();
-    made[2].reply({error: 'HTTP 404', code: 'unavailable'});
-    await assert.rejects(failed.result, error => error.code === 'unavailable');
+    made[2].reply({error: 'FTLC is not installed.', code: 'not-installed'});
+    await assert.rejects(failed.result, error => error.code === 'not-installed');
     const last = submit();
     client.dispose();
     await assert.rejects(last.result, error => error.code === 'cancelled');
@@ -235,7 +242,7 @@ test('a saved project keeps C or C++ and never names two compilers', () => {
     assert.throws(() => selectFtlcProfile(plain, 'not/an id'), /invalid FTLC profile/);
 });
 
-test('every example for these routes compiles and prints a result', async () => {
+compilerTest('every example for these routes compiles and prints a result', async () => {
     for (const profile of Object.values(FTLC_PROFILES)) {
         const lessons = examplesForCode.filter(example => example.runProfile === profile.action &&
             matchesCodeExampleScope(example, {machine: 'stage', language: 'c', runProfile: profile.action}));
@@ -246,4 +253,24 @@ test('every example for these routes compiles and prints a result', async () => 
             assert.match((await run(built.artifact)).text, /^Result: \d+\n$/, lesson.id);
         }
     }
+});
+
+test('installing FTLC fetches its three files and records the pinned version', async () => {
+    const small = ftlcPackRecord();
+    const bodies = Object.fromEntries(small.files.map(path => [path, Buffer.from(`content of ${path}`)]));
+    const record = {...small, integrity: {...small.integrity, artifacts: Object.fromEntries(small.files.map(path =>
+        [path, {bytes: bodies[path].length, sha256: createHash('sha256').update(bodies[path]).digest('hex')}]))}};
+    const store = memoryPackStore();
+    const asked = [];
+    const openStore = () => store.installation();
+    assert.deepEqual(await inspectFtlcPack({record, openStore}), {installed: false, complete: false});
+    await installFtlcPack({record, openDb: store.open, fetchImpl: async url => {
+        asked.push(url);
+        return new Response(bodies[url.slice(small.origin.length)]);
+    }});
+    assert.deepEqual(asked, small.files.map(path => small.origin + path));
+    const state = await inspectFtlcPack({record, openStore});
+    assert.deepEqual([state.installed, state.stale, state.complete], [true, false, true]);
+    assert.deepEqual([(await inspectFtlcPack({openStore})).stale, (await inspectFtlcPack({openStore})).complete], [true, false],
+        'another pin is a different version');
 });

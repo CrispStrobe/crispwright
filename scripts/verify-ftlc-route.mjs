@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// The FTLC console routes in the assembled app: choosing one downloads nothing,
-// the first Run loads the packaged compiler, output streams, errors are Problems
+// The FTLC console routes in the assembled app: choosing or running one downloads
+// nothing until the user installs the pack, output streams, errors are Problems
 // on the edited line, Stop works, C++ files pick the C++ profile, a reload keeps
-// the source and the choice, and a visited app compiles without a server.
+// the source and the choice, and the installed pack compiles without a server.
+// The pack comes from its pinned origin (network required).
 //
 //   node scripts/verify-ftlc-route.mjs --built            (packages/scratch-gui/build)
 //   node scripts/verify-ftlc-route.mjs http://host/path/
@@ -12,9 +13,11 @@ import {createServer} from 'node:http';
 import {extname, isAbsolute, relative, resolve, sep} from 'node:path';
 import {chromium} from 'playwright';
 import {openCodeActions, selectCodeLanguage} from './lib-code-actions.mjs';
+import inventory from '../overlay/scratch-gui/src/lib/runtime-package-inventory.json' with {type: 'json'};
 
 const mediaTypes = {'.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm',
     '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.gz': 'application/gzip'};
+const pack = inventory.packages.find(item => item.id === 'ftlc-wasm');
 const C = 'bw-run-c-ftlc';
 const CXX = 'bw-run-c-ftlc-cxx';
 
@@ -50,7 +53,7 @@ try {
     const context = await browser.newContext({...view, serviceWorkers: 'block'});
     const page = await openPage(context);
     const downloads = [];
-    context.on('request', request => { if (/static\/ftlc\//.test(request.url())) downloads.push(request.url()); });
+    context.on('request', request => { if (request.url().startsWith(pack.origin)) downloads.push(request.url()); });
     await page.goto(url, {waitUntil: 'domcontentloaded'});
     await page.getByRole('tab', {name: 'Code', exact: true}).click();
     await selectCodeLanguage(page, '🔧 C');
@@ -58,7 +61,14 @@ try {
     assert.ok(!(await choice.inputValue()).startsWith(C), 'FTLC is a choice, not the default');
     await choice.selectOption(C);
     assert.match(await page.getByTestId('bw-ftlc-limits').innerText(), /64-bit/);
-    assert.deepEqual(downloads, [], 'choosing the route must not load the compiler');
+    // The ↓ split button: choose the install, then press it.
+    const install = async target => {
+        await target.getByTestId(C).click();
+        await status(target, /not installed/);
+        await target.getByTestId('bw-code-primary-download-options').selectOption('bw-install-ftlc-pack');
+        await target.getByTestId('bw-code-primary-download').click();
+        await status(target, /FTLC installed and verified/);
+    };
 
     const editor = page.locator('.cm-content').first();
     const setSource = async text => {
@@ -72,10 +82,14 @@ try {
 
     await setSource('#include <stdio.h>\nint main(void) { for (int i = 0; i < 4; i++) printf("sq %d=%d\\n", i, i * i); return 3; }\n');
     await page.getByTestId(C).click();
+    await status(page, /not installed/);
+    assert.deepEqual(downloads, [], 'neither choosing the route nor Run may download');
+    await install(page);
+    await page.getByTestId(C).click();
     await status(page, /exited with code 3/);
     assert.match(await output(), /sq 0=0\s+sq 1=1\s+sq 2=4\s+sq 3=9[\s\S]*FTLC 0\.4\.28 -O2/);
-    assert.equal(downloads.length, 1);
-    console.log('C console, compiler loaded on first Run: PASS');
+    assert.deepEqual(downloads, pack.files.map(name => pack.origin + name));
+    console.log('Install from the Code tab, then C console: PASS');
 
     await setSource('/* é 😀 */ int main(void) { return 42 }\n');
     await page.getByTestId(C).click();
@@ -129,7 +143,8 @@ try {
     assert.equal(await page.getByTestId('bw-ftlc-limits').count(), 0);
     console.log('Choosing Clang again drops the FTLC choice: PASS');
 
-    // With the app's own service worker: use FTLC once, take the server away, reload.
+    // With the app's own service worker: install FTLC, take the server away, reload.
+    assert.equal(downloads.length, pack.files.length, 'one installation serves every build');
     if (server) {
         const offline = await openPage(await browser.newContext(view));
         const openC = async () => {
@@ -141,13 +156,18 @@ try {
         await offline.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
         await openC();
         await offline.getByTestId('bw-c-profile').selectOption(C);
-        const run = async code => {
+        const write = async code => {
             await offline.locator('.cm-content').first().click();
             await offline.keyboard.press('ControlOrMeta+A');
             await offline.keyboard.insertText(`int main(void) { return ${code}; }`);
+        };
+        const run = async code => {
+            await write(code);
             await offline.getByTestId(C).click();
             await status(offline, new RegExp(`exited with code ${code}`));
         };
+        await write(5);
+        await install(offline);
         await run(5);
         server.close();
         server.closeAllConnections();
