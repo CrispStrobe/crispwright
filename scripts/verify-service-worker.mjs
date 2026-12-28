@@ -103,8 +103,8 @@ const server = createServer((req, res) => {
         // offline path instead, which is a different branch.
         return;
     }
-    const send = (status, type, body) => {
-        res.writeHead(status, {'content-type': type, 'cache-control': 'no-store'});
+    const send = (status, type, body, cacheControl = 'no-store') => {
+        res.writeHead(status, {'content-type': type, 'cache-control': cacheControl});
         res.end(body);
     };
     if (isDoc) return send(200, 'text/html; charset=utf-8', indexHtml(state.hash));
@@ -121,8 +121,9 @@ const server = createServer((req, res) => {
         return send(200, 'text/javascript', chunkBody(chunk[1]));
     }
     if (path === '/chunks/importer.js') {
-        // An unhashed lazy chunk: same URL in every build, body names the build.
-        return send(200, 'text/javascript', `window.__importer = ${JSON.stringify(state.hash)};\n`);
+        // Keep the old response fresh in Chromium's HTTP cache across the deploy.
+        // A no-store fixture would exercise only the worker's Cache Storage.
+        return send(200, 'text/javascript', `window.__importer = ${JSON.stringify(state.hash)};\n`, 'public, max-age=600');
     }
     if (/^\/chunks\/poison\.[a-f0-9]+\.js$/.test(path)) {
         return send(200, 'text/javascript', 'window.__poison = "fresh";\n');
@@ -524,9 +525,13 @@ const MUTATIONS = [
         scenario: 'unhashed-chunk-after-deploy',
         why: 'without the network-first branch an unhashed chunk is served from the ' +
             'cache after a deploy, so the new entry runs an old build\'s module.',
-        apply: (src) => src.replace(
-            "if (url.pathname.includes('/chunks/') && !HASHED.test(url.pathname)) {",
-            'if (false) {')
+        apply: (src) => src.replace('if (mutableChunk) {', 'if (false) {')
+    },
+    {
+        name: 'unhashed-chunks-trust-http-cache',
+        scenario: 'unhashed-chunk-after-deploy',
+        why: 'a network-first worker can still reuse the previous build from the browser HTTP cache.',
+        apply: (src) => src.replace("mutableChunk ? await fetch(req, {cache: 'no-cache'}) : await fetch(req)", 'await fetch(req)')
     }
 ];
 

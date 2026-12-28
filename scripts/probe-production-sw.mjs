@@ -61,10 +61,17 @@ try {
 
     await page.goto(base, {waitUntil: 'load', timeout: 120000});
     // Let the (possibly new) worker install, activate and take control.
-    await page.evaluate(async () => {
+    const registration = await page.evaluateHandle(async () => {
         const reg = await navigator.serviceWorker.ready;
-        await reg.update().catch(() => {});
+        await reg.update();
+        return reg;
     });
+    // update() can resolve while a replacement is installing. An old controller
+    // is already present on a returning visit. Poll the live registration
+    // synchronously until the active worker has claimed this page.
+    const controlsPage = reg => reg.active?.state === 'activated' &&
+        !reg.installing && !reg.waiting && navigator.serviceWorker.controller === reg.active;
+    await page.waitForFunction(controlsPage, registration, {timeout: 60000});
     await page.reload({waitUntil: 'load', timeout: 120000});
     await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, {timeout: 60000});
     result.cacheNames = await page.evaluate(() => caches.keys());
