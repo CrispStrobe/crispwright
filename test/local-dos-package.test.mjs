@@ -228,7 +228,7 @@ function crossChooser (phase = 'file', {localConfStatus = null, hasLocalDisk = t
     const launchOwnership=manager.slice(launchOwnerStart,launchOwnerEnd);
     const profileHeader = manager.match(/^const DOSBOX_PROFILE_HEADER = .+;$/m)?.[0];
     assert.ok(profileHeader);
-    const api=new Function('deps',`const {dosPackageOwner,controllerRequest,textRequest,mediaLaunch,setLaunching,setDosPackageFile,setDosPackageBusy,setStatus,readDosPackageZip,localDosPackage,DOS_PACKAGE_LIMITS,onRun,onClose,localDosboxMachine,localDisk,localNativeBlocks,localConfStatus,text,freeMedia,freeNativeBlocks,localFreedosVgaMachine,readGuestFileBytes,defaultImageFetcher,setLessonBusy,lessonT,locale,m,lesson,React}=deps;${profileHeader}${launchOwnership}${prefix}${manager.slice(first,last)}${manager.slice(launchStart,launchEnd)}${manager.slice(lessonStart,lessonEnd)};return {selectDosPackage,runDosPackage,raw:${rawExpression},saved:${savedExpression},free:${freeExpression},lesson:${lessonExpression},close:${closeExpression}};`)({
+    const api=new Function('deps',`const {dosPackageOwner,controllerRequest,textRequest,mediaLaunch,setLaunching,setDosPackageFile,setDosPackageBusy,setStatus,readDosPackageZip,localDosPackage,DOS_PACKAGE_LIMITS,onRun,onClose,localDosboxMachine,localDisk,localNativeBlocks,localConfStatus,text,freeMedia,freeNativeBlocks,freeWorker,localFreedosVgaMachine,readGuestFileBytes,defaultImageFetcher,setLessonBusy,lessonT,locale,m,lesson,React}=deps;${profileHeader}${launchOwnership}${prefix}${manager.slice(first,last)}${manager.slice(launchStart,launchEnd)}${manager.slice(lessonStart,lessonEnd)};return {selectDosPackage,runDosPackage,raw:${rawExpression},saved:${savedExpression},free:${freeExpression},lesson:${lessonExpression},close:${closeExpression}};`)({
         dosPackageOwner:owner,controllerRequest,textRequest:{current:null},mediaLaunch:{current:null},setLaunching(){},setDosPackageFile(){},setDosPackageBusy(){},setStatus:value=>updates.push(value),
         readDosPackageZip:async bytes=>{const entries=await readDosPackageZip(bytes);if(phase==='extraction'){extractionEntered.resolve();await extractionGate.promise;}return entries;},localDosPackage,DOS_PACKAGE_LIMITS:{rawBytes:16*1024*1024},
         onRun:async (cfg,options)=>{
@@ -238,7 +238,7 @@ function crossChooser (phase = 'file', {localConfStatus = null, hasLocalDisk = t
         localDosboxMachine: options => ({...localDosboxMachine(options), kind: 'raw'}),
         localDisk: hasLocalDisk ? {name: 'owned.img', size: 34816, arrayBuffer: () => otherGate.promise} : null,
         localNativeBlocks: false, localConfStatus, text: rawConf,
-        freeMedia:{floppy:{size:1200*1024,arrayBuffer:()=>otherGate.promise}},freeNativeBlocks:false,localFreedosVgaMachine:()=>({kind:'free'}),readGuestFileBytes,defaultImageFetcher:()=>{throw Error('no fallback');},
+        freeMedia:{floppy:{size:1200*1024,arrayBuffer:()=>otherGate.promise}},freeNativeBlocks:false,freeWorker:false,localFreedosVgaMachine:()=>({kind:'free'}),readGuestFileBytes,defaultImageFetcher:()=>{throw Error('no fallback');},
         setLessonBusy(){},lessonT:()=>'',locale:'en',m:{kind:'saved'},lesson:{config:{kind:'lesson'}},
         React:{useRef:current=>({current}),useCallback:callback=>callback,useEffect(){}}
     });

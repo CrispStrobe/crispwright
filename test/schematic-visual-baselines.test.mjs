@@ -10,6 +10,10 @@ const cases = [
     ['overlay/scratch-gui/examples/01-blink/circuit.pico.json', '01-blink-circuit.pico.svg'],
     ['overlay/scratch-gui/examples/10-motor-speed/circuit.pico.json', '10-motor-speed-circuit.pico.svg'],
     ['overlay/scratch-gui/examples/08-led-chaser-595/circuit.pico.json', '08-led-chaser-595-circuit.pico.svg'],
+    ['overlay/scratch-gui/examples/lab-colour-sensor/circuit.json', 'lab-colour-sensor-circuit.svg'],
+    ['overlay/scratch-gui/examples/lab-fibre-tone/circuit.json', 'lab-fibre-tone-circuit.svg'],
+    ['overlay/scratch-gui/examples/pc25-relay-isolator/circuit.json', 'pc25-relay-isolator-circuit.svg'],
+    ['overlay/scratch-gui/examples/pc38-relay-changeover/circuit.json', 'pc38-relay-changeover-circuit.svg'],
     ['overlay/scratch-gui/examples/z80-pd-bench/circuit.json', 'z80-pd-bench-circuit.svg'],
 ];
 
@@ -18,7 +22,7 @@ test('reviewed schematic SVGs remain byte-for-byte deterministic', () => {
     try {
         for (const [source, filename] of cases) {
             const run = spawnSync(process.execPath, [
-                'scripts/render-schematic.mjs', '--circuit', source, '--out', out,
+                'scripts/render-schematic.mjs', '--circuit', source, '--out', out, '--check',
             ], {cwd: root, encoding: 'utf8'});
             assert.equal(run.status, 0, `${source}: ${run.stderr || run.stdout}`);
             const actual = readFileSync(join(out, filename), 'utf8');
