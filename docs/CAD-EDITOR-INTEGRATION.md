@@ -164,7 +164,7 @@ launching the installed TestFlight simulator was not tested in this delivery.
 
 ## Document 110 and the rebuilt robot projects (28 December 2026)
 
-The CAD tab uses [CrispCAD ed9ba1ae](https://github.com/CrispStrobe/CrispCAD/commit/ed9ba1aedd5c4415df4b9f21812b5976771e7e69).
+The CAD tab uses [CrispCAD 5205377e](https://github.com/CrispStrobe/CrispCAD/commit/5205377e77278ba00f76131d4c0c13e3eaff83bc).
 The editor supports hiding bodies, saved views and drawing styles. Its STL
 repair preview locates defects and compares the two surfaces in both
 directions. The FDM check rejects slices without extrusion. These changes
@@ -192,8 +192,15 @@ Three presets changed after the inertia correction. The Quasar blank
 has two bevels to help the ejector clear the stop. Titan uses separate
 collision pieces for the pilot and through bore. Cyclone uses a tapered
 puck with a single convex body. The [motion checks](https://github.com/CrispStrobe/CrispCAD/blob/main/docs/ROBOT-REDESIGN.md#motion-after-the-inertia-correction)
-cover initial clamping and sweeping. Continuing to drive Titan after contact
-can displace the stock, and Cyclone lifts the puck higher at 400 Hz.
+now follow the stock through the 120° stop and compare the puck paths at
+200 and 400 Hz. Titan has flat jaw pads. The CAD simulation predicts
+contacts up to 2 mm ahead in scenes with self-collision off, at least
+two sliders and a loose moving body. The engine applies that setting to
+the entire qualifying scene, including user projects. Only Titan and
+Cyclone qualify among the 22 robot examples.
+
+Compared with the previous SDK at `ed9ba1ae`, only Titan's two jaw scripts
+changed inside the archives. The other 21 archives are byte-identical.
 
 Checks covered the SDK manifest, nine fetch pin tests, the DWG fixture
 (unchanged, 6,448 bytes), the shared interaction sources, Jolt version and the
@@ -202,9 +209,11 @@ project round trips from document 41 through 110.
 CrispCAD's `scripts/verify-brickwright-worker.mjs` ran the packaged worker in
 Chromium with the CAD documents from these three archives. Quasar turned
 1.50000004° in 50 ms, restarted after parking, ejected to 80 mm and returned.
-At 250 ms Titan's opening was 16.38 mm around 16 mm stock and Cyclone had
-moved its puck 20.53 mm along Y. The integrated browser checks covered the
-earlier build at `f3776939` and still need a rerun at `ed9ba1ae`.
+Titan's opening was 16.007 mm at 250 ms and 16.000 mm at 600 ms, when
+the indexer reached 120°. At 250 ms Cyclone had moved its puck 20.13 mm
+along Y and its centre was 5.992 mm above the sorting surface.
+The integrated browser checks covered the
+earlier build at `f3776939` and still need a rerun at `5205377e`.
 
 ## CrispCAD 0.2.0: document version 109, sketcher, curves in space, work on single faces (25 December 2026)
 

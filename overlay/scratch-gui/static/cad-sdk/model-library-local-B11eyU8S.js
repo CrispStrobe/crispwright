@@ -1,4 +1,4 @@
-import { b as u, p as C, t as w } from "./sdk-DrBq7Ehb.js";
+import { b as u, p as C, t as w } from "./sdk-BxQw_VlM.js";
 function M(r) {
   if (!r || typeof r != "object")
     throw new Error("Invalid local model library manifest.");

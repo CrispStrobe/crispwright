@@ -92,13 +92,13 @@ visible rotation. All 20 precision and slider tests and four worker
 tests passed. The edited crane still stopped at 35.250 mm and paid
 out to 55.625 mm. Dependency scope checks passed.
 
-The CAD SDK in #3057 pins ed9ba1ae. It includes the slow-rotation
+The CAD SDK in #3057 pins 5205377e. It includes the slow-rotation
 change from 96f6aabb and revised contacts on Quasar, Titan and Cyclone.
 All 22 CAD robot archives matched a fresh build byte for byte. Chromium
-ran the packaged simulation worker with the three revised projects.
-The CAD tab retains its default solver settings. The LEGO implementation
-runs independently. The integrated GUI rebuild and browser checks with
-the new SDK remain pending.
+ran the packaged simulation worker through the full Quasar stroke and
+return, Titan clamp to 120° and Cyclone sweep. The CAD tab retains its
+200 Hz solver. The LEGO implementation runs independently. The integrated
+GUI rebuild and browser checks with the new SDK remain pending.
 
 The replay CLI now accepts `--scenario FILE` with an optional `--trace`.
 The crane script used the editor's 36 mm stop, reversed at 5,200 ms and
