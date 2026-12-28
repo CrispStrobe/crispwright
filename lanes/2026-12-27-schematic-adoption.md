@@ -1,23 +1,24 @@
 # Adopt schematic wire and optical routing after the wired VGA update
 
-Codex owns the isolated `schem/dec27-adopt` worktree from
-`2a1c90ebfc0efafe04fa4b8a7b905e15e9e09302`. **Status: ACTIVE**
+Codex, **Status: DONE**. The adoption follows #3061 and #3065.
+Advance only cw-circuit-ui from `6461b01a38707bb70188215a49782e37ef4fa3de`
+to [#333](https://github.com/CrispStrobe/cw-circuit-ui/pull/333)
+at `1779a6a5f17288f0017646e3b5baf4186c509897`. Keep the host's
+existing cw-board pin. Update both package and lock pairs, pin fingerprints,
+upstream notices, workflow references and the live fixture records.
+Keep historical execution receipts unchanged.
 
-Qualify the Circuit Designer's packaged schematic rendering, visible SVG
-connectivity and import/export paths through cw-circuit-ui #320 and #321.
-Cover focused schematic tests, reviewed drawings and the circuit round-trip
-check. Verify the prior pin as a control and check the new package in a clean
-app checkout.
+The supplier includes the wire and optical changes, relay lead checks,
+machine placement and terminal-ordered carry routing. It also brings
+the wired 386DX command line, offline Ethernet and screen input changes.
+The supplier passed 239 schematic tests, all 50 electrical references
+and exported connectivity on 48,285 gallery pins. The gallery and the
+app reference set have zero scored readability defects. The earlier
+supplier control exposed a missing relay lead. Cutting the repaired
+common lead by one drawing unit also failed readback.
 
-The wired VGA lane owns the Board update and cw-circuit-ui #324. Leave that
-promotion and its workflows untouched. After it lands, advance only the
-cw-circuit-ui package to `f1a4d06126a95ca52ca71e1649d3a33f276ab510` or a
-qualified compatible successor if still needed. Include its root and GUI
-manifest and lock entries, vendor pin, fingerprints, derived provenance
-and synchronized mirrors. Verify pin identity, mirrors, focused positive
-and negative controls, and app checks before landing.
-
-Use the wired VGA promotion's `6461b01a38707bb70188215a49782e37ef4fa3de`
-as the initial control when available. That revision already includes #320.
-Check that the selected Board retains the wired VGA support of cw-board
-#986 and that the prior schematic controls still pass after adoption.
+Package review checked 1,782 files and their modes against the supplier
+tree. Both dependency records and the six mirrored notices agree.
+The host test now checks eight drawings for symbol clearance and exact
+SVG output. Qualify the integrated source, lessons, guest and browser
+round trip separately from the supplier measurements.
