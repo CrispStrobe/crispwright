@@ -11,6 +11,66 @@ import {
     WIRED_386DX_CGA_LESSON, WIRED_386DX_PC_LESSON, WIRED_386DX_VGA_LESSON, WIRED_386DX_NETWORK_LESSON
 } from '../overlay/scratch-gui/src/lib/bw-machines/wired-386dx.js';
 import {startI80386DXLessonExecution} from 'cw-circuit-ui/model/i80386dx-lesson-execution.js';
+import {Wired386DXATA} from 'cw-board/experimental/i80386dx-ata.js';
+import {createWired386DXSession} from 'cw-circuit-ui/model/i80386dx-session.js';
+import {createDisketteBox} from 'cw-circuit-ui/model/diskette-box.js';
+import {WIRED_386DX_VGA_PC} from 'cw-circuit-ui/model/i80386dx-wired-lesson.js';
+
+// Exercise the installed packages through the same display wrapper as the
+// Controller. Only the stop callback and the first failed snapshot are simulated.
+function checkDriveRecovery () {
+    const box = createDisketteBox();
+    const drive = {current: {image: null, name: null}};
+    const wire = () => createWired386DXSession(WIRED_386DX_VGA_PC, box, drive);
+    const session = wire();
+    const display = withWired386DXTypingDisk(session.display, 'en');
+    const original = new Uint8Array(16 * 63 * 512);
+    assert.ok(display.installHardDisk(original, 'lesson.img'));
+    const ata = new Wired386DXATA({image: original.slice(), cylinders: 1, heads: 16, sectors: 63});
+    let copies = 0;
+    session.stop = Object.assign(() => {}, {
+        hardDiskRevision: () => ata.mediaRevision(),
+        exportHardDisk: () => ++copies === 1 ? null : ata.exportImage()
+    });
+    ata.write(6, 0xa0);
+    ata.write(3, 1);
+    ata.write(2, 1);
+    ata.write(7, 0x30);
+    ata.sync(10000);
+    for (let word = 0; word < 255; word++) ata.write(0, 0x1234);
+    assert.ok(display.exportHardDisk() === original);
+    assert.equal(copies, 0);
+    ata.write(0, 0xaa55);
+    assert.equal(ata.mediaRevision(), 1);
+    assert.equal(session.finishRun(), false);
+    const next = wire();
+    assert.ok(next.finishRun());
+    const controller = withWired386DXTypingDisk(next.display, 'en');
+    assert.ok(controller.ejectHardDisk());
+    assert.equal(controller.disks().demo, true);
+    assert.ok(controller.reinsertDiskette('Keyboard demo.img'));
+    assert.equal(controller.disks().demo, false);
+    assert.ok(controller.ejectDiskette());
+    assert.ok(controller.restoreHardDisk());
+    assert.equal(controller.disks().hardDisk, 'lesson.img');
+    assert.deepEqual([...controller.exportHardDisk().slice(508, 512)], [0x34, 0x12, 0x55, 0xaa]);
+    const recovered = controller.exportHardDisk();
+    const replacement = new Uint8Array(original.length);
+    assert.ok(controller.installHardDisk(replacement, 'second.img'));
+    assert.equal(controller.installHardDisk(original, 'third.img'), false);
+    assert.ok(controller.exportHardDisk() === replacement);
+    assert.ok(controller.exportPreviousHardDisk() === recovered);
+    assert.ok(controller.restoreHardDisk());
+    assert.ok(controller.exportHardDisk() === recovered);
+    assert.ok(controller.exportPreviousHardDisk() === replacement);
+    assert.ok(controller.forgetPreviousHardDisk());
+    assert.equal(controller.restoreHardDisk(), false);
+    assert.equal(copies, 2);
+    console.log('Wired 386DX ATA commit, retry, rewire and Controller media recovery passed');
+}
+
+checkDriveRecovery();
+if (process.argv.length === 3 && process.argv[2] === '--media-only') process.exit(0);
 
 // Circuit UI's generated sidecar index uses bundler JSON imports.
 const sidecars = new URL('../parts-data/', import.meta.resolve('cw-circuit-ui/model/sidecar-loader.js'));
@@ -27,8 +87,6 @@ const board = await import('cw-board');
 board.registerAllDevices();
 setEngine(board);
 const {Circuit} = await import('cw-circuit-ui/model/circuit.js');
-const {createWired386DXSession} = await import('cw-circuit-ui/model/i80386dx-session.js');
-const {createDisketteBox} = await import('cw-circuit-ui/model/diskette-box.js');
 const {createPCKeyboard} = await import('cw-circuit-ui/model/pc-keyboard.js');
 const {wired386DXProfile, hasWired386DXNetwork} = await import('cw-circuit-ui/model/i80386dx-wired-lesson.js');
 const engine = await loadWired386DXBoardModule();
