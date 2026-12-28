@@ -5,6 +5,14 @@ moves here from [PLAN.md](PLAN.md) in the same commit that deletes it there; lan
 detail stays in `notes/`. Detailed commit, CI and ownership evidence remains in Git
 and `LANES.md`.
 
+## 2026-12-28
+
+- Updated Code's offline ACK package and circuit reference to `1077fe444`.
+  Code now reads Pascal parameters on EM22 and EM44 and releases active
+  reads when the debugger closes. Chromium passed cancellation and restart
+  using the verified release ZIP. Older packages can still fall back to
+  source lines. [Intake record](lanes/2026-12-28-ack-pascal-replay.md)
+
 ## 2026-12-27
 
 - Updated the [offline ACK compiler](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-dca0891d101e7bb0589fc38d6d3f12b7b28d75c5)

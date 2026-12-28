@@ -379,8 +379,10 @@ handler so a bad stack adjustment on return from `main` is visible.
 
 The prerelease tag is `brickwright-wasm-<full ACK revision>`. Download
 `ack-wasm.zip`, `manifest.json`, `build-receipt.json`, and `SHA256SUMS`
-from that release into one directory. Also download `pascal-em44.json`
-and `pascal-provider.json` when the sums list them.
+from that release into one directory. Also download `pascal-em44.json`,
+`pascal-provider.json` and `pascal-replay-browser.json` when the sums list
+them. The replay receipt identifies the manifest and bundled helper used
+in the EM22 and EM44 tests.
 
 ```sh
 node scripts/package-ack-wasm.mjs --stage-release /path/to/release FULL_ACK_REVISION
@@ -393,7 +395,16 @@ profile registry. The importer refuses a `testOnlyRuntimeOverride` even
 if the package checksums match. Only the test helper accepts that marker
 when an explicit candidate and revision are supplied. Before staging,
 [compare candidate ROMs in Chromium](https://github.com/CrispStrobe/ack/blob/dca0891d101e7bb0589fc38d6d3f12b7b28d75c5/plat/eater65c02/tests/README.md#test-a-code-package-in-chromium)
-and check the debugger. Repeat the command with both environment
+and check Code's Pascal debugger with the extracted candidate and an
+installed Chromium. Pass the upstream Pascal fixture as
+`ACK_PARAMETERS_FIXTURE`. The check reads parameters in both models,
+releases an active read and restarts the session.
+
+```sh
+node scripts/verify-code-pascal-replay.mjs "$EXTRACTED_ACK_PACKAGE" "$ACK_PARAMETERS_FIXTURE"
+```
+
+For the Eater ROM check, repeat the command with both environment
 variables unset after installation.
 
 ```sh
