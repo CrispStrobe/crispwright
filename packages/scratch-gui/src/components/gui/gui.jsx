@@ -788,13 +788,15 @@ const GUIComponent = props => {
         if (!wiredCOM1Selected || typeof wiredCOM1Port?.sendSerialBytes !== 'function') return;
         const terminal = createWired386DXCOM1Terminal(wiredCOM1Port, {
             title: 'Intel386 DX COM1',
-            help: /^de/i.test(props.intl.locale) ?
+            batchOutput: true,
+            // A locale change should not disconnect the UART or discard an unfinished line.
+            help: locale => /^de/i.test(locale) ?
                 'Starte die Schaltung und sende eine Zeile. Das Gastprogramm sendet sie über COM1 zurück.' :
                 'Run the circuit, then send a line. The guest echoes it through COM1.'
         });
         setWiredCOM1Terminal(terminal);
         return () => terminal.dispose();
-    }, [wiredCOM1Selected, wiredCOM1Port, props.intl.locale]);
+    }, [wiredCOM1Selected, wiredCOM1Port]);
     const [codeDisplay, setCodeDisplay] = React.useState(null);
     const [aceKimMachine, setAceKimMachine] = React.useState(null);
     const [chip8Session, setChip8Session] = React.useState(null);

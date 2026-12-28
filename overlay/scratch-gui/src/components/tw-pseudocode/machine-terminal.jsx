@@ -20,11 +20,13 @@ const graphicsT = makeT({
 const serialT = makeT({
     en: {
         input: 'Serial input', send: 'Send',
+        lineTooLong: 'Shorten the line to {limit} UTF-8 bytes or fewer.',
         inputBlocked: 'The console could not send that line. Try again.',
         interruptFailed: 'The console could not interrupt the program. Try again.'
     },
     de: {
         input: 'Serielle Eingabe', send: 'Senden',
+        lineTooLong: 'Kürze die Zeile auf höchstens {limit} UTF-8-Bytes.',
         inputBlocked: 'Die Konsole konnte die Zeile nicht senden. Bitte versuche es erneut.',
         interruptFailed: 'Die Konsole konnte das Programm nicht unterbrechen. Bitte versuche es erneut.'
     }
@@ -134,7 +136,7 @@ export default function MachineTerminal({session, title = session.title, isFullS
         <section aria-label={title} data-testid="bw-machine-terminal"
             style={{height: '100%', minHeight: 0, display: 'flex', flexDirection: 'column',
                 background: '#0b1016', color: '#e5e7eb'}}>
-            <MachineScreenHeader locale={locale} title={title} help={session.help}
+            <MachineScreenHeader locale={locale} title={title} help={typeof session.help === 'function' ? session.help(locale) : session.help}
                 isFullScreen={isFullScreen} onToggleFullScreen={onToggleFullScreen}
                 onReset={session.reset && (() => {
                     if (activeSession.current !== session || !cancelExport()) return;
@@ -186,13 +188,19 @@ export default function MachineTerminal({session, title = session.title, isFullS
                         style={{flex: 1, minHeight: 0, margin: 0, padding: 8, overflow: 'auto', background: '#000',
                             font: '14px ui-monospace, Menlo, monospace', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere'}}>{text}</pre>
                     {session.send && serialError && <div role="status" style={{padding: '4px 8px', color: '#f5bc63'}}>
-                        {serialT(locale, serialError)}
+                        {serialT(locale, serialError, {limit: session.maxInputBytes})}
                     </div>}
                     {session.send && (
                         <form onSubmit={event => {
                             event.preventDefault();
                             if (activeSession.current !== session || composing.current || event.nativeEvent?.isComposing) return;
                             try {
+                                const limit = session.maxInputBytes;
+                                if (Number.isInteger(limit) && (line.length > limit ||
+                                    new TextEncoder().encode(line).length > limit)) {
+                                    setSerialError('lineTooLong');
+                                    return;
+                                }
                                 if (session.send(line)) {
                                     clearInput();
                                     return;

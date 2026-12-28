@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
 import {readFileSync} from 'node:fs';
 import {
-    loadWired386DXBoardModule, loadWired386DXLessons, openWired386DXBench, withWired386DXTypingDisk,
+    createWired386DXCOM1Terminal, loadWired386DXBoardModule, loadWired386DXLessons, openWired386DXBench, withWired386DXTypingDisk,
     wired386DXCircuitBoard, wired386DXEchoROM, wired386DXInterruptROM, wired386DXCGAROM,
     WIRED_386DX_LESSON, WIRED_386DX_IRQ_LESSON, WIRED_386DX_COM1_LESSON,
     WIRED_386DX_CGA_LESSON, WIRED_386DX_PC_LESSON, WIRED_386DX_VGA_LESSON, WIRED_386DX_NETWORK_LESSON
@@ -104,6 +104,9 @@ function checkBoardPolling (engine) {
     assert.equal(pc.hardDiskRevision(), 0);
     assert.equal(pc.hardDiskRevision(1), null);
     pc.stepPhase({reset: true});
+    const before = pc.phases;
+    assert.equal(pc.advancePhases(1), 1);
+    assert.equal(pc.phases, before + 1);
     assert.equal(pc.phases, pc.snapshot().phases);
     assert.equal(pc.hardDiskRevision(), 0);
     assert.deepEqual(pc.exportHardDiskImage(), image);
@@ -135,7 +138,7 @@ async function open (lesson) {
 function start (doc, options = {}) {
     const queue = new Set();
     let now = 0;
-    const run = {serial: [], picture: null};
+    const run = {serial: [], picture: null, ticks: 0};
     run.stop = startI80386DXLessonExecution(doc, engine.createI80386DXMemoryBoard, receipt => {
         run.state = receipt;
     }, {
@@ -150,13 +153,18 @@ function start (doc, options = {}) {
         now: () => now,
         ...options
     });
+    run.tick = () => {
+        assert.ok(queue.size, 'Expected another scheduled callback');
+        const fn = queue.values().next().value;
+        queue.delete(fn);
+        run.ticks++;
+        now += 16;
+        fn();
+    };
     run.until = (done = () => !queue.size) => {
         const maxTicks = run.stop.sendKey ? 40 : 2000;
         for (let i = 0; i < maxTicks && !done() && queue.size; i++) {
-            const fn = queue.values().next().value;
-            queue.delete(fn);
-            now += 16;
-            fn();
+            run.tick();
         }
         assert.ok(done(), JSON.stringify(run.state));
         return run.state;
@@ -259,7 +267,58 @@ function checkNetwork (doc) {
     }
 }
 
+async function checkSerial (doc) {
+    const session = createWired386DXSession(wired386DXProfile(doc.parts), createDisketteBox(), null);
+    const bytes = [];
+    // Freeze the work timer to measure the byte budget independently of host load.
+    const run = start(doc, {workNow: () => 0, onSerial: byte => {
+        bytes.push(byte);
+        session.publishSerial(byte);
+    }});
+    session.stop = run.stop;
+    const terminal = createWired386DXCOM1Terminal(session.terminal, {batchOutput: true});
+    const updates = [];
+    terminal.subscribe(text => updates.push(text));
+    const line = 'Grüße, wired DX';
+    const input = new TextEncoder().encode(line + '\n');
+    const fullLine = '🚀'.repeat(63) + 'abc';
+    assert.equal(new TextEncoder().encode(fullLine).length, terminal.maxInputBytes);
+    assert.equal(terminal.send(fullLine + '!'), false);
+    assert.ok(terminal.send(line));
+    run.tick();
+    await Promise.resolve();
+    assert.deepEqual(updates, ['', 'Grüße, wired D']);
+    run.tick();
+    await Promise.resolve();
+    assert.deepEqual(updates, ['', 'Grüße, wired D', line + '\n']);
+    assert.deepEqual(bytes, Array.from(input));
+    run.stop();
+    assert.equal(run.state.status, 'stopped');
+    assert.equal(run.state.phases, 1457);
+    assert.equal(terminal.send('Stopped'), false);
+    // Verify the exact queue boundary without executing the entire paste.
+    const paused = start(doc, {startPaused: true});
+    session.stop = paused.stop;
+    assert.equal(terminal.send(fullLine), true);
+    assert.equal(terminal.send(''), false);
+    paused.stop();
+    terminal.dispose();
+
+    // Compare the same circuit in clock-stepped mode, including UART waits.
+    const reference = start(doc, {clocked: true});
+    assert.ok(reference.stop.sendSerialBytes(input));
+    reference.until();
+    reference.stop();
+    assert.deepEqual(reference.serial, bytes);
+    assert.deepEqual(reference.state, run.state);
+    assert.ok(run.ticks < reference.ticks);
+    console.log('COM1 callbacks (clocked / batched)', reference.ticks, '/', run.ticks,
+        'Controller text updates', updates.length - 1);
+    return run.state;
+}
+
 function checkLesson (doc, lesson) {
+    if (lesson === WIRED_386DX_COM1_LESSON) return checkSerial(doc);
     if (lesson === WIRED_386DX_NETWORK_LESSON) return checkNetwork(doc);
     if (lesson === WIRED_386DX_PC_LESSON || lesson === WIRED_386DX_VGA_LESSON) {
         const vga = lesson === WIRED_386DX_VGA_LESSON;
@@ -274,15 +333,6 @@ function checkLesson (doc, lesson) {
         return checkPC(doc, vga);
     }
     const run = start(doc);
-    if (lesson === WIRED_386DX_COM1_LESSON) {
-        const input = new TextEncoder().encode('386DX\r\n');
-        assert.ok(run.stop.sendSerialBytes(input));
-        run.until();
-        assert.deepEqual(run.serial, Array.from(input));
-        run.stop();
-        assert.equal(run.stop.sendSerialBytes(input), false);
-        return run.state;
-    }
     const state = run.until();
     assert.equal(state.status, 'halted', state.error);
     if (lesson === WIRED_386DX_IRQ_LESSON) {
@@ -309,6 +359,6 @@ const requested = process.argv.slice(2);
 for (const name of requested) assert.ok(lessons.includes(name), 'Unknown lesson ' + name);
 for (const lesson of requested.length ? requested : lessons) {
     const doc = await open(lesson);
-    const state = checkLesson(doc, lesson);
+    const state = await checkLesson(doc, lesson);
     console.log(lesson, doc.parts.length, 'parts,', doc.wires.length, 'wires,', state.phases, 'phases,', state.status);
 }
