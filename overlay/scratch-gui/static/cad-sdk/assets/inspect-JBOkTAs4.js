@@ -1,4 +1,4 @@
-import { k as j, w as C, t as D } from "./geometry.worker-d75_Vx5J.js";
+import { k as j, w as C, t as D } from "./geometry.worker-DS7RmnZB.js";
 function J(u) {
   return u.filter((e) => !e.reference && !e.hole).map((e) => {
     const o = e.positions, l = e.indices;
