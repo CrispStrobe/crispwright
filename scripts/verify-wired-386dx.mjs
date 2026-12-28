@@ -1,0 +1,205 @@
+// SPDX-License-Identifier: BSD-3-Clause
+// Exercise the Machines handoff and Circuit's real scheduled runners without a browser.
+// Run from the app root with Node 22.15+ and both pinned packages installed.
+import assert from 'node:assert/strict';
+import {registerHooks} from 'node:module';
+import {readFileSync} from 'node:fs';
+import {
+    loadWired386DXBoardModule, loadWired386DXLessons, openWired386DXBench, withWired386DXTypingDisk,
+    wired386DXCircuitBoard, wired386DXEchoROM, wired386DXInterruptROM, wired386DXCGAROM,
+    WIRED_386DX_LESSON, WIRED_386DX_IRQ_LESSON, WIRED_386DX_COM1_LESSON,
+    WIRED_386DX_CGA_LESSON, WIRED_386DX_PC_LESSON, WIRED_386DX_VGA_LESSON
+} from '../overlay/scratch-gui/src/lib/bw-machines/wired-386dx.js';
+import {startI80386DXLessonExecution} from 'cw-circuit-ui/model/i80386dx-lesson-execution.js';
+
+// Circuit UI's generated sidecar index uses bundler JSON imports.
+const sidecars = new URL('../parts-data/', import.meta.resolve('cw-circuit-ui/model/sidecar-loader.js'));
+registerHooks({
+    load (url, context, next) {
+        if (url.startsWith(sidecars.href) && url.endsWith('.json')) {
+            return {format: 'json', source: readFileSync(new URL(url)), shortCircuit: true};
+        }
+        return next(url, context);
+    }
+});
+const {setEngine} = await import('cw-circuit-ui/engine.js');
+const board = await import('cw-board');
+board.registerAllDevices();
+setEngine(board);
+const {Circuit} = await import('cw-circuit-ui/model/circuit.js');
+const {createWired386DXSession} = await import('cw-circuit-ui/model/i80386dx-session.js');
+const {createDisketteBox} = await import('cw-circuit-ui/model/diskette-box.js');
+const {createPCKeyboard} = await import('cw-circuit-ui/model/pc-keyboard.js');
+const {wired386DXProfile} = await import('cw-circuit-ui/model/i80386dx-wired-lesson.js');
+const engine = await loadWired386DXBoardModule();
+const lessons = [WIRED_386DX_LESSON, WIRED_386DX_IRQ_LESSON, WIRED_386DX_COM1_LESSON,
+    WIRED_386DX_CGA_LESSON, WIRED_386DX_PC_LESSON, WIRED_386DX_VGA_LESSON];
+assert.deepEqual(new Set(await loadWired386DXLessons()), new Set(lessons.slice(1)));
+
+async function open (lesson) {
+    const host = new EventTarget();
+    let request;
+    host.addEventListener('bw-example-bench', event => {
+        event.preventDefault();
+        request = event.detail;
+        request.onResult({ok: true});
+    });
+    assert.equal(await openWired386DXBench(host, {lesson}), true);
+    assert.equal(request.device, 'i80386');
+    assert.equal(request.exampleId, lesson);
+    const doc = Circuit.fromJSON(JSON.parse(JSON.stringify(request.data))).toJSON();
+    assert.equal(doc.wires.length, request.data.wires.length, 'Lost wiring on circuit reload');
+    return doc;
+}
+
+function start (doc, options = {}) {
+    const queue = new Set();
+    let now = 0;
+    const run = {serial: [], picture: null};
+    run.stop = startI80386DXLessonExecution(doc, engine.createI80386DXMemoryBoard, receipt => {
+        run.state = receipt;
+    }, {
+        createCircuitBoard: wired386DXCircuitBoard(engine),
+        createEchoROM: wired386DXEchoROM(engine),
+        createInterruptROM: wired386DXInterruptROM(engine),
+        createCGAROM: wired386DXCGAROM(engine),
+        onPicture: picture => { run.picture = picture; },
+        onSerial: byte => run.serial.push(byte),
+        schedule: fn => { queue.add(fn); return fn; },
+        cancel: fn => queue.delete(fn),
+        now: () => now,
+        ...options
+    });
+    run.until = (done = () => !queue.size) => {
+        const maxTicks = run.stop.sendKey ? 40 : 2000;
+        for (let i = 0; i < maxTicks && !done() && queue.size; i++) {
+            const fn = queue.values().next().value;
+            queue.delete(fn);
+            now += 16;
+            fn();
+        }
+        assert.ok(done(), JSON.stringify(run.state));
+        return run.state;
+    };
+    return run;
+}
+
+function bands ({width, height, rgba}) {
+    assert.deepEqual([width, height], [320, 200]);
+    const pixels = new Uint32Array(rgba.buffer, rgba.byteOffset, width * height);
+    return Array.from({length: 8}, (_, row) => pixels[(12 + row * 25) * width + 160]);
+}
+
+function ink (picture, column) {
+    if (picture?.width !== 640) return false;
+    // Ignore the bottom two rows where the cursor blinks.
+    for (let y = 0; y < 6; y++) {
+        const offset = (640 * y + column * 8) * 4;
+        if (picture.rgba.subarray(offset, offset + 32).some((v, i) => i % 4 !== 3 && v)) return true;
+    }
+    return false;
+}
+
+function checkPC (doc, vga) {
+    const disks = createDisketteBox();
+    const session = createWired386DXSession(wired386DXProfile(doc.parts), disks, {current: {}});
+    const display = withWired386DXTypingDisk(session.display, 'en');
+    if (!vga) {
+        assert.ok(display.reinsertDiskette('Keyboard demo.img'));
+        assert.equal(disks.inserted, 'Keyboard demo.img');
+    }
+    const initialImage = disks.image?.slice();
+    let picture;
+    const detach = display.onPicture(frame => { picture = frame; });
+    const run = start(doc, {diskette: disks.image, onPicture: session.publishPicture});
+    session.stop = run.stop;
+    const keyboard = createPCKeyboard(display.sendKey);
+    const press = code => {
+        for (const type of ['keydown', 'keyup']) assert.ok(keyboard.onKey({type, code}));
+    };
+    try {
+        if (vga) {
+            run.until(() => run.state.postByte === 1);
+            const first = bands(picture);
+            assert.equal(new Set(first).size, 8);
+            let restored;
+            display.onPicture(frame => { restored = frame; })();
+            assert.deepEqual(bands(restored), first);
+            press('KeyA');
+            run.until(() => run.state.postByte === 2);
+            assert.deepEqual(bands(picture).slice(0, 7), first.slice(1));
+            press('Escape');
+            assert.equal(run.until().status, 'halted');
+            assert.equal(run.state.postByte, 2);
+        } else {
+            run.until(() => ink(picture, 4));
+            assert.ok(!ink(picture, 5));
+            press('KeyX');
+            run.until(() => ink(picture, 5));
+            assert.ok(display.moveMouse({dx: 3, dy: -1}));
+            press('KeyK');
+            run.until(() => ink(picture, 6));
+            run.stop();
+            assert.equal(run.state.status, 'stopped');
+            assert.deepEqual(display.exportDiskette(), initialImage);
+            assert.equal(display.sendKey([0x1e]), false);
+        }
+        return run.state;
+    } finally {
+        detach();
+        run.stop();
+    }
+}
+
+function checkLesson (doc, lesson) {
+    if (lesson === WIRED_386DX_PC_LESSON || lesson === WIRED_386DX_VGA_LESSON) {
+        const vga = lesson === WIRED_386DX_VGA_LESSON;
+        if (vga) {
+            const wires = doc.wires.filter(({from, to}) => ![from, to].some(pin =>
+                pin.part === 'vga' && pin.terminal === 'w_r'));
+            assert.equal(doc.wires.length - wires.length, 1);
+            const broken = start({...doc, wires}).until();
+            assert.equal(broken.status, 'faulted');
+            assert.match(broken.error, /vga/i);
+        }
+        return checkPC(doc, vga);
+    }
+    const run = start(doc);
+    if (lesson === WIRED_386DX_COM1_LESSON) {
+        const input = new TextEncoder().encode('386DX\r\n');
+        assert.ok(run.stop.sendSerialBytes(input));
+        run.until();
+        assert.deepEqual(run.serial, Array.from(input));
+        run.stop();
+        assert.equal(run.stop.sendSerialBytes(input), false);
+        return run.state;
+    }
+    const state = run.until();
+    assert.equal(state.status, 'halted', state.error);
+    if (lesson === WIRED_386DX_IRQ_LESSON) {
+        assert.equal(state.postByte, 0x86);
+        assert.equal(state.irq.vector, 8);
+        assert.equal(state.irq.count, 1);
+        assert.deepEqual(start(doc, {createCircuitBoard: null}).until(), state);
+        const wires = doc.wires.filter(w => w.to.part !== 'pic' || w.to.terminal !== 'ir0');
+        assert.equal(doc.wires.length - wires.length, 1);
+        const broken = start({...doc, wires}).until();
+        assert.equal(broken.status, 'faulted');
+        assert.match(broken.error, /pic\.ir0/);
+    } else if (lesson === WIRED_386DX_CGA_LESSON) {
+        assert.equal(state.postByte, 0xc6);
+        assert.deepEqual([run.picture.width, run.picture.height], [320, 200]);
+        assert.ok(new Set(new Uint32Array(run.picture.rgba.buffer)).size > 1);
+    } else {
+        assert.equal(state.postByte, 0x5a);
+    }
+    return state;
+}
+
+const requested = process.argv.slice(2);
+for (const name of requested) assert.ok(lessons.includes(name), 'Unknown lesson ' + name);
+for (const lesson of requested.length ? requested : lessons) {
+    const doc = await open(lesson);
+    const state = checkLesson(doc, lesson);
+    console.log(lesson, doc.parts.length, 'parts,', doc.wires.length, 'wires,', state.phases, 'phases,', state.status);
+}

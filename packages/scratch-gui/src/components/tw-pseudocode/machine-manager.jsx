@@ -106,10 +106,14 @@ const T = {
         wired386Open: 'Open circuit',
         wired386COM1Title: 'Intel386 DX COM1 echo',
         wired386COM1Info: 'Run the wired circuit, then send a line in the Controller terminal.',
+        wired386IRQTitle: 'Intel386 DX timer interrupt (IRQ0)',
+        wired386IRQInfo: 'Press Run in Circuit. The PIT wakes the CPU through the PIC. Look for vector 0x08 and POST 0x86.',
         wired386CGATitle: 'Intel386 DX color graphics',
         wired386CGAInfo: 'The ROM draws colored rings through a wired graphics card.',
         wired386PCTitle: 'Intel386 DX PC, fully wired',
-        wired386PCInfo: 'Choose a diskette or hard-disk image above the circuit, press Run and click the screen to type.',
+        wired386PCInfo: 'In Controller, select Keyboard demo.img in the drive or open your own disk image. Press Run in Circuit and click the screen to type.',
+        wired386VGAInfo: 'Press Run in Circuit for color bars. Click the Controller screen and press a key to change colors or Esc to halt. A disk image replaces the demo.',
+        wired386Adapter: '386DX graphics adapter',
         local386: 'Local 386 media',
         localDos: 'Boot a local DOSBox HDD',
         invalidLocalConf: 'Expected a DOSBox configuration with a [dosbox], [cpu], or [autoexec] section.',
@@ -204,10 +208,14 @@ const T = {
         wired386Open: 'Schaltung öffnen',
         wired386COM1Title: 'Intel386 DX COM1-Echo',
         wired386COM1Info: 'Starte die Schaltung und sende eine Zeile im Controller-Terminal.',
+        wired386IRQTitle: 'Intel386 DX Timer-Interrupt (IRQ0)',
+        wired386IRQInfo: 'Drücke Start in der Schaltung. Der PIT weckt die CPU über den PIC. Achte auf Vektor 0x08 und POST 0x86.',
         wired386CGATitle: 'Intel386 DX mit Farbgrafik',
         wired386CGAInfo: 'Das ROM zeichnet farbige Ringe über eine verdrahtete Grafikkarte.',
         wired386PCTitle: 'Intel386-DX-PC, ganz verdrahtet',
-        wired386PCInfo: 'Wähle über der Schaltung ein Disketten- oder Festplattenabbild, drücke Start und klicke zum Tippen auf den Bildschirm.',
+        wired386PCInfo: 'Wähle im Controller Tastaturdemo.img im Laufwerk oder öffne ein eigenes Abbild. Drücke in der Schaltung Start und klicke zum Tippen auf den Bildschirm.',
+        wired386VGAInfo: 'Start in der Schaltung zeigt Farbbalken. Klicke im Controller auf den Bildschirm. Eine Taste wechselt die Farben, Esc hält an. Ein Laufwerksabbild ersetzt die Demo.',
+        wired386Adapter: '386DX-Grafikkarte',
         local386: 'Lokale 386-Medien',
         localDos: 'Lokales DOSBox-Festplattenabbild starten',
         invalidLocalConf: 'Erwartet wird eine DOSBox-Konfiguration mit einem Abschnitt [dosbox], [cpu] oder [autoexec].',
@@ -318,7 +326,7 @@ function MachineEntry({title, info, infoPrefix, actions, children, rowAttributes
     );
 }
 
-export default function MachineManager({store, onRun, onClose, locale, preferredMachine, wiredPresets, onOpenExample, onOpenWired386DX, onOpenWired386DXCOM1, onOpenWired386DXCGA, onOpenWired386DXPC, onRunKim1Tty, onOpenKim1Code, onOpenKim1BasicCode, onOpenKim1PascalCode, onRunAceKim, onRunChip8, onRunM68k, onRunPdp11}) {
+export default function MachineManager({store, onRun, onClose, locale, preferredMachine, wiredPresets, onOpenExample, onOpenWired386DX, onOpenWired386DXCOM1, onOpenWired386DXIRQ, onOpenWired386DXCGA, onOpenWired386DXPC, onOpenWired386DXVGA, onRunKim1Tty, onOpenKim1Code, onOpenKim1BasicCode, onOpenKim1PascalCode, onRunAceKim, onRunChip8, onRunM68k, onRunPdp11}) {
     // WHERE THE SCREEN IS, not where the page is. `inset: 0` covers the LAYOUT
     // viewport, which this app floors at 1024px wide — so on a 430pt phone the
     // modal centred at x=512 and its buttons sat off the side of the screen.
@@ -334,6 +342,7 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
     const [machineFilter, setMachineFilter] = React.useState(preferredMachine || '');
     const [query, setQuery] = React.useState('');
     const [openGroups, setOpenGroups] = React.useState({});
+    const [wiredAdapter, setWiredAdapter] = React.useState('VGA');
     const [graphics8086, setGraphics8086] = React.useState('cga-demo');
     const [machinePaths, setMachinePaths] = React.useState(() =>
         preferredMachine && wiredPresets?.length ? {[preferredMachine]: 'circuit'} : {});
@@ -858,11 +867,18 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
     };
 
     const stop = e => e.stopPropagation();
+    const wiredCards = [
+        {label: 'VGA', id: 'i80386dx-vga', launch: onOpenWired386DXVGA, info: t('wired386VGAInfo')},
+        {label: 'CGA', id: 'i80386dx-pc', launch: onOpenWired386DXPC, info: t('wired386PCInfo')}
+    ].filter(card => card.launch && matchesTitle(t('wired386PCTitle') + ' ' + card.label, 'i80386'));
+    const wiredCard = wiredCards.find(card => card.label === wiredAdapter) || wiredCards[0];
     const graphicsTitle = /^de/i.test(locale) ? 'Grafiktest' : 'Graphics test';
     const availableGraphics = graphics8086Presets.filter(([title]) =>
         matchesTitle(title, 'i8086') || matchesTitle(graphicsTitle) || matchesTitle('Graphics test'));
     const graphicsPreset = availableGraphics.find(([, name]) => name === graphics8086) || availableGraphics[0];
-    const hasEntries = group => group.m68k || group.pdp11 || group.bios || group.wired386 || group.wired386COM1 || group.wired386CGA || group.wired386PC || group.local || group.localXt || group.graphics ||
+    const hasWired386Lesson = group => group.wired386 || group.wired386COM1 || group.wired386IRQ ||
+        group.wired386CGA || group.wired386PC;
+    const hasEntries = group => group.m68k || group.pdp11 || group.bios || hasWired386Lesson(group) || group.local || group.localXt || group.graphics ||
         group.virtual.length || group.presets.length || group.lessons.length || group.saved.length ||
         group.media.length || group.examples.length || group.cpm65 || group.xkim;
     const groups = machineKinds.filter(matchesType).map(kind => ({
@@ -873,8 +889,10 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
         bios: kind === 'i80386' && matchesTitle('386 AT BIOS', kind),
         wired386: kind === 'i80386' && Boolean(onOpenWired386DX) && matchesTitle(t('wired386Title'), kind),
         wired386COM1: kind === 'i80386' && Boolean(onOpenWired386DXCOM1) && matchesTitle(t('wired386COM1Title'), kind),
+        wired386IRQ: kind === 'i80386' && Boolean(onOpenWired386DXIRQ) &&
+            matchesTitle(t('wired386IRQTitle') + ' PIT PIC 8254 8259', kind),
         wired386CGA: kind === 'i80386' && Boolean(onOpenWired386DXCGA) && matchesTitle(t('wired386CGATitle'), kind),
-        wired386PC: kind === 'i80386' && Boolean(onOpenWired386DXPC) && matchesTitle(t('wired386PCTitle'), kind),
+        wired386PC: kind === 'i80386' && Boolean(wiredCard),
         localXt: kind === 'i8086' && matchesTitle(t('localXt'), kind),
         graphics: kind === 'i8086' ? graphicsPreset : null,
         virtual: kind === 'i8086' ?
@@ -892,7 +910,7 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
         .map(group => {
             const isCircuitExample = example => !example.codeOnly;
             const isCircuitMedia = item => Boolean(item.kim1Tape);
-            const hasCircuitPath = group.wired386 || group.wired386COM1 || group.wired386CGA || group.wired386PC || group.presets.length || group.examples.some(isCircuitExample) ||
+            const hasCircuitPath = hasWired386Lesson(group) || group.presets.length || group.examples.some(isCircuitExample) ||
                 (canOpenExample && group.lessons.some(lesson => lesson.wiredExample)) ||
                 group.saved.some(usesWiredCircuit) ||
                 group.media.some(item => isCircuitMedia(item) || (canOpenExample && item.wiredExample));
@@ -910,6 +928,7 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
                 pdp11: !circuit && group.pdp11,
                 wired386: circuit && group.wired386,
                 wired386COM1: circuit && group.wired386COM1,
+                wired386IRQ: circuit && group.wired386IRQ,
                 wired386CGA: circuit && group.wired386CGA,
                 wired386PC: circuit && group.wired386PC,
                 bios: !circuit && group.bios, localXt: !circuit && group.localXt, graphics: !circuit && group.graphics,
@@ -1124,6 +1143,13 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
                                             onClick={() => launchWithMedia('i80386dx-com1', onOpenWired386DXCOM1)}>
                                             {t('wired386Open')}
                                         </button>} />}
+                                    {group.wired386IRQ && <MachineEntry title={t('wired386IRQTitle')} infoPrefix={infoPrefix}
+                                        info={t('wired386IRQInfo')}
+                                        actions={<button type="button" style={primary} data-testid="bw-mm-wired-386dx-irq-open"
+                                            disabled={launching !== null || lessonBusy !== null}
+                                            onClick={() => launchWithMedia('i80386dx-irq', onOpenWired386DXIRQ)}>
+                                            {t('wired386Open')}
+                                        </button>} />}
                                     {group.wired386CGA && <MachineEntry title={t('wired386CGATitle')} infoPrefix={infoPrefix}
                                         info={t('wired386CGAInfo')}
                                         actions={<button type="button" style={primary} data-testid="bw-mm-wired-386dx-cga-open"
@@ -1132,12 +1158,20 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
                                             {t('wired386Open')}
                                         </button>} />}
                                     {group.wired386PC && <MachineEntry title={t('wired386PCTitle')} infoPrefix={infoPrefix}
-                                        info={t('wired386PCInfo')}
-                                        actions={<button type="button" style={primary} data-testid="bw-mm-wired-386dx-pc-open"
-                                            disabled={launching !== null || lessonBusy !== null}
-                                            onClick={() => launchWithMedia('i80386dx-pc', onOpenWired386DXPC)}>
-                                            {t('wired386Open')}
-                                        </button>} />}
+                                        info={wiredCard.info}
+                                        actions={<>
+                                            <select aria-label={t('wired386Adapter')} value={wiredCard.label}
+                                                data-testid="bw-mm-wired-386dx-card"
+                                                disabled={wiredCards.length === 1 || launching !== null || lessonBusy !== null}
+                                                onChange={event => setWiredAdapter(event.target.value)}>
+                                                {wiredCards.map(card => <option key={card.label}>{card.label}</option>)}
+                                            </select>
+                                            <button type="button" style={primary} data-testid="bw-mm-wired-386dx-pc-open"
+                                                disabled={launching !== null || lessonBusy !== null}
+                                                onClick={() => launchWithMedia(wiredCard.id, wiredCard.launch)}>
+                                                {t('wired386Open')}
+                                            </button>
+                                        </>} />}
                                     {group.graphics && <MachineEntry
                                         title={graphicsTitle} actions={
                                             <button type="button" style={primary} data-testid={`bw-mm-8086-${group.graphics[1]}`}

@@ -94,7 +94,8 @@ const PINS = path.join(ROOT, 'vendor-pins.json');
 // GLOBAL pin: no tracked file outside the exempt roles may carry a crispbasic
 // commit other than the current pin.
 const REPOS = ['bw-board', 'sb3-creator', 'bw-circuit-ui', 'crispbasic'];
-const SCOPED_PINS = ['stc-compiler-flasher', 'devices', 'machine-bus', 'stc12', 'arrays-values', 'microbitplus', 'circuitplayground', 'wedo2unified', 'spikeprime',
+// The Arcade exporter package and lock identity are checked by arcade-exporters.test.mjs.
+const SCOPED_PINS = ['crisp-arcade', 'stc-compiler-flasher', 'devices', 'machine-bus', 'stc12', 'arrays-values', 'microbitplus', 'circuitplayground', 'wedo2unified', 'spikeprime',
     'ev3comprehensive', 'legoboostunified', 'legonxt', 'legopoweredup'];
 const ENV_DIR = {'bw-board': 'BW_BOARD_DIR', 'sb3-creator': 'SB3_CREATOR_DIR', 'bw-circuit-ui': 'BW_CIRCUIT_UI_DIR', crispbasic: 'CRISPBASIC_DIR'};
 // The floor below which a "history" is not one. crispbasic was extracted with
@@ -151,7 +152,7 @@ const HISTORICAL_X86_CUI_V5_V7 = '91d8434a79d373cef2837c137ab356356f1a3b44';
 const HISTORICAL_X86_V8_CUI = '1bc233c9297e03abb9b7eb603e045b4e92b0bb40';
 const CURRENT_X86_CUI = 'a5860b9cf6cb0e7f652130ce987d51dc42651b8b';
 // CURRENT_X86_CUI retains the F9 epoch meaning; only these F10 values are live.
-const LIVE_X86_CUI = 'b4f65865ec025d3895eb912934839e26641b8c17';
+const LIVE_X86_CUI = '6461b01a38707bb70188215a49782e37ef4fa3de';
 // The CUI the consumed, whole-file-sealed F10 controllers were shipped at. Like
 // HISTORICAL_X86_F10_SB3, it stays in their exact F10 map field after the live
 // pin moves on (to LIVE_X86_CUI); no other position may carry it.
@@ -165,7 +166,7 @@ const HISTORICAL_X86_CURRENT_BOARD = '836867513c3e7fac420ddaa32c17e1c7b6d3e513';
 // the reviewed bodies (historicalSb3Spans) and this declaration may carry.
 const HISTORICAL_X86_SB3 = '1cbaeed325f5a890e43b78a4211acae8f801f2d2';
 // The live supplier identity follows the current pin, separate from consumed F10.
-const LIVE_X86_SB3 = '2685081ffad87d8df6a1f9201c4e6add5c4c6427';
+const LIVE_X86_SB3 = 'e4955524ea2a7a2ec53c2d07155da67c30fdbc3c';
 // Consumed F10 controllers remain whole-file sealed at this shipped epoch.
 const HISTORICAL_X86_F10_SB3 = '8e53c1621a1b9eeb42e0565f987c4c47ab598961';
 const HISTORICAL_X86_FINITE_V7_PINS = "FINITE_V7_PINS = {'bw-board':'" + HISTORICAL_X86_CURRENT_BOARD + "','bw-circuit-ui':'" + HISTORICAL_X86_V8_CUI + "','sb3-creator':'" + HISTORICAL_X86_SB3 + "'}";

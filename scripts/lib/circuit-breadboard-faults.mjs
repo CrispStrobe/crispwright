@@ -9,7 +9,12 @@ export function disconnectTerminal (circuit, part, terminal) {
     };
     const wires = data.wires.filter(wire => !matches(wire, 'from') && !matches(wire, 'to'));
     if (wires.length === data.wires.length) throw new Error(`Missing wire at ${part}.${terminal}`);
-    const fault = circuit.constructor.fromJSON({...data, wires});
+    return reloadBench(circuit, {...data, wires});
+}
+
+// Rebuild the board from the edited netlist, without carrying CPU or RAM state.
+export function reloadBench (circuit, data) {
+    const fault = circuit.constructor.fromJSON(data);
     if (!fault.board || fault.netlistError) throw new Error(fault.netlistError || 'Empty edited circuit');
     fault.setPower(true);
     return fault;

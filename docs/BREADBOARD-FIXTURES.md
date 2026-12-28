@@ -10,7 +10,8 @@ stale/unsupported guard. The machine-readable source is
 |---|---|---|---|---|---|---|
 | TTL-01 | `pc115-the-stack` | generator `cw-circuit-ui/scripts/gen-logic-examples.mjs` (no ROM) | seated 74LS193 + 74LS189 logic bench; event-stepped switches, LED/nibble observations | all controls low, pointer 0, LEDs off; CLR clears | push 3/7/12 → pops 12/7/3, pointer 0; 16 pushes wrap to 0 (`logic-examples.test.js`) | break a 74LS193 count clock/strobe → pointer traces diverge and name the wrong pointer |
 | MUSIC-01 | `w65c02-music-workstation` | executable `program.bw` → C → cc65 ROM (`build-block-roms.mjs`); source profiles `program.c`, `main.s`/`rom.cfg` and `profiles.json` | W65C02 + 74HC00 decode, AY at `$4000`, TMS9918 at `$6000`, VIA at `$7000`; 1 MHz | PC `$8000`, VIA B `$55`, text frame with 13-pixel note, AY silent until PA0 key | VIA B `$55`, 13 glyph pixels, varying PCM at declared 440 Hz; MUSIC-01/02/03 keyed variants verified | move TMS9918 MODE from A0 to A1 → extraction refuses naming `vdp1` MODE/a0 |
-| Z80-01 | `z80-text-terminal` | executable `program.bw` → C → SDCC ROM (`build-block-roms.mjs`); source profile `main.s` | Z80 + 74HC00 decode, MC6845 ports `$00/$01` with shared RAM `$F000`, 74HC244 buffer `$40`, MC6850 `$80–$FF`, PS/2 module; 1 MHz | PC `$0000`; ROM programs 40×25×8 geometry, `A` at `$F000`, serial `K`; open-bus `$FF` ignored | 320×200 frame, FUNSCII `A` (28 lit pixels), serial `K`, PS/2 `$32` lands at `$F001` and replaces the glyph | disconnect CRTC `/CS` (`csb`) → extraction refuses `crtc1.csb is undriven` |
+| Z80-01 | `pc119-nested-returns` | Pulse six clocks per instruction. PC visits 4, 8 and C, then returns to 9, 5 and 1. SP descends from 0 to D and unwinds to 0. Exercise both branches and reset during the second CALL. | Ground RAM D0 and the first RET reaches 8 instead of 9. Clear bit 6 in the high control ROM at address `$33` and that RET leaves SP at D and reads 0. Change the program to CALL F and RET at F to verify a new destination. |
+| `z80-text-terminal` | executable `program.bw` → C → SDCC ROM (`build-block-roms.mjs`); source profile `main.s` | Z80 + 74HC00 decode, MC6845 ports `$00/$01` with shared RAM `$F000`, 74HC244 buffer `$40`, MC6850 `$80–$FF`, PS/2 module; 1 MHz | PC `$0000`; ROM programs 40×25×8 geometry, `A` at `$F000`, serial `K`; open-bus `$FF` ignored | 320×200 frame, FUNSCII `A` (28 lit pixels), serial `K`, PS/2 `$32` lands at `$F001` and replaces the glyph | disconnect CRTC `/CS` (`csb`) → extraction refuses `crtc1.csb is undriven` |
 
 ## App CLI replay
 
@@ -31,12 +32,13 @@ focused TMS9918 screen. The ROM and green-flag paths share this mapping.
 An electrical connection or pin drive takes priority over a virtual key.
 The CLI checks both polarities and the return to idle after removal.
 Headless Controller, Scratch VM and ROM tests cover the input path.
-The English and German key-zero hints were corrected in
-[sb3-creator](https://github.com/CrispStrobe/sb3-creator/commit/58bce64cecf12d8189ce40ceae92523501f97ec7)
-and await the next gallery pin update.
+The English and German key-zero hints now match the Down and S controls.
 
-The integrated trainer in TTL-03 still needs to demonstrate saving and
-restoring separate return addresses.
+The [nested return lesson](../overlay/scratch-gui/examples/pc119-nested-returns/intro.md)
+fetches instructions from its program ROM. Each CALL saves the incremented
+PC in the 74LS189. Checking both PC and SP catches corrupt data even when
+the pointer counts correctly. TTL-03 still needs ALU-driven branch flags
+and a free-running clock comparison.
 
 ## Installed revisions and freshness
 

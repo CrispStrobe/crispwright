@@ -67,6 +67,40 @@ and [W386 milestones](../docs/TARGET-EMULATOR-PERFORMANCE.md#wired-386dx-breadbo
 Use the edited circuit for each observation. The separate functional PC
 remains available for machine-level checks.
 
+## Wired timer interrupt
+
+Open **Machines → 80386 → Circuit → Intel386 DX timer interrupt (IRQ0)**.
+Press **Run** on the circuit. The CPU halts with interrupts enabled while
+the 8254 counts down. Its OUT0 signal reaches IR0 on the 8259. The CPU
+takes vector `0x08`, writes a marker to RAM in the handler and reports
+`POST 0x86` after returning. Read both values in the Circuit status bar.
+
+Disconnect the wire from PIT OUT0 to PIC IR0 and run again. The drawn
+circuit reports a floating input at `pic.ir0`. Reconnect the wire and
+press **Run** to recover. The lesson uses its own ROM and needs no disk.
+
+## Wired graphics and Controller
+
+In Machines, expand **80386**, select **Circuit** and find the fully wired PC.
+Choose **VGA** for a disk-free start. Open the circuit and press **Run**.
+Click the Controller screen, then press a letter to cycle the eight color
+bands. Esc halts the demo. To try the wiring, disconnect W/R# on the VGA
+adapter, run again and inspect the fault. Reconnect it before restarting.
+
+For **CGA**, select **Keyboard demo.img** in Controller’s drive selector
+and press **Run** in Circuit. Click the screen at `TYPE:` and type a few
+letters. The demo also works on VGA. Opening Controller leaves the drives
+alone. You can load your own disk on either PC. A diskette takes priority over a supplied
+hard disk. Stop before ejecting. Save edited disk images before leaving.
+The separate CGA rings circuit still runs its own ROM.
+
+With the pinned dependencies installed and Node 22.15 or newer, run
+`node scripts/verify-wired-386dx.mjs` to exercise all six Machines handoffs
+and reload the drawings before execution. Append one or more identifiers
+such as `i80386dx-irq i80386dx-vga` for a shorter check. This uses the
+Circuit scheduler and Controller interfaces without opening a browser.
+Use the separate browser probe for layout, focus and file selection.
+
 ## Remaining task detail
 
 Use these conditions with the current plan. The historical notes below retain
@@ -116,7 +150,7 @@ experiment. ao486 is a separate RTL-based 486 investigation.
 
 - [ ] **Wired 386DX lessons.** The SRAM/POST and byte-level COM1 suppliers
   have landed and CrispWright's hosted browser acceptance passed. Land
-  the app integration, then wire PIC, PIT and ISA. DOS, protected
+  the app integration, including the 8254 and 8259 timer lesson. ISA, DOS, protected
   mode, and parity between clock-stepped and accelerated execution
   remain open. [Wired 386DX roadmap](../docs/TARGET-EMULATOR-PERFORMANCE.md#wired-386dx-breadboard)
 - [ ] **Functional 386 PC.** Adopt the cw-board worker in Machines and

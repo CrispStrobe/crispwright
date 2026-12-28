@@ -4,9 +4,15 @@ export const WIRED_386DX_LESSON = 'i80386dx-memory';
 
 export const WIRED_386DX_COM1_LESSON = 'i80386dx-com1';
 
+export const WIRED_386DX_IRQ_LESSON = 'i80386dx-irq';
+
 export const WIRED_386DX_CGA_LESSON = 'i80386dx-cga';
 
 export const WIRED_386DX_PC_LESSON = 'i80386dx-pc';
+export const WIRED_386DX_VGA_LESSON = 'i80386dx-vga';
+
+export const isWired386DXVideoLesson = lesson =>
+    [WIRED_386DX_CGA_LESSON, WIRED_386DX_PC_LESSON, WIRED_386DX_VGA_LESSON].includes(lesson);
 
 export const loadWired386DXBoardModule = () => import(
     /* webpackChunkName: "cw-board" */ 'cw-board/experimental/i80386dx-memory-board.js');
@@ -15,25 +21,45 @@ const loadWired386DXEditorModule = () => import(
 
 export const wired386DXEchoROM = board => Reflect.get(board, 'createI80386DXCOM1EchoROM');
 
+export const wired386DXInterruptROM = board => Reflect.get(board, 'createI80386DXTimerInterruptROM');
+
 export const wired386DXCGAROM = board => Reflect.get(board, 'createI80386DXCGARingsROM');
 
 // Runs breadboarded and changed circuits. Older engine pins lack it.
 export const wired386DXCircuitBoard = board => Reflect.get(board, 'createI80386DXCircuitBoard');
 
+const canBuildLesson = (board, editor) =>
+    typeof board.createI80386DXMemoryBoard === 'function' && typeof editor.createI80386DXLesson === 'function';
+
 export const hasWired386DXCOM1 = (board, editor) =>
-    typeof wired386DXEchoROM(board) === 'function' && typeof Reflect.get(editor, 'WIRED_386DX_COM1') === 'string';
+    canBuildLesson(board, editor) && typeof wired386DXEchoROM(board) === 'function' &&
+    typeof Reflect.get(editor, 'WIRED_386DX_COM1') === 'string';
+
+export const hasWired386DXIRQ = (board, editor) =>
+    canBuildLesson(board, editor) && typeof wired386DXInterruptROM(board) === 'function' &&
+    typeof Reflect.get(editor, 'WIRED_386DX_IRQ') === 'string';
 
 export const hasWired386DXCGA = (board, editor) =>
-    typeof wired386DXCGAROM(board) === 'function' && typeof Reflect.get(editor, 'WIRED_386DX_CGA') === 'string';
+    canBuildLesson(board, editor) && typeof wired386DXCGAROM(board) === 'function' &&
+    typeof Reflect.get(editor, 'WIRED_386DX_CGA') === 'string';
 
-// The PC draws with the graphics card, and its hardware comes from the drawing.
-export const hasWired386DXPC = (board, editor) => typeof wired386DXCGAROM(board) === 'function' &&
-    typeof wired386DXCircuitBoard(board) === 'function' && typeof Reflect.get(editor, 'WIRED_386DX_PC') === 'string';
+// Both PCs boot disk images. Only the standalone rings lesson needs the CGA ROM.
+const canBuildPC = (board, editor) =>
+    canBuildLesson(board, editor) && typeof wired386DXCircuitBoard(board) === 'function';
+
+export const hasWired386DXPC = (board, editor) =>
+    canBuildPC(board, editor) && typeof Reflect.get(editor, 'WIRED_386DX_PC') === 'string';
+
+export const hasWired386DXVGA = (board, editor) =>
+    canBuildPC(board, editor) && typeof Reflect.get(editor, 'WIRED_386DX_VGA_PC') === 'string' &&
+    typeof editor.createVGAColorDiskette === 'function';
 
 const OPTIONAL_LESSONS = {
     [WIRED_386DX_COM1_LESSON]: {name: 'COM1', profile: 'WIRED_386DX_COM1', supported: hasWired386DXCOM1},
+    [WIRED_386DX_IRQ_LESSON]: {name: 'timer interrupt', profile: 'WIRED_386DX_IRQ', supported: hasWired386DXIRQ},
     [WIRED_386DX_CGA_LESSON]: {name: 'color graphics', profile: 'WIRED_386DX_CGA', supported: hasWired386DXCGA},
-    [WIRED_386DX_PC_LESSON]: {name: 'PC', profile: 'WIRED_386DX_PC', supported: hasWired386DXPC}
+    [WIRED_386DX_PC_LESSON]: {name: 'PC', profile: 'WIRED_386DX_PC', supported: hasWired386DXPC},
+    [WIRED_386DX_VGA_LESSON]: {name: 'VGA PC', profile: 'WIRED_386DX_VGA_PC', supported: hasWired386DXVGA}
 };
 
 /** The lessons beyond the memory lesson that both packages of this build can run. */
@@ -51,7 +77,17 @@ async function loadWired386DXDocument (lesson) {
         // fromJSON resolves the PGA terminal names at load time.
         import(/* webpackChunkName: "cw-circuit-ui" */ 'cw-circuit-ui/model/sidecar-loader.js')
     ]);
+    return buildWired386DXDocument(lesson, board, editor);
+}
+
+export function buildWired386DXDocument (lesson, board, editor) {
+    if (lesson !== WIRED_386DX_LESSON && !Object.hasOwn(OPTIONAL_LESSONS, lesson)) {
+        throw new Error('Unknown wired 386DX lesson.');
+    }
     const optional = OPTIONAL_LESSONS[lesson];
+    if (!optional && !canBuildLesson(board, editor)) {
+        throw new Error('This build does not include the wired 386DX memory lesson.');
+    }
     if (optional && !optional.supported(board, editor)) {
         throw new Error(`This build does not include the wired 386DX ${optional.name} lesson.`);
     }
@@ -103,4 +139,44 @@ export async function openWired386DXBench (host, {signal, isCurrent, lesson = WI
     if (!current() || result.cancelled) return false;
     if (!result.ok) throw new Error(result.error || 'Could not open the wired 386DX circuit.');
     return true;
+}
+
+/** A 1.44 MB diskette whose boot sector prints "TYPE:" and then every key. */
+export function typingDiskette () {
+    const image = new Uint8Array(1474560);
+    image.set([
+        0x31, 0xc0, 0x8e, 0xd8, 0xfc, 0xfb,  // xor ax,ax / mov ds,ax / cld / sti
+        0xb8, 0x03, 0x00, 0xcd, 0x10,        // mov ax,3 / int 10h
+        0xbe, 0x23, 0x7c,                    // mov si,7c23h
+        0xac, 0x84, 0xc0, 0x74, 0x06,        // lodsb / test al,al / jz key
+        0xb4, 0x0e, 0xcd, 0x10, 0xeb, 0xf5,  // mov ah,0eh / int 10h / jmp lodsb
+        0xb4, 0x00, 0xcd, 0x16,              // key: mov ah,0 / int 16h
+        0xb4, 0x0e, 0xcd, 0x10, 0xeb, 0xf6,  // mov ah,0eh / int 10h / jmp key
+        ...new TextEncoder().encode('TYPE:'), 0
+    ]);
+    image.set([0x55, 0xaa], 510);
+    return image;
+}
+
+// Offer an optional boot image in the existing Controller drive selector.
+// Opening Machines must never insert a disk or change a guest's boot order.
+export function withWired386DXTypingDisk (display, locale) {
+    if (!display?.disks || !display.insertDiskette || !display.reinsertDiskette) return display;
+    const label = /^de/i.test(locale) ? 'Tastaturdemo.img' : 'Keyboard demo.img';
+    return {
+        ...display,
+        disks () {
+            const drives = display.disks();
+            if (drives.diskettes.includes(label)) return drives;
+            return {...drives, diskettes: [label, ...drives.diskettes]};
+        },
+        reinsertDiskette (name) {
+            // A real file with this name always takes precedence. After the
+            // first insertion the drive box also owns any guest edits.
+            if (name === label && !display.disks().diskettes.includes(label)) {
+                return display.insertDiskette(typingDiskette(), label);
+            }
+            return display.reinsertDiskette(name);
+        }
+    };
 }
