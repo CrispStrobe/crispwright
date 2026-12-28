@@ -66,6 +66,14 @@ const VENDORED = [
         text: 'overlay/scratch-gui/static/licenses/scrub.BSD-3-Clause.txt',
     },
     {
+        name: 'FTLC',
+        licence: 'MIT',
+        holder: 'Rysana, Inc.',
+        evidence: 'overlay/scratch-gui/static/ftlc/ftlc.wasm.gz',
+        inBinary: true,
+        text: 'overlay/scratch-gui/static/ftlc/LICENSE.txt',
+    },
+    {
         name: 'labwired',
         // The first version of this file said `holder: null` here, which is
         // precisely the hole: MIT requires the copyright AND permission notice

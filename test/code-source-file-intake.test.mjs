@@ -101,6 +101,19 @@ for (const name of ['solver.cpp', 'solver.CC']) {
     });
 }
 
+test('opening C or C++ keeps FTLC once it is chosen and records which of its profiles compiles the file', () => {
+    const {pane, open} = editor({lang: 'c', patch: {'run:c:': 'bw-run-c-ftlc'}});
+    for (const [name, profile, action, saved] of [
+        ['solver.cpp', 'ftlc-cxx', 'bw-run-c-ftlc-cxx', 'program.cpp'], ['next.c', 'ftlc-c', 'bw-run-c-ftlc', 'program.c']
+    ]) {
+        open(name, 'int main(void) { return 0; }');
+        assert.equal(pane.state.codeDocument.ftlcProfile, profile);
+        assert.equal(pane.codeActionPreference('run:c:'), action);
+        assert.equal(pane.saveFileName(), saved);
+        assert.equal(pane.codeProblemContext().filename, saved.replace('program', 'editor'));
+    }
+});
+
 test('an opened AVR C file keeps the selected supported board and retires the old example', () => {
     const {pane, open, cleanup} = editor({machine: 'arduino-uno', patch: {
         libraryProgram: {language: 'asm'}, authoredSources: {basic: 'old'}, uploads: [{svg: 'old'}],

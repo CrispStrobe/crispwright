@@ -71,6 +71,8 @@ const KNOWN_UNWIRED = {
     'verify-crisplib-via-l293d.mjs': 'manual/local: installed 65C02 simulator runs a supplied eater|gpascal ROM on the wired W65C22 motor bench.',
     'verify-llvm-board-gallery.mjs': 'manual/local: served Code gallery runs LLVM board examples against their target hosts. Takes APP_URL.',
     'verify-llvm-console-gallery.mjs': 'manual/local: served Code gallery runs LLVM console examples. Takes APP_URL and its matching LLVM toolchain assets.',
+    'verify-ftlc-engine.mjs': 'manual/local: the packaged FTLC compiler and its Workers in one browser engine; serves its own page and accepts Chromium, Firefox or WebKitGTK.',
+    'verify-ftlc-route.mjs': 'manual/local: FTLC console profiles in the assembled Code tab, including an offline reload. Takes --built or an app URL.',
     'verify-code-crispbasic-sdl-arcade-examples.mjs': 'manual/local: served SDL Arcade lessons with an optional compiled runner.',
     'verify-code-crispbasic-sdl-arcade.mjs': 'manual/local: served SDL Arcade route with browser isolation and an optional compiled runner.',
     'verify-code-crispbasic-wasm-builder.mjs': 'manual/local: requires isolated and ordinary app URLs and a CrispBASIC builder endpoint.',

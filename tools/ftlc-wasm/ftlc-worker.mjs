@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// One FTLC compiler per Worker: {wasmUrl} once, then {id, request} per build and
-// {id, run: {bytes, options}} per program.
-import {createFtlc} from './ftlc-adapter.mjs';
-import {runWasi} from './wasi-host.mjs';
+// The benchmark's Worker, over the app's own FTLC modules: {wasmUrl} once, then
+// {id, request} per build and {id, run: {bytes, options}} per program.
+import {createFtlc} from '/app/ftlc-compiler.js';
+import {runWasi} from '/app/wasi-host.js';
 
 let compiler = null;
 self.onmessage = async ({data}) => {

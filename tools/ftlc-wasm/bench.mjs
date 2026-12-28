@@ -17,7 +17,8 @@ const {chromium} = createRequire(import.meta.url)('playwright');
 const manifestSha256 = createHash('sha256').update(readFileSync(join(pack, 'manifest.json'))).digest('hex');
 
 const TYPES = {mjs: 'text/javascript', js: 'text/javascript', wasm: 'application/wasm', json: 'application/json'};
-const roots = {'/pack/': resolve(pack), '/tool/': here};
+const roots = {'/pack/': resolve(pack), '/tool/': here,
+    '/app/': resolve(here, '../../overlay/scratch-gui/src/lib/ftlc-wasm')};
 const server = createServer((req, res) => {
     const path = new URL(req.url, 'http://x').pathname;
     const type = {'content-type': TYPES[path.split('.').pop()] || 'application/octet-stream'};

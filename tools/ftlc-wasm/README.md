@@ -5,8 +5,8 @@ for `wasm32-wasi`, be a smaller and faster compile-and-run engine beside
 [CrispLLVM](https://github.com/CrispStrobe/CrispLLVM)?
 
 **Answer (28 December 2026, FTLC 0.4.28): yes for console C and C++, as an
-optional second engine. It does not replace CrispLLVM.** Nothing in the app uses
-this directory yet.
+optional second engine. It does not replace CrispLLVM.** The Code tab now offers
+it as two console routes ([how to use them](../../docs/COMPILER-WORKFLOWS.md#run-c-and-c-quickly-with-ftlc)).
 
 ## Results
 
@@ -56,17 +56,19 @@ It also covers what CrispLLVM's C++ profiles leave out: exceptions, RTTI,
 - **Newer engines only.** `ftlc.wasm` itself uses tail calls and `try_table`
   exceptions; [MDN's data](https://caniuse.com/wf-wasm-exnref-exceptions) gives
   Chrome 137 and Safari 18.4 for the latter. Built programs need `try_table` only
-  for `setjmp`, and simd128 when a loop is vectorised. Only Chromium was tested.
-- **The existing runner refuses its programs.** Every module imports 28 WASI
-  functions, eight more than `runWasiConsole` offers; they only need stubs.
+  for `setjmp`, and simd128 when a loop is vectorised.
+  `scripts/verify-ftlc-engine.mjs` passes in Chromium 159, Firefox 162 and
+  WebKitGTK 2.52.6; Safari itself has not been tried.
+- **CrispLLVM's runner refuses its programs.** Every module imports 28 WASI
+  functions, eight more than `runWasiConsole` offers, so the route has its own host.
 - No threads, `dup`, processes, `<wasi/api.h>` or debug information.
 - **Very new.** First public release 25 December 2026, seven releases in three
   days, and upstream calls the WebAssembly target experimental. No published
-  Wasm binary, so we would build and host it.
+  Wasm binary, so we build it and ship it with the app.
 - Upstream asks that modified versions use another name.
 
 `node:wasi` in Node 22 crashes on `path_open` during a garbage collection. Use
-`wasi-host.mjs` or Node 24.
+the app's `wasi-host.js` or Node 24.
 
 ## Reproduce
 
@@ -82,13 +84,18 @@ with GCC has the SHA-256 published for `ftlc-x64-linux`. For Lua, copy the core 
 string, table and math libraries with a small `main.c`, and define `l_signalT`
 and `l_randomizePivot`, because the pack has no `<signal.h>` or `clock()`.
 
-- `wasi-host.mjs`: WASI preview 1 over an in-memory file tree. Every file needs
-  its own inode, because FTLC uses it to recognise headers it has read.
-- `ftlc-adapter.mjs`: CrispLLVM's request and result shape for one target.
 - `ftlc-worker.mjs`, `bench.mjs`, `programs/`: the comparison.
+- The app's modules are in `overlay/scratch-gui/src/lib/ftlc-wasm/`, and the
+  benchmark uses the same ones: `wasi-host.js` (WASI preview 1 over an in-memory
+  file tree; every file needs its own inode, because FTLC uses it to recognise
+  headers it has read) and `ftlc-compiler.js` (CrispLLVM's request and result
+  shape for one target).
 
-## Next step if adopted
+## Update the packaged compiler
 
-Publish `ftlc.wasm` as a pinned optional pack, add one "C/C++ console (fast)"
-route that reuses the current problem list and run panel, keep Clang for editor
-services and boards, and check Safari and Firefox before offering it there.
+1. Change `commit` and `expected` in `build.sh`, and build.
+2. Copy `ftlc.wasm.gz` to `overlay/scratch-gui/static/ftlc/`, with FTLC's
+   `LICENSE` and `docs/apache-2.0.txt` if they changed.
+3. Update `FTLC_PIN` in `ftlc-route.js`, `THIRD-PARTY-NOTICES.md` and the version
+   in the docs.
+4. Run `node --test test/ftlc-wasm.test.mjs` and `scripts/verify-ftlc-route.mjs`.

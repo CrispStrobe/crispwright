@@ -30,6 +30,7 @@ question from whether the row agrees with the code.
 | --- | --- | --- | --- |
 | LLVM-MOS | Ben Eater W65C02 | Freestanding C to a 32 KiB ROM with W65C51 output | Separate optional LLVM-MOS pack, installed in Settings → Toolchains |
 | Clang (CrispLLVM) | None / In-app | Freestanding C and WASI console programs in C or C++20 in a browser Worker | Optional CrispLLVM pack download (Clang/LLD WebAssembly, pinned release manifest) |
+| FTLC | None / In-app | WASI console programs in C23 or C++23 in a browser Worker | Packaged FTLC WebAssembly compiler, loaded on the first run; a browser with WebAssembly tail calls and exceptions |
 | Pascal-P5 1.4 | None / In-app | Edited Pascal source to P-code and Controller output | Packaged P5 compiler, P-machine and ACK EM44 Wasm host |
 | Pascual → C | None / In-app | Edited Pascal source to a desktop C project ZIP (make CC=clang, ./app) | Packaged offline Pascual translator (Wasm worker, pinned by pascual-translator.lock.json) |
 | Cowgol | Scratch stage | Checked Blocks subset | Built in |

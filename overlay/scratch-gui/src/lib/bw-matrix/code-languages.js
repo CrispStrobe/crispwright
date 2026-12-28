@@ -12,6 +12,7 @@ import {cowgolApplicationAvailable, COWGOL_APPLICATION_TARGETS, cowgolCompilerLa
 import {asmRouteFor, asmTargetForDevice, cRouteFor} from '../bw-asm/assemble-route.js';
 import {llvmPackRecord} from '../llvm-wasm/llvm-pack.js';
 import {LLVM_ROUTE_ID, LLVM_PROFILES, DEFAULT_LLVM_PROFILE, llvmCxxAvailable} from '../llvm-wasm/llvm-route.js';
+import {FTLC_PROFILES} from '../ftlc-wasm/ftlc-route.js';
 import {llvmMosAvailable} from '../llvm-wasm/llvm-mos.js';
 import {llvmAvrAvailable} from '../llvm-wasm/llvm-avr.js';
 import {llvmBasicAvailable, BASIC_LLVM_PROFILE} from '../llvm-wasm/llvm-basic.js';
@@ -561,6 +562,8 @@ const cRows = context => {
             if (llvmCxxAvailable(llvmPackRecord(), profile)) rows.push(run(profile.route, profile.label, 'browser'));
         }
     }
+    // The packaged FTLC compiler: the same console programs, listed after Clang.
+    if (!device) for (const profile of Object.values(FTLC_PROFILES)) rows.push(run(profile.route, profile.label, 'browser'));
     // LLVM-06: C for the STM32F103 (a LabWired chip, not a project device) on the Debug panel.
     if (!device && llvmStm32Available()) rows.push(run(STM32_LLVM_ROUTE, 'Clang · STM32F103 Blue Pill (LabWired)', 'browser'));
     if (llvmMosAvailable(device)) rows.push(run('llvm-mos', 'LLVM-MOS · Eater W65C02', 'simulator'));

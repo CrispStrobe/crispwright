@@ -13,6 +13,7 @@ profile switches.
 | `.cow` or `.cowgol` | **Cowgol · EM22 (Controller)** or the corresponding EM44 profile | **Say hello** |
 | Portable-integer BBC BASIC | **CrispBASIC · EM22 (Controller)** or the corresponding EM44 profile | **Add two values from a static array** |
 | Freestanding C, compiled in your browser | **Clang · WebAssembly** (optional Clang pack) | A `main()` that returns 42 |
+| C23 or C++23 console programs, nothing to install | **FTLC · C23 console (fast)** or **FTLC · C++23 console (fast)** | [Print from a `std::map`](#run-c-and-c-quickly-with-ftlc) |
 | C++20 in the browser | **Clang · C++20 (WASI, lite)** | [Print a template result](#run-c20-on-the-wasi-console) |
 
 BASIC has separate ACK BASIC and CrispBASIC routes. In Code, confirm the
@@ -239,6 +240,51 @@ syntax** to inspect a source file without running it. **Ctrl+Space** requests
 Clang completions. With adapter 0.6.0 or later, **Ctrl+Shift+Space** inside a call shows overloads and
 highlights the current parameter when Clang supplies its range. Errors in
 `editor.cpp` link to the edited source in **Problems**.
+
+## Run C and C++ quickly with FTLC
+
+**FTLC · C23 console (fast)** and **FTLC · C++23 console (fast)** compile with
+[FTLC](https://github.com/rysana-os/ftlc), a small compiler that ships with the
+app. There is no pack to install: the first **Run** loads it (7.2 MB) and checks
+its SHA-256. Choose C with no board selected, then one of the two profiles. This
+program needs the C++ one:
+
+```cpp
+#include <iostream>
+#include <map>
+#include <string>
+
+int main() {
+    std::map<std::string, int> stock{{"wheels", 4}, {"motors", 2}};
+    try {
+        std::cout << "wheels: " << stock.at("wheels") << std::endl;
+        stock.at("wings");
+    } catch (const std::exception&) {
+        std::cout << "no wings" << std::endl;
+    }
+}
+```
+
+It prints `wheels: 4` and `no wings`. The whole C++ library is available,
+including exceptions, RTTI and streams, which the Clang C++ profiles leave out.
+Output appears while the program runs. **Stop** ends it, and a run ends by itself
+after 30 seconds. Errors and warnings appear in **Problems**.
+
+Know the limits:
+
+- `long` and `size_t` have 64 bits here, and pointers 32. With Clang all three
+  have 32, so do not rely on their size.
+- There are no threads and no keyboard input. Files a program writes last only
+  until it ends.
+- Completion, hover and **Check syntax** still need Clang, as do boards and
+  freestanding WebAssembly.
+- The browser needs WebAssembly tail calls and exceptions (`exnref`). An older
+  one shows a message and downloads nothing.
+- A saved project keeps the FTLC profile, but not the compiler version.
+
+FTLC is new, and its authors call the WebAssembly target experimental. If a
+program misbehaves, try it with Clang too. [Measurements and build
+steps](../tools/ftlc-wasm/README.md)
 
 ## Debug C on the RV32 console
 

@@ -108,6 +108,15 @@ const ABOUT_GROUPS = [
                     'and musl (MIT); their notices ship in static/pico-logo/licenses/'
             },
             {
+                name: 'FTLC',
+                url: 'https://github.com/rysana-os/ftlc',
+                license: 'MIT',
+                licenseUrl: 'static/ftlc/LICENSE.txt',
+                role: 'C23 and C++23 compiler by Rysana, Inc., built to WebAssembly for the fast console routes',
+                note: 'Its runtime includes code from LLVM libc and Arm Optimized Routines ' +
+                    '(Apache-2.0 WITH LLVM-exception); the text ships in static/ftlc/apache-2.0.txt'
+            },
+            {
                 name: 'PicoBB',
                 url: 'https://github.com/Memotech-Bill/PicoBB',
                 license: 'zlib',

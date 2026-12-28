@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // WASI preview 1 over an in-memory file tree, for FTLC and the programs it
 // builds. One flat Map of absolute paths; directories are implied by the paths
-// below them. Browser, Worker and Node compatible. No access to the real disk.
+// below them. Works in a Worker and in Node. No access to the real disk.
 const E = {BADF: 8, EXIST: 20, FAULT: 21, INVAL: 28, ISDIR: 31, NOENT: 44, NOSYS: 52, NOTDIR: 54, NOTSUP: 58};
 const DIR = 3, FILE = 4, TTY = 2;
 
@@ -21,15 +21,23 @@ const normalize = path => {
 /**
  * Run a WASI command. `files` (Map path -> Uint8Array) is the whole file system
  * and is changed in place; omit it for a console program without files.
+ * `onOutput(fd, text)` receives console output as it is written; the result then
+ * carries no stdout or stderr of its own.
  */
 export function runWasi (module, {args = ['program'], env = {}, stdin = new Uint8Array(0), files = null,
-    maxOutputBytes = 1 << 20} = {}) {
+    maxOutputBytes = 1 << 20, onOutput = null} = {}) {
     const input = typeof stdin === 'string' ? new TextEncoder().encode(stdin) : stdin;
     const text = new TextDecoder();
     const strings = list => list.map(s => new TextEncoder().encode(`${s}\0`));
     const argv = strings(args);
     const envp = strings(Object.entries(env).map(([k, v]) => `${k}=${v}`));
     const output = {1: [], 2: []};
+    const streams = onOutput && {1: new TextDecoder(), 2: new TextDecoder()};
+    const emit = (fd, bytes) => {
+        if (!streams) return output[fd].push(bytes.slice());
+        const part = streams[fd].decode(bytes, {stream: true});
+        return part && onOutput(fd, part);
+    };
     let outputBytes = 0;
     let truncated = false;
     let memory = null;
@@ -114,7 +122,7 @@ export function runWasi (module, {args = ['program'], env = {}, stdin = new Uint
             } else {
                 const take = Math.min(v.length, maxOutputBytes - outputBytes);
                 if (take < v.length) truncated = true;
-                if (take) output[fd].push(v.slice(0, take));
+                if (take) emit(fd, v.subarray(0, take));
                 outputBytes += take;
             }
             n += v.length;
@@ -158,7 +166,9 @@ export function runWasi (module, {args = ['program'], env = {}, stdin = new Uint
             out >>>= 0;
             u8().fill(0, out, out + 24);
             dv().setUint8(out, fds[fd].type);
-            dv().setBigUint64(out + 8, (1n << 30n) - 1n, true);
+            // A terminal is a character device without the seek and tell rights.
+            // C libraries flush each line to one, and only on exit otherwise.
+            dv().setBigUint64(out + 8, ((1n << 30n) - 1n) & (fds[fd].type === TTY ? ~36n : ~0n), true);
             dv().setBigUint64(out + 16, (1n << 30n) - 1n, true);
             return 0;
         },
@@ -243,6 +253,19 @@ export function runWasi (module, {args = ['program'], env = {}, stdin = new Uint
             }
             return 0;
         },
+        // sleep(): one clock subscription. A Worker has no other portable way to wait.
+        poll_oneoff: (input, out, count, nevents) => {
+            const sub = input >>> 0;
+            if (count !== 1 || dv().getUint8(sub + 8) !== 0) return E.NOTSUP;
+            const now = dv().getUint32(sub + 16, true) === 0 ? () => Date.now() : () => performance.now();
+            const ms = Number(dv().getBigUint64(sub + 24, true)) / 1e6;
+            const until = (dv().getUint16(sub + 40, true) & 1) ? ms : now() + ms;
+            while (now() < until);
+            u8().fill(0, out >>> 0, (out >>> 0) + 32);
+            dv().setBigUint64(out >>> 0, dv().getBigUint64(sub, true), true);
+            dv().setUint32(nevents >>> 0, 1, true);
+            return 0;
+        },
         sched_yield: () => 0,
         proc_exit: code => { throw new ProcExit(code); }
     };
@@ -261,6 +284,10 @@ export function runWasi (module, {args = ['program'], env = {}, stdin = new Uint
     try { instance.exports._start(); } catch (error) {
         if (!(error instanceof ProcExit)) throw Object.assign(error, {stderr: join(output[2]), stdout: join(output[1])});
         exitCode = error.code;
+    }
+    if (streams) for (const fd of [1, 2]) {
+        const rest = streams[fd].decode();
+        if (rest) onOutput(fd, rest);
     }
     if (files) for (const [path, node] of nodes) files.set(path, node.data.subarray(0, node.size));
     return {exitCode, stdout: join(output[1]), stderr: join(output[2]), truncated, memoryBytes: memory.buffer.byteLength};

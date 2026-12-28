@@ -30,7 +30,9 @@ const producerLanguage = Object.freeze({
     'pseudocode-to-blocks': 'pseudocode',
     'crispbasic-compiler': 'basic',
     // CrispLLVM Clang (LLVM-04): {diagnostics:[{severity, message, code, filename, line, column}]}.
-    'crispllvm-clang': 'c'
+    'crispllvm-clang': 'c',
+    // FTLC (lib/ftlc-wasm) reports the same shape and also counts UTF-8 bytes.
+    ftlc: 'c'
 });
 
 // CodeMirror normalizes CRLF and CR to LF. Columns and offsets are UTF-16,
@@ -151,7 +153,7 @@ export function normalizeCodeProblems (error, context, {producer, sourceKind = '
                 basicColumn(value, diagnostic, lines);
             add(diagnostic, {line: diagnostic.line, column});
         }
-    } else if (producer === 'crispllvm-clang' && Array.isArray(value?.diagnostics)) {
+    } else if ((producer === 'crispllvm-clang' || producer === 'ftlc') && Array.isArray(value?.diagnostics)) {
         for (const diagnostic of value.diagnostics) {
             if (!diagnostic || typeof diagnostic !== 'object') continue;
             const file = text(diagnostic.filename) || text(diagnostic.file) || defaultFilename;

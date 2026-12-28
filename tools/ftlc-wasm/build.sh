@@ -46,3 +46,5 @@ build/mkembed src "$gen" "$target"
 actual=$(sha256sum "$work/ftlc.wasm" | cut -d' ' -f1)
 echo "$actual  $work/ftlc.wasm"
 [ "$actual" = "$expected" ] || { echo "expected $expected" >&2; exit 1; }
+# The app ships this file as overlay/scratch-gui/static/ftlc/ftlc.wasm.gz.
+gzip -9 -n -c "$work/ftlc.wasm" > "$work/ftlc.wasm.gz"

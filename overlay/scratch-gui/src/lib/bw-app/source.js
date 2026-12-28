@@ -275,7 +275,7 @@ const authoredCore = (document, issues) => {
             {path: 'document.selectedLang'});
     }
     const fields = ['version', 'lang', 'code', 'revision', 'runtime', 'target', 'generationOptions', 'execution',
-        'pascal', 'llvm', 'crisplibFirmwareProfile'];
+        'pascal', 'llvm', 'ftlcProfile', 'crisplibFirmwareProfile'];
     for (const key of Object.keys(document)) {
         if (!fields.includes(key) && !['selectedLang', 'projections'].includes(key)) {
             issue(issues, 'unknown-document-field', `Source field ${key} needs an application snapshot adapter.`, {path: `document.${key}`});
@@ -448,7 +448,7 @@ export async function validateApplicationSnapshot (input, {files} = {}) {
             const {source} = snapshot;
             authoredCore({...source, selectedLang: source.lang, projections: {}}, issues);
             const permitted = ['version', 'lang', 'code', 'revision', 'runtime', 'target', 'generationOptions', 'execution',
-                'pascal', 'llvm', 'crisplibFirmwareProfile'];
+                'pascal', 'llvm', 'ftlcProfile', 'crisplibFirmwareProfile'];
             if (Object.keys(source).some(key => !permitted.includes(key))) {
                 issue(issues, 'invalid-authored-source', 'Authored source contains generated or unknown fields.');
             }

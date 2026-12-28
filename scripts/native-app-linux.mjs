@@ -84,7 +84,7 @@ export async function validateLinuxArcadeRequest (snapshot, descriptor, {files} 
                 `source.generationOptions.${key}`);
             }
         }
-        for (const key of ['pascal', 'llvm', 'crisplibFirmwareProfile']) {
+        for (const key of ['pascal', 'llvm', 'ftlcProfile', 'crisplibFirmwareProfile']) {
             if (Object.hasOwn(document, key)) {
                 add('app-provider-options', 'The authored Arcade provider does not accept another compiler selector.', `source.${key}`);
             }

@@ -31,6 +31,7 @@ stores, what its Run control starts, and where to look for output.
 | Create costumes, animate pixel art, or edit sounds | [Artwork and sound workflows](docs/ARTWORK-WORKFLOWS.md) |
 | Write code or convert it to blocks | [Code, source, and profiles](docs/CODE-WORKFLOWS.md) |
 | Compile C or C++20 offline | [Install Clang](docs/COMPILER-WORKFLOWS.md#compile-c-in-the-browser-with-clang) · [Run C++20](docs/COMPILER-WORKFLOWS.md#run-c20-on-the-wasi-console) |
+| Run C23 or C++23 console programs without an install | [FTLC console](docs/COMPILER-WORKFLOWS.md#run-c-and-c-quickly-with-ftlc) |
 | Compile and run with ACK, Cowgol, CrispBASIC, or compiled Logo | [Compiler workflows](docs/COMPILER-WORKFLOWS.md) |
 | Use a board face or build an interactive widget panel | [Controller workflows](docs/CONTROLLER-WORKFLOWS.md) |
 | Boot a computer, load a ROM, or open a compiled program | [Working with emulated machines](docs/MACHINES.md) |
@@ -99,6 +100,7 @@ qualification records.
 | [ACK](https://github.com/CrispStrobe/ack) | Native and EM artifacts from several languages |
 | [Cowgol](https://github.com/CrispStrobe/cowgol) | A small-system language with native, C, and EM workflows |
 | [CrispLLVM](https://github.com/CrispStrobe/CrispLLVM) | Optional browser-hosted Clang and LLD, runtimes and language services |
+| [FTLC](https://github.com/rysana-os/ftlc) | Small packaged C23 and C++23 compiler for console programs |
 | [CrispBASIC](https://github.com/CrispStrobe/crispbasic) | BBC BASIC interpretation and independent compilation |
 
 ## Licensing

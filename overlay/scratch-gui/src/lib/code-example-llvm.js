@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 import {mikeosBasicProfile} from './bw-matrix/code-languages.js';
+import {FTLC_PROFILES} from './ftlc-wasm/ftlc-route.js';
 import {AVR_LLVM_DEVICES, llvmAvrAvailable} from './llvm-wasm/llvm-avr.js';
 import {llvmMosAvailable} from './llvm-wasm/llvm-mos.js';
 import {llvmPackRecord} from './llvm-wasm/llvm-pack.js';
@@ -65,6 +66,8 @@ const cppConsole = (body, standard) => program(body,
         '#include <cstdio>\n\nstatic void showResult(int value) {\n    std::printf("Result: %d\\n", value);\n}\n\n' :
         '#include <stdio.h>\n\ntemplate<typename Number>\nvoid showResult(Number value) {\n    printf("Result: %d\\n", static_cast<int>(value));\n}\n\n');
 
+const cStdio = body => program(body, 'printf("Result: %d\\n", result);\nreturn 0;', '#include <stdio.h>\n\n');
+
 const pack = llvmPackRecord();
 const [freestanding, cxx, libcxx, stm32] = [
     'wasm32-freestanding', 'wasm32-wasi-cxx', 'wasm32-wasi-libcxx', 'stm32f103-console'
@@ -74,6 +77,8 @@ const variants = [
     ...(pack?.targets?.includes(freestanding.target) ? [[freestanding, null, body => program(body, 'return result;')]] : []),
     ...[cxx, libcxx].filter(profile => llvmCxxAvailable(pack, profile))
         .map(profile => [profile, null, body => cppConsole(body, Boolean(profile.cxxLibrary))]),
+    [FTLC_PROFILES['ftlc-c'], null, cStdio],
+    [FTLC_PROFILES['ftlc-cxx'], null, body => cppConsole(body, true)],
     ...(llvmStm32Available() ? [[stm32, null, boardConsole]] : []),
     ...AVR_LLVM_DEVICES.filter(device => llvmAvrAvailable(device))
         .map(device => [{route: 'llvm-avr', action: 'bw-run-c-llvm-avr'}, device, boardConsole]),

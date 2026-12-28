@@ -16,6 +16,9 @@ import {LLVM_ROUTE_ID, LLVM_PROFILES, LLVM_PRODUCER, LLVM_FILENAME, DEFAULT_LLVM
     llvmBuildSummary, runLlvmExport, llvmLibrarySupported, llvmSignatureAvailable, llvmNavigationAvailable} from '../../lib/llvm-wasm/llvm-route.js';
 import {llvmPackRecord, llvmPackIdentity, createLlvmCompiler, installLlvmPack, inspectLlvmPack}
     from '../../lib/llvm-wasm/llvm-pack.js';
+import {FTLC_PIN, FTLC_PROFILES, FTLC_PRODUCER, ftlcProfile, ftlcProfileForAction, ftlcSupported, ftlcProblemValue, ftlcBuildSummary}
+    from '../../lib/ftlc-wasm/ftlc-route.js';
+import {createFtlcClient, runFtlcProgram} from '../../lib/ftlc-wasm/ftlc-client.js';
 import {llvmRv32Available} from '../../lib/llvm-wasm/llvm-rv32.js';
 import {compileMosWithLlvm, mosEaterDetail, mosPackRecord} from '../../lib/llvm-wasm/llvm-mos.js';
 
@@ -226,7 +229,7 @@ import {
     codeTargetFromSource, resolveCodeTarget, OWNED_CONSOLE_EXECUTION, PASCAL_P5_ACTION, pascalEditorText,
     applyPascalEditorText, adoptLegacyPascalProfile, pascalRunProfile, selectPascalRunProfile,
     selectPascalEngine, pascalRouteRefusal, retainPascalExampleDrafts, DOS_SOURCE_LANGUAGES,
-    isDosSourceLanguage, selectLlvmBuild, clearLlvmBuild
+    isDosSourceLanguage, selectLlvmBuild, clearLlvmBuild, selectFtlcProfile
 } from '../../lib/code-source-document.js';
 // F10: an imported MakeCode project's own files, kept in the .sb3 and marked stale once the program changes.
 import makeCodeOriginal from 'scratch-vm/src/serialization/bw-makecode-original.js';
@@ -3579,7 +3582,11 @@ class PseudocodeImporter extends React.Component {
             const previous = this.codeActionPreference('run:c:');
             const lite = LLVM_PROFILES['wasm32-wasi-cxx'].action;
             const standard = LLVM_PROFILES['wasm32-wasi-libcxx'].action;
-            if (cpp) next['run:c:'] = previous === standard ? standard : lite;
+            if (ftlcProfileForAction(previous)) {
+                const {id, action} = FTLC_PROFILES[cpp ? 'ftlc-cxx' : 'ftlc-c'];
+                next['run:c:'] = action;
+                next.codeDocument = selectFtlcProfile(next.codeDocument, id);
+            } else if (cpp) next['run:c:'] = previous === standard ? standard : lite;
             else if ([lite, standard].includes(previous)) next['run:c:'] = LLVM_PROFILES['wasm32-wasi-console'].action;
         }
 
@@ -3938,7 +3945,8 @@ class PseudocodeImporter extends React.Component {
         if (lang === 'asm' && this.state.asmMode === 'listing') return 'program.lst';
         const {basicFilename} = this.state;
         if (lang === 'basic' && basicFilename !== 'editor.bas' && /\.bas$/i.test(basicFilename || '')) return basicFilename;
-        if (lang === 'c' && !this.codeDevice() && llvmProfile(this.codeLanguageServiceContext().profile)?.filename === 'editor.cpp') {
+        if (lang === 'c' && !this.codeDevice() && (llvmProfile(this.codeLanguageServiceContext().profile) ||
+            ftlcProfileForAction(this.codeActionPreference('run:c:')))?.filename === 'editor.cpp') {
             return 'program.cpp';
         }
         const f = CODE_FILES[lang] || CODE_FILES.pseudocode;
@@ -4211,6 +4219,8 @@ class PseudocodeImporter extends React.Component {
         if (this._llvmRequest) this.cancelLlvmBuild();
         this._llvmCompiler?.compiler.dispose();
         this._llvmCompiler = null;
+        this._ftlc?.dispose();
+        this._ftlc = null;
         if (this._sqliteDatabase || this._sqliteRequest) this.clearInAppSql();
         this._pdp11DiskRequest?.controller?.abort();
         if (this._codeExampleSelection) this.cancelCodeExampleSelection();
@@ -5074,6 +5084,37 @@ class PseudocodeImporter extends React.Component {
         }
     }
 
+    /**
+     * Run a console program and stream it into the output pane (at most ~10
+     * updates a second). Resolves {line, programOutput}, or null once stopped.
+     */
+    async streamWasiRun (request, current, {runTimeoutMs}, start) {
+        const de = pickLocale(this.props.locale) === 'de';
+        let programOutput = '';
+        let line;
+        let flushTimer = null;
+        const flush = () => {
+            flushTimer = null;
+            if (current()) this.setState({output: programOutput});
+        };
+        request.run = start({timeoutMs: runTimeoutMs, onOutput: (_fd, text) => {
+            programOutput += text;
+            if (!flushTimer) flushTimer = setTimeout(flush, 100);
+        }});
+        try {
+            const run = await request.run.result;
+            line = de ? `Programm beendet mit Code ${run.exitCode}` : `Program exited with code ${run.exitCode}`;
+            if (run.truncated) line += de ? ' (Ausgabe gekürzt)' : ' (output truncated)';
+        } catch (error) {
+            if (error.code === 'stopped') return null;
+            line = error.code === 'timeout' ? (de ? `Nach ${runTimeoutMs / 1000} s angehalten` :
+                `Stopped after ${runTimeoutMs / 1000} s`) : `${de ? 'Programmfehler' : 'Program failed'}: ${error.message}`;
+        } finally {
+            clearTimeout(flushTimer);
+        }
+        return {line, programOutput};
+    }
+
     async runCWithLlvm (profileId = DEFAULT_LLVM_PROFILE, checkOnly = false) {
         if (this._unmounted || this.state.busy || this.state.running || this._llvmRequest || this.state.lang !== 'c') return;
         const de = pickLocale(this.props.locale) === 'de';
@@ -5156,28 +5197,10 @@ class PseudocodeImporter extends React.Component {
             let line;
             let programOutput = '';
             if (profile.kind === 'wasi') {
-                // Stream the console into the output pane (at most ~10 updates a second).
-                let flushTimer = null;
-                const flush = () => {
-                    flushTimer = null;
-                    if (current()) this.setState({output: programOutput});
-                };
-                request.run = adapter.runWasiInWorker(result.artifact, {timeoutMs: profile.runTimeoutMs,
-                    onOutput: (_fd, text) => {
-                        programOutput += text;
-                        if (!flushTimer) flushTimer = setTimeout(flush, 100);
-                    }});
-                try {
-                    const run = await request.run.result;
-                    line = de ? `Programm beendet mit Code ${run.exitCode}` : `Program exited with code ${run.exitCode}`;
-                    if (run.truncated) line += de ? ' (Ausgabe gekürzt)' : ' (output truncated)';
-                } catch (error) {
-                    if (error.code === 'stopped') return;
-                    line = error.code === 'timeout' ? (de ? `Nach ${profile.runTimeoutMs / 1000} s angehalten` :
-                        `Stopped after ${profile.runTimeoutMs / 1000} s`) : `${de ? 'Programmfehler' : 'Program failed'}: ${error.message}`;
-                } finally {
-                    clearTimeout(flushTimer);
-                }
+                const run = await this.streamWasiRun(request, current, profile,
+                    options => adapter.runWasiInWorker(result.artifact, options));
+                if (!run) return;
+                ({line, programOutput} = run);
             } else {
                 request.run = runLlvmExport(result.artifact, profile.entry, {timeoutMs: profile.runTimeoutMs});
                 try {
@@ -5202,6 +5225,67 @@ class PseudocodeImporter extends React.Component {
         } catch (error) {
             if (current() && error?.code !== 'cancelled') {
                 this.setState({status: `${de ? 'Clang-Route fehlgeschlagen' : 'Clang route failed'}: ${error.message}`});
+            }
+        } finally {
+            if (this._llvmRequest === request) {
+                this._llvmRequest = null;
+                if (!this._unmounted) this.setState({busy: false, running: false});
+            }
+        }
+    }
+
+    // C and C++ console programs with the packaged FTLC compiler. It shares the
+    // Clang route's request slot, so Stop, a source edit and unmounting end it alike.
+    async runCWithFtlc (profileId) {
+        if (this._unmounted || this.state.busy || this.state.running || this._llvmRequest || this.state.lang !== 'c') return;
+        const de = pickLocale(this.props.locale) === 'de';
+        const source = this.activeCode();
+        const profile = ftlcProfile(profileId);
+        if (!profile || !source.trim()) return;
+        if (!ftlcSupported()) {
+            this.setState({status: de ? 'Dieser Browser ist zu alt für FTLC. Bitte aktualisieren oder Clang verwenden.' :
+                'This browser is too old for FTLC. Update it, or use Clang.'});
+            return;
+        }
+        const {filename} = profile;
+        const compileState = {...this.state};
+        const codeRoute = this._codeRunRoute;
+        const vm = this.props.vm;
+        const matchesSource = (state = this.state) => this._codeRunRoute === codeRoute && state.lang === 'c' &&
+            state.buffers === compileState.buffers && state.codeDocument === compileState.codeDocument && this.props.vm === vm;
+        const problemTicket = this.beginCodeProblems();
+        const request = this._llvmRequest = {problemTicket, matchesSource, job: null, run: null};
+        const current = (state = this.state) => !this._unmounted && this._llvmRequest === request && matchesSource(state);
+        const ownsResult = state => !this._unmounted && this._codeProblems?.ticket === problemTicket && matchesSource(state);
+        const problems = {producer: FTLC_PRODUCER, sourceKind: 'authored', filename};
+        this.setState({busy: true, status: de ? 'FTLC übersetzt…' : 'Compiling with FTLC…', output: null, codeProblems: null});
+        try {
+            this._ftlc ||= createFtlcClient();
+            const megabytes = Math.round(FTLC_PIN.downloadBytes / 1e6);
+            request.job = this._ftlc.submit({target: 'wasm32-wasi-console', opt: profile.opt, units: [filename],
+                files: {[filename]: source}}, {onLoading: () => this.setState({status: de ?
+                `FTLC wird geladen (${megabytes} MB)…` : `Loading FTLC (${megabytes} MB)…`})});
+            const result = await request.job.result;
+            if (!current()) return;
+            if (!result.ok) {
+                this.setState(state => ownsResult(state) ? {output: result.log,
+                    status: de ? 'FTLC hat Fehler gemeldet (siehe Probleme).' : 'FTLC reported errors (see Problems).',
+                    ...this.codeProblemPatch(problemTicket, ftlcProblemValue(result, filename), problems, state)} : null);
+                return;
+            }
+            const warnings = result.diagnostics.length ? ftlcProblemValue(result, filename) : null;
+            this.setState(state => current(state) ? {running: true, output: '',
+                ...this.codeProblemPatch(problemTicket, warnings, problems, state),
+                status: de ? 'Programm läuft…' : 'Program running…'} : null);
+            const run = await this.streamWasiRun(request, current, profile,
+                options => runFtlcProgram(result.artifact, options));
+            if (!run || !current()) return;
+            const {line, programOutput} = run;
+            this.setState(state => ownsResult(state) ? {status: line, codeDocument: selectFtlcProfile(state.codeDocument, profile.id),
+                output: `${programOutput}${programOutput && !programOutput.endsWith('\n') ? '\n' : ''}${line}\n${ftlcBuildSummary(result, profile)}`} : null);
+        } catch (error) {
+            if (current() && error?.code !== 'cancelled') {
+                this.setState({status: `${de ? 'FTLC-Route fehlgeschlagen' : 'FTLC route failed'}: ${error.message}`});
             }
         } finally {
             if (this._llvmRequest === request) {
@@ -8516,9 +8600,9 @@ class PseudocodeImporter extends React.Component {
             state.asmMode, state.asmDialect, state.jsExecution, state.riscvCRoute,
             state.logoProfile, state.sqlProfile, state.codeDocument?.pascal,
             this._codeRunRoute?.profile, this._codeRunRoute?.action]);
-        const clang = language === 'c' && !target && Object.values(LLVM_PROFILES)
+        const cProfile = language === 'c' && !target && [...Object.values(LLVM_PROFILES), ...Object.values(FTLC_PROFILES)]
             .find(candidate => candidate.action === this.codeActionPreference('run:c:'));
-        const filename = clang?.filename || (language === 'basic' ? state.basicFilename || 'editor.bas' :
+        const filename = cProfile?.filename || (language === 'basic' ? state.basicFilename || 'editor.bas' :
             language === 'python' ? 'editor.py' : language === 'pseudocode' ? 'editor.bw' : `editor.${language || 'txt'}`);
         return captureCodeProblemContext({sourceIdentity: this.ideEditorIdentity(), source, language, profile, filename,
             revision: state.codeDocument?.revision ?? null, vm: this.props.vm, route: this._codeRunRoute,
@@ -8928,6 +9012,9 @@ class PseudocodeImporter extends React.Component {
         if (key === 'run:c:' && this.state.codeDocument?.llvm && llvmPackRecord()) {
             return (llvmProfile(this.state.codeDocument.llvm.profile) || llvmProfile(DEFAULT_LLVM_PROFILE)).action;
         }
+        if (key === 'run:c:' && this.state.codeDocument?.ftlcProfile) {
+            return (ftlcProfile(this.state.codeDocument.ftlcProfile) || FTLC_PROFILES['ftlc-c']).action;
+        }
         if (this.state[key]) return this.state[key];
         try { return localStorage.getItem(`bw-${key}`); } catch { return null; }
     }
@@ -8940,7 +9027,10 @@ class PseudocodeImporter extends React.Component {
         } else if (key === 'run:c:' && this.state.codeDocument?.llvm &&
             selected !== (llvmProfile(this.state.codeDocument.llvm.profile) || llvmProfile(DEFAULT_LLVM_PROFILE)).action) {
             this.setState(state => ({[key]: selected, llvmPackMismatch: null,
-                codeDocument: clearLlvmBuild(state.codeDocument)}));
+                codeDocument: selectFtlcProfile(clearLlvmBuild(state.codeDocument), ftlcProfileForAction(selected)?.id)}));
+        } else if (key === 'run:c:') {
+            this.setState(state => ({[key]: selected,
+                codeDocument: selectFtlcProfile(state.codeDocument, ftlcProfileForAction(selected)?.id)}));
         } else this.setState({[key]: selected});
         try { localStorage.setItem(`bw-${key}`, selected); } catch { /* session choice remains active */ }
     }
@@ -10473,6 +10563,26 @@ class PseudocodeImporter extends React.Component {
                                     ▶ {LLVM_PROFILES['wasm32-wasi-libcxx'].label}
                                 </button>
                             ) : null}
+                        {hasCProfile('ftlc-c') ? (
+                                <button data-code-action="run" type="button" onClick={() => this.runCWithFtlc('ftlc-c')}
+                                    disabled={this.state.busy || this.state.running || Boolean(this._llvmRequest) || !this.activeCode().trim()}
+                                    data-testid={menu ? 'bw-run-c-ftlc-menu' : 'bw-run-c-ftlc'}
+                                    title={german ? 'Mit FTLC übersetzen und als Konsolenprogramm ausführen (C23)' :
+                                        'Compile with FTLC and run as a console program (C23)'}
+                                    style={actionBtn}>
+                                    ▶ {german ? 'FTLC · C23-Konsole (schnell)' : FTLC_PROFILES['ftlc-c'].label}
+                                </button>
+                            ) : null}
+                        {hasCProfile('ftlc-cxx') ? (
+                                <button data-code-action="run" type="button" onClick={() => this.runCWithFtlc('ftlc-cxx')}
+                                    disabled={this.state.busy || this.state.running || Boolean(this._llvmRequest) || !this.activeCode().trim()}
+                                    data-testid={menu ? 'bw-run-c-ftlc-cxx-menu' : 'bw-run-c-ftlc-cxx'}
+                                    title={german ? 'Mit FTLC übersetzen und als Konsolenprogramm ausführen (C++23)' :
+                                        'Compile with FTLC and run as a console program (C++23)'}
+                                    style={actionBtn}>
+                                    ▶ {german ? 'FTLC · C++23-Konsole (schnell)' : FTLC_PROFILES['ftlc-cxx'].label}
+                                </button>
+                            ) : null}
                         {hasCProfile('smallerc') ? (
                                 <button data-code-action="run" onClick={this.runCOn8086} disabled={this.state.busy}
                                     data-testid={menu ? "bw-run-c-8086-menu" : "bw-run-c-8086"}
@@ -11847,6 +11957,11 @@ class PseudocodeImporter extends React.Component {
                         (german ? 'libc++ mit vector, string und algorithm' : 'libc++ with vector, string and algorithm') :
                         (german ? 'Ohne C++-Standardbibliothek' : 'No C++ standard library')}
                         {german ? ' · printf · keine Ausnahmen, RTTI oder Threads' : ' · printf · no exceptions, RTTI or threads'}
+                    </small>}
+                {language === 'c' && !codeDevice && ftlcProfileForAction(choice?.id) &&
+                    <small data-testid="bw-ftlc-limits">{german ?
+                        'Standardbibliothek enthalten · long und size_t haben 64 Bit · keine Threads oder Tastatureingabe' :
+                        'Standard library included · long and size_t are 64-bit · no threads or keyboard input'}
                     </small>}
                 {language === 'c' && codeDevice === 'riscv32' && <label title={this.L.runCRiscvRouteTitle}>
                     Compiler{' '}
