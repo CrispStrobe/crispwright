@@ -1,7 +1,7 @@
 # Circuit Designer integration and handoff tests
 
 Codex in the isolated schematic adoption worktree on `schem/dec27-adopt`
-from `6f1115c474756ff2cb1928cb208500d63a9db634`. **Status: ACTIVE**
+from `6f1115c474756ff2cb1928cb208500d63a9db634`. **Status: DONE**
 
 Address #3068 run 52308712047 unit shards 2 and 3.
 
@@ -14,3 +14,8 @@ Address #3068 run 52308712047 unit shards 2 and 3.
   Assets Manager and FTLC entries in #3070 to their owner.
 
 No application, CI, skip or fixture baseline changes.
+
+All four focused cases failed with the earlier fixtures and passed with
+these changes. Replacing the active Robot Lab source with stale text failed
+the new handoff assertion. All seven wired scenarios passed separately.
+The 386 worker and Pascal replay scripts remain manual checks.

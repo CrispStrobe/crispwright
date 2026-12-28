@@ -34,6 +34,7 @@ function machineManager (options) {
         const localConfStatus = null;
         const localNativeBlocks = false;
         const freeNativeBlocks = false;
+        const freeWorker = false;
         const mediaAllowed = false;
         const mediaLaunch = {current: null};
         const locale = 'en';
@@ -87,7 +88,8 @@ test('FreeDOS VGA boots the verified selected bytes even when a file adapter reu
     const supplied = new Uint8Array(floppySize);
     supplied[0] = 0xeb;
     const manager = machineManager({freeMedia: {floppy: selected(floppySize, supplied.buffer)},
-        async onRun (config, {fetcher}) {
+        async onRun (config, {fetcher, worker386}) {
+            assert.equal(worker386, false);
             supplied[0] = 0;
             const {bytes} = await fetcher(config.slots.floppy);
             assert.equal(bytes[0], 0xeb);

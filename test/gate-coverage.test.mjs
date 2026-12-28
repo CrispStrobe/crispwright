@@ -41,6 +41,9 @@ const KNOWN_UNWIRED = {
     // The wired Circuit qualification playbook gives firmware and replay commands.
     // These local checks share the release build and exact supplier inputs.
     'verify-max7219-scrolling-gallery.mjs': 'manual/local: opens the scrolling matrix from Circuit and checks the language picker and rendered Pico rows. Takes APP_URL.',
+    'verify-wired-386dx.mjs': 'manual/local: seven Circuit and Machines scenarios on Node 22.15+ with both pinned packages installed.',
+    'verify-386-worker.mjs': 'manual/local: exercises the Node worker with a selected floppy or a NASM-built I/O probe (--io and BW_NASM).',
+    'verify-code-pascal-replay.mjs': 'manual/local: Chromium replay with a candidate compiler package and Pascal source, optionally --legacy.',
     'verify-circuit-schematic-roundtrip.mjs': 'manual/local: opens the Alarm Sounder example, checks its rendered schematic and that switching views keeps the wiring. Takes PROOF_URL.',
     'verify-circuit-example-instruments.mjs': 'manual/local: opens authored Circuit gallery cases against a served editor and checks the installed instruments. Takes APP_URL.',
     'verify-crisplib-avr-l293d-gallery.mjs': 'manual/local: served Uno and classic Nano L293D examples. Takes APP_URL and optional consumers.',

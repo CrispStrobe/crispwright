@@ -12,6 +12,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {codeDocumentEditorClass, codeDocumentLabels, codeEditorMethod} from './helpers/code-document-editor.mjs';
+import {ROBOT_LAB_EVENTS} from '../overlay/scratch-gui/src/lib/robot-lab-events.js';
 import {scopeAfter} from './helpers/js-scope.mjs';
 import {readPseudocodeImporterSource} from '../scripts/lib/pseudocode-importer-source.mjs';
 
@@ -47,10 +48,36 @@ test('nqc is registered everywhere a tab has to be, not just in the tab row', ()
         'a hand-written buffer list is back: a tab missing from it is silently emptied when another tab is edited');
 });
 
-test('NQC can be added in-app and the primary run sends the authored program to the virtual RCX', () => {
+test('NQC can be added in-app and the primary run sends the authored program to the virtual RCX', async () => {
     assert.match(importer, /\['nqc', 'NQC', 'NQC · LEGO RCX'\]/);
     assert.match(scopeAfter(importer, 'visibleOptionalLangs ()'), /l === 'nqc' && this\.rcxLoaded\(\)/);
-    assert.match(importer, /id: 'robot-lab-rcx'[\s\S]*?detail: \{example: 'rcx-bumper-car\.ldr', source: this\.activeCode\(\)\}/);
+    assert.match(importer, /id: 'robot-lab-rcx'[^}]*action: \(\) => this\.runRobotLabNqc\(\)/);
+    const calls = [];
+    const target = {};
+    const Editor = codeDocumentEditorClass(importer, codeEditorMethod(importer, 'async runRobotLabNqc () {'), {
+        window: target,
+        requestExampleHandoff: async (...args) => { calls.push(args); return {}; }
+    });
+    const source = 'task main() { OnFwd(OUT_B); }';
+    const build = {signal: new AbortController().signal, current: () => true, finish: () => true};
+    const editor = Object.assign(new Editor(), {
+        state: {lang: 'nqc', busy: false}, activeCode: () => source,
+        beginCodeBuild () { this._codeBuild = build; return build; },
+        setState (update) { Object.assign(this.state, update); }
+    });
+    await editor.runRobotLabNqc();
+    assert.equal(calls.length, 1);
+    const [receiver, event, detail, callback] = calls[0];
+    assert.equal(receiver, target);
+    assert.equal(event, ROBOT_LAB_EVENTS.open);
+    assert.equal(detail.example, 'rcx-bumper-car.ldr');
+    assert.equal(detail.dock, 'robots');
+    assert.equal(detail.source, source);
+    assert.equal(detail.signal, build.signal);
+    assert.equal(detail.isCurrent, build.current);
+    assert.equal(callback, 'onResult');
+    assert.equal(build.stopOnCodeStop, true);
+    assert.equal(editor.state.busy, false);
 });
 
 test('NQC is one-way but editable, which the old rule could not express', () => {
