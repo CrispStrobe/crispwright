@@ -812,6 +812,17 @@ jobs:
           BW_CRISPBASIC_PYBADGE_ENDPOINT: ${{ vars.BW_CRISPBASIC_PYBADGE_ENDPOINT }}
           BW_COWGOL_APPLICATION_ENDPOINT: ${{ vars.BW_COWGOL_APPLICATION_ENDPOINT }}
         run: bash scripts/vercel-build.sh || (echo "retrying web build" && bash scripts/vercel-build.sh)
+      - name: Verify the shipped Code example entry points
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && matrix.channel == 'direct'
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          ./node_modules/.bin/playwright install --with-deps chromium
+          python3 -m http.server 8617 --bind 127.0.0.1 --directory packages/scratch-gui/build &
+          server=$!
+          trap 'kill "$server"' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8617/ -o /dev/null && break; sleep 1; done
+          node scripts/verify-example-entrypoints-browser.mjs http://127.0.0.1:8617/
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: web-build-${{ matrix.channel }}
