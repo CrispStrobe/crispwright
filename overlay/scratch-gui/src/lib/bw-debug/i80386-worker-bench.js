@@ -12,9 +12,10 @@ export async function createWorkerBench (options, {signal, worker, onError, now 
     let intent = 'stopped', stepping = false, speed = 1, pumps = 0;
     let frame = null, registers = {}, timeNs = 0n, why = null;
     let pending = null, previousTime = null, sampledAt = -Infinity;
-    let generation = 0, execution = null, control = 0, swapping = false;
+    let generation = 0, execution = null, control = 0, swapping = null;
     const removals = new Set();
-    let sendingMouse = null;
+    let sendingMouse = null, buttonsQueued = 0;
+    let selection = 0;
     const pointer = [];
     const serial = [];
     const state = () => ({intent: stepping ? 'running' : intent, stepping, speed, pumps,
@@ -28,7 +29,15 @@ export async function createWorkerBench (options, {signal, worker, onError, now 
             if (update.execution) execution = update.execution;
             if (update.registers) registers = update.registers;
             timeNs = update.timeNs;
-            if (update.serial) for (const byte of update.serial) serialSink?.(byte);
+            if (update.serial && serialSink) {
+                // A sink may synchronously reset the PC or detach its terminal.
+                const token = generation, sink = serialSink;
+                for (const byte of update.serial) {
+                    sink(byte);
+                    if (generation !== token) return;
+                    if (serialSink !== sink) break;
+                }
+            }
             // A disk change briefly halts the worker without pausing the UI.
             // A real breakpoint or an explicit Pause still belongs to the user.
             if (swapping && intent === 'running' &&
@@ -44,7 +53,14 @@ export async function createWorkerBench (options, {signal, worker, onError, now 
     function close () {
         if (closed) return;
         closed = true;
+        signal?.removeEventListener('abort', close);
+        stepping = false;
+        frame = execution = why = sendingMouse = null;
+        registers = {};
+        timeNs = 0n;
+        change = serialSink = null;
         control++;
+        swapping = null;
         generation++;
         intent = 'stopped';
         pointer.length = serial.length = 0;
@@ -55,6 +71,7 @@ export async function createWorkerBench (options, {signal, worker, onError, now 
         close();
         onError(error);
     }
+    signal?.addEventListener('abort', close, {once: true});
     try {
         await session.snapshot();
         signal?.throwIfAborted();
@@ -66,18 +83,24 @@ export async function createWorkerBench (options, {signal, worker, onError, now 
     // Mouse packets go separately. A DOS guest with the auxiliary port
     // disabled can reject them forever and must still accept keyboard input.
     function mouseIn ({dx, dy, buttons}) {
-        if (!live() || intent !== 'running' || !pc.inputCapabilities.mouse ||
+        if (!live() || intent === 'stopped' || !pc.inputCapabilities.mouse ||
             !Number.isSafeInteger(dx) || !Number.isSafeInteger(dy) ||
             !Number.isInteger(buttons) || buttons < 0 || buttons > 7) return false;
+        // A release can arrive after Pause or when a busy device has filled
+        // the queue. Preserve it without mutating a packet awaiting a reply.
+        const release = buttons !== buttonsQueued && (buttons & buttonsQueued) === buttons;
+        if (intent === 'paused' && !release) return false;
         const tail = pointer.at(-1);
         const limit = n => Math.max(-255, Math.min(255, n));
         if (tail && tail !== sendingMouse && tail.buttons === buttons) {
             tail.dx = limit(tail.dx + dx);
             tail.dy = limit(tail.dy + dy);
         } else {
-            if (pointer.length >= 32) return false;
+            // At most three further packets can strictly decrease the mask.
+            if (pointer.length >= 32 && !release) return false;
             pointer.push({dx: limit(dx), dy: limit(dy), buttons});
         }
+        buttonsQueued = buttons;
         return true;
     }
     async function advance (time, token) {
@@ -98,7 +121,7 @@ export async function createWorkerBench (options, {signal, worker, onError, now 
         const sample = time - sampledAt >= 100;
         if (sample) sampledAt = time;
         const update = await session.pump(i80386PacedFrameBudget(elapsed, speed), {registers: sample});
-        if (update) pumps++;
+        if (update && live() && token === generation) pumps++;
     }
     function resume () {
         if (!live()) return;
@@ -112,8 +135,9 @@ export async function createWorkerBench (options, {signal, worker, onError, now 
     function reset () {
         if (!live()) return;
         control++;
+        swapping = null;
         generation++;
-        pointer.length = serial.length = 0;
+        pointer.length = serial.length = buttonsQueued = pumps = 0;
         previousTime = null;
         sampledAt = -Infinity;
         why = frame = execution = null;
@@ -148,6 +172,7 @@ export async function createWorkerBench (options, {signal, worker, onError, now 
             reset();
         },
         step (kind) {
+            if (swapping) return {unsupported: 'Wait for the floppy change before stepping.'};
             if (!live() || intent !== 'paused' || stepping || kind !== 'insn') {
                 return {unsupported: 'Pause the PC before stepping one instruction.'};
             }
@@ -231,22 +256,31 @@ export async function createWorkerBench (options, {signal, worker, onError, now 
             // again and refuses replacement during a controller transfer.
             async replaceFloppy (file, isCurrent, confirmDiscard) {
                 const turn = control;
-                const current = () => live() && turn === control && isCurrent();
-                if (!current() || intent === 'stopped' || stepping || swapping) {
+                if (!live() || !isCurrent() || intent === 'stopped' || stepping || swapping) {
                     throw new Error('Wait for the PC to be running or paused before changing disks.');
                 }
+                const request = ++selection;
+                const current = () => live() && turn === control && request === selection && isCurrent();
                 if (![360, 1200, 1440].includes(file.size / 1024)) {
                     throw new Error('Choose a 360, 1200 or 1440 KiB floppy image.');
                 }
-                const bytes = new Uint8Array(await file.arrayBuffer());
+                let bytes;
+                try {
+                    bytes = new Uint8Array(await file.arrayBuffer());
+                } catch (error) {
+                    if (!current()) return false;
+                    throw error;
+                }
+                if (!current()) return false;
                 if (bytes.length !== file.size) throw new Error('Incomplete floppy image.');
                 const deadline = now() + 8000;
                 while (current() && !swapping && intent === 'running' && await motorActive()) {
+                    if (!current()) return false;
                     if (speed === 0 || now() >= deadline) throw new Error(driveBusy);
                     await new Promise(resolve => setTimeout(resolve, 80));
                 }
                 if (!current() || swapping) return false;
-                swapping = true;
+                swapping = request;
                 try {
                     await pending;
                     if (!current()) return false;
@@ -259,8 +293,10 @@ export async function createWorkerBench (options, {signal, worker, onError, now 
                     await session.replaceFloppy(bytes);
                     return current();
                 } finally {
-                    swapping = false;
-                    if (live() && turn === control && intent === 'running') resume();
+                    if (swapping === request) {
+                        swapping = null;
+                        if (live() && turn === control && intent === 'running') resume();
+                    }
                 }
             },
             async captureFloppy () {
