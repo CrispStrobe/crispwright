@@ -136,7 +136,7 @@ import { getMachineStore } from '../../lib/bw-machines/machine-store-instance.js
 import {
     createWired386DXCOM1Terminal, loadWired386DXLessons, openWired386DXBench,
     WIRED_386DX_CGA_LESSON, WIRED_386DX_COM1_LESSON, WIRED_386DX_IRQ_LESSON, WIRED_386DX_LESSON, WIRED_386DX_PC_LESSON,
-    WIRED_386DX_VGA_LESSON, isWired386DXVideoLesson, withWired386DXTypingDisk
+    WIRED_386DX_NETWORK_LESSON, WIRED_386DX_VGA_LESSON, isWired386DXVideoLesson, withWired386DXTypingDisk
 } from '../../lib/bw-machines/wired-386dx.js';
 // The machine library modal — lazy so it costs nothing until "Manage machines…".
 const MachineManager = React.lazy(() =>
@@ -1586,6 +1586,8 @@ const GUIComponent = props => {
                     openWired386DX(WIRED_386DX_PC_LESSON) : undefined}
                 onOpenWired386DXVGA={wired386DXLessons.includes(WIRED_386DX_VGA_LESSON) ?
                     openWired386DX(WIRED_386DX_VGA_LESSON) : undefined}
+                onOpenWired386DXNetwork={wired386DXLessons.includes(WIRED_386DX_NETWORK_LESSON) ?
+                    openWired386DX(WIRED_386DX_NETWORK_LESSON) : undefined}
                 onOpenWired386DXCOM1={wired386DXLessons.includes(WIRED_386DX_COM1_LESSON) ? async signal => {
                     const runtime = vm.runtime;
                     const stage = runtime.getTargetForStage?.();

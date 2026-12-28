@@ -113,7 +113,8 @@ const T = {
         wired386PCTitle: 'Intel386 DX PC, fully wired',
         wired386PCInfo: 'In Controller, select Keyboard demo.img in the drive or open your own disk image. Press Run in Circuit and click the screen to type.',
         wired386VGAInfo: 'Press Run in Circuit for color bars. Click the Controller screen and press a key to change colors or Esc to halt. A disk image replaces the demo.',
-        wired386Adapter: '386DX graphics adapter',
+        wired386NetworkInfo: 'In Controller, expand NE2000 and insert Network demo. Press Run in Circuit. Watch the local peer reply in the packet list. No traffic leaves the simulator.',
+        wired386Adapter: '386DX expansion cards',
         local386: 'Local 386 media',
         localDos: 'Boot a local DOSBox HDD',
         invalidLocalConf: 'Expected a DOSBox configuration with a [dosbox], [cpu], or [autoexec] section.',
@@ -215,7 +216,8 @@ const T = {
         wired386PCTitle: 'Intel386-DX-PC, ganz verdrahtet',
         wired386PCInfo: 'Wähle im Controller Tastaturdemo.img im Laufwerk oder öffne ein eigenes Abbild. Drücke in der Schaltung Start und klicke zum Tippen auf den Bildschirm.',
         wired386VGAInfo: 'Start in der Schaltung zeigt Farbbalken. Klicke im Controller auf den Bildschirm. Eine Taste wechselt die Farben, Esc hält an. Ein Laufwerksabbild ersetzt die Demo.',
-        wired386Adapter: '386DX-Grafikkarte',
+        wired386NetworkInfo: 'Öffne im Controller NE2000 und lege die Netzwerkdemo ein. Drücke in der Schaltung Start. Die Paketliste zeigt die Antwort der lokalen Gegenstelle. Alle Pakete bleiben im Simulator.',
+        wired386Adapter: '386DX-Erweiterungskarten',
         local386: 'Lokale 386-Medien',
         localDos: 'Lokales DOSBox-Festplattenabbild starten',
         invalidLocalConf: 'Erwartet wird eine DOSBox-Konfiguration mit einem Abschnitt [dosbox], [cpu] oder [autoexec].',
@@ -326,7 +328,7 @@ function MachineEntry({title, info, infoPrefix, actions, children, rowAttributes
     );
 }
 
-export default function MachineManager({store, onRun, onClose, locale, preferredMachine, wiredPresets, onOpenExample, onOpenWired386DX, onOpenWired386DXCOM1, onOpenWired386DXIRQ, onOpenWired386DXCGA, onOpenWired386DXPC, onOpenWired386DXVGA, onRunKim1Tty, onOpenKim1Code, onOpenKim1BasicCode, onOpenKim1PascalCode, onRunAceKim, onRunChip8, onRunM68k, onRunPdp11}) {
+export default function MachineManager({store, onRun, onClose, locale, preferredMachine, wiredPresets, onOpenExample, onOpenWired386DX, onOpenWired386DXCOM1, onOpenWired386DXIRQ, onOpenWired386DXCGA, onOpenWired386DXPC, onOpenWired386DXVGA, onOpenWired386DXNetwork, onRunKim1Tty, onOpenKim1Code, onOpenKim1BasicCode, onOpenKim1PascalCode, onRunAceKim, onRunChip8, onRunM68k, onRunPdp11}) {
     // WHERE THE SCREEN IS, not where the page is. `inset: 0` covers the LAYOUT
     // viewport, which this app floors at 1024px wide — so on a 430pt phone the
     // modal centred at x=512 and its buttons sat off the side of the screen.
@@ -869,6 +871,7 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
     const stop = e => e.stopPropagation();
     const wiredCards = [
         {label: 'VGA', id: 'i80386dx-vga', launch: onOpenWired386DXVGA, info: t('wired386VGAInfo')},
+        {label: 'VGA + NE2000', id: 'i80386dx-network', launch: onOpenWired386DXNetwork, info: t('wired386NetworkInfo')},
         {label: 'CGA', id: 'i80386dx-pc', launch: onOpenWired386DXPC, info: t('wired386PCInfo')}
     ].filter(card => card.launch && matchesTitle(t('wired386PCTitle') + ' ' + card.label, 'i80386'));
     const wiredCard = wiredCards.find(card => card.label === wiredAdapter) || wiredCards[0];
