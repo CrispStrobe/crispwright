@@ -33,6 +33,14 @@ on the affected pairs. A short quaternion arc alone cannot tell which
 direction the shaft travelled or how many turns it made. The checker
 retains a warning even when the two saved orientations are identical.
 
+**First overlap in replay** gives the time range for the selected body
+pair to exceed the 0.2 mm allowance. **Show parts** shows the pose at
+the upper end. In the CLI, `hit.earliestPossibleTime` and `hit.time` give
+the two bounds in milliseconds. If a pair has an unresolved earlier
+interval, ambiguous rotation or an interrupted search, it has no lower
+bound. The time range applies to the interpolation of the saved poses.
+It cannot establish when a real foot first touched the floor.
+
 The editor samples accepted simulation advances at a target interval of
 33 ms. The VM clock can advance repeatedly between paints. In a touch
 browser run with software rendering, sampling only on screen updates
@@ -63,6 +71,17 @@ only when the full projected shapes and remaining travel allow it.
 The build editor uses the same disk projections and measures distances to
 a cylinder's flat caps and rim. Tolerances are lengths in the caller's
 units, LDraw units during building and metres during replay.
+
+The search used to stop below 0.01 mm of remaining travel. Two crane
+feet crossed the threshold within that distance. The last part tested
+at 350 ms could win even though the other foot crossed first. The search
+now splits candidate intervals down to 1/4096 of a sample interval.
+The earliest span still capable of contact across all candidate parts
+sets the lower bound. If a probe witnesses overlap within 1/1024 of
+the sample interval from that bound, the range covers the remaining
+uncertainty. A wider gap still produces a warning. A probe that misses
+by an inconclusive amount with at most 1 nm of travel left can stop
+early and contributes to that same uncertainty.
 
 Per pair, the default search allows 50,000 candidate checks and 50,000
 narrow probes. The full scan admits up to a million collider samples and
@@ -140,7 +159,7 @@ Before the hoist change below, the short recordings reached the old checker’s 
 29 pairs. The new scan finished all 598, including 87 excluded connections.
 Narrow probes fell from 4,173,103 to 39,044, excluding work to prepare
 the bounds. Both found the same four possible overlaps with the floor.
-Three checks near the onset of those contacts remain uncertain.
+That run left three checks near the onset of those contacts uncertain.
 
 At 12.8625 s the differential car's front left tyre bounding box appeared
 to intersect the steering tie rod. Projecting the cylinder and rod along
@@ -158,10 +177,15 @@ Pause in **Simulate** and open **Motion review**. A configured rope
 shows the threshold and its free length at the selected sample. At an
 interpolated contact the panel labels the recorded sample it used.
 A hit exactly on a recorded pose selects that frame for the slider,
-readings and 3D view. For example, the scripted crane's right front
-outrigger meets the floor at the 350 ms sample. Selecting this finding
-used to show 85.631 mm of line from 315 ms. The matching 350 ms sample
-shows 85.113 mm. The exact onset remains uncertain.
+readings and 3D view.
+
+In the scripted 36 mm crane run the first overlap is the left front
+outrigger against the floor. The range shown is 343.44–343.46 ms,
+rounded outwards. All 91 body pairs are accounted for, including
+14 exclusions, with zero unresolved checks. The preview shows the
+interpolated pose and labels the 315 ms reading of 85.63 mm. Move the
+slider forward one step for the 350 ms pose and 85.11 mm reading.
+
 Free length means line available below the guide. It can exceed the
 actual distance to the tie when there is slack.
 
@@ -222,9 +246,8 @@ The motor API starts the clock. Tapping Run as well starts the example
 program, which holds C while it raises and slews the boom.
 
 - With `--ui-only=hoist`, the worker first advances in ten steps of
-  35 ms, matching the CLI recording. The hit falls exactly on the
-  350 ms sample. The slider, 3D pose and free line (85.11 mm) must all
-  refer to that sample.
+  35 ms, matching the CLI recording. Check the preview and then the
+  next recorded sample as described above.
 - With `--ui-only=motion`, the normal VM clock records at 30 Hz.
   The hit falls between 333.33 and 366.67 ms. The view interpolates
   the pose and labels the rope reading from the earlier recorded sample.

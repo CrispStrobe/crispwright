@@ -79,6 +79,13 @@ test('the statistics drawer renders motion, mass and separate adjustment flags i
         assert.match(markup,locale === 'en' ? /Gear stop bench/ : /Getriebeprüfstand/);
         assert.match(markup,locale === 'en' ? /Small inertia repaired/ : /Kleine Trägheit korrigiert/);
         assert.match(markup,locale === 'en' ? /Solver adjustment/ : /Solver-Anpassung/);
+        const panel = new Motion({session,locale,frames,at:0,seek:()=>{}});
+        const hit = {time:343.45886,earliestPossibleTime:343.44604,parts:['arm']};
+        panel.state.result = {hit,unresolved:0};
+        assert.match(renderToStaticMarkup(panel.render()),locale === 'en' ?
+            /First overlap in replay · 343\.44–343\.46 ms/ : /Erste Überlappung in der Wiedergabe · 343,44–343,46 ms/);
+        panel.state.result = {hit:{time:hit.time,parts:hit.parts},unresolved:1};
+        assert.doesNotMatch(renderToStaticMarkup(panel.render()),/First overlap in replay|Erste Überlappung/);
     }
 });
 

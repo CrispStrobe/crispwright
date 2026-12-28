@@ -28,6 +28,13 @@ test('the replay CLI drives the edited crane through both phases and checks the 
     assert.equal(r.durationMs, 6700);
     assert.equal(r.checked, r.total);
     assert.equal(r.exhausted, false);
+    assert.equal(r.unresolved, 0);
+    assert.equal(r.findings.length, 1);
+    const [{second, hit}] = r.findings;
+    assert.equal(second, 'ground');
+    assert.deepEqual(hit.parts, ['outriggerLF']);
+    assert.ok(hit.earliestPossibleTime > 343 && hit.time < 344, JSON.stringify(hit));
+    assert.ok(hit.time >= hit.earliestPossibleTime && hit.time - hit.earliestPossibleTime < 0.05);
     assert.deepEqual(r.failures, []);
     assert.ok(Math.abs(r.hoistStopsMm.hoistCord - 36) < 1e-8);
     assert.deepEqual(r.phases.map(p => p.ms), [5200, 6700]);

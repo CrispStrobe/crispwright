@@ -167,6 +167,8 @@ const turns = (mechanism,frames) => {
 const withSamplingWarning = (pair,a,b,intervals) => {
     if (pair.excluded || (!intervals.has(a) && !intervals.has(b))) return pair;
     const ambiguous = new Set([...(intervals.get(a) || []),...(intervals.get(b) || [])]).size;
+    // The short arc can still witness a contact, but cannot bound its onset.
+    if (pair.hit) delete pair.hit.earliestPossibleTime;
     return {...pair,ambiguous,unresolved:pair.unresolved+ambiguous};
 }
 
@@ -209,6 +211,10 @@ export function* reviewRobotTravel (mechanism,frames,{maxPairs=4096,...options}=
     return result();
 }
 
+// A tiny distance can still cover most of a frame when a foot settles.
+// Refine in time. Keep a conservative lower bound across *all* colliders.
+const LEAF = 1/4096;
+const MAX_BRACKET = 4*LEAF;
 function* checkPair (mechanism,frames,first,second,cache,{budget=50000,tolerance=0.0002}={}) {
     const [a,b] = [first,second].map(id => mechanism.bodies.find(body => body.id === id));
     if (!a || !b || a === b || !frames.length || !Number.isInteger(budget) || budget <= 0 ||
@@ -249,32 +255,45 @@ function* checkPair (mechanism,frames,first,second,cache,{budget=50000,tolerance
             const translation = vecSub(l.travel,r.travel), relative = vecLen(translation);
             // Depth-first in time. Keep a witnessed overlap as the upper bound
             // while checking the earlier half for another part or earlier contact.
-            let hit;
+            let hit, earliest = Infinity, uncertain = 0;
             const stack = k ? [[1,1,nearby],[0,1,nearby]] : [[0,0,nearby]];
             while (stack.length) {
                 const [lo,hi,active] = stack.pop(), t = (lo+hi)/2, half = (hi-lo)/2;
                 if (hit && lo >= hit.fraction) continue;
                 const left = placed(l,t,a), right = placed(r,t,b), split = [];
                 for (const pair of active) {
-                    if (probes >= budget) return {probes,unresolved:unresolved+1,exhausted:true,hit};
+                    if (probes >= budget) return {probes,unresolved:unresolved+uncertain+1,exhausted:true,hit};
                     if (!(++probes % 128)) yield;
                     const x = left(pair.i), y = right(pair.j);
                     const angular = l.angle*pair.r+r.angle*pair.s;
                     const travel = half*(relative+angular);
                     if (separated(x,y,translation,half,angular,tolerance)) continue;
-                    if (primitivesOverlap(x,y,tolerance)) {
+                    const overlap = primitivesOverlap(x,y,tolerance);
+                    if (overlap && (!hit || t < hit.fraction)) {
                         hit = {index:Math.max(0,k-1),fraction:t,
                             time:start.t+t*(end.t-start.t),parts:pair.parts};
-                        if (travel >= 0.00001 && half >= 1/4096) split.push(pair);
-                        continue;
                     }
-                    if (!half) continue;
-                    if (travel < 0.00001 || half < 1/4096) unresolved++;
-                    else split.push(pair);
+                    if (!half || travel === 0) {
+                        if (overlap) earliest = Math.min(earliest,lo);
+                    } else if (hi-lo > LEAF && (overlap || travel > 1e-9)) {
+                        split.push(pair);
+                    } else {
+                        earliest = Math.min(earliest,lo);
+                        if (!overlap) uncertain++;
+                    }
                 }
                 if (split.length) stack.push([t,hi,split],[lo,t,split]);
             }
-            if (hit) return {probes,unresolved,hit};
+            if (hit) {
+                // Every earlier span was separated or is included in this
+                // window. A distant near miss must remain an explicit warning.
+                earliest = Math.min(earliest,hit.fraction);
+                if (!unresolved && hit.fraction-earliest <= MAX_BRACKET) {
+                    hit.earliestPossibleTime = start.t+earliest*(end.t-start.t);
+                } else unresolved += uncertain;
+                return {probes,unresolved,hit};
+            }
+            unresolved += uncertain;
         }
     }
     return {probes,unresolved};

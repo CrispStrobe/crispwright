@@ -40,6 +40,7 @@ import {SimSession, catalogFrom, MODELS_BASE} from '../overlay/scratch-gui/src/l
 import {createEditor} from '../overlay/scratch-gui/src/lib/bw-sim/editor/editor-state.js';
 import {parseModel, serializeModel} from '../overlay/scratch-gui/src/lib/bw-sim/model/ldraw-model.js';
 import {createMeasurementReader, measurementPresets} from '../overlay/scratch-gui/src/lib/bw-sim/measurements/readings.js';
+import {reviewRobotTravel} from '../overlay/scratch-gui/src/lib/bw-sim/measurements/travel.js';
 import {PhysicsClient} from '../overlay/scratch-gui/src/lib/bw-sim/physics/physics-client.js';
 import VirtualSpikeHubState from '../overlay/scratch-gui/src/lib/virtual-hub/spike-hub-state.js';
 
@@ -129,6 +130,34 @@ test('the driving base drives forward, turns and runs for degrees with identical
         assert.equal(p.there.stats.diverged, 0, 'the main thread\'s controller commanded what the worker\'s mirror did, every step');
         assert.ok(p.there.stats.batches >= 150, `batches: ${JSON.stringify(p.there.stats)}`);
     } finally { await p.close(); }
+});
+
+test('the first outrigger contact falls between the same worker and main-thread poses', async t => {
+    const file = 'crane.ldr';
+    const editor = createEditor({model: parseModel(modelText(file)).model, catalog: CATALOG});
+    editor.apply({type: 'setHoistStop', id: 'hoistCord', minFreeLdu: 90});
+    const p = await pair(file, {text: serializeModel(editor.model)});
+    t.after(() => p.close());
+    const frames = [];
+    for (let i=0; i<=10; i++) {
+        assertSame(p, 'record at ' + p.there.time);
+        const snapshot = p.there.snapshot();
+        frames.push({t:p.there.time,snapshot,joints:snapshot.joints,free:p.there.core.ropeState()[0].free*1000});
+        if (!i) p.both(h => h.motors.runAtSpeed('C', -300));
+        if (i<10) await p.tick(35);
+    }
+    const it = reviewRobotTravel(p.there.mechanism,frames);
+    let step;
+    do { step = it.next(); } while (!step.done);
+    const {unresolved,findings} = step.value;
+    assert.equal(unresolved,0);
+    const {hit} = findings.find(f => f.second === 'ground');
+    assert.deepEqual(hit.parts,['outriggerLF']);
+    assert.ok(hit.earliestPossibleTime > 343 && hit.time < 344,JSON.stringify(hit));
+    assert.equal(hit.index,9);
+    assert.equal(frames[9].free.toFixed(2),'85.63');
+    assert.equal(frames[10].free.toFixed(2),'85.11');
+    t.diagnostic(JSON.stringify(hit));
 });
 
 test('an edited crane hoist reaches the same switch and unwinds in the worker and on the main thread', async t => {

@@ -1561,8 +1561,7 @@ try {
                 return result;
             };
             // Match the CLI's seven physics ticks per sample through the
-            // outrigger hit. The full motion run keeps the normal VM clock
-            // throughout and exercises the interpolated preview instead.
+            // outrigger hit. The full motion run keeps the normal VM clock.
             if (HOIST_ONLY) await page.evaluate(async () => {
                 const pane = window.__bwSimLab._pane;
                 pane.record(true);
@@ -1618,15 +1617,16 @@ try {
                         rendered:probe.snapshot === (motionPreview?.snapshot ?? frame.snapshot)};
                 });
                 if (HOIST_ONLY) {
-                    assert.equal(review.sample, 350);
-                    assert.equal(review.preview, null);
+                    assert.equal(review.sample, 315);
+                    assert.equal(review.next, 350);
+                    assert.ok(review.preview > 343 && review.preview < 344, JSON.stringify(review));
+                    assert.match(options[contact], /outriggerLF/);
+                    assert.match(await motion.innerText(), /First overlap in replay/);
                 }
                 assert.equal(review.live, stopped.t);
                 assert.equal(review.rendered, true);
                 assert.equal(await motion.getByRole('slider').inputValue(), String(review.at));
                 assert.equal(((review.preview ?? review.sample) / 1000).toFixed(4), time);
-                // A hit on the right endpoint must move the cursor forward.
-                // Otherwise the rope reading comes from the preceding sample.
                 if (review.preview !== null) assert.ok(review.sample < review.preview && review.preview < review.next,
                     JSON.stringify(review));
                 const reading = review.free.toLocaleString('en', {maximumSignificantDigits:4});
@@ -1635,6 +1635,17 @@ try {
                 console.log('Crane ground contact', options[contact], review);
                 await line.scrollIntoViewIfNeeded();
                 await page.screenshot({path:resolve(artifacts,'sim-lab-hoist-contact.png')});
+                if (HOIST_ONLY) {
+                    // Advancing from the interpolated hit to 350 ms must
+                    // replace both the preview and the 315 ms rope reading.
+                    await motion.getByRole('slider').fill(String(review.at + 1));
+                    await page.waitForFunction(() => {
+                        const pane = window.__bwSimLab._pane;
+                        return !pane.motionPreview && pane.replay.frames[pane.state.replayAt]?.t === 350;
+                    });
+                    assert.match(await line.innerText(), /Free line · 85\.11 mm/);
+                    assert.doesNotMatch(await line.innerText(), /Recorded sample/);
+                }
             } finally {
                 await observed.evaluate(probe => probe.restore());
                 await observed.dispose();

@@ -57,6 +57,66 @@ const finish = it => {
     return step.value;
 };
 
+test('a sub-10-micrometre sweep brackets the earlier part in either collider order', () => {
+    const early = {...box('early'),position:[0.0000004,0,0]};
+    const late = {...box('late'),position:[-0.0000004,0,0]};
+    const post = box('post');
+    const poses = [frame(100,-0.003808),frame(135,-0.0037992)];
+    const [start,end] = poses.map(f => f.snapshot.bodies[0]);
+    // On the approach from negative x, box SAT admits penetration above the allowance.
+    const crossingX = 0.0002 + 1e-9 - early.halfExtents[0] - post.halfExtents[0] - early.position[0];
+    const crossing = poses[0].t + (crossingX-start)/(end-start)*(poses[1].t-poses[0].t);
+
+    for (const colliders of [[late,early],[early,late]]) {
+        const m = {bodies:[{id:'a',motion:'dynamic',colliders},{id:'b',motion:'static',colliders:[post]}]};
+        const pair = review(m,poses);
+        assert.equal(pair.unresolved,0);
+        assert.deepEqual(pair.hit.parts,['early','post']);
+        const {earliestPossibleTime,time} = pair.hit;
+        assert.ok(earliestPossibleTime <= crossing && crossing <= time,
+            `${earliestPossibleTime} <= ${crossing} <= ${time}`);
+        assert.ok(time-earliestPossibleTime <= 0.05, `${time-earliestPossibleTime} ms bracket`);
+        const robot = finish(reviewRobotTravel(m,poses));
+        assert.equal(robot.unresolved,0);
+        assert.equal(robot.findings.length,1);
+        assert.deepEqual(robot.findings[0].hit,pair.hit);
+    }
+});
+
+test('a prior grazing interval or exhausted work cannot certify a later hit', () => {
+    // The 0.2 mm allowance is met to within a nanometre while sliding.
+    // No earlier probe witnesses contact or proves the required separation.
+    const poses = [frame(0,-0.0038),frame(35,-0.0038,0.0000001),frame(70,0)];
+    const result = review(rig,poses);
+    assert.ok(result.unresolved > 0 && result.hit.time > 35);
+    assert.equal(Object.hasOwn(result.hit,'earliestPossibleTime'),false);
+    const limited = review(rig,frames,{budget:12});
+    assert.ok(limited.exhausted && limited.hit);
+    assert.equal(Object.hasOwn(limited.hit,'earliestPossibleTime'),false);
+});
+
+test('first-frame overlap is witnessed even when an unwrapped hinge suppresses its bound', () => {
+    const m = {bodies:[{...rig.bodies[0],motion:'dynamic'},{...rig.bodies[1],motion:'static'}]};
+    const poses = [frame(12,0),frame(47,0)];
+    const pair = review(m,poses);
+    assert.equal(pair.unresolved,0);
+    assert.equal(pair.hit.time,12);
+    assert.equal(pair.hit.earliestPossibleTime,12);
+    assert.deepEqual(finish(reviewRobotTravel(m,poses)).findings[0].hit,pair.hit);
+
+    m.joints = [{type:'hinge',body1:'world',body2:'a'}];
+    poses[0].joints = [0,0];
+    poses[1].joints = [2*Math.PI,0];
+    const robot = finish(reviewRobotTravel(m,poses));
+    assert.equal(robot.findings.length,1);
+    for (const result of [review(m,poses),robot.findings[0]]) {
+        assert.equal(result.ambiguous,1);
+        assert.equal(result.unresolved,1);
+        assert.equal(result.hit.time,12);
+        assert.equal(Object.hasOwn(result.hit,'earliestPossibleTime'),false);
+    }
+});
+
 test('a late arc over a block boundary stays in the sweep even with both endpoint boxes clear', () => {
     const m = structuredClone(rig);
     m.bodies[0].colliders = [{shape:'sphere',part:'tip',radius:0.002,position:[0.05,0,0]}];

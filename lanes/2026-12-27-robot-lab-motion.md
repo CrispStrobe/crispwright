@@ -122,3 +122,23 @@ The focused suite passed 92 tests. The edited crane worker test passed
 separately. The English and German crane lessons now describe all
 three motors and the winch limit. Both lesson tests passed and the
 generator reproduced all 314 lesson files.
+
+### Bracketing the first overlap, 28 December
+
+The two unresolved checks in the 36 mm scenario came from different
+feet in the same interval. Both crossed the 0.2 mm allowance by the
+350 ms sample. The distance cutoff hid their order and the last part
+checked could win. The checker now narrows the time range across all
+candidate parts. Ambiguous turns, earlier unresolved spans and exhausted
+work still suppress the lower bound. Simulation and saved poses are
+unchanged.
+
+The CLI and worker checks place the left front foot first between
+343.446 and 343.459 ms. All 91 pairs are accounted for, including
+14 exclusions. No checks remain unresolved for this recording.
+The 56 travel, replay and scenario tests passed, as did the separate
+worker and bilingual panel tests. An isolated Chromium touch check
+showed the interpolated pose with the 315 ms rope reading and then
+the exact 350 ms reading on the next slider step. The production GUI
+touch results above predate this change. Rerun the integrated hoist
+and motion checks after rebuilding the GUI.

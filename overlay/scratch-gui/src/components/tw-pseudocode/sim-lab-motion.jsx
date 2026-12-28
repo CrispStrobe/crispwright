@@ -13,6 +13,7 @@ const words = {
         limit:'Check incomplete', pending:'Pairs with uncertain intervals', fast:'At least half a turn between samples', contacts:'Possible overlaps',
         check:'Check replay', working:'Checking…', excluded:'Connection excluded', clear:'No overlap detected',
         uncertain:'Unresolved checks', hit:'Possible overlap', jump:'Show parts', replay:'Pause after a run to inspect motion.',
+        onset:'First overlap in replay',
         note:'Collider shapes between recorded poses, allowing 0.2 mm overlap. Round parts can give conservative results.',
         transfer:'Tensor error', norm:'tensor norm', invalid:'Review unavailable', seek:'Replay time'
     },
@@ -24,6 +25,7 @@ const words = {
         limit:'Prüfung unvollständig', pending:'Paare mit unsicheren Intervallen', fast:'Mindestens eine halbe Drehung zwischen Messpunkten', contacts:'Mögliche Überlappungen',
         check:'Wiedergabe prüfen', working:'Prüfe…', excluded:'Verbindung ausgenommen', clear:'Keine Überlappung erkannt',
         uncertain:'Ungeklärte Prüfungen', hit:'Mögliche Überlappung', jump:'Teile zeigen', replay:'Nach einem Lauf pausieren, um die Bewegung zu prüfen.',
+        onset:'Erste Überlappung in der Wiedergabe',
         note:'Kollisionskörper zwischen aufgezeichneten Posen, mit 0,2 mm Überlappung. Runde Teile können zu vorsichtigen Ergebnissen führen.',
         transfer:'Tensorfehler', norm:'Tensornorm', invalid:'Prüfung nicht verfügbar', seek:'Wiedergabezeit'
     }
@@ -127,6 +129,8 @@ class SimLabMotion extends React.Component {
         const describe = item => pairName(item)+' · '+(item.hit ?
             (item.hit.time/1000).toFixed(4)+' s · '+item.hit.parts.join(' / ') : T.uncertain);
         const number = v => v.toLocaleString(locale,{maximumSignificantDigits:4});
+        // Round outwards so the displayed interval still contains the onset.
+        const ms = v => v.toLocaleString(locale,{maximumFractionDigits:2});
         const lines = (session.mechanism.couplings || []).filter(c => c.kind === 'rope');
         const readings = frames[at] ? frames[at].ropes : lines.length && session.core.ropeState?.();
         const option = b => <option key={b.id} value={b.id}>{label(b)}</option>;
@@ -177,6 +181,8 @@ class SimLabMotion extends React.Component {
                                     contacts ? T.contacts+' · '+contacts : hit ? T.hit+' · '+(hit.time/1000).toFixed(4)+' s' :
                                         !result.unresolved && T.clear)}
                                 {result?.exhausted && <div>{T.limit}</div>}
+                                {hit?.earliestPossibleTime !== undefined && hit.earliestPossibleTime < hit.time &&
+                                    <div>{T.onset} · {ms(Math.floor(hit.earliestPossibleTime*100)/100)}–{ms(Math.ceil(hit.time*100)/100)} ms</div>}
                                 {uncertain > 0 && <div>{T.pending} · {uncertain}</div>}
                                 {selected?.unresolved > 0 && !selected.findings &&
                                     <div>{T.uncertain} ≥ {selected.unresolved}</div>}
