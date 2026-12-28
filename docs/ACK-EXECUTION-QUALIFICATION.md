@@ -369,7 +369,7 @@ output and normal guest exit in CrispWright's 8086 bench.
 
 ## Stage a released compiler package
 
-ACK's **Brickwright ACK Wasm package** workflow builds the compiler with its
+The ACK Wasm packaging workflow builds the compiler with its
 pinned SDK. It verifies four CP/M source languages offline and checks recursive
 C firmware on all five 8051 targets at both optimization levels. It also checks
 that MINIX68K programs using `execn` and `execnl` link at both levels.
