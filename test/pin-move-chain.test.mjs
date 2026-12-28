@@ -94,7 +94,8 @@ const PINS = path.join(ROOT, 'vendor-pins.json');
 // GLOBAL pin: no tracked file outside the exempt roles may carry a crispbasic
 // commit other than the current pin.
 const REPOS = ['bw-board', 'sb3-creator', 'bw-circuit-ui', 'crispbasic'];
-const SCOPED_PINS = ['stc-compiler-flasher', 'devices', 'machine-bus', 'stc12', 'arrays-values', 'microbitplus', 'circuitplayground', 'wedo2unified', 'spikeprime',
+// The Arcade exporter package and lock identity are checked by arcade-exporters.test.mjs.
+const SCOPED_PINS = ['crisp-arcade', 'stc-compiler-flasher', 'devices', 'machine-bus', 'stc12', 'arrays-values', 'microbitplus', 'circuitplayground', 'wedo2unified', 'spikeprime',
     'ev3comprehensive', 'legoboostunified', 'legonxt', 'legopoweredup'];
 const ENV_DIR = {'bw-board': 'BW_BOARD_DIR', 'sb3-creator': 'SB3_CREATOR_DIR', 'bw-circuit-ui': 'BW_CIRCUIT_UI_DIR', crispbasic: 'CRISPBASIC_DIR'};
 // The floor below which a "history" is not one. crispbasic was extracted with
