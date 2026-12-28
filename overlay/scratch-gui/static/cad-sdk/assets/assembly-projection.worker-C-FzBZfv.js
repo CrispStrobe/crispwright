@@ -178,7 +178,7 @@ const Et = {
   "Preview position Z (mm)": "Vorschauposition Z (mm)",
   "Expand simulation controls": "Simulationssteuerung ausklappen",
   "Minimize simulation controls": "Simulationssteuerung minimieren"
-}, Tt = {
+}, Kt = {
   "Expected a finite number": "Eine endliche Zahl wird erwartet",
   "Text construction budget exceeded": "Budget für die Texterstellung überschritten",
   "Source assertion failed: {0}": "Zusicherung im Quelltext fehlgeschlagen: {0}",
@@ -253,7 +253,7 @@ const Et = {
   "Expanded include tokens exceed the existing 8192-token limit": "Die erweiterten Includes überschreiten die Grenze von 8192 Tokens",
   "Drag a thumbnail onto the grid or a face.": "Vorschaubild auf das Raster oder eine Fläche ziehen.",
   "Drag onto a face, or tap a shape then its destination.": "Auf eine Fläche ziehen oder erst die Form und dann das Ziel antippen."
-}, Kt = {
+}, Tt = {
   "This source draft belongs to another project": "Dieser Quelltextentwurf gehört zu einem anderen Projekt",
   "Both GUI and source changed the same value in “{0}”. Resolve it before merging.": "Oberfläche und Quelltext haben denselben Wert in „{0}“ geändert. Lösen Sie den Konflikt vor dem Zusammenführen.",
   "Merge GUI changes": "Oberflächenänderungen zusammenführen",
@@ -318,7 +318,7 @@ const Et = {
   "Model preview ready. No history entry was created.": "Modellvorschau bereit. Es wurde kein Verlaufseintrag erstellt.",
   "Read the current design source with stable object IDs and the current history revision.": "Aktuellen Modellquelltext mit stabilen Objektkennungen und der aktuellen Verlaufsrevision lesen.",
   "Preflight and apply a complete declarative design edit as one saved history step.": "Eine vollständige deklarative Modelländerung prüfen und als einen gespeicherten Verlaufsschritt anwenden."
-}, Ct = {
+}, Bt = {
   "Model type": "Modelltyp",
   "All models": "Alle Modelle",
   "Preview unavailable": "Keine Vorschau verfügbar",
@@ -522,7 +522,7 @@ const Et = {
   "Cylinder rounding must be smaller than its radius and half its height": "Die Zylinderabrundung muss kleiner als der Radius und die halbe Höhe sein",
   "Elliptical sector needs at least one angular segment": "Der elliptische Sektor benötigt mindestens ein Winkelsegment",
   "Negative elliptical angles are not supported": "Negative elliptische Winkel werden nicht unterstützt"
-}, Bt = {
+}, Ct = {
   "Unknown code example": "Unbekanntes Codebeispiel",
   "Code examples": "Codebeispiele",
   "Load example": "Beispiel laden",
@@ -2671,14 +2671,22 @@ const Et = {
   "The turns of the coil would touch. Its pitch must be more than {0} mm.": "Die Windungen würden sich berühren. Die Steigung muss größer als {0} mm sein.",
   "Threads and coils cannot be exported to OpenSCAD or JSCAD. Export STEP or a mesh instead.": "Gewinde und Federn lassen sich nicht nach OpenSCAD oder JSCAD exportieren. Exportiere stattdessen STEP oder ein Netz.",
   "Coil options are endRadius, hand and segments": "Optionen von coil sind endRadius, hand und segments",
-  "Thread options are type, hand, clearance, ends and segments": "Optionen von thread sind type, hand, clearance, ends und segments",
+  "Thread options are type, hand, clearance, ends, angle and segments": "Optionen von thread sind type, hand, clearance, ends, angle und segments",
+  "Thread angle must be between {0} and {1} degrees.": "Der Gewindewinkel muss zwischen {0} und {1} Grad liegen.",
   "{0} must be one of {1}": "{0} muss eines von {1} sein",
   "CAD Script thread and coil require document version 90": "thread und coil in CAD Script erfordern Dokumentversion 90",
+  "CAD Script thread angle requires document version 111": "Der Flankenwinkel von thread in CAD Script erfordert Dokumentversion 111",
+  "CAD Script named 2D profiles and teardrop2d require document version 112": "Benannte 2D-Profile und teardrop2d in CAD Script erfordern Dokumentversion 112",
+  "Expected a profile function or named profile": "Profilfunktion oder benanntes Profil erwartet",
+  "Unknown profile “{0}”": "Unbekanntes Profil „{0}“",
+  "Profile dependency cycle at “{0}”": "Zyklische Profilabhängigkeit bei „{0}“",
+  "“{0}” is a 3D shape, not a 2D profile": "„{0}“ ist eine 3D-Form, kein 2D-Profil",
+  "“{0}” is a 2D profile; pass it to extrudeProfile, revolve, sweep or coil": "„{0}“ ist ein 2D-Profil; übergib es an extrudeProfile, revolve, sweep oder coil",
   "Unknown thread {0}. Write M8, M8x1 or diameter x pitch such as 8x1.25.": "Unbekanntes Gewinde {0}. Schreibe M8, M8x1 oder Durchmesser x Steigung, etwa 8x1.25.",
   "Give a pitch too, such as {0}x1. Without one: {1}.": "Gib auch eine Steigung an, etwa {0}x1. Ohne Steigung gehen: {1}.",
   "Thread {0} (internal)": "Gewinde {0} (innen)",
   "Thread {0}": "Gewinde {0}",
-  'Usage: thread <M8|M8x1|8x1.25> <length|through <thickness>> [internal] [left] [gap <mm>] [ends both|start|end|none] [at X,Y,Z] [axis X,Y,Z] [in body] [--name "name"].': 'Verwendung: thread <M8|M8x1|8x1.25> <Länge|through <Dicke>> [internal] [left] [gap <mm>] [ends both|start|end|none] [at X,Y,Z] [axis X,Y,Z] [in Körper] [--name "Name"].',
+  'Usage: thread <M8|M8x1|8x1.25> <length|through <thickness>> [internal] [left] [gap <mm>] [angle <deg>|printable] [ends both|start|end|none] [at X,Y,Z] [axis X,Y,Z] [in body] [--name "name"].': 'Verwendung: thread <M8|M8x1|8x1.25> <Länge|through <Dicke>> [internal] [left] [gap <mm>] [angle <Grad>|printable] [ends both|start|end|none] [at X,Y,Z] [axis X,Y,Z] [in Körper] [--name "Name"].',
   'Usage: coil <radius> wire <mm|WxH> turns <n> pitch <mm>|height <mm> [end <radius>] [left] [at X,Y,Z] [axis X,Y,Z] [--name "name"].': 'Verwendung: coil <Radius> wire <mm|BxH> turns <n> pitch <mm>|height <mm> [end <Radius>] [left] [at X,Y,Z] [axis X,Y,Z] [--name "Name"].',
   "Right-handed": "Rechtsgängig",
   "Left-handed": "Linksgängig",
@@ -2754,7 +2762,28 @@ const Et = {
   "Close rib": "Rippe schließen",
   "Apply rib changes": "Änderungen der Rippe übernehmen",
   "Turn an open sketch line into a wall of the selected body": "Eine offene Skizzenlinie in eine Wand des gewählten Körpers verwandeln",
-  "Make a rib: a wall along an open sketch line that runs on to the walls of a body and becomes part of it": "Eine Rippe machen: eine Wand entlang einer offenen Skizzenlinie, die bis zu den Wänden eines Körpers läuft und Teil von ihm wird"
+  "Make a rib: a wall along an open sketch line that runs on to the walls of a body and becomes part of it": "Eine Rippe machen: eine Wand entlang einer offenen Skizzenlinie, die bis zu den Wänden eines Körpers läuft und Teil von ihm wird",
+  'Usage: place <"name"|id> [at X,Y,Z] [rotate RX,RY,RZ] [scale SX,SY,SZ] [color #rrggbb].': 'Aufruf: place <"Name"|ID> [at X,Y,Z] [rotate RX,RY,RZ] [scale SX,SY,SZ] [color #rrggbb].',
+  "Placed {0}.": "{0} platziert.",
+  "Set absolute position, rotation, scale and/or colour of a named body in one idempotent step": "Absolute Position, Drehung, Skalierung und/oder Farbe eines benannten Körpers in einem idempotenten Schritt setzen",
+  "Drop printable bodies onto Z=0 and pack them onto one or more printer build plates with a clean gap and optional 90° Z turns; one Undo step": "Druckbare Körper auf Z=0 absetzen und mit sauberem Abstand und optionalen 90°-Z-Drehungen auf eine oder mehrere Druckplatten anordnen; ein Rückgängig-Schritt",
+  "Usage: arrange [bodies…] [bed X,Y] [gap <mm>] [margin <mm>] [no-rotate].": "Aufruf: arrange [Körper…] [bed X,Y] [gap <mm>] [margin <mm>] [no-rotate].",
+  "Give the bed size as X,Y in mm (20 to 2000).": "Gib die Druckbettgröße als X,Y in mm an (20 bis 2000).",
+  "Margin leaves no room on the bed.": "Der Rand lässt keinen Platz auf dem Druckbett.",
+  "{0} ({1} × {2} mm) is larger than the {3} × {4} mm plate; run fit-bed first.": "{0} ({1} × {2} mm) ist größer als die {3} × {4} mm große Druckplatte; führe zuerst fit-bed aus.",
+  "No printable bodies to arrange.": "Keine druckbaren Körper zum Anordnen.",
+  "Arranged {0} bodies on {1} build plates ({2} mm, gap {3} mm):": "{0} Körper auf {1} Druckplatten angeordnet ({2} mm, Abstand {3} mm):",
+  "Plate {0}: {1} parts ({2} × {3} mm, {4}% bed area) — {5}": "Platte {0}: {1} Teile ({2} × {3} mm, {4} % Bettfläche) – {5}",
+  "arrange needs evaluated geometry; run it in a host that provides it.": "arrange benötigt ausgewertete Geometrie; führe es in einer Umgebung aus, die sie bereitstellt.",
+  "Arrange on build plate…": "Auf Druckplatte anordnen…",
+  "Drop printable bodies onto Z = 0 and pack them onto one or more printer build plates": "Druckbare Körper auf Z = 0 absetzen und auf eine oder mehrere Druckplatten anordnen",
+  "Arranging bodies on the build plate…": "Körper werden auf der Druckplatte angeordnet…",
+  "Part gap (mm)": "Teileabstand (mm)",
+  "Bed margin (mm)": "Bettrand (mm)",
+  "Allow 90° Z rotation for tighter packing": "90°-Z-Drehung für dichteres Packen erlauben",
+  "Export plate {0} (.3mf)": "Platte {0} exportieren (.3mf)",
+  "Exporting plate {0} (.3mf)…": "Platte {0} (.3mf) wird exportiert…",
+  "Exported plate {0} (.3mf).": "Platte {0} (.3mf) exportiert."
 }, Rt = {
   "At most 64 boolean operands": "Höchstens 64 boolesche Operanden sind erlaubt",
   "Boolean operations need at least two shapes": "Boolesche Operationen benötigen mindestens zwei Formen",
@@ -3132,6 +3161,8 @@ const Et = {
   "Read a coded feature, its source and evaluated local parameters.": "Ein Codeobjekt, seinen Quelltext und seine berechneten lokalen Parameter lesen.",
   "Compile and evaluate source without modifying the model or its history.": "Quelltext übersetzen und auswerten, ohne Modell oder Verlauf zu ändern.",
   "Create a coded body after geometry validation; append a saved iteration.": "Nach der Geometrieprüfung einen programmierten Körper erstellen und eine gespeicherte Version anhängen.",
+  "Create up to 64 coded bodies in one geometry validation pass and append one saved iteration.": "Erstellt bis zu 64 programmierte Körper in einer Geometrieprüfung und hängt eine gespeicherte Version an.",
+  "Add {0} code objects": "{0} Codeobjekte hinzufügen",
   "Edit source/overrides of an existing coded body, preserving its identity, appearance and placement.": "Quelltext und Überschreibungen eines vorhandenen Codekörpers bearbeiten und dabei Kennung, Aussehen und Platzierung erhalten.",
   "List saved revision metadata, latest first.": "Metadaten gespeicherter Versionen auflisten, neueste zuerst.",
   "Restore an old definition as a new iteration; retain all later work.": "Eine alte Definition als neue Version wiederherstellen und alle späteren Arbeiten erhalten.",
@@ -3218,7 +3249,9 @@ Lösung: {1}`,
   "Return an SDFormat 1.9 mechanism package (<name>.sdf and per-link binary STL meshes in metres inside one base64 ZIP) for Gazebo/Drake with exact masses/inertias (honoring massOverride), collision proxies, joint spring-dampers, and native closed kinematic loops. name sets the model and archive name (default coded-project). objectIds limits the bodies (default: every solid body). Bodies made from recorded sources carry their credits in XML comments; non-commercial ones need nonCommercial: true.": "Liefert ein SDFormat-1.9-Mechanismus-Paket (<name>.sdf und binäre STL-Netze je Glied in Metern in einer Base64-ZIP-Datei) für Gazebo/Drake mit exakten Massen/Trägheiten (inkl. massOverride), Kollisions-Proxies, Gelenk-Feder-Dämpfern und nativen geschlossenen kinematischen Schleifen. name setzt den Namen; objectIds begrenzt die Körper; nicht-kommerzielle Quellen erfordern nonCommercial: true.",
   "The SDF archive exceeds the MCP 3 MiB limit; export fewer bodies or use the editor.": "Das SDF-Archiv überschreitet das MCP-Limit von 3 MiB; exportiere weniger Körper oder verwende den Editor.",
   "node apps/cli/crispcad.mjs sdf <project.bcad> <out.sdf.zip> [--objects <id>,<id>...] (SDFormat 1.9 mechanism with closed loops and STL meshes in metres)\n": `node apps/cli/crispcad.mjs sdf <project.bcad> <out.sdf.zip> [--objects <id>,<id>...] (SDFormat-1.9-Mechanismus mit geschlossenen Schleifen und STL-Netzen in Metern)
-`
+`,
+  "Drop printable bodies onto Z = 0 and pack them onto one or more printer build plates (MaxRects 2D nesting with optional 90° Z turns) in one saved step, as the command arrange. Returns plate assignments and bed area utilization.": "Setzt druckbare Körper auf Z = 0 ab und ordnet sie in einem gespeicherten Schritt per MaxRects-2D-Nesting (mit optionalen 90°-Z-Drehungen) wie beim Befehl arrange auf einer oder mehreren Druckplatten an. Gibt Plattenbelegung und Flächenausnutzung zurück.",
+  "Arrange on build plate": "Auf Druckplatte anordnen"
 }, Gt = {
   "— move / rotate / scale": "— verschieben / drehen / skalieren",
   "— fit the view": "— Ansicht einpassen",
@@ -3371,7 +3404,7 @@ Lösung: {1}`,
   "STL inserted with provenance; viewport refresh failed.": "STL mit Herkunftsnachweis eingefügt. Die Ansicht konnte nicht aktualisiert werden.",
   "The model changed while loading. Retry insertion.": "Das Modell wurde während des Ladens geändert. Füge es erneut ein.",
   "Adafruit · Original files": "Adafruit · Originaldateien"
-}, Ut = {
+}, Zt = {
   Robots: "Roboter",
   "Scout TT rover": "Scout-TT-Rover",
   "Scout PLA print layout": "Scout-PLA-Druckanordnung",
@@ -3498,7 +3531,7 @@ Lösung: {1}`,
   "Show CoM & inertia axes": "Schwerpunkt & Trägheitsachsen anzeigen",
   "MJCF · MuJoCo mechanism with closed loops (XML and STL meshes in a ZIP)": "MJCF · MuJoCo-Mechanismus mit geschlossenen Schleifen (XML und STL-Netze als ZIP)",
   "SDFormat · Gazebo/Drake mechanism with closed loops (SDF and STL meshes in a ZIP)": "SDFormat · Gazebo/Drake-Mechanismus mit geschlossenen Schleifen (SDF und STL-Netze als ZIP)"
-}, Zt = {
+}, Ut = {
   "A block program can have at most 64 parameters": "Ein Blockprogramm kann höchstens 64 Parameter haben",
   "A loop step cannot be zero": "Die Schrittweite einer Schleife darf nicht null sein",
   "Blocks are nested too deeply": "Die Blöcke sind zu tief verschachtelt",
@@ -4014,7 +4047,7 @@ Lösung: {1}`,
   "kernelCAD helix sweep profile crosses the helix axis": "Das Profil des kernelCAD-Wendelsweeps kreuzt die Wendelachse",
   "Expected a kernelCAD helix with positive radius, pitch and turns": "Erwartet wird eine kernelCAD-Wendel mit positivem Radius, positiver Steigung und Windungszahl",
   "Expected a kernelCAD sweep section of axial or transverse": "Erwartet wird ein kernelCAD-Sweepquerschnitt axial oder transverse"
-}, Ht = {
+}, qt = {
   "Summarize or export the command journal": "Befehlsprotokoll zusammenfassen oder exportieren",
   "Usage: journal [export [cadscript|replay]].": "Verwendung: journal [export [cadscript|replay]].",
   "Enter a command.": "Geben Sie einen Befehl ein.",
@@ -4039,7 +4072,7 @@ Lösung: {1}`,
   "Nothing to repeat.": "Nichts zu wiederholen.",
   "Finish or cancel the current command before running a script.": "Schließen Sie den aktuellen Befehl ab oder brechen Sie ihn ab, bevor Sie ein Skript ausführen.",
   "Tab completes · ↑↓ history · Esc cancels · paste several lines to run a script": "Tab ergänzt · ↑↓ Befehlsverlauf · Esc bricht ab · mehrere Zeilen einfügen führt ein Skript aus"
-}, qt = {
+}, Ht = {
   "The exact volume of “{0}” ({1} mm³) does not fit its own surface, which encloses {2} mm³.": "Das exakte Volumen von „{0}“ ({1} mm³) passt nicht zu seiner eigenen Oberfläche, die {2} mm³ umschließt.",
   "This happens at rounded corners that are not square. Its shape is right: STEP export works, and the mesh measures are closer.": "Das kommt an gerundeten Ecken vor, die nicht rechtwinklig sind. Die Form stimmt: Der STEP-Export geht, und die Messwerte des Netzes sind genauer.",
   "No exact measure is given.": "Es wird kein exakter Messwert angegeben.",
@@ -4121,7 +4154,23 @@ node apps/cli/crispcad.mjs import <projekt.bcad> <datei.step|datei.igs|teil.cadc
 node apps/cli/crispcad.mjs mechanism <projekt.bcad> [Gelenk] [--range <von>,<bis>] [--steps <n>] [--clearance <mm>]
 node apps/cli/crispcad.mjs assembly <projekt.bcad>
 Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evidence, step, import und die Befehle fillet, chamfer, shell und recompute exact verwenden den exakten B-Rep-Kern; --out schreibt Dateien, die Befehle erzeugen, etwa export step.
-`
+`,
+  'run also takes [--file <commands.txt|->] (skipping blank and # or // comment lines). import of .cadcode/.scad/.jscad takes [--name "<name>"], repeatable [--param key=value], multiple files, or [--manifest <parts.json|->] (JSON array of {file, name?, params?}) in one validation pass. stl and 3mf take [--first-layer-bevel <mm>] and [--per-object] (writing one file per solid body into the output directory). arrange <project.bcad> [bodies…] [--bed X,Y] [--gap <mm>] [--margin <mm>] [--no-rotate] [--export-3mf <dir>] [--first-layer-bevel <mm>] packs bodies onto build plates. printability and interference take [--strict] to exit with code 2 when any issue is found.\n': `run nimmt auch [--file <befehle.txt|->] (überspringt leere Zeilen und #- oder //-Kommentare). import von .cadcode/.scad/.jscad nimmt [--name "<Name>"], wiederholbares [--param schlüssel=wert], mehrere Dateien oder [--manifest <teile.json|->] (JSON-Array aus {file, name?, params?}) in einem Prüfdurchlauf. stl und 3mf nehmen [--first-layer-bevel <mm>] und [--per-object] (schreibt eine Datei je Volumenkörper ins Ausgabeverzeichnis). arrange <projekt.bcad> [Körper…] [--bed X,Y] [--gap <mm>] [--margin <mm>] [--no-rotate] [--export-3mf <Verzeichnis>] [--first-layer-bevel <mm>] ordnet Körper auf Druckplatten an. printability und interference nehmen [--strict] und beenden mit Code 2, sobald Probleme gefunden werden.
+`,
+  "Invalid --param (use key=value): {0}\n": `Ungültiges --param (Format schlüssel=wert): {0}
+`,
+  "No commands to run.": "Keine Befehle zum Ausführen.",
+  "Batch import only supports .cadcode, .scad and .jscad files: {0}": "Der Sammelimport unterstützt nur .cadcode-, .scad- und .jscad-Dateien: {0}",
+  "The import manifest is not valid JSON.": "Das Import-Manifest ist kein gültiges JSON.",
+  "The import manifest must be a JSON array of 1 to 64 objects with a file field.": "Das Import-Manifest muss ein JSON-Array aus 1 bis 64 Objekten mit einem Feld file sein.",
+  "Each manifest entry needs a non-empty file path.": "Jeder Manifest-Eintrag braucht einen nicht leeren Dateipfad.",
+  "Interference: {0} <-> {1} ({2} mm³)\n": `Kollision: {0} <-> {1} ({2} mm³)
+`,
+  "Clearance violation: {0} <-> {1} ({2} mm)\n": `Abstandsunterschreitung: {0} <-> {1} ({2} mm)
+`,
+  "{0}: mesh defect (open={1}, nonManifold={2}, degenerate={3})": "{0}: Netzfehler (open={1}, nonManifold={2}, degenerate={3})",
+  "{0}: exceeds bed size": "{0}: überschreitet Druckbettgröße",
+  "{0}: {1} mm² unsupported overhangs": "{0}: {1} mm² ungestützte Überhänge"
 }, Jt = {
   // Names
   Sheet: "Blech",
@@ -4547,7 +4596,12 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "middle of {0}": "Mitte von {0}",
   "middle of an edge of {0}": "Mitte einer Kante von {0}",
   "centre of an edge of {0}": "Mittelpunkt einer Kante von {0}",
-  "the origin": "der Ursprung"
+  "the origin": "der Ursprung",
+  // Version 113: paths on a flat face
+  "Paths on a face require document version 113": "Pfade auf einer Fläche brauchen Dokumentversion 113",
+  "A sketch on a curved face cannot be used as a path.": "Eine Skizze auf einer gewölbten Fläche kann nicht als Pfad verwendet werden.",
+  "A sketch on a face needs the exact kernel to locate its face first.": "Eine Skizze auf einer Fläche braucht zuerst den exakten Kern, um ihre Fläche zu bestimmen.",
+  "“{0}” does not lie on a face.": "„{0}“ liegt nicht auf einer Fläche."
 }, $t = {
   "1 shape changed.": "1 Form geändert.",
   Backlash: "Flankenspiel",
@@ -5330,6 +5384,9 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   // A running tool
   "Drag, or use the arrow keys. Shift: fine": "Ziehen oder Pfeiltasten benutzen. Umschalt: fein",
   "Drag the arrow or type a number. Enter applies, Escape leaves.": "Ziehe den Pfeil oder tippe eine Zahl. Eingabe übernimmt, Escape verlässt.",
+  "Type a number. Enter applies, Escape leaves.": "Tippe eine Zahl. Eingabe übernimmt, Escape verlässt.",
+  "Choose in the view or panel. Escape leaves.": "In der Ansicht oder im Feld wählen. Escape verlässt.",
+  "Enter applies, Escape leaves.": "Eingabe übernimmt, Escape verlässt.",
   "Enter a number, a formula or the name of a parameter.": "Gib eine Zahl, eine Formel oder den Namen eines Parameters ein.",
   "Enter a value from {0} to {1} {2}.": "Gib einen Wert von {0} bis {1} {2} ein.",
   "A number, a formula or the name of a parameter": "Eine Zahl, eine Formel oder der Name eines Parameters",
@@ -5460,7 +5517,7 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "Save this view": "Diese Ansicht sichern",
   "At most {0} views can be saved.": "Es lassen sich höchstens {0} Ansichten sichern.",
   "View saved: {0}": "Ansicht gesichert: {0}"
-}, si = {
+}, ai = {
   // Model and validation
   "exact-body": "Exakter Körper",
   "bad exact body on {0} (requires document version 45, the B-rep as STEP text of at most 8 MiB, its measures and a bounded display mesh)": "Ungültiger exakter Körper {0} (erfordert Dokumentversion 45, die B-Rep als STEP-Text von höchstens 8 MiB, ihre Maße und ein begrenztes Anzeigenetz)",
@@ -5521,7 +5578,7 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "{0} occurrences of repeated parts did not match their first occurrence exactly (mirrored, or read differently), so they were imported as bodies of their own.": "{0} Vorkommen wiederholter Teile stimmten nicht genau mit ihrem ersten Vorkommen überein (gespiegelt oder anders gelesen) und wurden deshalb als eigene Körper importiert.",
   "{0} of the bodies are further occurrences of repeated parts, imported as linked instances: edit the part once and every instance follows.": "{0} der Körper sind weitere Vorkommen wiederholter Teile und wurden als verknüpfte Instanzen importiert: Ändern Sie das Teil einmal, und jede Instanz folgt.",
   "A repeated part must follow the body it repeats.": "Ein wiederholtes Teil muss auf den Körper folgen, den es wiederholt."
-}, ai = {
+}, si = {
   // Commands, editor, history
   "Import IGES": "IGES importieren",
   "Import IGES as exact bodies": "IGES als exakte Körper importieren",
@@ -7784,7 +7841,7 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "{0} no longer exists": "{0} gibt es nicht mehr",
   "{0}: reference lost ({1})": "{0}: Bezug verloren ({1})",
   "Datums and tolerances attach to exact faces and edges. Turn on Exact edges (B-rep), or remove them.": "Bezüge und Toleranzen hängen an exakten Flächen und Kanten. Schalte „Exakte Kanten (B-Rep)“ ein oder entferne sie."
-}, Ti = {
+}, Ki = {
   "Use circles, ellipses, splines, hatches, blocks, closed polylines or closed chains of 2D lines and arcs. Exclude layers with unsupported entities or remove those entities before importing.": "Verwende Kreise, Ellipsen, Splines, Schraffuren, Blöcke, geschlossene Polylinien oder geschlossene Ketten aus 2D-Linien und Bögen. Schließe Ebenen mit nicht unterstützten Elementen aus oder entferne diese Elemente vor dem Import.",
   "Use one open polyline or one connected chain of planar lines, arcs, elliptical arcs and splines.": "Verwende eine offene Polylinie oder eine zusammenhängende Kette aus ebenen Linien, Bögen, Ellipsenbögen und Splines.",
   "This binary DXF file is damaged or incomplete.": "Diese binäre DXF-Datei ist beschädigt oder unvollständig.",
@@ -7797,7 +7854,7 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "Fit-point DXF splines must be cubic. Export control points and knots instead.": "DXF-Splines mit Fit-Punkten müssen kubisch sein. Exportiere stattdessen Kontrollpunkte und Knoten.",
   "A DXF hatch boundary is ambiguous or does not close. Export the boundary as a closed polyline and import again.": "Eine DXF-Schraffurgrenze ist mehrdeutig oder nicht geschlossen. Exportiere die Grenze als geschlossene Polylinie und importiere erneut.",
   "DXF polygon meshes and polyface meshes cannot become sketches.": "DXF-Polygonnetze und Polyface-Netze können keine Skizzen werden."
-}, Ki = {
+}, Ti = {
   "Rename a body": "Körper umbenennen",
   "Set the colour of bodies": "Farbe von Körpern festlegen",
   "Apply a material preset (density, friction, restitution) to bodies": "Materialvorgabe (Dichte, Reibung, Stoßzahl) auf Körper anwenden",
@@ -7932,7 +7989,7 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "Place or remove a datum feature symbol (ISO 5459) or a geometric tolerance frame (ISO 1101) on a saved exact assembly sheet (document version 52) as one saved step, as the drawing dialog does. target is a stable face name (node:f2; mate faces lists them) or an edge reference (node:f1+node:f2); a name that does not resolve on the exact model is refused, never bound to another face. view (top, front or right) and at (paper mm, [x, y]) default to the view that shows the face edge-on and a free place beside it. add datum needs letter (A, B, C…; an existing letter is moved); add tolerance needs characteristic and tolerance (mm), with diameter (Ø zone) and modifier (M or L) where the characteristic allows and datums (letters on the sheet, in order) where it needs them. remove datum takes letter, remove tolerance its number (1-based) or id. Without add or remove, lists the datums and tolerances. Same as the terminal commands datum and tolerance in cad_run_commands.": "Setzt oder entfernt ein Bezugssymbol (ISO 5459) oder einen Toleranzrahmen (ISO 1101) auf einem gespeicherten exakten Baugruppenblatt (Dokumentversion 52) als einen gespeicherten Schritt, wie der Zeichnungsdialog. target ist ein stabiler Flächenname (node:f2; mate faces listet sie) oder eine Kantenreferenz (node:f1+node:f2); ein Name, der sich am exakten Modell nicht auflösen lässt, wird abgelehnt und nie an eine andere Fläche gebunden. view (top, front oder right) und at (Papier-mm, [x, y]) sind standardmäßig die Ansicht, die die Fläche als Kante zeigt, und ein freier Platz daneben. add datum braucht letter (A, B, C…; ein vorhandener Buchstabe wird verschoben); add tolerance braucht characteristic und tolerance (mm), mit diameter (Ø-Zone) und modifier (M oder L), wo die Eigenschaft es erlaubt, und datums (Buchstaben auf dem Blatt, in Reihenfolge), wo sie sie braucht. remove datum nimmt letter, remove tolerance ihre Nummer (ab 1) oder ID. Ohne add oder remove werden Bezüge und Toleranzen aufgelistet. Wie die Terminalbefehle datum und tolerance in cad_run_commands.",
   "Import a mesh file (STL, OBJ, PLY or 3MF; the extension of name chooses) as mesh bodies, as the editor's Import does: one body per object of the file (OBJ objects and groups, 3MF build items with their components; STL and PLY are one body) with its name and colour where the file gives them (OBJ materials from mtl, OBJ and PLY vertex colours, 3MF base materials and colour groups), in millimetres, placed beside the model and dropped onto the workplane. Shells written facing the wrong way are turned outward and counted in reoriented. A 3MF that CrispCAD exported with credits brings its source records back (attribution); -NC ones need nonCommercial: true, which only the user may decide. Limits: base64 of at most 4 MiB (a 3 MiB file; the CLI reads up to 16 MiB), 250000 vertices. Saved as one history step; preview saves nothing. base64 holds the file's bytes; mtl is the text of an OBJ's material library.": "Importiert eine Netzdatei (STL, OBJ, PLY oder 3MF; die Endung von name entscheidet) als Netzkörper, wie der Import des Editors: ein Körper je Objekt der Datei (OBJ-Objekte und -Gruppen, 3MF-Bauelemente mit ihren Komponenten; STL und PLY sind ein Körper) mit Namen und Farbe, wo die Datei sie angibt (OBJ-Materialien aus mtl, OBJ- und PLY-Eckpunktfarben, 3MF-Basismaterialien und Farbgruppen), in Millimetern, neben das Modell gesetzt und auf die Arbeitsebene abgesenkt. Falsch herum geschriebene Schalen werden nach außen gedreht und in reoriented gezählt. Ein 3MF, das CrispCAD mit Nachweisen exportiert hat, bringt seine Quelleneinträge wieder mit (attribution); -NC-Lizenzen brauchen nonCommercial: true, was nur der Nutzer entscheiden darf. Grenzen: Base64 von höchstens 4 MiB (eine 3-MiB-Datei; die CLI liest bis 16 MiB), 250000 Eckpunkte. Als ein Verlaufsschritt gespeichert; preview speichert nichts. base64 enthält die Bytes der Datei; mtl ist der Text der Materialbibliothek einer OBJ.",
   "Return Wavefront OBJ (millimetres) and its MTL material library as two base64 files: one OBJ object per solid body with its name, one material per body colour (diffuse Kd). name sets the file names (default coded-project). objectIds limits the bodies (default: every solid body). Bodies made from recorded sources (library parts, declared licences) carry their credits in comments at the top of the file; non-commercial ones need nonCommercial: true, which is the user's decision.": "Gibt Wavefront-OBJ (Millimeter) und ihre MTL-Materialbibliothek als zwei Base64-Dateien zurück: ein OBJ-Objekt je Volumenkörper mit seinem Namen, ein Material je Körperfarbe (diffus Kd). name legt die Dateinamen fest (Standard coded-project). objectIds beschränkt die Körper (Standard: alle Volumenkörper). Körper aus erfassten Quellen (Bibliotheksteile, vermerkte Lizenzen) tragen ihre Nachweise als Kommentare am Anfang der Datei; nicht-kommerzielle brauchen nonCommercial: true, worüber der Nutzer entscheidet."
-}, Ci = {
+}, Bi = {
   "the rounding": "die Rundung",
   "{0} roundings": "{0} Rundungen",
   "the bevel": "die Fase",
@@ -8098,7 +8155,7 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   to: "zu",
   "{0} · Ø {1} mm at {2}": "{0} · Ø {1} mm bei {2}",
   "{0}: hole {1} {2} {3} across": "{0}: Bohrung {1} {2} {3} Durchmesser"
-}, Bi = {
+}, Ci = {
   "Invalid building instructions: {0}": "Ungültige Bauanleitung: {0}",
   "building instructions require document version 66": "Bauanleitungen brauchen Dokumentversion 66",
   "unknown format": "unbekanntes Format",
@@ -8216,10 +8273,13 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "M3 loose": "M3 locker",
   "608 bearing press fit": "608-Lager eingepresst",
   "3 mm dowel pin": "3-mm-Passstift",
+  "Thread clearance": "Gewindespiel",
   "A printed stud that holds a brick": "Eine gedruckte Noppe, die einen Baustein hält",
   "A printed socket that grips a brick stud": "Eine gedruckte Kupplung, die eine Bausteinnoppe greift",
   "A bore for a Technic-compatible brick pin, lying flat as in a wall": "Eine Bohrung für einen Technic-kompatiblen Bausteinpin, liegend wie in einer Wand",
   "The brick fits under their new names need document version 73": "Die Baustein-Passungen unter ihren neuen Namen brauchen Dokumentversion 73",
+  "The thread clearance fit needs document version 111": "Die Gewindespiel-Passung braucht Dokumentversion 111",
+  "Per-side flank clearance for printed screw threads": "Flankenspiel je Seite für gedruckte Gewinde",
   "A hole an M3 screw passes through freely": "Ein Loch, durch das eine M3-Schraube frei geht",
   "A seat that holds a 608 ball bearing (22 mm) by pressing": "Ein Sitz, der ein 608-Kugellager (22 mm) durch Einpressen hält",
   "A printed pin that goes into a 3 mm drilled hole": "Ein gedruckter Stift, der in eine 3-mm-Bohrung passt",
@@ -8804,7 +8864,7 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "View a body as it was right after an earlier step (view state only, never saved), or return to the end": "Einen Körper direkt nach einem früheren Schritt ansehen (nur Ansichtsstatus, nie gespeichert) oder zum Ende zurückkehren",
   "Inserting before {0} would break {1}: {2}. Add --anyway to insert and fix them afterwards.": "Einfügen vor {0} würde {1} beschädigen: {2}. Mit --anyway trotzdem einfügen und danach korrigieren.",
   "Inserted anyway; {0} is now out of date and needs fixing.": "Trotzdem eingefügt; {0} ist nun veraltet und muss korrigiert werden."
-}, Ui = {
+}, Zi = {
   "Text editor of the code dialogs": "Texteditor der Codedialoge",
   "Undo text change": "Textänderung rückgängig",
   "Redo text change": "Textänderung wiederholen",
@@ -8863,25 +8923,25 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "Update code object": "Codeobjekt aktualisieren"
 };
 let on = "en";
-function Zi(e) {
+function Ui(e) {
   return on = e.toLowerCase().split(/[-_]/)[0] === "de" ? "de" : "en", on;
 }
 function Ne(e, ...n) {
-  const t = typeof e == "string" ? e : e.reduce((r, a, o) => r + (o ? `{${o - 1}}` : "") + a, ""), i = on === "de" ? Ui[t] ?? ji[t] ?? Gi[t] ?? Vi[t] ?? Ci[t] ?? Li[t] ?? Ri[t] ?? Ii[t] ?? Fi[t] ?? Pi[t] ?? Mi[t] ?? Ni[t] ?? Bi[t] ?? Zt[t] ?? ci[t] ?? Ot[t] ?? Wt[t] ?? _t[t] ?? Xt[t] ?? Yt[t] ?? Et[t] ?? jt[t] ?? Ut[t] ?? Tt[t] ?? Kt[t] ?? Ft[t] ?? Ct[t] ?? Bt[t] ?? Lt[t] ?? Rt[t] ?? Gt[t] ?? It[t] ?? di[t] ?? hi[t] ?? Nt[t] ?? Ht[t] ?? Vt[t] ?? Mt[t] ?? Pt[t] ?? qt[t] ?? ti[t] ?? Jt[t] ?? Qt[t] ?? $t[t] ?? ei[t] ?? ni[t] ?? ii[t] ?? ri[t] ?? si[t] ?? ai[t] ?? oi[t] ?? li[t] ?? ui[t] ?? xi[t] ?? mi[t] ?? Di[t] ?? Ai[t] ?? pi[t] ?? gi[t] ?? fi[t] ?? Ei[t] ?? bi[t] ?? ki[t] ?? wi[t] ?? vi[t] ?? Si[t] ?? yi[t] ?? zi[t] ?? Ti[t] ?? Ki[t] ?? t : t;
-  return typeof e == "string" ? i : i.replace(/\{(\d+)\}/g, (r, a) => String(n[Number(a)]));
+  const t = typeof e == "string" ? e : e.reduce((r, s, o) => r + (o ? `{${o - 1}}` : "") + s, ""), i = on === "de" ? Zi[t] ?? ji[t] ?? Gi[t] ?? Vi[t] ?? Bi[t] ?? Li[t] ?? Ri[t] ?? Ii[t] ?? Fi[t] ?? Pi[t] ?? Mi[t] ?? Ni[t] ?? Ci[t] ?? Ut[t] ?? ci[t] ?? Ot[t] ?? Wt[t] ?? _t[t] ?? Xt[t] ?? Yt[t] ?? Et[t] ?? jt[t] ?? Zt[t] ?? Kt[t] ?? Tt[t] ?? Ft[t] ?? Bt[t] ?? Ct[t] ?? Lt[t] ?? Rt[t] ?? Gt[t] ?? It[t] ?? di[t] ?? hi[t] ?? Nt[t] ?? qt[t] ?? Vt[t] ?? Mt[t] ?? Pt[t] ?? Ht[t] ?? ti[t] ?? Jt[t] ?? Qt[t] ?? $t[t] ?? ei[t] ?? ni[t] ?? ii[t] ?? ri[t] ?? ai[t] ?? si[t] ?? oi[t] ?? li[t] ?? ui[t] ?? xi[t] ?? mi[t] ?? Di[t] ?? Ai[t] ?? pi[t] ?? gi[t] ?? fi[t] ?? Ei[t] ?? bi[t] ?? ki[t] ?? wi[t] ?? vi[t] ?? Si[t] ?? yi[t] ?? zi[t] ?? Ki[t] ?? Ti[t] ?? t : t;
+  return typeof e == "string" ? i : i.replace(/\{(\d+)\}/g, (r, s) => String(n[Number(s)]));
 }
-const Ke = Object.freeze({ sourceBytes: 32768, tokens: 8192, statements: 256, depth: 32, expandedNodes: 4096, estimatedFaces: 2e5, repeat: 64 }), Oi = 'require [list|check] | require size x|y|z max|min <mm> ["body"] | require volume|mass max|min <value> ["body"] | require clearance "A" "B" [sideways|along x|y|z] max|min <mm> | require hole "body" face <name>|at X,Y,Z max|min <mm> | require param <name> max|min <value> | require set <number> max|min <value> | require remove <number> [--note "text"]', Wi = 'joint kinds | joint list | joint add <snap-fit|twist-lock|hinge|dovetail|finger|half-lap> "first" ["second"] at X,Y,Z normal X,Y,Z [along X,Y,Z] [name "name"] [play <mm>] [<parameter> <value>]… | joint set "joint" [play <mm>] <parameter> <value>… | joint check "joint" | joint remove "joint" | joint coupon "joint"|<kind> [around <mm>]', _i = 'printer [list] | printer fits | printer add "name" [material <name>] [nozzle <mm>] [from generic-pla|bambu-a1-pla] | printer use "name"|none | printer remove "name" | printer set "fit" <mm> [measured|by-hand|assumed] | printer coupon "fit" [around <mm>] | printer pick "fit" <mm>';
+const Te = Object.freeze({ sourceBytes: 32768, tokens: 8192, statements: 256, depth: 32, expandedNodes: 4096, estimatedFaces: 2e5, repeat: 64 }), Oi = 'require [list|check] | require size x|y|z max|min <mm> ["body"] | require volume|mass max|min <value> ["body"] | require clearance "A" "B" [sideways|along x|y|z] max|min <mm> | require hole "body" face <name>|at X,Y,Z max|min <mm> | require param <name> max|min <value> | require set <number> max|min <value> | require remove <number> [--note "text"]', Wi = 'joint kinds | joint list | joint add <snap-fit|twist-lock|hinge|dovetail|finger|half-lap> "first" ["second"] at X,Y,Z normal X,Y,Z [along X,Y,Z] [name "name"] [play <mm>] [<parameter> <value>]… | joint set "joint" [play <mm>] <parameter> <value>… | joint check "joint" | joint remove "joint" | joint coupon "joint"|<kind> [around <mm>]', _i = 'printer [list] | printer fits | printer add "name" [material <name>] [nozzle <mm>] [from generic-pla|bambu-a1-pla] | printer use "name"|none | printer remove "name" | printer set "fit" <mm> [measured|by-hand|assumed] | printer coupon "fit" [around <mm>] | printer pick "fit" <mm>';
 var Xi = [509, 0, 227, 0, 150, 4, 294, 9, 1368, 2, 2, 1, 6, 3, 41, 2, 5, 0, 166, 1, 574, 3, 9, 9, 7, 9, 32, 4, 318, 1, 78, 5, 71, 10, 50, 3, 123, 2, 54, 14, 32, 10, 3, 1, 11, 3, 46, 10, 8, 0, 46, 9, 7, 2, 37, 13, 2, 9, 6, 1, 45, 0, 13, 2, 49, 13, 9, 3, 2, 11, 83, 11, 7, 0, 3, 0, 158, 11, 6, 9, 7, 3, 56, 1, 2, 6, 3, 1, 3, 2, 10, 0, 11, 1, 3, 6, 4, 4, 68, 8, 2, 0, 3, 0, 2, 3, 2, 4, 2, 0, 15, 1, 83, 17, 10, 9, 5, 0, 82, 19, 13, 9, 214, 6, 3, 8, 28, 1, 83, 16, 16, 9, 82, 12, 9, 9, 7, 19, 58, 14, 5, 9, 243, 14, 166, 9, 71, 5, 2, 1, 3, 3, 2, 0, 2, 1, 13, 9, 120, 6, 3, 6, 4, 0, 29, 9, 41, 6, 2, 3, 9, 0, 10, 10, 47, 15, 199, 7, 137, 9, 54, 7, 2, 7, 17, 9, 57, 21, 2, 13, 123, 5, 4, 0, 2, 1, 2, 6, 2, 0, 9, 9, 49, 4, 2, 1, 2, 4, 9, 9, 55, 9, 266, 3, 10, 1, 2, 0, 49, 6, 4, 4, 14, 10, 5350, 0, 7, 14, 11465, 27, 2343, 9, 87, 9, 39, 4, 60, 6, 26, 9, 535, 9, 470, 0, 2, 54, 8, 3, 82, 0, 12, 1, 19628, 1, 4178, 9, 519, 45, 3, 22, 543, 4, 4, 5, 9, 7, 3, 6, 31, 3, 149, 2, 1418, 49, 513, 54, 5, 49, 9, 0, 15, 0, 23, 4, 2, 14, 1361, 6, 2, 16, 3, 6, 2, 1, 2, 4, 101, 0, 161, 6, 10, 9, 357, 0, 62, 13, 499, 13, 245, 1, 2, 9, 233, 0, 3, 0, 8, 1, 6, 0, 475, 6, 110, 6, 6, 9, 4759, 9, 787719, 239], Vn = [0, 11, 2, 25, 2, 18, 2, 1, 2, 14, 3, 13, 35, 122, 70, 52, 268, 28, 4, 48, 48, 31, 14, 29, 6, 37, 11, 29, 3, 35, 5, 7, 2, 4, 43, 157, 19, 35, 5, 35, 5, 39, 9, 51, 13, 10, 2, 14, 2, 6, 2, 1, 2, 10, 2, 14, 2, 6, 2, 1, 4, 51, 13, 310, 10, 21, 11, 7, 25, 5, 2, 41, 2, 8, 70, 5, 3, 0, 2, 43, 2, 1, 4, 0, 3, 22, 11, 22, 10, 30, 66, 18, 2, 1, 11, 21, 11, 25, 7, 25, 39, 55, 7, 1, 65, 0, 16, 3, 2, 2, 2, 28, 43, 28, 4, 28, 36, 7, 2, 27, 28, 53, 11, 21, 11, 18, 14, 17, 111, 72, 56, 50, 14, 50, 14, 35, 39, 27, 10, 22, 251, 41, 7, 1, 17, 5, 57, 28, 11, 0, 9, 21, 43, 17, 47, 20, 28, 22, 13, 52, 58, 1, 3, 0, 14, 44, 33, 24, 27, 35, 30, 0, 3, 0, 9, 34, 4, 0, 13, 47, 15, 3, 22, 0, 2, 0, 36, 17, 2, 24, 20, 1, 64, 6, 2, 0, 2, 3, 2, 14, 2, 9, 8, 46, 39, 7, 3, 1, 3, 21, 2, 6, 2, 1, 2, 4, 4, 0, 19, 0, 13, 4, 31, 9, 2, 0, 3, 0, 2, 37, 2, 0, 26, 0, 2, 0, 45, 52, 19, 3, 21, 2, 31, 47, 21, 1, 2, 0, 185, 46, 42, 3, 37, 47, 21, 0, 60, 42, 14, 0, 72, 26, 38, 6, 186, 43, 117, 63, 32, 7, 3, 0, 3, 7, 2, 1, 2, 23, 16, 0, 2, 0, 95, 7, 3, 38, 17, 0, 2, 0, 29, 0, 11, 39, 8, 0, 22, 0, 12, 45, 20, 0, 19, 72, 200, 32, 32, 8, 2, 36, 18, 0, 50, 29, 113, 6, 2, 1, 2, 37, 22, 0, 26, 5, 2, 1, 2, 31, 15, 0, 24, 43, 261, 18, 16, 0, 2, 12, 2, 33, 125, 0, 80, 921, 103, 110, 18, 195, 2637, 96, 16, 1071, 18, 5, 26, 3994, 6, 582, 6842, 29, 1763, 568, 8, 30, 18, 78, 18, 29, 19, 47, 17, 3, 32, 20, 6, 18, 433, 44, 212, 63, 33, 24, 3, 24, 45, 74, 6, 0, 67, 12, 65, 1, 2, 0, 15, 4, 10, 7381, 42, 31, 98, 114, 8702, 3, 2, 6, 2, 1, 2, 290, 16, 0, 30, 2, 3, 0, 15, 3, 9, 395, 2309, 106, 6, 12, 4, 8, 8, 9, 5991, 84, 2, 70, 2, 1, 3, 0, 3, 1, 3, 3, 2, 11, 2, 0, 2, 6, 2, 64, 2, 3, 3, 7, 2, 6, 2, 27, 2, 3, 2, 4, 2, 0, 4, 6, 2, 339, 3, 24, 2, 24, 2, 30, 2, 24, 2, 30, 2, 24, 2, 30, 2, 24, 2, 30, 2, 24, 2, 7, 1845, 30, 7, 5, 262, 61, 147, 44, 11, 6, 17, 0, 322, 29, 19, 43, 485, 27, 229, 29, 3, 0, 208, 30, 2, 2, 2, 1, 2, 6, 3, 4, 10, 1, 225, 6, 2, 3, 2, 1, 2, 14, 2, 196, 60, 67, 8, 0, 1205, 3, 2, 26, 2, 1, 2, 0, 3, 0, 2, 9, 2, 3, 2, 0, 2, 0, 7, 0, 5, 0, 2, 0, 2, 0, 2, 2, 2, 1, 2, 0, 3, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 1, 2, 0, 3, 3, 2, 6, 2, 3, 2, 3, 2, 0, 2, 9, 2, 16, 6, 2, 2, 4, 2, 16, 4421, 42719, 33, 4381, 3, 5773, 3, 7472, 16, 621, 2467, 541, 1507, 4938, 6, 8489], Yi = "‌‍·̀-ͯ·҃-֑҇-ׇֽֿׁׂׅׄؐ-ًؚ-٩ٰۖ-ۜ۟-۪ۤۧۨ-ۭ۰-۹ܑܰ-݊ަ-ް߀-߉߫-߽߳ࠖ-࠙ࠛ-ࠣࠥ-ࠧࠩ-࡙࠭-࡛ࢗ-࢟࣊-ࣣ࣡-ःऺ-़ा-ॏ॑-ॗॢॣ०-९ঁ-ঃ়া-ৄেৈো-্ৗৢৣ০-৯৾ਁ-ਃ਼ਾ-ੂੇੈੋ-੍ੑ੦-ੱੵઁ-ઃ઼ા-ૅે-ૉો-્ૢૣ૦-૯ૺ-૿ଁ-ଃ଼ା-ୄେୈୋ-୍୕-ୗୢୣ୦-୯ஂா-ூெ-ைொ-்ௗ௦-௯ఀ-ఄ఼ా-ౄె-ైొ-్ౕౖౢౣ౦-౯ಁ-ಃ಼ಾ-ೄೆ-ೈೊ-್ೕೖೢೣ೦-೯ೳഀ-ഃ഻഼ാ-ൄെ-ൈൊ-്ൗൢൣ൦-൯ඁ-ඃ්ා-ුූෘ-ෟ෦-෯ෲෳัิ-ฺ็-๎๐-๙ັິ-ຼ່-໎໐-໙༘༙༠-༩༹༵༷༾༿ཱ-྄྆྇ྍ-ྗྙ-ྼ࿆ါ-ှ၀-၉ၖ-ၙၞ-ၠၢ-ၤၧ-ၭၱ-ၴႂ-ႍႏ-ႝ፝-፟፩-፱ᜒ-᜕ᜲ-᜴ᝒᝓᝲᝳ឴-៓៝០-៩᠋-᠍᠏-᠙ᢩᤠ-ᤫᤰ-᤻᥆-᥏᧐-᧚ᨗ-ᨛᩕ-ᩞ᩠-᩿᩼-᪉᪐-᪙᪰-᪽ᪿ-᫝᫠-᫫ᬀ-ᬄ᬴-᭄᭐-᭙᭫-᭳ᮀ-ᮂᮡ-ᮭ᮰-᮹᯦-᯳ᰤ-᰷᱀-᱉᱐-᱙᳐-᳔᳒-᳨᳭᳴᳷-᳹᷀-᷿‌‍‿⁀⁔⃐-⃥⃜⃡-⃰⳯-⵿⳱ⷠ-〪ⷿ-゙゚〯・꘠-꘩꙯ꙴ-꙽ꚞꚟ꛰꛱ꠂ꠆ꠋꠣ-ꠧ꠬ꢀꢁꢴ-ꣅ꣐-꣙꣠-꣱ꣿ-꤉ꤦ-꤭ꥇ-꥓ꦀ-ꦃ꦳-꧀꧐-꧙ꧥ꧰-꧹ꨩ-ꨶꩃꩌꩍ꩐-꩙ꩻ-ꩽꪰꪲ-ꪴꪷꪸꪾ꪿꫁ꫫ-ꫯꫵ꫶ꯣ-ꯪ꯬꯭꯰-꯹ﬞ︀-️︠-︯︳︴﹍-﹏０-９＿･", Gn = "ªµºÀ-ÖØ-öø-ˁˆ-ˑˠ-ˤˬˮͰ-ʹͶͷͺ-ͽͿΆΈ-ΊΌΎ-ΡΣ-ϵϷ-ҁҊ-ԯԱ-Ֆՙՠ-ֈא-תׯ-ײؠ-يٮٯٱ-ۓەۥۦۮۯۺ-ۼۿܐܒ-ܯݍ-ޥޱߊ-ߪߴߵߺࠀ-ࠕࠚࠤࠨࡀ-ࡘࡠ-ࡪࡰ-ࢇࢉ-࢏ࢠ-ࣉऄ-हऽॐक़-ॡॱ-ঀঅ-ঌএঐও-নপ-রলশ-হঽৎড়ঢ়য়-ৡৰৱৼਅ-ਊਏਐਓ-ਨਪ-ਰਲਲ਼ਵਸ਼ਸਹਖ਼-ੜਫ਼ੲ-ੴઅ-ઍએ-ઑઓ-નપ-રલળવ-હઽૐૠૡૹଅ-ଌଏଐଓ-ନପ-ରଲଳଵ-ହଽଡ଼ଢ଼ୟ-ୡୱஃஅ-ஊஎ-ஐஒ-கஙசஜஞடணதந-பம-ஹௐఅ-ఌఎ-ఐఒ-నప-హఽౘ-ౚ౜ౝౠౡಀಅ-ಌಎ-ಐಒ-ನಪ-ಳವ-ಹಽ೜-ೞೠೡೱೲഄ-ഌഎ-ഐഒ-ഺഽൎൔ-ൖൟ-ൡൺ-ൿඅ-ඖක-නඳ-රලව-ෆก-ะาำเ-ๆກຂຄຆ-ຊຌ-ຣລວ-ະາຳຽເ-ໄໆໜ-ໟༀཀ-ཇཉ-ཬྈ-ྌက-ဪဿၐ-ၕၚ-ၝၡၥၦၮ-ၰၵ-ႁႎႠ-ჅჇჍა-ჺჼ-ቈቊ-ቍቐ-ቖቘቚ-ቝበ-ኈኊ-ኍነ-ኰኲ-ኵኸ-ኾዀዂ-ዅወ-ዖዘ-ጐጒ-ጕጘ-ፚᎀ-ᎏᎠ-Ᏽᏸ-ᏽᐁ-ᙬᙯ-ᙿᚁ-ᚚᚠ-ᛪᛮ-ᛸᜀ-ᜑᜟ-ᜱᝀ-ᝑᝠ-ᝬᝮ-ᝰក-ឳៗៜᠠ-ᡸᢀ-ᢨᢪᢰ-ᣵᤀ-ᤞᥐ-ᥭᥰ-ᥴᦀ-ᦫᦰ-ᧉᨀ-ᨖᨠ-ᩔᪧᬅ-ᬳᭅ-ᭌᮃ-ᮠᮮᮯᮺ-ᯥᰀ-ᰣᱍ-ᱏᱚ-ᱽᲀ-ᲊᲐ-ᲺᲽ-Ჿᳩ-ᳬᳮ-ᳳᳵᳶᳺᴀ-ᶿḀ-ἕἘ-Ἕἠ-ὅὈ-Ὅὐ-ὗὙὛὝὟ-ώᾀ-ᾴᾶ-ᾼιῂ-ῄῆ-ῌῐ-ΐῖ-Ίῠ-Ῥῲ-ῴῶ-ῼⁱⁿₐ-ₜℂℇℊ-ℓℕ℘-ℝℤΩℨK-ℹℼ-ℿⅅ-ⅉⅎⅠ-ↈⰀ-ⳤⳫ-ⳮⳲⳳⴀ-ⴥⴧⴭⴰ-ⵧⵯⶀ-ⶖⶠ-ⶦⶨ-ⶮⶰ-ⶶⶸ-ⶾⷀ-ⷆⷈ-ⷎⷐ-ⷖⷘ-ⷞ々-〇〡-〩〱-〵〸-〼ぁ-ゖ゛-ゟァ-ヺー-ヿㄅ-ㄯㄱ-ㆎㆠ-ㆿㇰ-ㇿ㐀-䶿一-ꒌꓐ-ꓽꔀ-ꘌꘐ-ꘟꘪꘫꙀ-ꙮꙿ-ꚝꚠ-ꛯꜗ-ꜟꜢ-ꞈꞋ-Ƛ꟱-ꠁꠃ-ꠅꠇ-ꠊꠌ-ꠢꡀ-ꡳꢂ-ꢳꣲ-ꣷꣻꣽꣾꤊ-ꤥꤰ-ꥆꥠ-ꥼꦄ-ꦲꧏꧠ-ꧤꧦ-ꧯꧺ-ꧾꨀ-ꨨꩀ-ꩂꩄ-ꩋꩠ-ꩶꩺꩾ-ꪯꪱꪵꪶꪹ-ꪽꫀꫂꫛ-ꫝꫠ-ꫪꫲ-ꫴꬁ-ꬆꬉ-ꬎꬑ-ꬖꬠ-ꬦꬨ-ꬮꬰ-ꭚꭜ-ꭩꭰ-ꯢ가-힣ힰ-ퟆퟋ-ퟻ豈-舘並-龎ﬀ-ﬆﬓ-ﬗיִײַ-ﬨשׁ-זּטּ-לּמּנּסּףּפּצּ-ﮱﯓ-ﴽﵐ-ﶏﶒ-ﷇﷰ-ﷻﹰ-ﹴﹶ-ﻼＡ-Ｚａ-ｚｦ-ﾾￂ-ￇￊ-ￏￒ-ￗￚ-ￜ", en = {
   3: "abstract boolean byte char class double enum export extends final float goto implements import int interface long native package private protected public short static super synchronized throws transient volatile",
   5: "class enum extends super const export import",
   6: "enum",
   strict: "implements interface let package private protected public static yield",
   strictBind: "eval arguments"
-}, nn = "break case catch continue debugger default do else finally for function if return switch throw try var while with null true false instanceof typeof void delete new in this", Hi = {
+}, nn = "break case catch continue debugger default do else finally for function if return switch throw try var while with null true false instanceof typeof void delete new in this", qi = {
   5: nn,
   "5module": nn + " export import",
   6: nn + " const class extends export import super"
-}, jn = /^in(stanceof)?$/, qi = new RegExp("[" + Gn + "]"), Ji = new RegExp("[" + Gn + Yi + "]");
+}, jn = /^in(stanceof)?$/, Hi = new RegExp("[" + Gn + "]"), Ji = new RegExp("[" + Gn + Yi + "]");
 function ln(e, n) {
   for (var t = 65536, i = 0; i < n.length; i += 2) {
     if (t += n[i], t > e)
@@ -8892,47 +8952,47 @@ function ln(e, n) {
   return !1;
 }
 function fe(e, n) {
-  return e < 65 ? e === 36 : e < 91 ? !0 : e < 97 ? e === 95 : e < 123 ? !0 : e <= 65535 ? e >= 170 && qi.test(String.fromCharCode(e)) : n === !1 ? !1 : ln(e, Vn);
+  return e < 65 ? e === 36 : e < 91 ? !0 : e < 97 ? e === 95 : e < 123 ? !0 : e <= 65535 ? e >= 170 && Hi.test(String.fromCharCode(e)) : n === !1 ? !1 : ln(e, Vn);
 }
 function ye(e, n) {
   return e < 48 ? e === 36 : e < 58 ? !0 : e < 65 ? !1 : e < 91 ? !0 : e < 97 ? e === 95 : e < 123 ? !0 : e <= 65535 ? e >= 170 && Ji.test(String.fromCharCode(e)) : n === !1 ? !1 : ln(e, Vn) || ln(e, Xi);
 }
-var H = function(n, t) {
+var q = function(n, t) {
   t === void 0 && (t = {}), this.label = n, this.keyword = t.keyword, this.beforeExpr = !!t.beforeExpr, this.startsExpr = !!t.startsExpr, this.isLoop = !!t.isLoop, this.isAssign = !!t.isAssign, this.prefix = !!t.prefix, this.postfix = !!t.postfix, this.binop = t.binop || null, this.updateContext = null;
 };
 function he(e, n) {
-  return new H(e, { beforeExpr: !0, binop: n });
+  return new q(e, { beforeExpr: !0, binop: n });
 }
 var ce = { beforeExpr: !0 }, oe = { startsExpr: !0 }, bn = {};
 function X(e, n) {
-  return n === void 0 && (n = {}), n.keyword = e, bn[e] = new H(e, n);
+  return n === void 0 && (n = {}), n.keyword = e, bn[e] = new q(e, n);
 }
-var s = {
-  num: new H("num", oe),
-  regexp: new H("regexp", oe),
-  string: new H("string", oe),
-  name: new H("name", oe),
-  privateId: new H("privateId", oe),
-  eof: new H("eof"),
+var a = {
+  num: new q("num", oe),
+  regexp: new q("regexp", oe),
+  string: new q("string", oe),
+  name: new q("name", oe),
+  privateId: new q("privateId", oe),
+  eof: new q("eof"),
   // Punctuation token types.
-  bracketL: new H("[", { beforeExpr: !0, startsExpr: !0 }),
-  bracketR: new H("]"),
-  braceL: new H("{", { beforeExpr: !0, startsExpr: !0 }),
-  braceR: new H("}"),
-  parenL: new H("(", { beforeExpr: !0, startsExpr: !0 }),
-  parenR: new H(")"),
-  comma: new H(",", ce),
-  semi: new H(";", ce),
-  colon: new H(":", ce),
-  dot: new H("."),
-  question: new H("?", ce),
-  questionDot: new H("?."),
-  arrow: new H("=>", ce),
-  template: new H("template"),
-  invalidTemplate: new H("invalidTemplate"),
-  ellipsis: new H("...", ce),
-  backQuote: new H("`", oe),
-  dollarBraceL: new H("${", { beforeExpr: !0, startsExpr: !0 }),
+  bracketL: new q("[", { beforeExpr: !0, startsExpr: !0 }),
+  bracketR: new q("]"),
+  braceL: new q("{", { beforeExpr: !0, startsExpr: !0 }),
+  braceR: new q("}"),
+  parenL: new q("(", { beforeExpr: !0, startsExpr: !0 }),
+  parenR: new q(")"),
+  comma: new q(",", ce),
+  semi: new q(";", ce),
+  colon: new q(":", ce),
+  dot: new q("."),
+  question: new q("?", ce),
+  questionDot: new q("?."),
+  arrow: new q("=>", ce),
+  template: new q("template"),
+  invalidTemplate: new q("invalidTemplate"),
+  ellipsis: new q("...", ce),
+  backQuote: new q("`", oe),
+  dollarBraceL: new q("${", { beforeExpr: !0, startsExpr: !0 }),
   // Operators. These carry several kinds of properties to help the
   // parser use them properly (the presence of these properties is
   // what categorizes them as operators).
@@ -8946,10 +9006,10 @@ var s = {
   // `isAssign` marks all of `=`, `+=`, `-=` etcetera, which act as
   // binary operators with a very low precedence, that should result
   // in AssignmentExpression nodes.
-  eq: new H("=", { beforeExpr: !0, isAssign: !0 }),
-  assign: new H("_=", { beforeExpr: !0, isAssign: !0 }),
-  incDec: new H("++/--", { prefix: !0, postfix: !0, startsExpr: !0 }),
-  prefix: new H("!/~", { beforeExpr: !0, prefix: !0, startsExpr: !0 }),
+  eq: new q("=", { beforeExpr: !0, isAssign: !0 }),
+  assign: new q("_=", { beforeExpr: !0, isAssign: !0 }),
+  incDec: new q("++/--", { prefix: !0, postfix: !0, startsExpr: !0 }),
+  prefix: new q("!/~", { beforeExpr: !0, prefix: !0, startsExpr: !0 }),
   logicalOR: he("||", 1),
   logicalAND: he("&&", 2),
   bitwiseOR: he("|", 3),
@@ -8958,11 +9018,11 @@ var s = {
   equality: he("==/!=/===/!==", 6),
   relational: he("</>/<=/>=", 7),
   bitShift: he("<</>>/>>>", 8),
-  plusMin: new H("+/-", { beforeExpr: !0, binop: 9, prefix: !0, startsExpr: !0 }),
+  plusMin: new q("+/-", { beforeExpr: !0, binop: 9, prefix: !0, startsExpr: !0 }),
   modulo: he("%", 10),
   star: he("*", 10),
   slash: he("/", 10),
-  starstar: new H("**", { beforeExpr: !0 }),
+  starstar: new q("**", { beforeExpr: !0 }),
   coalesce: he("??", 1),
   // Keyword token types.
   _break: X("break"),
@@ -9001,19 +9061,19 @@ var s = {
   _void: X("void", { beforeExpr: !0, prefix: !0, startsExpr: !0 }),
   _delete: X("delete", { beforeExpr: !0, prefix: !0, startsExpr: !0 })
 }, le = /\r\n?|\n|\u2028|\u2029/, Qi = new RegExp(le.source, "g");
-function Be(e) {
+function Ce(e) {
   return e === 10 || e === 13 || e === 8232 || e === 8233;
 }
-function Un(e, n, t) {
+function Zn(e, n, t) {
   t === void 0 && (t = e.length);
   for (var i = n; i < t; i++) {
     var r = e.charCodeAt(i);
-    if (Be(r))
+    if (Ce(r))
       return i < t - 1 && r === 13 && e.charCodeAt(i + 1) === 10 ? i + 2 : i + 1;
   }
   return -1;
 }
-var Zn = /[\u1680\u2000-\u200a\u202f\u205f\u3000\ufeff]/, te = /(?:\s|\/\/.*|\/\*[^]*?\*\/)*/g, On = Object.prototype, $i = On.hasOwnProperty, er = On.toString, Pe = Object.hasOwn || (function(e, n) {
+var Un = /[\u1680\u2000-\u200a\u202f\u205f\u3000\ufeff]/, te = /(?:\s|\/\/.*|\/\*[^]*?\*\/)*/g, On = Object.prototype, $i = On.hasOwnProperty, er = On.toString, Pe = Object.hasOwn || (function(e, n) {
   return $i.call(e, n);
 }), An = Array.isArray || (function(e) {
   return er.call(e) === "[object Array]";
@@ -9035,7 +9095,7 @@ var Ye = function(n, t, i) {
 };
 function Wn(e, n) {
   for (var t = 1, i = 0; ; ) {
-    var r = Un(e, i, n);
+    var r = Zn(e, i, n);
     if (r < 0)
       return new Ve(t, n - i);
     ++t, i = r;
@@ -9140,12 +9200,12 @@ var dn = {
   // When enabled, parenthesized expressions are represented by
   // (non-standard) ParenthesizedExpression nodes
   preserveParens: !1
-}, Tn = !1;
+}, Kn = !1;
 function tr(e) {
   var n = {};
   for (var t in dn)
     n[t] = e && Pe(e, t) ? e[t] : dn[t];
-  if (n.ecmaVersion === "latest" ? n.ecmaVersion = 1e8 : n.ecmaVersion == null ? (!Tn && typeof console == "object" && console.warn && (Tn = !0, console.warn(`Since Acorn 8.0.0, options.ecmaVersion is required.
+  if (n.ecmaVersion === "latest" ? n.ecmaVersion = 1e8 : n.ecmaVersion == null ? (!Kn && typeof console == "object" && console.warn && (Kn = !0, console.warn(`Since Acorn 8.0.0, options.ecmaVersion is required.
 Defaulting to 2020, but this will stop working in the future.`)), n.ecmaVersion = 11) : n.ecmaVersion >= 2015 && (n.ecmaVersion -= 2009), n.allowReserved == null && (n.allowReserved = n.ecmaVersion < 5), (!e || e.allowHashBang == null) && (n.allowHashBang = n.ecmaVersion >= 14), An(n.onToken)) {
     var i = n.onToken;
     n.onToken = function(r) {
@@ -9157,27 +9217,27 @@ Defaulting to 2020, but this will stop working in the future.`)), n.ecmaVersion 
   return n;
 }
 function ir(e, n) {
-  return function(t, i, r, a, o, l) {
+  return function(t, i, r, s, o, l) {
     var h = {
       type: t ? "Block" : "Line",
       value: i,
       start: r,
-      end: a
+      end: s
     };
-    e.locations && (h.loc = new Ye(this, o, l)), e.ranges && (h.range = [r, a]), n.push(h);
+    e.locations && (h.loc = new Ye(this, o, l)), e.ranges && (h.range = [r, s]), n.push(h);
   };
 }
-var Ae = 1, Ee = 2, kn = 4, _n = 8, wn = 16, Xn = 32, He = 64, Yn = 128, Te = 256, Ge = 512, Hn = 1024, qe = Ae | Ee | Te;
+var Ae = 1, Ee = 2, kn = 4, _n = 8, wn = 16, Xn = 32, qe = 64, Yn = 128, Ke = 256, Ge = 512, qn = 1024, He = Ae | Ee | Ke;
 function vn(e, n) {
   return Ee | (e ? kn : 0) | (n ? _n : 0);
 }
-var Oe = 0, Sn = 1, ve = 2, qn = 3, Jn = 4, Qn = 5, ie = function(n, t, i) {
-  this.options = n = tr(n), this.sourceFile = n.sourceFile, this.keywords = Se(Hi[n.ecmaVersion >= 6 ? 6 : n.sourceType === "module" ? "5module" : 5]);
+var Oe = 0, Sn = 1, ve = 2, Hn = 3, Jn = 4, Qn = 5, ie = function(n, t, i) {
+  this.options = n = tr(n), this.sourceFile = n.sourceFile, this.keywords = Se(qi[n.ecmaVersion >= 6 ? 6 : n.sourceType === "module" ? "5module" : 5]);
   var r = "";
   n.allowReserved !== !0 && (r = en[n.ecmaVersion >= 6 ? 6 : n.ecmaVersion === 5 ? 5 : 3], n.sourceType === "module" && (r += " await")), this.reservedWords = Se(r);
-  var a = (r ? r + " " : "") + en.strict;
-  this.reservedWordsStrict = Se(a), this.reservedWordsStrictBind = Se(a + " " + en.strictBind), this.input = String(t), this.containsEsc = !1, i ? (this.pos = i, this.lineStart = this.input.lastIndexOf(`
-`, i - 1) + 1, this.curLine = this.input.slice(0, this.lineStart).split(le).length) : (this.pos = this.lineStart = 0, this.curLine = 1), this.type = s.eof, this.value = null, this.start = this.end = this.pos, this.startLoc = this.endLoc = this.curPosition(), this.lastTokEndLoc = this.lastTokStartLoc = null, this.lastTokStart = this.lastTokEnd = this.pos, this.context = this.initialContext(), this.exprAllowed = !0, this.inModule = n.sourceType === "module", this.strict = this.inModule || n.strict === !0 || this.strictDirective(this.pos), this.potentialArrowAt = -1, this.potentialArrowInForAwait = !1, this.yieldPos = this.awaitPos = this.awaitIdentPos = 0, this.labels = [], this.undefinedExports = /* @__PURE__ */ Object.create(null), this.pos === 0 && n.allowHashBang && this.input.slice(0, 2) === "#!" && this.skipLineComment(2), this.scopeStack = [], this.enterScope(
+  var s = (r ? r + " " : "") + en.strict;
+  this.reservedWordsStrict = Se(s), this.reservedWordsStrictBind = Se(s + " " + en.strictBind), this.input = String(t), this.containsEsc = !1, i ? (this.pos = i, this.lineStart = this.input.lastIndexOf(`
+`, i - 1) + 1, this.curLine = this.input.slice(0, this.lineStart).split(le).length) : (this.pos = this.lineStart = 0, this.curLine = 1), this.type = a.eof, this.value = null, this.start = this.end = this.pos, this.startLoc = this.endLoc = this.curPosition(), this.lastTokEndLoc = this.lastTokStartLoc = null, this.lastTokStart = this.lastTokEnd = this.pos, this.context = this.initialContext(), this.exprAllowed = !0, this.inModule = n.sourceType === "module", this.strict = this.inModule || n.strict === !0 || this.strictDirective(this.pos), this.potentialArrowAt = -1, this.potentialArrowInForAwait = !1, this.yieldPos = this.awaitPos = this.awaitIdentPos = 0, this.labels = [], this.undefinedExports = /* @__PURE__ */ Object.create(null), this.pos === 0 && n.allowHashBang && this.input.slice(0, 2) === "#!" && this.skipLineComment(2), this.scopeStack = [], this.enterScope(
     this.options.sourceType === "commonjs" ? Ee : Ae
   ), this.regexpState = null, this.privateNameStack = [];
 }, me = { inFunction: { configurable: !0 }, inGenerator: { configurable: !0 }, inAsync: { configurable: !0 }, canAwait: { configurable: !0 }, allowReturn: { configurable: !0 }, allowSuper: { configurable: !0 }, allowDirectSuper: { configurable: !0 }, treatFunctionsAsVar: { configurable: !0 }, allowNewDotTarget: { configurable: !0 }, allowUsing: { configurable: !0 }, inClassStaticBlock: { configurable: !0 } };
@@ -9199,7 +9259,7 @@ me.inAsync.get = function() {
 me.canAwait.get = function() {
   for (var e = this.scopeStack.length - 1; e >= 0; e--) {
     var n = this.scopeStack[e], t = n.flags;
-    if (t & (Te | Ge))
+    if (t & (Ke | Ge))
       return !1;
     if (t & Ee)
       return (t & kn) > 0;
@@ -9211,7 +9271,7 @@ me.allowReturn.get = function() {
 };
 me.allowSuper.get = function() {
   var e = this.currentThisScope(), n = e.flags;
-  return (n & He) > 0 || this.options.allowSuperOutsideMethod;
+  return (n & qe) > 0 || this.options.allowSuperOutsideMethod;
 };
 me.allowDirectSuper.get = function() {
   return (this.currentThisScope().flags & Yn) > 0;
@@ -9222,17 +9282,17 @@ me.treatFunctionsAsVar.get = function() {
 me.allowNewDotTarget.get = function() {
   for (var e = this.scopeStack.length - 1; e >= 0; e--) {
     var n = this.scopeStack[e], t = n.flags;
-    if (t & (Te | Ge) || t & Ee && !(t & wn))
+    if (t & (Ke | Ge) || t & Ee && !(t & wn))
       return !0;
   }
   return !1;
 };
 me.allowUsing.get = function() {
   var e = this.currentScope(), n = e.flags;
-  return !(n & Hn || !this.inModule && n & Ae);
+  return !(n & qn || !this.inModule && n & Ae);
 };
 me.inClassStaticBlock.get = function() {
-  return (this.currentVarScope().flags & Te) > 0;
+  return (this.currentVarScope().flags & Ke) > 0;
 };
 ie.extend = function() {
   for (var n = [], t = arguments.length; t--; ) n[t] = arguments[t];
@@ -9272,7 +9332,7 @@ re.eat = function(e) {
   return this.type === e ? (this.next(), !0) : !1;
 };
 re.isContextual = function(e) {
-  return this.type === s.name && this.value === e && !this.containsEsc;
+  return this.type === a.name && this.value === e && !this.containsEsc;
 };
 re.eatContextual = function(e) {
   return this.isContextual(e) ? (this.next(), !0) : !1;
@@ -9291,14 +9351,14 @@ re.expectContextual = function(e) {
   this.eatContextual(e) || this.unexpected();
 };
 re.canInsertSemicolon = function() {
-  return this.type === s.eof || this.type === s.braceR || le.test(this.input.slice(this.lastTokEnd, this.start));
+  return this.type === a.eof || this.type === a.braceR || le.test(this.input.slice(this.lastTokEnd, this.start));
 };
 re.insertSemicolon = function() {
   if (this.canInsertSemicolon())
     return this.options.onInsertedSemicolon && this.options.onInsertedSemicolon(this.lastTokEnd, this.lastTokEndLoc), !0;
 };
 re.semicolon = function() {
-  !this.eat(s.semi) && !this.insertSemicolon() && this.unexpected();
+  !this.eat(a.semi) && !this.insertSemicolon() && this.unexpected();
 };
 re.afterTrailingComma = function(e, n) {
   if (this.type === e)
@@ -9337,18 +9397,18 @@ re.isSimpleAssignTarget = function(e) {
 var R = ie.prototype;
 R.parseTopLevel = function(e) {
   var n = /* @__PURE__ */ Object.create(null);
-  for (e.body || (e.body = []); this.type !== s.eof; ) {
+  for (e.body || (e.body = []); this.type !== a.eof; ) {
     var t = this.parseStatement(null, !0, n);
     e.body.push(t);
   }
   if (this.inModule)
     for (var i = 0, r = Object.keys(this.undefinedExports); i < r.length; i += 1) {
-      var a = r[i];
-      this.raiseRecoverable(this.undefinedExports[a].start, "Export '" + a + "' is not defined");
+      var s = r[i];
+      this.raiseRecoverable(this.undefinedExports[s].start, "Export '" + s + "' is not defined");
     }
   return this.adaptDirectivePrologue(e.body), this.next(), e.sourceType = this.options.sourceType === "commonjs" ? "script" : this.options.sourceType, this.finishNode(e, "Program");
 };
-var yn = { kind: "loop" }, sr = { kind: "switch" };
+var yn = { kind: "loop" }, ar = { kind: "switch" };
 R.isLet = function(e) {
   if (this.options.ecmaVersion < 6 || !this.isContextual("let"))
     return !1;
@@ -9367,8 +9427,8 @@ R.isLet = function(e) {
     while (ye(i = this.fullCharCodeAt(t)));
     if (i === 92)
       return !0;
-    var a = this.input.slice(r, t);
-    if (!jn.test(a))
+    var s = this.input.slice(r, t);
+    if (!jn.test(s))
       return !0;
   }
   return !1;
@@ -9388,8 +9448,8 @@ R.isUsingKeyword = function(e, n) {
   if (le.test(this.input.slice(this.pos, i)))
     return !1;
   if (e) {
-    var r = i + 5, a;
-    if (this.input.slice(i, r) !== "using" || r === this.input.length || ye(a = this.fullCharCodeAt(r)) || a === 92)
+    var r = i + 5, s;
+    if (this.input.slice(i, r) !== "using" || r === this.input.length || ye(s = this.fullCharCodeAt(r)) || s === 92)
       return !1;
     te.lastIndex = r;
     var o = te.exec(this.input);
@@ -9424,51 +9484,51 @@ R.isUsing = function(e) {
   return this.isUsingKeyword(!1, e);
 };
 R.parseStatement = function(e, n, t) {
-  var i = this.type, r = this.startNode(), a;
-  switch (this.isLet(e) && (i = s._var, a = "let"), i) {
-    case s._break:
-    case s._continue:
+  var i = this.type, r = this.startNode(), s;
+  switch (this.isLet(e) && (i = a._var, s = "let"), i) {
+    case a._break:
+    case a._continue:
       return this.parseBreakContinueStatement(r, i.keyword);
-    case s._debugger:
+    case a._debugger:
       return this.parseDebuggerStatement(r);
-    case s._do:
+    case a._do:
       return this.parseDoStatement(r);
-    case s._for:
+    case a._for:
       return this.parseForStatement(r);
-    case s._function:
+    case a._function:
       return e && (this.strict || e !== "if" && e !== "label") && this.options.ecmaVersion >= 6 && this.unexpected(), this.parseFunctionStatement(r, !1, !e);
-    case s._class:
+    case a._class:
       return e && this.unexpected(), this.parseClass(r, !0);
-    case s._if:
+    case a._if:
       return this.parseIfStatement(r);
-    case s._return:
+    case a._return:
       return this.parseReturnStatement(r);
-    case s._switch:
+    case a._switch:
       return this.parseSwitchStatement(r);
-    case s._throw:
+    case a._throw:
       return this.parseThrowStatement(r);
-    case s._try:
+    case a._try:
       return this.parseTryStatement(r);
-    case s._const:
-    case s._var:
-      return a = a || this.value, e && a !== "var" && this.unexpected(), this.parseVarStatement(r, a);
-    case s._while:
+    case a._const:
+    case a._var:
+      return s = s || this.value, e && s !== "var" && this.unexpected(), this.parseVarStatement(r, s);
+    case a._while:
       return this.parseWhileStatement(r);
-    case s._with:
+    case a._with:
       return this.parseWithStatement(r);
-    case s.braceL:
+    case a.braceL:
       return this.parseBlock(!0, r);
-    case s.semi:
+    case a.semi:
       return this.parseEmptyStatement(r);
-    case s._export:
-    case s._import:
-      if (this.options.ecmaVersion > 10 && i === s._import) {
+    case a._export:
+    case a._import:
+      if (this.options.ecmaVersion > 10 && i === a._import) {
         te.lastIndex = this.pos;
         var o = te.exec(this.input), l = this.pos + o[0].length, h = this.input.charCodeAt(l);
         if (h === 40 || h === 46)
           return this.parseExpressionStatement(r, this.parseExpression());
       }
-      return this.options.allowImportExportEverywhere || (n || this.raise(this.start, "'import' and 'export' may only appear at the top level"), this.inModule || this.raise(this.start, "'import' and 'export' may appear only with 'sourceType: module'")), i === s._import ? this.parseImport(r) : this.parseExport(r, t);
+      return this.options.allowImportExportEverywhere || (n || this.raise(this.start, "'import' and 'export' may only appear at the top level"), this.inModule || this.raise(this.start, "'import' and 'export' may appear only with 'sourceType: module'")), i === a._import ? this.parseImport(r) : this.parseExport(r, t);
     // If the statement does not start with a statement keyword or a
     // brace, it's an ExpressionStatement or LabeledStatement. We
     // simply start parsing an expression, and afterwards, if the
@@ -9481,12 +9541,12 @@ R.parseStatement = function(e, n, t) {
       if (u)
         return this.allowUsing || this.raise(this.start, "Using declaration cannot appear in the top level when source type is `script` or in the bare case statement"), e && this.raise(this.start, "Using declaration is not allowed in single-statement positions"), u === "await using" && (this.canAwait || this.raise(this.start, "Await using cannot appear outside of async function"), this.next()), this.next(), this.parseVar(r, !1, u), this.semicolon(), this.finishNode(r, "VariableDeclaration");
       var b = this.value, y = this.parseExpression();
-      return i === s.name && y.type === "Identifier" && this.eat(s.colon) ? this.parseLabeledStatement(r, b, y, e) : this.parseExpressionStatement(r, y);
+      return i === a.name && y.type === "Identifier" && this.eat(a.colon) ? this.parseLabeledStatement(r, b, y, e) : this.parseExpressionStatement(r, y);
   }
 };
 R.parseBreakContinueStatement = function(e, n) {
   var t = n === "break";
-  this.next(), this.eat(s.semi) || this.insertSemicolon() ? e.label = null : this.type !== s.name ? this.unexpected() : (e.label = this.parseIdent(), this.semicolon());
+  this.next(), this.eat(a.semi) || this.insertSemicolon() ? e.label = null : this.type !== a.name ? this.unexpected() : (e.label = this.parseIdent(), this.semicolon());
   for (var i = 0; i < this.labels.length; ++i) {
     var r = this.labels[i];
     if ((e.label == null || r.name === e.label.name) && (r.kind != null && (t || r.kind === "loop") || e.label && t))
@@ -9498,44 +9558,44 @@ R.parseDebuggerStatement = function(e) {
   return this.next(), this.semicolon(), this.finishNode(e, "DebuggerStatement");
 };
 R.parseDoStatement = function(e) {
-  return this.next(), this.labels.push(yn), e.body = this.parseStatement("do"), this.labels.pop(), this.expect(s._while), e.test = this.parseParenExpression(), this.options.ecmaVersion >= 6 ? this.eat(s.semi) : this.semicolon(), this.finishNode(e, "DoWhileStatement");
+  return this.next(), this.labels.push(yn), e.body = this.parseStatement("do"), this.labels.pop(), this.expect(a._while), e.test = this.parseParenExpression(), this.options.ecmaVersion >= 6 ? this.eat(a.semi) : this.semicolon(), this.finishNode(e, "DoWhileStatement");
 };
 R.parseForStatement = function(e) {
   this.next();
   var n = this.options.ecmaVersion >= 9 && this.canAwait && this.eatContextual("await") ? this.lastTokStart : -1;
-  if (this.labels.push(yn), this.enterScope(0), this.expect(s.parenL), this.type === s.semi)
+  if (this.labels.push(yn), this.enterScope(0), this.expect(a.parenL), this.type === a.semi)
     return n > -1 && this.unexpected(n), this.parseFor(e, null);
   var t = this.isLet();
-  if (this.type === s._var || this.type === s._const || t) {
+  if (this.type === a._var || this.type === a._const || t) {
     var i = this.startNode(), r = t ? "let" : this.value;
     return this.next(), this.parseVar(i, !0, r), this.finishNode(i, "VariableDeclaration"), this.parseForAfterInit(e, i, n);
   }
-  var a = this.isContextual("let"), o = !1, l = this.isUsing(!0) ? "using" : this.isAwaitUsing(!0) ? "await using" : null;
+  var s = this.isContextual("let"), o = !1, l = this.isUsing(!0) ? "using" : this.isAwaitUsing(!0) ? "await using" : null;
   if (l) {
     var h = this.startNode();
     return this.next(), l === "await using" && (this.canAwait || this.raise(this.start, "Await using cannot appear outside of async function"), this.next()), this.parseVar(h, !0, l), this.finishNode(h, "VariableDeclaration"), this.parseForAfterInit(e, h, n);
   }
   var u = this.containsEsc, b = new Je(), y = this.start, I = n > -1 ? this.parseExprSubscripts(b, "await") : this.parseExpression(!0, b);
-  return this.type === s._in || (o = this.options.ecmaVersion >= 6 && this.isContextual("of")) ? (n > -1 ? (this.type === s._in && this.unexpected(n), e.await = !0) : o && this.options.ecmaVersion >= 8 && (I.start === y && !u && I.type === "Identifier" && I.name === "async" ? this.unexpected() : this.options.ecmaVersion >= 9 && (e.await = !1)), a && o && this.raise(I.start, "The left-hand side of a for-of loop may not start with 'let'."), this.toAssignable(I, !1, b), this.checkLValPattern(I), this.parseForIn(e, I)) : (this.checkExpressionErrors(b, !0), n > -1 && this.unexpected(n), this.parseFor(e, I));
+  return this.type === a._in || (o = this.options.ecmaVersion >= 6 && this.isContextual("of")) ? (n > -1 ? (this.type === a._in && this.unexpected(n), e.await = !0) : o && this.options.ecmaVersion >= 8 && (I.start === y && !u && I.type === "Identifier" && I.name === "async" ? this.unexpected() : this.options.ecmaVersion >= 9 && (e.await = !1)), s && o && this.raise(I.start, "The left-hand side of a for-of loop may not start with 'let'."), this.toAssignable(I, !1, b), this.checkLValPattern(I), this.parseForIn(e, I)) : (this.checkExpressionErrors(b, !0), n > -1 && this.unexpected(n), this.parseFor(e, I));
 };
 R.parseForAfterInit = function(e, n, t) {
-  return (this.type === s._in || this.options.ecmaVersion >= 6 && this.isContextual("of")) && n.declarations.length === 1 ? (this.type === s._in ? ((n.kind === "using" || n.kind === "await using") && !n.declarations[0].init && this.raise(this.start, "Using declaration is not allowed in for-in loops"), this.options.ecmaVersion >= 9 && t > -1 && this.unexpected(t)) : this.options.ecmaVersion >= 9 && (e.await = t > -1), this.parseForIn(e, n)) : (t > -1 && this.unexpected(t), this.parseFor(e, n));
+  return (this.type === a._in || this.options.ecmaVersion >= 6 && this.isContextual("of")) && n.declarations.length === 1 ? (this.type === a._in ? ((n.kind === "using" || n.kind === "await using") && !n.declarations[0].init && this.raise(this.start, "Using declaration is not allowed in for-in loops"), this.options.ecmaVersion >= 9 && t > -1 && this.unexpected(t)) : this.options.ecmaVersion >= 9 && (e.await = t > -1), this.parseForIn(e, n)) : (t > -1 && this.unexpected(t), this.parseFor(e, n));
 };
 R.parseFunctionStatement = function(e, n, t) {
   return this.next(), this.parseFunction(e, Ie | (t ? 0 : hn), !1, n);
 };
 R.parseIfStatement = function(e) {
-  return this.next(), e.test = this.parseParenExpression(), e.consequent = this.parseStatement("if"), e.alternate = this.eat(s._else) ? this.parseStatement("if") : null, this.finishNode(e, "IfStatement");
+  return this.next(), e.test = this.parseParenExpression(), e.consequent = this.parseStatement("if"), e.alternate = this.eat(a._else) ? this.parseStatement("if") : null, this.finishNode(e, "IfStatement");
 };
 R.parseReturnStatement = function(e) {
-  return this.allowReturn || this.raise(this.start, "'return' outside of function"), this.next(), this.eat(s.semi) || this.insertSemicolon() ? e.argument = null : (e.argument = this.parseExpression(), this.semicolon()), this.finishNode(e, "ReturnStatement");
+  return this.allowReturn || this.raise(this.start, "'return' outside of function"), this.next(), this.eat(a.semi) || this.insertSemicolon() ? e.argument = null : (e.argument = this.parseExpression(), this.semicolon()), this.finishNode(e, "ReturnStatement");
 };
 R.parseSwitchStatement = function(e) {
-  this.next(), e.discriminant = this.parseParenExpression(), e.cases = [], this.expect(s.braceL), this.labels.push(sr), this.enterScope(Hn);
-  for (var n, t = !1; this.type !== s.braceR; )
-    if (this.type === s._case || this.type === s._default) {
-      var i = this.type === s._case;
-      n && this.finishNode(n, "SwitchCase"), e.cases.push(n = this.startNode()), n.consequent = [], this.next(), i ? n.test = this.parseExpression() : (t && this.raiseRecoverable(this.lastTokStart, "Multiple default clauses"), t = !0, n.test = null), this.expect(s.colon);
+  this.next(), e.discriminant = this.parseParenExpression(), e.cases = [], this.expect(a.braceL), this.labels.push(ar), this.enterScope(qn);
+  for (var n, t = !1; this.type !== a.braceR; )
+    if (this.type === a._case || this.type === a._default) {
+      var i = this.type === a._case;
+      n && this.finishNode(n, "SwitchCase"), e.cases.push(n = this.startNode()), n.consequent = [], this.next(), i ? n.test = this.parseExpression() : (t && this.raiseRecoverable(this.lastTokStart, "Multiple default clauses"), t = !0, n.test = null), this.expect(a.colon);
     } else
       n || this.unexpected(), n.consequent.push(this.parseStatement(null));
   return this.exitScope(), n && this.finishNode(n, "SwitchCase"), this.next(), this.labels.pop(), this.finishNode(e, "SwitchStatement");
@@ -9543,17 +9603,17 @@ R.parseSwitchStatement = function(e) {
 R.parseThrowStatement = function(e) {
   return this.next(), le.test(this.input.slice(this.lastTokEnd, this.start)) && this.raise(this.lastTokEnd, "Illegal newline after throw"), e.argument = this.parseExpression(), this.semicolon(), this.finishNode(e, "ThrowStatement");
 };
-var ar = [];
+var sr = [];
 R.parseCatchClauseParam = function() {
   var e = this.parseBindingAtom(), n = e.type === "Identifier";
-  return this.enterScope(n ? Xn : 0), this.checkLValPattern(e, n ? Jn : ve), this.expect(s.parenR), e;
+  return this.enterScope(n ? Xn : 0), this.checkLValPattern(e, n ? Jn : ve), this.expect(a.parenR), e;
 };
 R.parseTryStatement = function(e) {
-  if (this.next(), e.block = this.parseBlock(), e.handler = null, this.type === s._catch) {
+  if (this.next(), e.block = this.parseBlock(), e.handler = null, this.type === a._catch) {
     var n = this.startNode();
-    this.next(), this.eat(s.parenL) ? n.param = this.parseCatchClauseParam() : (this.options.ecmaVersion < 10 && this.unexpected(), n.param = null, this.enterScope(0)), n.body = this.parseBlock(!1), this.exitScope(), e.handler = this.finishNode(n, "CatchClause");
+    this.next(), this.eat(a.parenL) ? n.param = this.parseCatchClauseParam() : (this.options.ecmaVersion < 10 && this.unexpected(), n.param = null, this.enterScope(0)), n.body = this.parseBlock(!1), this.exitScope(), e.handler = this.finishNode(n, "CatchClause");
   }
-  return e.finalizer = this.eat(s._finally) ? this.parseBlock() : null, !e.handler && !e.finalizer && this.raise(e.start, "Missing catch or finally clause"), this.finishNode(e, "TryStatement");
+  return e.finalizer = this.eat(a._finally) ? this.parseBlock() : null, !e.handler && !e.finalizer && this.raise(e.start, "Missing catch or finally clause"), this.finishNode(e, "TryStatement");
 };
 R.parseVarStatement = function(e, n, t) {
   return this.next(), this.parseVar(e, !1, n, t), this.semicolon(), this.finishNode(e, "VariableDeclaration");
@@ -9568,11 +9628,11 @@ R.parseEmptyStatement = function(e) {
   return this.next(), this.finishNode(e, "EmptyStatement");
 };
 R.parseLabeledStatement = function(e, n, t, i) {
-  for (var r = 0, a = this.labels; r < a.length; r += 1) {
-    var o = a[r];
+  for (var r = 0, s = this.labels; r < s.length; r += 1) {
+    var o = s[r];
     o.name === n && this.raise(t.start, "Label '" + n + "' is already declared");
   }
-  for (var l = this.type.isLoop ? "loop" : this.type === s._switch ? "switch" : null, h = this.labels.length - 1; h >= 0; h--) {
+  for (var l = this.type.isLoop ? "loop" : this.type === a._switch ? "switch" : null, h = this.labels.length - 1; h >= 0; h--) {
     var u = this.labels[h];
     if (u.statementStart === e.start)
       u.statementStart = this.start, u.kind = l;
@@ -9585,26 +9645,26 @@ R.parseExpressionStatement = function(e, n) {
   return e.expression = n, this.semicolon(), this.finishNode(e, "ExpressionStatement");
 };
 R.parseBlock = function(e, n, t) {
-  for (e === void 0 && (e = !0), n === void 0 && (n = this.startNode()), n.body = [], this.expect(s.braceL), e && this.enterScope(0); this.type !== s.braceR; ) {
+  for (e === void 0 && (e = !0), n === void 0 && (n = this.startNode()), n.body = [], this.expect(a.braceL), e && this.enterScope(0); this.type !== a.braceR; ) {
     var i = this.parseStatement(null);
     n.body.push(i);
   }
   return t && (this.strict = !1), this.next(), e && this.exitScope(), this.finishNode(n, "BlockStatement");
 };
 R.parseFor = function(e, n) {
-  return e.init = n, this.expect(s.semi), e.test = this.type === s.semi ? null : this.parseExpression(), this.expect(s.semi), e.update = this.type === s.parenR ? null : this.parseExpression(), this.expect(s.parenR), e.body = this.parseStatement("for"), this.exitScope(), this.labels.pop(), this.finishNode(e, "ForStatement");
+  return e.init = n, this.expect(a.semi), e.test = this.type === a.semi ? null : this.parseExpression(), this.expect(a.semi), e.update = this.type === a.parenR ? null : this.parseExpression(), this.expect(a.parenR), e.body = this.parseStatement("for"), this.exitScope(), this.labels.pop(), this.finishNode(e, "ForStatement");
 };
 R.parseForIn = function(e, n) {
-  var t = this.type === s._in;
+  var t = this.type === a._in;
   return this.next(), n.type === "VariableDeclaration" && n.declarations[0].init != null && (!t || this.options.ecmaVersion < 8 || this.strict || n.kind !== "var" || n.declarations[0].id.type !== "Identifier") && this.raise(
     n.start,
     (t ? "for-in" : "for-of") + " loop variable declaration may not have an initializer"
-  ), e.left = n, e.right = t ? this.parseExpression() : this.parseMaybeAssign(), this.expect(s.parenR), e.body = this.parseStatement("for"), this.exitScope(), this.labels.pop(), this.finishNode(e, t ? "ForInStatement" : "ForOfStatement");
+  ), e.left = n, e.right = t ? this.parseExpression() : this.parseMaybeAssign(), this.expect(a.parenR), e.body = this.parseStatement("for"), this.exitScope(), this.labels.pop(), this.finishNode(e, t ? "ForInStatement" : "ForOfStatement");
 };
 R.parseVar = function(e, n, t, i) {
   for (e.declarations = [], e.kind = t; ; ) {
     var r = this.startNode();
-    if (this.parseVarId(r, t), this.eat(s.eq) ? r.init = this.parseMaybeAssign(n) : !i && t === "const" && !(this.type === s._in || this.options.ecmaVersion >= 6 && this.isContextual("of")) ? this.unexpected() : !i && (t === "using" || t === "await using") && this.options.ecmaVersion >= 17 && this.type !== s._in && !this.isContextual("of") ? this.raise(this.lastTokEnd, "Missing initializer in " + t + " declaration") : !i && r.id.type !== "Identifier" && !(n && (this.type === s._in || this.isContextual("of"))) ? this.raise(this.lastTokEnd, "Complex binding patterns require an initialization value") : r.init = null, e.declarations.push(this.finishNode(r, "VariableDeclarator")), !this.eat(s.comma))
+    if (this.parseVarId(r, t), this.eat(a.eq) ? r.init = this.parseMaybeAssign(n) : !i && t === "const" && !(this.type === a._in || this.options.ecmaVersion >= 6 && this.isContextual("of")) ? this.unexpected() : !i && (t === "using" || t === "await using") && this.options.ecmaVersion >= 17 && this.type !== a._in && !this.isContextual("of") ? this.raise(this.lastTokEnd, "Missing initializer in " + t + " declaration") : !i && r.id.type !== "Identifier" && !(n && (this.type === a._in || this.isContextual("of"))) ? this.raise(this.lastTokEnd, "Complex binding patterns require an initialization value") : r.init = null, e.declarations.push(this.finishNode(r, "VariableDeclarator")), !this.eat(a.comma))
       break;
   }
   return e;
@@ -9614,73 +9674,73 @@ R.parseVarId = function(e, n) {
 };
 var Ie = 1, hn = 2, $n = 4;
 R.parseFunction = function(e, n, t, i, r) {
-  this.initFunction(e), (this.options.ecmaVersion >= 9 || this.options.ecmaVersion >= 6 && !i) && (this.type === s.star && n & hn && this.unexpected(), e.generator = this.eat(s.star)), this.options.ecmaVersion >= 8 && (e.async = !!i), n & Ie && (e.id = n & $n && this.type !== s.name ? null : this.parseIdent(), e.id && !(n & hn) && this.checkLValSimple(e.id, this.strict || e.generator || e.async ? this.treatFunctionsAsVar ? Sn : ve : qn));
-  var a = this.yieldPos, o = this.awaitPos, l = this.awaitIdentPos;
-  return this.yieldPos = 0, this.awaitPos = 0, this.awaitIdentPos = 0, this.enterScope(vn(e.async, e.generator)), n & Ie || (e.id = this.type === s.name ? this.parseIdent() : null), this.parseFunctionParams(e), this.parseFunctionBody(e, t, !1, r), this.yieldPos = a, this.awaitPos = o, this.awaitIdentPos = l, this.finishNode(e, n & Ie ? "FunctionDeclaration" : "FunctionExpression");
+  this.initFunction(e), (this.options.ecmaVersion >= 9 || this.options.ecmaVersion >= 6 && !i) && (this.type === a.star && n & hn && this.unexpected(), e.generator = this.eat(a.star)), this.options.ecmaVersion >= 8 && (e.async = !!i), n & Ie && (e.id = n & $n && this.type !== a.name ? null : this.parseIdent(), e.id && !(n & hn) && this.checkLValSimple(e.id, this.strict || e.generator || e.async ? this.treatFunctionsAsVar ? Sn : ve : Hn));
+  var s = this.yieldPos, o = this.awaitPos, l = this.awaitIdentPos;
+  return this.yieldPos = 0, this.awaitPos = 0, this.awaitIdentPos = 0, this.enterScope(vn(e.async, e.generator)), n & Ie || (e.id = this.type === a.name ? this.parseIdent() : null), this.parseFunctionParams(e), this.parseFunctionBody(e, t, !1, r), this.yieldPos = s, this.awaitPos = o, this.awaitIdentPos = l, this.finishNode(e, n & Ie ? "FunctionDeclaration" : "FunctionExpression");
 };
 R.parseFunctionParams = function(e) {
-  this.expect(s.parenL), e.params = this.parseBindingList(s.parenR, !1, this.options.ecmaVersion >= 8), this.checkYieldAwaitInDefaultParams();
+  this.expect(a.parenL), e.params = this.parseBindingList(a.parenR, !1, this.options.ecmaVersion >= 8), this.checkYieldAwaitInDefaultParams();
 };
 R.parseClass = function(e, n) {
   this.next();
   var t = this.strict;
   this.strict = !0, this.parseClassId(e, n), this.parseClassSuper(e);
-  var i = this.enterClassBody(), r = this.startNode(), a = !1;
-  for (r.body = [], this.expect(s.braceL); this.type !== s.braceR; ) {
+  var i = this.enterClassBody(), r = this.startNode(), s = !1;
+  for (r.body = [], this.expect(a.braceL); this.type !== a.braceR; ) {
     var o = this.parseClassElement(e.superClass !== null);
-    o && (r.body.push(o), o.type === "MethodDefinition" && o.kind === "constructor" ? (a && this.raiseRecoverable(o.start, "Duplicate constructor in the same class"), a = !0) : o.key && o.key.type === "PrivateIdentifier" && or(i, o) && this.raiseRecoverable(o.key.start, "Identifier '#" + o.key.name + "' has already been declared"));
+    o && (r.body.push(o), o.type === "MethodDefinition" && o.kind === "constructor" ? (s && this.raiseRecoverable(o.start, "Duplicate constructor in the same class"), s = !0) : o.key && o.key.type === "PrivateIdentifier" && or(i, o) && this.raiseRecoverable(o.key.start, "Identifier '#" + o.key.name + "' has already been declared"));
   }
   return this.strict = t, this.next(), e.body = this.finishNode(r, "ClassBody"), this.exitClassBody(), this.finishNode(e, n ? "ClassDeclaration" : "ClassExpression");
 };
 R.parseClassElement = function(e) {
-  if (this.eat(s.semi))
+  if (this.eat(a.semi))
     return null;
-  var n = this.options.ecmaVersion, t = this.startNode(), i = "", r = !1, a = !1, o = "method", l = !1;
+  var n = this.options.ecmaVersion, t = this.startNode(), i = "", r = !1, s = !1, o = "method", l = !1;
   if (this.eatContextual("static")) {
-    if (n >= 13 && this.eat(s.braceL))
+    if (n >= 13 && this.eat(a.braceL))
       return this.parseClassStaticBlock(t), t;
-    this.isClassElementNameStart() || this.type === s.star ? l = !0 : i = "static";
+    this.isClassElementNameStart() || this.type === a.star ? l = !0 : i = "static";
   }
-  if (t.static = l, !i && n >= 8 && this.eatContextual("async") && ((this.isClassElementNameStart() || this.type === s.star) && !this.canInsertSemicolon() ? a = !0 : i = "async"), !i && (n >= 9 || !a) && this.eat(s.star) && (r = !0), !i && !a && !r) {
+  if (t.static = l, !i && n >= 8 && this.eatContextual("async") && ((this.isClassElementNameStart() || this.type === a.star) && !this.canInsertSemicolon() ? s = !0 : i = "async"), !i && (n >= 9 || !s) && this.eat(a.star) && (r = !0), !i && !s && !r) {
     var h = this.value;
     (this.eatContextual("get") || this.eatContextual("set")) && (this.isClassElementNameStart() ? o = h : i = h);
   }
-  if (i ? (t.computed = !1, t.key = this.startNodeAt(this.lastTokStart, this.lastTokStartLoc), t.key.name = i, this.finishNode(t.key, "Identifier")) : this.parseClassElementName(t), n < 13 || this.type === s.parenL || o !== "method" || r || a) {
+  if (i ? (t.computed = !1, t.key = this.startNodeAt(this.lastTokStart, this.lastTokStartLoc), t.key.name = i, this.finishNode(t.key, "Identifier")) : this.parseClassElementName(t), n < 13 || this.type === a.parenL || o !== "method" || r || s) {
     var u = !t.static && We(t, "constructor"), b = u && e;
-    u && o !== "method" && this.raise(t.key.start, "Constructor can't have get/set modifier"), t.kind = u ? "constructor" : o, this.parseClassMethod(t, r, a, b);
+    u && o !== "method" && this.raise(t.key.start, "Constructor can't have get/set modifier"), t.kind = u ? "constructor" : o, this.parseClassMethod(t, r, s, b);
   } else
     this.parseClassField(t);
   return t;
 };
 R.isClassElementNameStart = function() {
-  return this.type === s.name || this.type === s.privateId || this.type === s.num || this.type === s.string || this.type === s.bracketL || this.type.keyword;
+  return this.type === a.name || this.type === a.privateId || this.type === a.num || this.type === a.string || this.type === a.bracketL || this.type.keyword;
 };
 R.parseClassElementName = function(e) {
-  this.type === s.privateId ? (this.value === "constructor" && this.raise(this.start, "Classes can't have an element named '#constructor'"), e.computed = !1, e.key = this.parsePrivateIdent()) : this.parsePropertyName(e);
+  this.type === a.privateId ? (this.value === "constructor" && this.raise(this.start, "Classes can't have an element named '#constructor'"), e.computed = !1, e.key = this.parsePrivateIdent()) : this.parsePropertyName(e);
 };
 R.parseClassMethod = function(e, n, t, i) {
   var r = e.key;
   e.kind === "constructor" ? (n && this.raise(r.start, "Constructor can't be a generator"), t && this.raise(r.start, "Constructor can't be an async method")) : e.static && We(e, "prototype") && this.raise(r.start, "Classes may not have a static property named prototype");
-  var a = e.value = this.parseMethod(n, t, i);
-  return e.kind === "get" && a.params.length !== 0 && this.raiseRecoverable(a.start, "getter should have no params"), e.kind === "set" && a.params.length !== 1 && this.raiseRecoverable(a.start, "setter should have exactly one param"), e.kind === "set" && a.params[0].type === "RestElement" && this.raiseRecoverable(a.params[0].start, "Setter cannot use rest params"), this.finishNode(e, "MethodDefinition");
+  var s = e.value = this.parseMethod(n, t, i);
+  return e.kind === "get" && s.params.length !== 0 && this.raiseRecoverable(s.start, "getter should have no params"), e.kind === "set" && s.params.length !== 1 && this.raiseRecoverable(s.start, "setter should have exactly one param"), e.kind === "set" && s.params[0].type === "RestElement" && this.raiseRecoverable(s.params[0].start, "Setter cannot use rest params"), this.finishNode(e, "MethodDefinition");
 };
 R.parseClassField = function(e) {
-  return We(e, "constructor") ? this.raise(e.key.start, "Classes can't have a field named 'constructor'") : e.static && We(e, "prototype") && this.raise(e.key.start, "Classes can't have a static field named 'prototype'"), this.eat(s.eq) ? (this.enterScope(Ge | He), e.value = this.parseMaybeAssign(), this.exitScope()) : e.value = null, this.semicolon(), this.finishNode(e, "PropertyDefinition");
+  return We(e, "constructor") ? this.raise(e.key.start, "Classes can't have a field named 'constructor'") : e.static && We(e, "prototype") && this.raise(e.key.start, "Classes can't have a static field named 'prototype'"), this.eat(a.eq) ? (this.enterScope(Ge | qe), e.value = this.parseMaybeAssign(), this.exitScope()) : e.value = null, this.semicolon(), this.finishNode(e, "PropertyDefinition");
 };
 R.parseClassStaticBlock = function(e) {
   e.body = [];
   var n = this.labels;
-  for (this.labels = [], this.enterScope(Te | He); this.type !== s.braceR; ) {
+  for (this.labels = [], this.enterScope(Ke | qe); this.type !== a.braceR; ) {
     var t = this.parseStatement(null);
     e.body.push(t);
   }
   return this.next(), this.exitScope(), this.labels = n, this.finishNode(e, "StaticBlock");
 };
 R.parseClassId = function(e, n) {
-  this.type === s.name ? (e.id = this.parseIdent(), n && this.checkLValSimple(e.id, ve, !1)) : (n === !0 && this.unexpected(), e.id = null);
+  this.type === a.name ? (e.id = this.parseIdent(), n && this.checkLValSimple(e.id, ve, !1)) : (n === !0 && this.unexpected(), e.id = null);
 };
 R.parseClassSuper = function(e) {
-  e.superClass = this.eat(s._extends) ? this.parseExprSubscripts(null, !1) : null;
+  e.superClass = this.eat(a._extends) ? this.parseExprSubscripts(null, !1) : null;
 };
 R.enterClassBody = function() {
   var e = { declared: /* @__PURE__ */ Object.create(null), used: [] };
@@ -9689,8 +9749,8 @@ R.enterClassBody = function() {
 R.exitClassBody = function() {
   var e = this.privateNameStack.pop(), n = e.declared, t = e.used;
   if (this.options.checkPrivateFields)
-    for (var i = this.privateNameStack.length, r = i === 0 ? null : this.privateNameStack[i - 1], a = 0; a < t.length; ++a) {
-      var o = t[a];
+    for (var i = this.privateNameStack.length, r = i === 0 ? null : this.privateNameStack[i - 1], s = 0; s < t.length; ++s) {
+      var o = t[s];
       Pe(n, o.name) || (r ? r.used.push(o) : this.raiseRecoverable(o.start, "Private field '#" + o.name + "' must be declared in an enclosing class"));
     }
 };
@@ -9703,18 +9763,18 @@ function We(e, n) {
   return !t && (i.type === "Identifier" && i.name === n || i.type === "Literal" && i.value === n);
 }
 R.parseExportAllDeclaration = function(e, n) {
-  return this.options.ecmaVersion >= 11 && (this.eatContextual("as") ? (e.exported = this.parseModuleExportName(), this.checkExport(n, e.exported, this.lastTokStart)) : e.exported = null), this.expectContextual("from"), this.type !== s.string && this.unexpected(), e.source = this.parseExprAtom(), this.options.ecmaVersion >= 16 && (e.attributes = this.parseWithClause()), this.semicolon(), this.finishNode(e, "ExportAllDeclaration");
+  return this.options.ecmaVersion >= 11 && (this.eatContextual("as") ? (e.exported = this.parseModuleExportName(), this.checkExport(n, e.exported, this.lastTokStart)) : e.exported = null), this.expectContextual("from"), this.type !== a.string && this.unexpected(), e.source = this.parseExprAtom(), this.options.ecmaVersion >= 16 && (e.attributes = this.parseWithClause()), this.semicolon(), this.finishNode(e, "ExportAllDeclaration");
 };
 R.parseExport = function(e, n) {
-  if (this.next(), this.eat(s.star))
+  if (this.next(), this.eat(a.star))
     return this.parseExportAllDeclaration(e, n);
-  if (this.eat(s._default))
+  if (this.eat(a._default))
     return this.checkExport(n, "default", this.lastTokStart), e.declaration = this.parseExportDefaultDeclaration(), this.finishNode(e, "ExportDefaultDeclaration");
   if (this.shouldParseExportStatement())
     e.declaration = this.parseExportDeclaration(e), e.declaration.type === "VariableDeclaration" ? this.checkVariableExport(n, e.declaration.declarations) : this.checkExport(n, e.declaration.id, e.declaration.id.start), e.specifiers = [], e.source = null, this.options.ecmaVersion >= 16 && (e.attributes = []);
   else {
     if (e.declaration = null, e.specifiers = this.parseExportSpecifiers(n), this.eatContextual("from"))
-      this.type !== s.string && this.unexpected(), e.source = this.parseExprAtom(), this.options.ecmaVersion >= 16 && (e.attributes = this.parseWithClause());
+      this.type !== a.string && this.unexpected(), e.source = this.parseExprAtom(), this.options.ecmaVersion >= 16 && (e.attributes = this.parseWithClause());
     else {
       for (var t = 0, i = e.specifiers; t < i.length; t += 1) {
         var r = i[t];
@@ -9731,10 +9791,10 @@ R.parseExportDeclaration = function(e) {
 };
 R.parseExportDefaultDeclaration = function() {
   var e;
-  if (this.type === s._function || (e = this.isAsyncFunction())) {
+  if (this.type === a._function || (e = this.isAsyncFunction())) {
     var n = this.startNode();
     return this.next(), e && this.next(), this.parseFunction(n, Ie | $n, !1, e);
-  } else if (this.type === s._class) {
+  } else if (this.type === a._class) {
     var t = this.startNode();
     return this.parseClass(t, "nullableID");
   } else {
@@ -9751,8 +9811,8 @@ R.checkPatternExport = function(e, n) {
     this.checkExport(e, n, n.start);
   else if (t === "ObjectPattern")
     for (var i = 0, r = n.properties; i < r.length; i += 1) {
-      var a = r[i];
-      this.checkPatternExport(e, a);
+      var s = r[i];
+      this.checkPatternExport(e, s);
     }
   else if (t === "ArrayPattern")
     for (var o = 0, l = n.elements; o < l.length; o += 1) {
@@ -9781,17 +9841,17 @@ R.parseExportSpecifier = function(e) {
 };
 R.parseExportSpecifiers = function(e) {
   var n = [], t = !0;
-  for (this.expect(s.braceL); !this.eat(s.braceR); ) {
+  for (this.expect(a.braceL); !this.eat(a.braceR); ) {
     if (t)
       t = !1;
-    else if (this.expect(s.comma), this.afterTrailingComma(s.braceR))
+    else if (this.expect(a.comma), this.afterTrailingComma(a.braceR))
       break;
     n.push(this.parseExportSpecifier(e));
   }
   return n;
 };
 R.parseImport = function(e) {
-  return this.next(), this.type === s.string ? (e.specifiers = ar, e.source = this.parseExprAtom()) : (e.specifiers = this.parseImportSpecifiers(), this.expectContextual("from"), e.source = this.type === s.string ? this.parseExprAtom() : this.unexpected()), this.options.ecmaVersion >= 16 && (e.attributes = this.parseWithClause()), this.semicolon(), this.finishNode(e, "ImportDeclaration");
+  return this.next(), this.type === a.string ? (e.specifiers = sr, e.source = this.parseExprAtom()) : (e.specifiers = this.parseImportSpecifiers(), this.expectContextual("from"), e.source = this.type === a.string ? this.parseExprAtom() : this.unexpected()), this.options.ecmaVersion >= 16 && (e.attributes = this.parseWithClause()), this.semicolon(), this.finishNode(e, "ImportDeclaration");
 };
 R.parseImportSpecifier = function() {
   var e = this.startNode();
@@ -9807,14 +9867,14 @@ R.parseImportNamespaceSpecifier = function() {
 };
 R.parseImportSpecifiers = function() {
   var e = [], n = !0;
-  if (this.type === s.name && (e.push(this.parseImportDefaultSpecifier()), !this.eat(s.comma)))
+  if (this.type === a.name && (e.push(this.parseImportDefaultSpecifier()), !this.eat(a.comma)))
     return e;
-  if (this.type === s.star)
+  if (this.type === a.star)
     return e.push(this.parseImportNamespaceSpecifier()), e;
-  for (this.expect(s.braceL); !this.eat(s.braceR); ) {
+  for (this.expect(a.braceL); !this.eat(a.braceR); ) {
     if (n)
       n = !1;
-    else if (this.expect(s.comma), this.afterTrailingComma(s.braceR))
+    else if (this.expect(a.comma), this.afterTrailingComma(a.braceR))
       break;
     e.push(this.parseImportSpecifier());
   }
@@ -9822,13 +9882,13 @@ R.parseImportSpecifiers = function() {
 };
 R.parseWithClause = function() {
   var e = [];
-  if (!this.eat(s._with))
+  if (!this.eat(a._with))
     return e;
-  this.expect(s.braceL);
-  for (var n = {}, t = !0; !this.eat(s.braceR); ) {
+  this.expect(a.braceL);
+  for (var n = {}, t = !0; !this.eat(a.braceR); ) {
     if (t)
       t = !1;
-    else if (this.expect(s.comma), this.afterTrailingComma(s.braceR))
+    else if (this.expect(a.comma), this.afterTrailingComma(a.braceR))
       break;
     var i = this.parseImportAttribute(), r = i.key.type === "Identifier" ? i.key.name : i.key.value;
     Pe(n, r) && this.raiseRecoverable(i.key.start, "Duplicate attribute key '" + r + "'"), n[r] = !0, e.push(i);
@@ -9837,10 +9897,10 @@ R.parseWithClause = function() {
 };
 R.parseImportAttribute = function() {
   var e = this.startNode();
-  return e.key = this.type === s.string ? this.parseExprAtom() : this.parseIdent(this.options.allowReserved !== "never"), this.expect(s.colon), this.type !== s.string && this.unexpected(), e.value = this.parseExprAtom(), this.finishNode(e, "ImportAttribute");
+  return e.key = this.type === a.string ? this.parseExprAtom() : this.parseIdent(this.options.allowReserved !== "never"), this.expect(a.colon), this.type !== a.string && this.unexpected(), e.value = this.parseExprAtom(), this.finishNode(e, "ImportAttribute");
 };
 R.parseModuleExportName = function() {
-  if (this.options.ecmaVersion >= 13 && this.type === s.string) {
+  if (this.options.ecmaVersion >= 13 && this.type === a.string) {
     var e = this.parseLiteral(this.value);
     return nr.test(e.value) && this.raise(e.start, "An export name cannot include a lone surrogate."), e;
   }
@@ -9869,8 +9929,8 @@ pe.toAssignable = function(e, n, t) {
       case "ObjectExpression":
         e.type = "ObjectPattern", t && this.checkPatternErrors(t, !0);
         for (var i = 0, r = e.properties; i < r.length; i += 1) {
-          var a = r[i];
-          this.toAssignable(a, n), a.type === "RestElement" && (a.argument.type === "ArrayPattern" || a.argument.type === "ObjectPattern") && this.raise(a.argument.start, "Unexpected token");
+          var s = r[i];
+          this.toAssignable(s, n), s.type === "RestElement" && (s.argument.type === "ArrayPattern" || s.argument.type === "ObjectPattern") && this.raise(s.argument.start, "Unexpected token");
         }
         break;
       case "Property":
@@ -9906,8 +9966,8 @@ pe.toAssignableList = function(e, n) {
     r && this.toAssignable(r, n);
   }
   if (t) {
-    var a = e[t - 1];
-    this.options.ecmaVersion === 6 && n && a && a.type === "RestElement" && a.argument.type !== "Identifier" && this.unexpected(a.argument.start);
+    var s = e[t - 1];
+    this.options.ecmaVersion === 6 && n && s && s.type === "RestElement" && s.argument.type !== "Identifier" && this.unexpected(s.argument.start);
   }
   return e;
 };
@@ -9917,29 +9977,29 @@ pe.parseSpread = function(e) {
 };
 pe.parseRestBinding = function() {
   var e = this.startNode();
-  return this.next(), this.options.ecmaVersion === 6 && this.type !== s.name && this.unexpected(), e.argument = this.parseBindingAtom(), this.finishNode(e, "RestElement");
+  return this.next(), this.options.ecmaVersion === 6 && this.type !== a.name && this.unexpected(), e.argument = this.parseBindingAtom(), this.finishNode(e, "RestElement");
 };
 pe.parseBindingAtom = function() {
   if (this.options.ecmaVersion >= 6)
     switch (this.type) {
-      case s.bracketL:
+      case a.bracketL:
         var e = this.startNode();
-        return this.next(), e.elements = this.parseBindingList(s.bracketR, !0, !0), this.finishNode(e, "ArrayPattern");
-      case s.braceL:
+        return this.next(), e.elements = this.parseBindingList(a.bracketR, !0, !0), this.finishNode(e, "ArrayPattern");
+      case a.braceL:
         return this.parseObj(!0);
     }
   return this.parseIdent();
 };
 pe.parseBindingList = function(e, n, t, i) {
-  for (var r = [], a = !0; !this.eat(e); )
-    if (a ? a = !1 : this.expect(s.comma), n && this.type === s.comma)
+  for (var r = [], s = !0; !this.eat(e); )
+    if (s ? s = !1 : this.expect(a.comma), n && this.type === a.comma)
       r.push(null);
     else {
       if (t && this.afterTrailingComma(e))
         break;
-      if (this.type === s.ellipsis) {
+      if (this.type === a.ellipsis) {
         var o = this.parseRestBinding();
-        this.parseBindingListItem(o), r.push(o), this.type === s.comma && this.raiseRecoverable(this.start, "Comma is not permitted after the rest element"), this.expect(e);
+        this.parseBindingListItem(o), r.push(o), this.type === a.comma && this.raiseRecoverable(this.start, "Comma is not permitted after the rest element"), this.expect(e);
         break;
       } else
         r.push(this.parseAssignableListItem(i));
@@ -9954,7 +10014,7 @@ pe.parseBindingListItem = function(e) {
   return e;
 };
 pe.parseMaybeDefault = function(e, n, t) {
-  if (t = t || this.parseBindingAtom(), this.options.ecmaVersion < 6 || !this.eat(s.eq))
+  if (t = t || this.parseBindingAtom(), this.options.ecmaVersion < 6 || !this.eat(a.eq))
     return t;
   var i = this.startNodeAt(e, n);
   return i.left = t, i.right = this.parseMaybeAssign(), this.finishNode(i, "AssignmentPattern");
@@ -9982,8 +10042,8 @@ pe.checkLValPattern = function(e, n, t) {
   switch (n === void 0 && (n = Oe), e.type) {
     case "ObjectPattern":
       for (var i = 0, r = e.properties; i < r.length; i += 1) {
-        var a = r[i];
-        this.checkLValInnerPattern(a, n, t);
+        var s = r[i];
+        this.checkLValInnerPattern(s, n, t);
       }
       break;
     case "ArrayPattern":
@@ -10011,8 +10071,8 @@ pe.checkLValInnerPattern = function(e, n, t) {
       this.checkLValPattern(e, n, t);
   }
 };
-var ge = function(n, t, i, r, a) {
-  this.token = n, this.isExpr = !!t, this.preserveSpace = !!i, this.override = r, this.generator = !!a;
+var ge = function(n, t, i, r, s) {
+  this.token = n, this.isExpr = !!t, this.preserveSpace = !!i, this.override = r, this.generator = !!s;
 }, Q = {
   b_stat: new ge("{", !1),
   b_expr: new ge("{", !0),
@@ -10035,7 +10095,7 @@ Me.curContext = function() {
 };
 Me.braceIsBlock = function(e) {
   var n = this.curContext();
-  return n === Q.f_expr || n === Q.f_stat ? !0 : e === s.colon && (n === Q.b_stat || n === Q.b_expr) ? !n.isExpr : e === s._return || e === s.name && this.exprAllowed ? le.test(this.input.slice(this.lastTokEnd, this.start)) : e === s._else || e === s.semi || e === s.eof || e === s.parenR || e === s.arrow ? !0 : e === s.braceL ? n === Q.b_stat : e === s._var || e === s._const || e === s.name ? !1 : !this.exprAllowed;
+  return n === Q.f_expr || n === Q.f_stat ? !0 : e === a.colon && (n === Q.b_stat || n === Q.b_expr) ? !n.isExpr : e === a._return || e === a.name && this.exprAllowed ? le.test(this.input.slice(this.lastTokEnd, this.start)) : e === a._else || e === a.semi || e === a.eof || e === a.parenR || e === a.arrow ? !0 : e === a.braceL ? n === Q.b_stat : e === a._var || e === a._const || e === a.name ? !1 : !this.exprAllowed;
 };
 Me.inGeneratorContext = function() {
   for (var e = this.context.length - 1; e >= 1; e--) {
@@ -10047,12 +10107,12 @@ Me.inGeneratorContext = function() {
 };
 Me.updateContext = function(e) {
   var n, t = this.type;
-  t.keyword && e === s.dot ? this.exprAllowed = !1 : (n = t.updateContext) ? n.call(this, e) : this.exprAllowed = t.beforeExpr;
+  t.keyword && e === a.dot ? this.exprAllowed = !1 : (n = t.updateContext) ? n.call(this, e) : this.exprAllowed = t.beforeExpr;
 };
 Me.overrideContext = function(e) {
   this.curContext() !== e && (this.context[this.context.length - 1] = e);
 };
-s.parenR.updateContext = s.braceR.updateContext = function() {
+a.parenR.updateContext = a.braceR.updateContext = function() {
   if (this.context.length === 1) {
     this.exprAllowed = !0;
     return;
@@ -10060,37 +10120,37 @@ s.parenR.updateContext = s.braceR.updateContext = function() {
   var e = this.context.pop();
   e === Q.b_stat && this.curContext().token === "function" && (e = this.context.pop()), this.exprAllowed = !e.isExpr;
 };
-s.braceL.updateContext = function(e) {
+a.braceL.updateContext = function(e) {
   this.context.push(this.braceIsBlock(e) ? Q.b_stat : Q.b_expr), this.exprAllowed = !0;
 };
-s.dollarBraceL.updateContext = function() {
+a.dollarBraceL.updateContext = function() {
   this.context.push(Q.b_tmpl), this.exprAllowed = !0;
 };
-s.parenL.updateContext = function(e) {
-  var n = e === s._if || e === s._for || e === s._with || e === s._while;
+a.parenL.updateContext = function(e) {
+  var n = e === a._if || e === a._for || e === a._with || e === a._while;
   this.context.push(n ? Q.p_stat : Q.p_expr), this.exprAllowed = !0;
 };
-s.incDec.updateContext = function() {
+a.incDec.updateContext = function() {
 };
-s._function.updateContext = s._class.updateContext = function(e) {
-  e.beforeExpr && e !== s._else && !(e === s.semi && this.curContext() !== Q.p_stat) && !(e === s._return && le.test(this.input.slice(this.lastTokEnd, this.start))) && !((e === s.colon || e === s.braceL) && this.curContext() === Q.b_stat) ? this.context.push(Q.f_expr) : this.context.push(Q.f_stat), this.exprAllowed = !1;
+a._function.updateContext = a._class.updateContext = function(e) {
+  e.beforeExpr && e !== a._else && !(e === a.semi && this.curContext() !== Q.p_stat) && !(e === a._return && le.test(this.input.slice(this.lastTokEnd, this.start))) && !((e === a.colon || e === a.braceL) && this.curContext() === Q.b_stat) ? this.context.push(Q.f_expr) : this.context.push(Q.f_stat), this.exprAllowed = !1;
 };
-s.colon.updateContext = function() {
+a.colon.updateContext = function() {
   this.curContext().token === "function" && this.context.pop(), this.exprAllowed = !0;
 };
-s.backQuote.updateContext = function() {
+a.backQuote.updateContext = function() {
   this.curContext() === Q.q_tmpl ? this.context.pop() : this.context.push(Q.q_tmpl), this.exprAllowed = !1;
 };
-s.star.updateContext = function(e) {
-  if (e === s._function) {
+a.star.updateContext = function(e) {
+  if (e === a._function) {
     var n = this.context.length - 1;
     this.context[n] === Q.f_expr ? this.context[n] = Q.f_expr_gen : this.context[n] = Q.f_gen;
   }
   this.exprAllowed = !0;
 };
-s.name.updateContext = function(e) {
+a.name.updateContext = function(e) {
   var n = !1;
-  this.options.ecmaVersion >= 6 && e !== s.dot && (this.value === "of" && !this.exprAllowed || this.value === "yield" && this.inGeneratorContext()) && (n = !0), this.exprAllowed = n;
+  this.options.ecmaVersion >= 6 && e !== a.dot && (this.value === "of" && !this.exprAllowed || this.value === "yield" && this.inGeneratorContext()) && (n = !0), this.exprAllowed = n;
 };
 var j = ie.prototype;
 j.checkPropClash = function(e, n, t) {
@@ -10106,36 +10166,36 @@ j.checkPropClash = function(e, n, t) {
       default:
         return;
     }
-    var a = e.kind;
+    var s = e.kind;
     if (this.options.ecmaVersion >= 6) {
-      r === "__proto__" && a === "init" && (n.proto && (t ? t.doubleProto < 0 && (t.doubleProto = i.start) : this.raiseRecoverable(i.start, "Redefinition of __proto__ property")), n.proto = !0);
+      r === "__proto__" && s === "init" && (n.proto && (t ? t.doubleProto < 0 && (t.doubleProto = i.start) : this.raiseRecoverable(i.start, "Redefinition of __proto__ property")), n.proto = !0);
       return;
     }
     r = "$" + r;
     var o = n[r];
     if (o) {
       var l;
-      a === "init" ? l = this.strict && o.init || o.get || o.set : l = o.init || o[a], l && this.raiseRecoverable(i.start, "Redefinition of property");
+      s === "init" ? l = this.strict && o.init || o.get || o.set : l = o.init || o[s], l && this.raiseRecoverable(i.start, "Redefinition of property");
     } else
       o = n[r] = {
         init: !1,
         get: !1,
         set: !1
       };
-    o[a] = !0;
+    o[s] = !0;
   }
 };
 j.parseExpression = function(e, n) {
   var t = this;
   return this.catchStackOverflow(function() {
-    var i = t.start, r = t.startLoc, a = t.parseMaybeAssign(e, n);
-    if (t.type === s.comma) {
+    var i = t.start, r = t.startLoc, s = t.parseMaybeAssign(e, n);
+    if (t.type === a.comma) {
       var o = t.startNodeAt(i, r);
-      for (o.expressions = [a]; t.eat(s.comma); )
+      for (o.expressions = [s]; t.eat(a.comma); )
         o.expressions.push(t.parseMaybeAssign(e, n));
       return t.finishNode(o, "SequenceExpression");
     }
-    return a;
+    return s;
   });
 };
 j.parseMaybeAssign = function(e, n, t) {
@@ -10144,25 +10204,25 @@ j.parseMaybeAssign = function(e, n, t) {
       return this.parseYield(e);
     this.exprAllowed = !1;
   }
-  var i = !1, r = -1, a = -1, o = -1;
-  n ? (r = n.parenthesizedAssign, a = n.trailingComma, o = n.doubleProto, n.parenthesizedAssign = n.trailingComma = -1) : (n = new Je(), i = !0);
+  var i = !1, r = -1, s = -1, o = -1;
+  n ? (r = n.parenthesizedAssign, s = n.trailingComma, o = n.doubleProto, n.parenthesizedAssign = n.trailingComma = -1) : (n = new Je(), i = !0);
   var l = this.start, h = this.startLoc;
-  (this.type === s.parenL || this.type === s.name) && (this.potentialArrowAt = this.start, this.potentialArrowInForAwait = e === "await");
+  (this.type === a.parenL || this.type === a.name) && (this.potentialArrowAt = this.start, this.potentialArrowInForAwait = e === "await");
   var u = this.parseMaybeConditional(e, n);
   if (t && (u = t.call(this, u, l, h)), this.type.isAssign) {
     var b = this.startNodeAt(l, h);
-    return b.operator = this.value, this.type === s.eq && (u = this.toAssignable(u, !1, n)), i || (n.parenthesizedAssign = n.trailingComma = n.doubleProto = -1), n.shorthandAssign >= u.start && (n.shorthandAssign = -1), this.type === s.eq ? this.checkLValPattern(u) : this.checkLValSimple(u), b.left = u, this.next(), b.right = this.parseMaybeAssign(e), o > -1 && (n.doubleProto = o), this.finishNode(b, "AssignmentExpression");
+    return b.operator = this.value, this.type === a.eq && (u = this.toAssignable(u, !1, n)), i || (n.parenthesizedAssign = n.trailingComma = n.doubleProto = -1), n.shorthandAssign >= u.start && (n.shorthandAssign = -1), this.type === a.eq ? this.checkLValPattern(u) : this.checkLValSimple(u), b.left = u, this.next(), b.right = this.parseMaybeAssign(e), o > -1 && (n.doubleProto = o), this.finishNode(b, "AssignmentExpression");
   } else
     i && this.checkExpressionErrors(n, !0);
-  return r > -1 && (n.parenthesizedAssign = r), a > -1 && (n.trailingComma = a), u;
+  return r > -1 && (n.parenthesizedAssign = r), s > -1 && (n.trailingComma = s), u;
 };
 j.parseMaybeConditional = function(e, n) {
   var t = this.start, i = this.startLoc, r = this.parseExprOps(e, n);
   if (this.checkExpressionErrors(n))
     return r;
-  if (!(r.type === "ArrowFunctionExpression" && r.start === t) && this.eat(s.question)) {
-    var a = this.startNodeAt(t, i);
-    return a.test = r, a.consequent = this.parseMaybeAssign(), this.expect(s.colon), a.alternate = this.parseMaybeAssign(e), this.finishNode(a, "ConditionalExpression");
+  if (!(r.type === "ArrowFunctionExpression" && r.start === t) && this.eat(a.question)) {
+    var s = this.startNodeAt(t, i);
+    return s.test = r, s.consequent = this.parseMaybeAssign(), this.expect(a.colon), s.alternate = this.parseMaybeAssign(e), this.finishNode(s, "ConditionalExpression");
   }
   return r;
 };
@@ -10171,44 +10231,44 @@ j.parseExprOps = function(e, n) {
   return this.checkExpressionErrors(n) || r.start === t && r.type === "ArrowFunctionExpression" ? r : this.parseExprOp(r, t, i, -1, e);
 };
 j.parseExprOp = function(e, n, t, i, r) {
-  var a = this.type.binop;
-  if (a != null && (!r || this.type !== s._in) && a > i) {
-    var o = this.type === s.logicalOR || this.type === s.logicalAND, l = this.type === s.coalesce;
-    l && (a = s.logicalAND.binop);
+  var s = this.type.binop;
+  if (s != null && (!r || this.type !== a._in) && s > i) {
+    var o = this.type === a.logicalOR || this.type === a.logicalAND, l = this.type === a.coalesce;
+    l && (s = a.logicalAND.binop);
     var h = this.value;
     this.next();
-    var u = this.start, b = this.startLoc, y = this.parseExprOp(this.parseMaybeUnary(null, !1, !1, r), u, b, a, r), I = this.buildBinary(n, t, e, y, h, o || l);
-    return (o && this.type === s.coalesce || l && (this.type === s.logicalOR || this.type === s.logicalAND)) && this.raiseRecoverable(this.start, "Logical expressions and coalesce expressions cannot be mixed. Wrap either by parentheses"), this.parseExprOp(I, n, t, i, r);
+    var u = this.start, b = this.startLoc, y = this.parseExprOp(this.parseMaybeUnary(null, !1, !1, r), u, b, s, r), I = this.buildBinary(n, t, e, y, h, o || l);
+    return (o && this.type === a.coalesce || l && (this.type === a.logicalOR || this.type === a.logicalAND)) && this.raiseRecoverable(this.start, "Logical expressions and coalesce expressions cannot be mixed. Wrap either by parentheses"), this.parseExprOp(I, n, t, i, r);
   }
   return e;
 };
-j.buildBinary = function(e, n, t, i, r, a) {
+j.buildBinary = function(e, n, t, i, r, s) {
   i.type === "PrivateIdentifier" && this.raise(i.start, "Private identifier can only be left side of binary expression");
   var o = this.startNodeAt(e, n);
-  return o.left = t, o.operator = r, o.right = i, this.finishNode(o, a ? "LogicalExpression" : "BinaryExpression");
+  return o.left = t, o.operator = r, o.right = i, this.finishNode(o, s ? "LogicalExpression" : "BinaryExpression");
 };
 j.parseMaybeUnary = function(e, n, t, i) {
-  var r = this.start, a = this.startLoc, o;
+  var r = this.start, s = this.startLoc, o;
   if (this.isContextual("await") && this.canAwait)
     o = this.parseAwait(i), n = !0;
   else if (this.type.prefix) {
-    var l = this.startNode(), h = this.type === s.incDec;
+    var l = this.startNode(), h = this.type === a.incDec;
     l.operator = this.value, l.prefix = !0, this.next(), l.argument = this.parseMaybeUnary(null, !0, h, i), this.checkExpressionErrors(e, !0), h ? this.checkLValSimple(l.argument) : this.strict && l.operator === "delete" && et(l.argument) ? this.raiseRecoverable(l.start, "Deleting local variable in strict mode") : l.operator === "delete" && cn(l.argument) ? this.raiseRecoverable(l.start, "Private fields can not be deleted") : n = !0, o = this.finishNode(l, h ? "UpdateExpression" : "UnaryExpression");
-  } else if (!n && this.type === s.privateId)
-    (i || this.privateNameStack.length === 0) && this.options.checkPrivateFields && this.unexpected(), o = this.parsePrivateIdent(), this.type !== s._in && this.unexpected();
+  } else if (!n && this.type === a.privateId)
+    (i || this.privateNameStack.length === 0) && this.options.checkPrivateFields && this.unexpected(), o = this.parsePrivateIdent(), this.type !== a._in && this.unexpected();
   else {
     if (o = this.parseExprSubscripts(e, i), this.checkExpressionErrors(e))
       return o;
     for (; this.type.postfix && !this.canInsertSemicolon(); ) {
-      var u = this.startNodeAt(r, a);
+      var u = this.startNodeAt(r, s);
       u.operator = this.value, u.prefix = !1, u.argument = o, this.checkLValSimple(o), this.next(), o = this.finishNode(u, "UpdateExpression");
     }
   }
-  if (!t && this.eat(s.starstar))
+  if (!t && this.eat(a.starstar))
     if (n)
       this.unexpected(this.lastTokStart);
     else
-      return this.buildBinary(r, a, o, this.parseMaybeUnary(null, !1, !1, i), "**", !1);
+      return this.buildBinary(r, s, o, this.parseMaybeUnary(null, !1, !1, i), "**", !1);
   else
     return o;
 };
@@ -10222,12 +10282,12 @@ j.parseExprSubscripts = function(e, n) {
   var t = this.start, i = this.startLoc, r = this.parseExprAtom(e, n);
   if (r.type === "ArrowFunctionExpression" && this.input.slice(this.lastTokStart, this.lastTokEnd) !== ")")
     return r;
-  var a = this.parseSubscripts(r, t, i, !1, n);
-  return e && a.type === "MemberExpression" && (e.parenthesizedAssign >= a.start && (e.parenthesizedAssign = -1), e.parenthesizedBind >= a.start && (e.parenthesizedBind = -1), e.trailingComma >= a.start && (e.trailingComma = -1)), a;
+  var s = this.parseSubscripts(r, t, i, !1, n);
+  return e && s.type === "MemberExpression" && (e.parenthesizedAssign >= s.start && (e.parenthesizedAssign = -1), e.parenthesizedBind >= s.start && (e.parenthesizedBind = -1), e.trailingComma >= s.start && (e.trailingComma = -1)), s;
 };
 j.parseSubscripts = function(e, n, t, i, r) {
-  for (var a = this.options.ecmaVersion >= 8 && e.type === "Identifier" && e.name === "async" && this.lastTokEnd === e.end && !this.canInsertSemicolon() && e.end - e.start === 5 && this.potentialArrowAt === e.start, o = !1; ; ) {
-    var l = this.parseSubscript(e, n, t, i, a, o, r);
+  for (var s = this.options.ecmaVersion >= 8 && e.type === "Identifier" && e.name === "async" && this.lastTokEnd === e.end && !this.canInsertSemicolon() && e.end - e.start === 5 && this.potentialArrowAt === e.start, o = !1; ; ) {
+    var l = this.parseSubscript(e, n, t, i, s, o, r);
     if (l.optional && (o = !0), l === e || l.type === "ArrowFunctionExpression") {
       if (o) {
         var h = this.startNodeAt(n, t);
@@ -10239,79 +10299,79 @@ j.parseSubscripts = function(e, n, t, i, r) {
   }
 };
 j.shouldParseAsyncArrow = function() {
-  return !this.canInsertSemicolon() && this.eat(s.arrow);
+  return !this.canInsertSemicolon() && this.eat(a.arrow);
 };
 j.parseSubscriptAsyncArrow = function(e, n, t, i) {
   return this.parseArrowExpression(this.startNodeAt(e, n), t, !0, i);
 };
-j.parseSubscript = function(e, n, t, i, r, a, o) {
-  var l = this.options.ecmaVersion >= 11, h = l && this.eat(s.questionDot);
+j.parseSubscript = function(e, n, t, i, r, s, o) {
+  var l = this.options.ecmaVersion >= 11, h = l && this.eat(a.questionDot);
   i && h && this.raise(this.lastTokStart, "Optional chaining cannot appear in the callee of new expressions");
-  var u = this.eat(s.bracketL);
-  if (u || h && this.type !== s.parenL && this.type !== s.backQuote || this.eat(s.dot)) {
+  var u = this.eat(a.bracketL);
+  if (u || h && this.type !== a.parenL && this.type !== a.backQuote || this.eat(a.dot)) {
     var b = this.startNodeAt(n, t);
-    b.object = e, u ? (b.property = this.parseExpression(), this.expect(s.bracketR)) : this.type === s.privateId && e.type !== "Super" ? b.property = this.parsePrivateIdent() : b.property = this.parseIdent(this.options.allowReserved !== "never"), b.computed = !!u, l && (b.optional = h), e = this.finishNode(b, "MemberExpression");
-  } else if (!i && this.eat(s.parenL)) {
+    b.object = e, u ? (b.property = this.parseExpression(), this.expect(a.bracketR)) : this.type === a.privateId && e.type !== "Super" ? b.property = this.parsePrivateIdent() : b.property = this.parseIdent(this.options.allowReserved !== "never"), b.computed = !!u, l && (b.optional = h), e = this.finishNode(b, "MemberExpression");
+  } else if (!i && this.eat(a.parenL)) {
     var y = new Je(), I = this.yieldPos, g = this.awaitPos, f = this.awaitIdentPos;
     this.yieldPos = 0, this.awaitPos = 0, this.awaitIdentPos = 0;
-    var C = this.parseExprList(s.parenR, this.options.ecmaVersion >= 8, !1, y);
+    var B = this.parseExprList(a.parenR, this.options.ecmaVersion >= 8, !1, y);
     if (r && !h && this.shouldParseAsyncArrow())
-      return this.checkPatternErrors(y, !1), this.checkYieldAwaitInDefaultParams(), this.awaitIdentPos > 0 && this.raise(this.awaitIdentPos, "Cannot use 'await' as identifier inside an async function"), this.yieldPos = I, this.awaitPos = g, this.awaitIdentPos = f, this.parseSubscriptAsyncArrow(n, t, C, o);
+      return this.checkPatternErrors(y, !1), this.checkYieldAwaitInDefaultParams(), this.awaitIdentPos > 0 && this.raise(this.awaitIdentPos, "Cannot use 'await' as identifier inside an async function"), this.yieldPos = I, this.awaitPos = g, this.awaitIdentPos = f, this.parseSubscriptAsyncArrow(n, t, B, o);
     this.checkExpressionErrors(y, !0), this.yieldPos = I || this.yieldPos, this.awaitPos = g || this.awaitPos, this.awaitIdentPos = f || this.awaitIdentPos;
     var k = this.startNodeAt(n, t);
-    k.callee = e, k.arguments = C, l && (k.optional = h), e = this.finishNode(k, "CallExpression");
-  } else if (this.type === s.backQuote) {
-    (h || a) && this.raise(this.start, "Optional chaining cannot appear in the tag of tagged template expressions");
-    var B = this.startNodeAt(n, t);
-    B.tag = e, B.quasi = this.parseTemplate({ isTagged: !0 }), e = this.finishNode(B, "TaggedTemplateExpression");
+    k.callee = e, k.arguments = B, l && (k.optional = h), e = this.finishNode(k, "CallExpression");
+  } else if (this.type === a.backQuote) {
+    (h || s) && this.raise(this.start, "Optional chaining cannot appear in the tag of tagged template expressions");
+    var C = this.startNodeAt(n, t);
+    C.tag = e, C.quasi = this.parseTemplate({ isTagged: !0 }), e = this.finishNode(C, "TaggedTemplateExpression");
   }
   return e;
 };
 j.parseExprAtom = function(e, n, t) {
-  this.type === s.slash && this.readRegexp();
+  this.type === a.slash && this.readRegexp();
   var i, r = this.potentialArrowAt === this.start;
   switch (this.type) {
-    case s._super:
-      return this.allowSuper || this.raise(this.start, "'super' keyword outside a method"), i = this.startNode(), this.next(), this.type === s.parenL && !this.allowDirectSuper && this.raise(i.start, "super() call outside constructor of a subclass"), this.type !== s.dot && this.type !== s.bracketL && this.type !== s.parenL && this.unexpected(), this.finishNode(i, "Super");
-    case s._this:
+    case a._super:
+      return this.allowSuper || this.raise(this.start, "'super' keyword outside a method"), i = this.startNode(), this.next(), this.type === a.parenL && !this.allowDirectSuper && this.raise(i.start, "super() call outside constructor of a subclass"), this.type !== a.dot && this.type !== a.bracketL && this.type !== a.parenL && this.unexpected(), this.finishNode(i, "Super");
+    case a._this:
       return i = this.startNode(), this.next(), this.finishNode(i, "ThisExpression");
-    case s.name:
-      var a = this.start, o = this.startLoc, l = this.containsEsc, h = this.parseIdent(!1);
-      if (this.options.ecmaVersion >= 8 && !l && h.name === "async" && !this.canInsertSemicolon() && this.eat(s._function))
-        return this.overrideContext(Q.f_expr), this.parseFunction(this.startNodeAt(a, o), 0, !1, !0, n);
+    case a.name:
+      var s = this.start, o = this.startLoc, l = this.containsEsc, h = this.parseIdent(!1);
+      if (this.options.ecmaVersion >= 8 && !l && h.name === "async" && !this.canInsertSemicolon() && this.eat(a._function))
+        return this.overrideContext(Q.f_expr), this.parseFunction(this.startNodeAt(s, o), 0, !1, !0, n);
       if (r && !this.canInsertSemicolon()) {
-        if (this.eat(s.arrow))
-          return this.parseArrowExpression(this.startNodeAt(a, o), [h], !1, n);
-        if (this.options.ecmaVersion >= 8 && h.name === "async" && this.type === s.name && !l && (!this.potentialArrowInForAwait || this.value !== "of" || this.containsEsc))
-          return h = this.parseIdent(!1), (this.canInsertSemicolon() || !this.eat(s.arrow)) && this.unexpected(), this.parseArrowExpression(this.startNodeAt(a, o), [h], !0, n);
+        if (this.eat(a.arrow))
+          return this.parseArrowExpression(this.startNodeAt(s, o), [h], !1, n);
+        if (this.options.ecmaVersion >= 8 && h.name === "async" && this.type === a.name && !l && (!this.potentialArrowInForAwait || this.value !== "of" || this.containsEsc))
+          return h = this.parseIdent(!1), (this.canInsertSemicolon() || !this.eat(a.arrow)) && this.unexpected(), this.parseArrowExpression(this.startNodeAt(s, o), [h], !0, n);
       }
       return h;
-    case s.regexp:
+    case a.regexp:
       var u = this.value;
       return i = this.parseLiteral(u.value), i.regex = { pattern: u.pattern, flags: u.flags }, i;
-    case s.num:
-    case s.string:
+    case a.num:
+    case a.string:
       return this.parseLiteral(this.value);
-    case s._null:
-    case s._true:
-    case s._false:
-      return i = this.startNode(), i.value = this.type === s._null ? null : this.type === s._true, i.raw = this.type.keyword, this.next(), this.finishNode(i, "Literal");
-    case s.parenL:
+    case a._null:
+    case a._true:
+    case a._false:
+      return i = this.startNode(), i.value = this.type === a._null ? null : this.type === a._true, i.raw = this.type.keyword, this.next(), this.finishNode(i, "Literal");
+    case a.parenL:
       var b = this.start, y = this.parseParenAndDistinguishExpression(r, n);
       return e && (e.parenthesizedAssign < 0 && !this.isSimpleAssignTarget(y) && (e.parenthesizedAssign = b), e.parenthesizedBind < 0 && (e.parenthesizedBind = b)), y;
-    case s.bracketL:
-      return i = this.startNode(), this.next(), i.elements = this.parseExprList(s.bracketR, !0, !0, e), this.finishNode(i, "ArrayExpression");
-    case s.braceL:
+    case a.bracketL:
+      return i = this.startNode(), this.next(), i.elements = this.parseExprList(a.bracketR, !0, !0, e), this.finishNode(i, "ArrayExpression");
+    case a.braceL:
       return this.overrideContext(Q.b_expr), this.parseObj(!1, e);
-    case s._function:
+    case a._function:
       return i = this.startNode(), this.next(), this.parseFunction(i, 0);
-    case s._class:
+    case a._class:
       return this.parseClass(this.startNode(), !1);
-    case s._new:
+    case a._new:
       return this.parseNew();
-    case s.backQuote:
+    case a.backQuote:
       return this.parseTemplate();
-    case s._import:
+    case a._import:
       return this.options.ecmaVersion >= 11 ? this.parseExprImport(t) : this.unexpected();
     default:
       return this.parseExprAtomDefault();
@@ -10322,9 +10382,9 @@ j.parseExprAtomDefault = function() {
 };
 j.parseExprImport = function(e) {
   var n = this.startNode();
-  if (this.containsEsc && this.raiseRecoverable(this.start, "Escape sequence in keyword import"), this.next(), this.type === s.parenL && !e)
+  if (this.containsEsc && this.raiseRecoverable(this.start, "Escape sequence in keyword import"), this.next(), this.type === a.parenL && !e)
     return this.parseDynamicImport(n);
-  if (this.type === s.dot) {
+  if (this.type === a.dot) {
     var t = this.startNodeAt(n.start, n.loc && n.loc.start);
     return t.name = "import", n.meta = this.finishNode(t, "Identifier"), this.parseImportMeta(n);
   } else
@@ -10332,10 +10392,10 @@ j.parseExprImport = function(e) {
 };
 j.parseDynamicImport = function(e) {
   if (this.next(), e.source = this.parseMaybeAssign(), this.options.ecmaVersion >= 16)
-    this.eat(s.parenR) ? e.options = null : (this.expect(s.comma), this.afterTrailingComma(s.parenR) ? e.options = null : (e.options = this.parseMaybeAssign(), this.eat(s.parenR) || (this.expect(s.comma), this.afterTrailingComma(s.parenR) || this.unexpected())));
-  else if (!this.eat(s.parenR)) {
+    this.eat(a.parenR) ? e.options = null : (this.expect(a.comma), this.afterTrailingComma(a.parenR) ? e.options = null : (e.options = this.parseMaybeAssign(), this.eat(a.parenR) || (this.expect(a.comma), this.afterTrailingComma(a.parenR) || this.unexpected())));
+  else if (!this.eat(a.parenR)) {
     var n = this.start;
-    this.eat(s.comma) && this.eat(s.parenR) ? this.raiseRecoverable(n, "Trailing comma is not allowed in import()") : this.unexpected(n);
+    this.eat(a.comma) && this.eat(a.parenR) ? this.raiseRecoverable(n, "Trailing comma is not allowed in import()") : this.unexpected(n);
   }
   return this.finishNode(e, "ImportExpression");
 };
@@ -10349,39 +10409,39 @@ j.parseLiteral = function(e) {
   return n.value = e, n.raw = this.input.slice(this.start, this.end), n.raw.charCodeAt(n.raw.length - 1) === 110 && (n.bigint = n.value != null ? n.value.toString() : n.raw.slice(0, -1).replace(/_/g, "")), this.next(), this.finishNode(n, "Literal");
 };
 j.parseParenExpression = function() {
-  this.expect(s.parenL);
+  this.expect(a.parenL);
   var e = this.parseExpression();
-  return this.expect(s.parenR), e;
+  return this.expect(a.parenR), e;
 };
 j.shouldParseArrow = function(e) {
   return !this.canInsertSemicolon();
 };
 j.parseParenAndDistinguishExpression = function(e, n) {
-  var t = this.start, i = this.startLoc, r, a = this.options.ecmaVersion >= 8;
+  var t = this.start, i = this.startLoc, r, s = this.options.ecmaVersion >= 8;
   if (this.options.ecmaVersion >= 6) {
     this.next();
     var o = this.start, l = this.startLoc, h = [], u = !0, b = !1, y = new Je(), I = this.yieldPos, g = this.awaitPos, f;
-    for (this.yieldPos = 0, this.awaitPos = 0; this.type !== s.parenR; )
-      if (u ? u = !1 : this.expect(s.comma), a && this.afterTrailingComma(s.parenR, !0)) {
+    for (this.yieldPos = 0, this.awaitPos = 0; this.type !== a.parenR; )
+      if (u ? u = !1 : this.expect(a.comma), s && this.afterTrailingComma(a.parenR, !0)) {
         b = !0;
         break;
-      } else if (this.type === s.ellipsis) {
-        f = this.start, h.push(this.parseParenItem(this.parseRestBinding())), this.type === s.comma && this.raiseRecoverable(
+      } else if (this.type === a.ellipsis) {
+        f = this.start, h.push(this.parseParenItem(this.parseRestBinding())), this.type === a.comma && this.raiseRecoverable(
           this.start,
           "Comma is not permitted after the rest element"
         );
         break;
       } else
         h.push(this.parseMaybeAssign(!1, y, this.parseParenItem));
-    var C = this.lastTokEnd, k = this.lastTokEndLoc;
-    if (this.expect(s.parenR), e && this.shouldParseArrow(h) && this.eat(s.arrow))
+    var B = this.lastTokEnd, k = this.lastTokEndLoc;
+    if (this.expect(a.parenR), e && this.shouldParseArrow(h) && this.eat(a.arrow))
       return this.checkPatternErrors(y, !1), this.checkYieldAwaitInDefaultParams(), this.yieldPos = I, this.awaitPos = g, this.parseParenArrowList(t, i, h, n);
-    (!h.length || b) && this.unexpected(this.lastTokStart), f && this.unexpected(f), this.checkExpressionErrors(y, !0), this.yieldPos = I || this.yieldPos, this.awaitPos = g || this.awaitPos, h.length > 1 ? (r = this.startNodeAt(o, l), r.expressions = h, this.finishNodeAt(r, "SequenceExpression", C, k)) : r = h[0];
+    (!h.length || b) && this.unexpected(this.lastTokStart), f && this.unexpected(f), this.checkExpressionErrors(y, !0), this.yieldPos = I || this.yieldPos, this.awaitPos = g || this.awaitPos, h.length > 1 ? (r = this.startNodeAt(o, l), r.expressions = h, this.finishNodeAt(r, "SequenceExpression", B, k)) : r = h[0];
   } else
     r = this.parseParenExpression();
   if (this.options.preserveParens) {
-    var B = this.startNodeAt(t, i);
-    return B.expression = r, this.finishNode(B, "ParenthesizedExpression");
+    var C = this.startNodeAt(t, i);
+    return C.expression = r, this.finishNode(C, "ParenthesizedExpression");
   } else
     return r;
 };
@@ -10395,18 +10455,18 @@ var lr = [];
 j.parseNew = function() {
   this.containsEsc && this.raiseRecoverable(this.start, "Escape sequence in keyword new");
   var e = this.startNode();
-  if (this.next(), this.options.ecmaVersion >= 6 && this.type === s.dot) {
+  if (this.next(), this.options.ecmaVersion >= 6 && this.type === a.dot) {
     var n = this.startNodeAt(e.start, e.loc && e.loc.start);
     n.name = "new", e.meta = this.finishNode(n, "Identifier"), this.next();
     var t = this.containsEsc;
     return e.property = this.parseIdent(!0), e.property.name !== "target" && this.raiseRecoverable(e.property.start, "The only valid meta property for new is 'new.target'"), t && this.raiseRecoverable(e.start, "'new.target' must not contain escaped characters"), this.allowNewDotTarget || this.raiseRecoverable(e.start, "'new.target' can only be used in functions and class static block"), this.finishNode(e, "MetaProperty");
   }
   var i = this.start, r = this.startLoc;
-  return e.callee = this.parseSubscripts(this.parseExprAtom(null, !1, !0), i, r, !0, !1), e.callee.type === "Super" && this.raiseRecoverable(i, "Invalid use of 'super'"), this.eat(s.parenL) ? e.arguments = this.parseExprList(s.parenR, this.options.ecmaVersion >= 8, !1) : e.arguments = lr, this.finishNode(e, "NewExpression");
+  return e.callee = this.parseSubscripts(this.parseExprAtom(null, !1, !0), i, r, !0, !1), e.callee.type === "Super" && this.raiseRecoverable(i, "Invalid use of 'super'"), this.eat(a.parenL) ? e.arguments = this.parseExprList(a.parenR, this.options.ecmaVersion >= 8, !1) : e.arguments = lr, this.finishNode(e, "NewExpression");
 };
 j.parseTemplateElement = function(e) {
   var n = e.isTagged, t = this.startNode();
-  return this.type === s.invalidTemplate ? (n || this.raiseRecoverable(this.start, "Bad escape sequence in untagged template literal"), t.value = {
+  return this.type === a.invalidTemplate ? (n || this.raiseRecoverable(this.start, "Bad escape sequence in untagged template literal"), t.value = {
     raw: this.value.replace(/\r\n?/g, `
 `),
     cooked: null
@@ -10414,7 +10474,7 @@ j.parseTemplateElement = function(e) {
     raw: this.input.slice(this.start, this.end).replace(/\r\n?/g, `
 `),
     cooked: this.value
-  }, this.next(), t.tail = this.type === s.backQuote, this.finishNode(t, "TemplateElement");
+  }, this.next(), t.tail = this.type === a.backQuote, this.finishNode(t, "TemplateElement");
 };
 j.parseTemplate = function(e) {
   e === void 0 && (e = {});
@@ -10424,31 +10484,31 @@ j.parseTemplate = function(e) {
   this.next(), t.expressions = [];
   var i = this.parseTemplateElement({ isTagged: n });
   for (t.quasis = [i]; !i.tail; )
-    this.type === s.eof && this.raise(this.pos, "Unterminated template literal"), this.expect(s.dollarBraceL), t.expressions.push(this.parseExpression()), this.expect(s.braceR), t.quasis.push(i = this.parseTemplateElement({ isTagged: n }));
+    this.type === a.eof && this.raise(this.pos, "Unterminated template literal"), this.expect(a.dollarBraceL), t.expressions.push(this.parseExpression()), this.expect(a.braceR), t.quasis.push(i = this.parseTemplateElement({ isTagged: n }));
   return this.next(), this.finishNode(t, "TemplateLiteral");
 };
 j.isAsyncProp = function(e) {
-  return !e.computed && e.key.type === "Identifier" && e.key.name === "async" && (this.type === s.name || this.type === s.num || this.type === s.string || this.type === s.bracketL || this.type.keyword || this.options.ecmaVersion >= 9 && this.type === s.star) && !le.test(this.input.slice(this.lastTokEnd, this.start));
+  return !e.computed && e.key.type === "Identifier" && e.key.name === "async" && (this.type === a.name || this.type === a.num || this.type === a.string || this.type === a.bracketL || this.type.keyword || this.options.ecmaVersion >= 9 && this.type === a.star) && !le.test(this.input.slice(this.lastTokEnd, this.start));
 };
 j.parseObj = function(e, n) {
   var t = this.startNode(), i = !0, r = {};
-  for (t.properties = [], this.next(); !this.eat(s.braceR); ) {
+  for (t.properties = [], this.next(); !this.eat(a.braceR); ) {
     if (i)
       i = !1;
-    else if (this.expect(s.comma), this.options.ecmaVersion >= 5 && this.afterTrailingComma(s.braceR))
+    else if (this.expect(a.comma), this.options.ecmaVersion >= 5 && this.afterTrailingComma(a.braceR))
       break;
-    var a = this.parseProperty(e, n);
-    e || this.checkPropClash(a, r, n), t.properties.push(a);
+    var s = this.parseProperty(e, n);
+    e || this.checkPropClash(s, r, n), t.properties.push(s);
   }
   return this.finishNode(t, e ? "ObjectPattern" : "ObjectExpression");
 };
 j.parseProperty = function(e, n) {
-  var t = this.startNode(), i, r, a, o;
-  if (this.options.ecmaVersion >= 9 && this.eat(s.ellipsis))
-    return e ? (t.argument = this.parseIdent(!1), this.type === s.comma && this.raiseRecoverable(this.start, "Comma is not permitted after the rest element"), this.finishNode(t, "RestElement")) : (t.argument = this.parseMaybeAssign(!1, n), this.type === s.comma && n && n.trailingComma < 0 && (n.trailingComma = this.start), this.finishNode(t, "SpreadElement"));
-  this.options.ecmaVersion >= 6 && (t.method = !1, t.shorthand = !1, (e || n) && (a = this.start, o = this.startLoc), e || (i = this.eat(s.star)));
+  var t = this.startNode(), i, r, s, o;
+  if (this.options.ecmaVersion >= 9 && this.eat(a.ellipsis))
+    return e ? (t.argument = this.parseIdent(!1), this.type === a.comma && this.raiseRecoverable(this.start, "Comma is not permitted after the rest element"), this.finishNode(t, "RestElement")) : (t.argument = this.parseMaybeAssign(!1, n), this.type === a.comma && n && n.trailingComma < 0 && (n.trailingComma = this.start), this.finishNode(t, "SpreadElement"));
+  this.options.ecmaVersion >= 6 && (t.method = !1, t.shorthand = !1, (e || n) && (s = this.start, o = this.startLoc), e || (i = this.eat(a.star)));
   var l = this.containsEsc;
-  return this.parsePropertyName(t), !e && !l && this.options.ecmaVersion >= 8 && !i && this.isAsyncProp(t) ? (r = !0, i = this.options.ecmaVersion >= 9 && this.eat(s.star), this.parsePropertyName(t)) : r = !1, this.parsePropertyValue(t, e, i, r, a, o, n, l), this.finishNode(t, "Property");
+  return this.parsePropertyName(t), !e && !l && this.options.ecmaVersion >= 8 && !i && this.isAsyncProp(t) ? (r = !0, i = this.options.ecmaVersion >= 9 && this.eat(a.star), this.parsePropertyName(t)) : r = !1, this.parsePropertyValue(t, e, i, r, s, o, n, l), this.finishNode(t, "Property");
 };
 j.parseGetterSetter = function(e) {
   var n = e.key.name;
@@ -10460,37 +10520,37 @@ j.parseGetterSetter = function(e) {
   } else
     e.kind === "set" && e.value.params[0].type === "RestElement" && this.raiseRecoverable(e.value.params[0].start, "Setter cannot use rest params");
 };
-j.parsePropertyValue = function(e, n, t, i, r, a, o, l) {
-  (t || i) && this.type === s.colon && this.unexpected(), this.eat(s.colon) ? (e.value = n ? this.parseMaybeDefault(this.start, this.startLoc) : this.parseMaybeAssign(!1, o), e.kind = "init") : this.options.ecmaVersion >= 6 && this.type === s.parenL ? (n && this.unexpected(), e.method = !0, e.value = this.parseMethod(t, i), e.kind = "init") : !n && !l && this.options.ecmaVersion >= 5 && !e.computed && e.key.type === "Identifier" && (e.key.name === "get" || e.key.name === "set") && this.type !== s.comma && this.type !== s.braceR && this.type !== s.eq ? ((t || i) && this.unexpected(), this.parseGetterSetter(e)) : this.options.ecmaVersion >= 6 && !e.computed && e.key.type === "Identifier" ? ((t || i) && this.unexpected(), this.checkUnreserved(e.key), e.key.name === "await" && !this.awaitIdentPos && (this.awaitIdentPos = r), n ? e.value = this.parseMaybeDefault(r, a, this.copyNode(e.key)) : this.type === s.eq && o ? (o.shorthandAssign < 0 && (o.shorthandAssign = this.start), e.value = this.parseMaybeDefault(r, a, this.copyNode(e.key))) : e.value = this.copyNode(e.key), e.kind = "init", e.shorthand = !0) : this.unexpected();
+j.parsePropertyValue = function(e, n, t, i, r, s, o, l) {
+  (t || i) && this.type === a.colon && this.unexpected(), this.eat(a.colon) ? (e.value = n ? this.parseMaybeDefault(this.start, this.startLoc) : this.parseMaybeAssign(!1, o), e.kind = "init") : this.options.ecmaVersion >= 6 && this.type === a.parenL ? (n && this.unexpected(), e.method = !0, e.value = this.parseMethod(t, i), e.kind = "init") : !n && !l && this.options.ecmaVersion >= 5 && !e.computed && e.key.type === "Identifier" && (e.key.name === "get" || e.key.name === "set") && this.type !== a.comma && this.type !== a.braceR && this.type !== a.eq ? ((t || i) && this.unexpected(), this.parseGetterSetter(e)) : this.options.ecmaVersion >= 6 && !e.computed && e.key.type === "Identifier" ? ((t || i) && this.unexpected(), this.checkUnreserved(e.key), e.key.name === "await" && !this.awaitIdentPos && (this.awaitIdentPos = r), n ? e.value = this.parseMaybeDefault(r, s, this.copyNode(e.key)) : this.type === a.eq && o ? (o.shorthandAssign < 0 && (o.shorthandAssign = this.start), e.value = this.parseMaybeDefault(r, s, this.copyNode(e.key))) : e.value = this.copyNode(e.key), e.kind = "init", e.shorthand = !0) : this.unexpected();
 };
 j.parsePropertyName = function(e) {
   if (this.options.ecmaVersion >= 6) {
-    if (this.eat(s.bracketL))
-      return e.computed = !0, e.key = this.parseMaybeAssign(), this.expect(s.bracketR), e.key;
+    if (this.eat(a.bracketL))
+      return e.computed = !0, e.key = this.parseMaybeAssign(), this.expect(a.bracketR), e.key;
     e.computed = !1;
   }
-  return e.key = this.type === s.num || this.type === s.string ? this.parseExprAtom() : this.parseIdent(this.options.allowReserved !== "never");
+  return e.key = this.type === a.num || this.type === a.string ? this.parseExprAtom() : this.parseIdent(this.options.allowReserved !== "never");
 };
 j.initFunction = function(e) {
   e.id = null, this.options.ecmaVersion >= 6 && (e.generator = e.expression = !1), this.options.ecmaVersion >= 8 && (e.async = !1);
 };
 j.parseMethod = function(e, n, t) {
-  var i = this.startNode(), r = this.yieldPos, a = this.awaitPos, o = this.awaitIdentPos;
-  return this.initFunction(i), this.options.ecmaVersion >= 6 && (i.generator = e), this.options.ecmaVersion >= 8 && (i.async = !!n), this.yieldPos = 0, this.awaitPos = 0, this.awaitIdentPos = 0, this.enterScope(vn(n, i.generator) | He | (t ? Yn : 0)), this.expect(s.parenL), i.params = this.parseBindingList(s.parenR, !1, this.options.ecmaVersion >= 8), this.checkYieldAwaitInDefaultParams(), this.parseFunctionBody(i, !1, !0, !1), this.yieldPos = r, this.awaitPos = a, this.awaitIdentPos = o, this.finishNode(i, "FunctionExpression");
+  var i = this.startNode(), r = this.yieldPos, s = this.awaitPos, o = this.awaitIdentPos;
+  return this.initFunction(i), this.options.ecmaVersion >= 6 && (i.generator = e), this.options.ecmaVersion >= 8 && (i.async = !!n), this.yieldPos = 0, this.awaitPos = 0, this.awaitIdentPos = 0, this.enterScope(vn(n, i.generator) | qe | (t ? Yn : 0)), this.expect(a.parenL), i.params = this.parseBindingList(a.parenR, !1, this.options.ecmaVersion >= 8), this.checkYieldAwaitInDefaultParams(), this.parseFunctionBody(i, !1, !0, !1), this.yieldPos = r, this.awaitPos = s, this.awaitIdentPos = o, this.finishNode(i, "FunctionExpression");
 };
 j.parseArrowExpression = function(e, n, t, i) {
-  var r = this.yieldPos, a = this.awaitPos, o = this.awaitIdentPos;
-  return this.enterScope(vn(t, !1) | wn), this.initFunction(e), this.options.ecmaVersion >= 8 && (e.async = !!t), this.yieldPos = 0, this.awaitPos = 0, this.awaitIdentPos = 0, e.params = this.toAssignableList(n, !0), this.parseFunctionBody(e, !0, !1, i), this.yieldPos = r, this.awaitPos = a, this.awaitIdentPos = o, this.finishNode(e, "ArrowFunctionExpression");
+  var r = this.yieldPos, s = this.awaitPos, o = this.awaitIdentPos;
+  return this.enterScope(vn(t, !1) | wn), this.initFunction(e), this.options.ecmaVersion >= 8 && (e.async = !!t), this.yieldPos = 0, this.awaitPos = 0, this.awaitIdentPos = 0, e.params = this.toAssignableList(n, !0), this.parseFunctionBody(e, !0, !1, i), this.yieldPos = r, this.awaitPos = s, this.awaitIdentPos = o, this.finishNode(e, "ArrowFunctionExpression");
 };
 j.parseFunctionBody = function(e, n, t, i) {
-  var r = n && this.type !== s.braceL, a = this.strict, o = !1;
+  var r = n && this.type !== a.braceL, s = this.strict, o = !1;
   if (r)
     e.body = this.parseMaybeAssign(i), e.expression = !0, this.checkParams(e, !1);
   else {
     var l = this.options.ecmaVersion >= 7 && !this.isSimpleParamList(e.params);
-    (!a || l) && (o = this.strictDirective(this.end), o && l && this.raiseRecoverable(e.start, "Illegal 'use strict' directive in function with non-simple parameter list"));
+    (!s || l) && (o = this.strictDirective(this.end), o && l && this.raiseRecoverable(e.start, "Illegal 'use strict' directive in function with non-simple parameter list"));
     var h = this.labels;
-    this.labels = [], o && (this.strict = !0), this.checkParams(e, !a && !o && !n && !t && this.isSimpleParamList(e.params)), this.strict && e.id && this.checkLValSimple(e.id, Qn), e.body = this.parseBlock(!1, void 0, o && !a), e.expression = !1, this.adaptDirectivePrologue(e.body.body), this.labels = h;
+    this.labels = [], o && (this.strict = !0), this.checkParams(e, !s && !o && !n && !t && this.isSimpleParamList(e.params)), this.strict && e.id && this.checkLValSimple(e.id, Qn), e.body = this.parseBlock(!1, void 0, o && !s), e.expression = !1, this.adaptDirectivePrologue(e.body.body), this.labels = h;
   }
   this.exitScope();
 };
@@ -10504,24 +10564,24 @@ j.isSimpleParamList = function(e) {
 };
 j.checkParams = function(e, n) {
   for (var t = /* @__PURE__ */ Object.create(null), i = 0, r = e.params; i < r.length; i += 1) {
-    var a = r[i];
-    this.checkLValInnerPattern(a, Sn, n ? null : t);
+    var s = r[i];
+    this.checkLValInnerPattern(s, Sn, n ? null : t);
   }
 };
 j.parseExprList = function(e, n, t, i) {
-  for (var r = [], a = !0; !this.eat(e); ) {
-    if (a)
-      a = !1;
-    else if (this.expect(s.comma), n && this.afterTrailingComma(e))
+  for (var r = [], s = !0; !this.eat(e); ) {
+    if (s)
+      s = !1;
+    else if (this.expect(a.comma), n && this.afterTrailingComma(e))
       break;
     var o = void 0;
-    t && this.type === s.comma ? o = null : this.type === s.ellipsis ? (o = this.parseSpread(i), i && this.type === s.comma && i.trailingComma < 0 && (i.trailingComma = this.start)) : o = this.parseMaybeAssign(!1, i), r.push(o);
+    t && this.type === a.comma ? o = null : this.type === a.ellipsis ? (o = this.parseSpread(i), i && this.type === a.comma && i.trailingComma < 0 && (i.trailingComma = this.start)) : o = this.parseMaybeAssign(!1, i), r.push(o);
   }
   return r;
 };
 j.checkUnreserved = function(e) {
   var n = e.start, t = e.end, i = e.name;
-  if (this.inGenerator && i === "yield" && this.raiseRecoverable(n, "Cannot use 'yield' as identifier inside a generator"), this.inAsync && i === "await" && this.raiseRecoverable(n, "Cannot use 'await' as identifier inside an async function"), !(this.currentThisScope().flags & qe) && i === "arguments" && this.raiseRecoverable(n, "Cannot use 'arguments' in class field initializer"), this.inClassStaticBlock && (i === "arguments" || i === "await") && this.raise(n, "Cannot use " + i + " in class static initialization block"), this.keywords.test(i) && this.raise(n, "Unexpected keyword '" + i + "'"), !(this.options.ecmaVersion < 6 && this.input.slice(n, t).indexOf("\\") !== -1)) {
+  if (this.inGenerator && i === "yield" && this.raiseRecoverable(n, "Cannot use 'yield' as identifier inside a generator"), this.inAsync && i === "await" && this.raiseRecoverable(n, "Cannot use 'await' as identifier inside an async function"), !(this.currentThisScope().flags & He) && i === "arguments" && this.raiseRecoverable(n, "Cannot use 'arguments' in class field initializer"), this.inClassStaticBlock && (i === "arguments" || i === "await") && this.raise(n, "Cannot use " + i + " in class static initialization block"), this.keywords.test(i) && this.raise(n, "Unexpected keyword '" + i + "'"), !(this.options.ecmaVersion < 6 && this.input.slice(n, t).indexOf("\\") !== -1)) {
     var r = this.strict ? this.reservedWordsStrict : this.reservedWords;
     r.test(i) && (!this.inAsync && i === "await" && this.raiseRecoverable(n, "Cannot use keyword 'await' outside an async function"), this.raiseRecoverable(n, "The keyword '" + i + "' is reserved"));
   }
@@ -10532,16 +10592,16 @@ j.parseIdent = function(e) {
 };
 j.parseIdentNode = function() {
   var e = this.startNode();
-  return this.type === s.name ? e.name = this.value : this.type.keyword ? (e.name = this.type.keyword, (e.name === "class" || e.name === "function") && (this.lastTokEnd !== this.lastTokStart + 1 || this.input.charCodeAt(this.lastTokStart) !== 46) && this.context.pop(), this.type = s.name) : this.unexpected(), e;
+  return this.type === a.name ? e.name = this.value : this.type.keyword ? (e.name = this.type.keyword, (e.name === "class" || e.name === "function") && (this.lastTokEnd !== this.lastTokStart + 1 || this.input.charCodeAt(this.lastTokStart) !== 46) && this.context.pop(), this.type = a.name) : this.unexpected(), e;
 };
 j.parsePrivateIdent = function() {
   var e = this.startNode();
-  return this.type === s.privateId ? e.name = this.value : this.unexpected(), this.next(), this.finishNode(e, "PrivateIdentifier"), this.options.checkPrivateFields && (this.privateNameStack.length === 0 ? this.raise(e.start, "Private field '#" + e.name + "' must be declared in an enclosing class") : this.privateNameStack[this.privateNameStack.length - 1].used.push(e)), e;
+  return this.type === a.privateId ? e.name = this.value : this.unexpected(), this.next(), this.finishNode(e, "PrivateIdentifier"), this.options.checkPrivateFields && (this.privateNameStack.length === 0 ? this.raise(e.start, "Private field '#" + e.name + "' must be declared in an enclosing class") : this.privateNameStack[this.privateNameStack.length - 1].used.push(e)), e;
 };
 j.parseYield = function(e) {
   this.yieldPos || (this.yieldPos = this.start);
   var n = this.startNode();
-  return this.next(), this.type === s.semi || this.canInsertSemicolon() || this.type !== s.star && !this.type.startsExpr ? (n.delegate = !1, n.argument = null) : (n.delegate = this.eat(s.star), n.argument = this.parseMaybeAssign(e)), this.finishNode(n, "YieldExpression");
+  return this.next(), this.type === a.semi || this.canInsertSemicolon() || this.type !== a.star && !this.type.startsExpr ? (n.delegate = !1, n.argument = null) : (n.delegate = this.eat(a.star), n.argument = this.parseMaybeAssign(e)), this.finishNode(n, "YieldExpression");
 };
 j.parseAwait = function(e) {
   this.awaitPos || (this.awaitPos = this.start);
@@ -10578,9 +10638,9 @@ ze.declareName = function(e, n, t) {
     var r = this.currentScope();
     i = r.lexical.indexOf(e) > -1 || r.functions.indexOf(e) > -1 || r.var.indexOf(e) > -1, r.lexical.push(e), this.inModule && r.flags & Ae && delete this.undefinedExports[e];
   } else if (n === Jn) {
-    var a = this.currentScope();
-    a.lexical.push(e);
-  } else if (n === qn) {
+    var s = this.currentScope();
+    s.lexical.push(e);
+  } else if (n === Hn) {
     var o = this.currentScope();
     this.treatFunctionsAsVar ? i = o.lexical.indexOf(e) > -1 : i = o.lexical.indexOf(e) > -1 || o.var.indexOf(e) > -1, o.functions.push(e);
   } else
@@ -10590,7 +10650,7 @@ ze.declareName = function(e, n, t) {
         i = !0;
         break;
       }
-      if (h.var.push(e), this.inModule && h.flags & Ae && delete this.undefinedExports[e], h.flags & qe)
+      if (h.var.push(e), this.inModule && h.flags & Ae && delete this.undefinedExports[e], h.flags & He)
         break;
     }
   i && this.raiseRecoverable(t, "Identifier '" + e + "' has already been declared");
@@ -10604,14 +10664,14 @@ ze.currentScope = function() {
 ze.currentVarScope = function() {
   for (var e = this.scopeStack.length - 1; ; e--) {
     var n = this.scopeStack[e];
-    if (n.flags & (qe | Ge | Te))
+    if (n.flags & (He | Ge | Ke))
       return n;
   }
 };
 ze.currentThisScope = function() {
   for (var e = this.scopeStack.length - 1; ; e--) {
     var n = this.scopeStack[e];
-    if (n.flags & (qe | Ge | Te) && !(n.flags & wn))
+    if (n.flags & (He | Ge | Ke) && !(n.flags & wn))
       return n;
   }
 };
@@ -10639,12 +10699,12 @@ je.copyNode = function(e) {
     n[t] = e[t];
   return n;
 };
-var hr = "Berf Beria_Erfe Gara Garay Gukh Gurung_Khema Hrkt Katakana_Or_Hiragana Kawi Kirat_Rai Krai Nag_Mundari Nagm Ol_Onal Onao Sidetic Sidt Sunu Sunuwar Tai_Yo Tayo Todhri Todr Tolong_Siki Tols Tulu_Tigalari Tutg Unknown Zzzz", tt = "ASCII ASCII_Hex_Digit AHex Alphabetic Alpha Any Assigned Bidi_Control Bidi_C Bidi_Mirrored Bidi_M Case_Ignorable CI Cased Changes_When_Casefolded CWCF Changes_When_Casemapped CWCM Changes_When_Lowercased CWL Changes_When_NFKC_Casefolded CWKCF Changes_When_Titlecased CWT Changes_When_Uppercased CWU Dash Default_Ignorable_Code_Point DI Deprecated Dep Diacritic Dia Emoji Emoji_Component Emoji_Modifier Emoji_Modifier_Base Emoji_Presentation Extender Ext Grapheme_Base Gr_Base Grapheme_Extend Gr_Ext Hex_Digit Hex IDS_Binary_Operator IDSB IDS_Trinary_Operator IDST ID_Continue IDC ID_Start IDS Ideographic Ideo Join_Control Join_C Logical_Order_Exception LOE Lowercase Lower Math Noncharacter_Code_Point NChar Pattern_Syntax Pat_Syn Pattern_White_Space Pat_WS Quotation_Mark QMark Radical Regional_Indicator RI Sentence_Terminal STerm Soft_Dotted SD Terminal_Punctuation Term Unified_Ideograph UIdeo Uppercase Upper Variation_Selector VS White_Space space XID_Continue XIDC XID_Start XIDS", it = tt + " Extended_Pictographic", rt = it, st = rt + " EBase EComp EMod EPres ExtPict", at = st, cr = at, ur = {
+var hr = "Berf Beria_Erfe Gara Garay Gukh Gurung_Khema Hrkt Katakana_Or_Hiragana Kawi Kirat_Rai Krai Nag_Mundari Nagm Ol_Onal Onao Sidetic Sidt Sunu Sunuwar Tai_Yo Tayo Todhri Todr Tolong_Siki Tols Tulu_Tigalari Tutg Unknown Zzzz", tt = "ASCII ASCII_Hex_Digit AHex Alphabetic Alpha Any Assigned Bidi_Control Bidi_C Bidi_Mirrored Bidi_M Case_Ignorable CI Cased Changes_When_Casefolded CWCF Changes_When_Casemapped CWCM Changes_When_Lowercased CWL Changes_When_NFKC_Casefolded CWKCF Changes_When_Titlecased CWT Changes_When_Uppercased CWU Dash Default_Ignorable_Code_Point DI Deprecated Dep Diacritic Dia Emoji Emoji_Component Emoji_Modifier Emoji_Modifier_Base Emoji_Presentation Extender Ext Grapheme_Base Gr_Base Grapheme_Extend Gr_Ext Hex_Digit Hex IDS_Binary_Operator IDSB IDS_Trinary_Operator IDST ID_Continue IDC ID_Start IDS Ideographic Ideo Join_Control Join_C Logical_Order_Exception LOE Lowercase Lower Math Noncharacter_Code_Point NChar Pattern_Syntax Pat_Syn Pattern_White_Space Pat_WS Quotation_Mark QMark Radical Regional_Indicator RI Sentence_Terminal STerm Soft_Dotted SD Terminal_Punctuation Term Unified_Ideograph UIdeo Uppercase Upper Variation_Selector VS White_Space space XID_Continue XIDC XID_Start XIDS", it = tt + " Extended_Pictographic", rt = it, at = rt + " EBase EComp EMod EPres ExtPict", st = at, cr = st, ur = {
   9: tt,
   10: it,
   11: rt,
-  12: st,
-  13: at,
+  12: at,
+  13: st,
   14: cr
 }, mr = "Basic_Emoji Emoji_Keycap_Sequence RGI_Emoji_Modifier_Sequence RGI_Emoji_Flag_Sequence RGI_Emoji_Tag_Sequence RGI_Emoji_ZWJ_Sequence RGI_Emoji", pr = {
   9: "",
@@ -10653,7 +10713,7 @@ var hr = "Berf Beria_Erfe Gara Garay Gukh Gurung_Khema Hrkt Katakana_Or_Hiragana
   12: "",
   13: "",
   14: mr
-}, Kn = "Cased_Letter LC Close_Punctuation Pe Connector_Punctuation Pc Control Cc cntrl Currency_Symbol Sc Dash_Punctuation Pd Decimal_Number Nd digit Enclosing_Mark Me Final_Punctuation Pf Format Cf Initial_Punctuation Pi Letter L Letter_Number Nl Line_Separator Zl Lowercase_Letter Ll Mark M Combining_Mark Math_Symbol Sm Modifier_Letter Lm Modifier_Symbol Sk Nonspacing_Mark Mn Number N Open_Punctuation Ps Other C Other_Letter Lo Other_Number No Other_Punctuation Po Other_Symbol So Paragraph_Separator Zp Private_Use Co Punctuation P punct Separator Z Space_Separator Zs Spacing_Mark Mc Surrogate Cs Symbol S Titlecase_Letter Lt Unassigned Cn Uppercase_Letter Lu", ot = "Adlam Adlm Ahom Anatolian_Hieroglyphs Hluw Arabic Arab Armenian Armn Avestan Avst Balinese Bali Bamum Bamu Bassa_Vah Bass Batak Batk Bengali Beng Bhaiksuki Bhks Bopomofo Bopo Brahmi Brah Braille Brai Buginese Bugi Buhid Buhd Canadian_Aboriginal Cans Carian Cari Caucasian_Albanian Aghb Chakma Cakm Cham Cham Cherokee Cher Common Zyyy Coptic Copt Qaac Cuneiform Xsux Cypriot Cprt Cyrillic Cyrl Deseret Dsrt Devanagari Deva Duployan Dupl Egyptian_Hieroglyphs Egyp Elbasan Elba Ethiopic Ethi Georgian Geor Glagolitic Glag Gothic Goth Grantha Gran Greek Grek Gujarati Gujr Gurmukhi Guru Han Hani Hangul Hang Hanunoo Hano Hatran Hatr Hebrew Hebr Hiragana Hira Imperial_Aramaic Armi Inherited Zinh Qaai Inscriptional_Pahlavi Phli Inscriptional_Parthian Prti Javanese Java Kaithi Kthi Kannada Knda Katakana Kana Kayah_Li Kali Kharoshthi Khar Khmer Khmr Khojki Khoj Khudawadi Sind Lao Laoo Latin Latn Lepcha Lepc Limbu Limb Linear_A Lina Linear_B Linb Lisu Lisu Lycian Lyci Lydian Lydi Mahajani Mahj Malayalam Mlym Mandaic Mand Manichaean Mani Marchen Marc Masaram_Gondi Gonm Meetei_Mayek Mtei Mende_Kikakui Mend Meroitic_Cursive Merc Meroitic_Hieroglyphs Mero Miao Plrd Modi Mongolian Mong Mro Mroo Multani Mult Myanmar Mymr Nabataean Nbat New_Tai_Lue Talu Newa Newa Nko Nkoo Nushu Nshu Ogham Ogam Ol_Chiki Olck Old_Hungarian Hung Old_Italic Ital Old_North_Arabian Narb Old_Permic Perm Old_Persian Xpeo Old_South_Arabian Sarb Old_Turkic Orkh Oriya Orya Osage Osge Osmanya Osma Pahawh_Hmong Hmng Palmyrene Palm Pau_Cin_Hau Pauc Phags_Pa Phag Phoenician Phnx Psalter_Pahlavi Phlp Rejang Rjng Runic Runr Samaritan Samr Saurashtra Saur Sharada Shrd Shavian Shaw Siddham Sidd SignWriting Sgnw Sinhala Sinh Sora_Sompeng Sora Soyombo Soyo Sundanese Sund Syloti_Nagri Sylo Syriac Syrc Tagalog Tglg Tagbanwa Tagb Tai_Le Tale Tai_Tham Lana Tai_Viet Tavt Takri Takr Tamil Taml Tangut Tang Telugu Telu Thaana Thaa Thai Thai Tibetan Tibt Tifinagh Tfng Tirhuta Tirh Ugaritic Ugar Vai Vaii Warang_Citi Wara Yi Yiii Zanabazar_Square Zanb", lt = ot + " Dogra Dogr Gunjala_Gondi Gong Hanifi_Rohingya Rohg Makasar Maka Medefaidrin Medf Old_Sogdian Sogo Sogdian Sogd", dt = lt + " Elymaic Elym Nandinagari Nand Nyiakeng_Puachue_Hmong Hmnp Wancho Wcho", ht = dt + " Chorasmian Chrs Diak Dives_Akuru Khitan_Small_Script Kits Yezi Yezidi", ct = ht + " Cypro_Minoan Cpmn Old_Uyghur Ougr Tangsa Tnsa Toto Vithkuqi Vith", gr = ct + " " + hr, fr = {
+}, Tn = "Cased_Letter LC Close_Punctuation Pe Connector_Punctuation Pc Control Cc cntrl Currency_Symbol Sc Dash_Punctuation Pd Decimal_Number Nd digit Enclosing_Mark Me Final_Punctuation Pf Format Cf Initial_Punctuation Pi Letter L Letter_Number Nl Line_Separator Zl Lowercase_Letter Ll Mark M Combining_Mark Math_Symbol Sm Modifier_Letter Lm Modifier_Symbol Sk Nonspacing_Mark Mn Number N Open_Punctuation Ps Other C Other_Letter Lo Other_Number No Other_Punctuation Po Other_Symbol So Paragraph_Separator Zp Private_Use Co Punctuation P punct Separator Z Space_Separator Zs Spacing_Mark Mc Surrogate Cs Symbol S Titlecase_Letter Lt Unassigned Cn Uppercase_Letter Lu", ot = "Adlam Adlm Ahom Anatolian_Hieroglyphs Hluw Arabic Arab Armenian Armn Avestan Avst Balinese Bali Bamum Bamu Bassa_Vah Bass Batak Batk Bengali Beng Bhaiksuki Bhks Bopomofo Bopo Brahmi Brah Braille Brai Buginese Bugi Buhid Buhd Canadian_Aboriginal Cans Carian Cari Caucasian_Albanian Aghb Chakma Cakm Cham Cham Cherokee Cher Common Zyyy Coptic Copt Qaac Cuneiform Xsux Cypriot Cprt Cyrillic Cyrl Deseret Dsrt Devanagari Deva Duployan Dupl Egyptian_Hieroglyphs Egyp Elbasan Elba Ethiopic Ethi Georgian Geor Glagolitic Glag Gothic Goth Grantha Gran Greek Grek Gujarati Gujr Gurmukhi Guru Han Hani Hangul Hang Hanunoo Hano Hatran Hatr Hebrew Hebr Hiragana Hira Imperial_Aramaic Armi Inherited Zinh Qaai Inscriptional_Pahlavi Phli Inscriptional_Parthian Prti Javanese Java Kaithi Kthi Kannada Knda Katakana Kana Kayah_Li Kali Kharoshthi Khar Khmer Khmr Khojki Khoj Khudawadi Sind Lao Laoo Latin Latn Lepcha Lepc Limbu Limb Linear_A Lina Linear_B Linb Lisu Lisu Lycian Lyci Lydian Lydi Mahajani Mahj Malayalam Mlym Mandaic Mand Manichaean Mani Marchen Marc Masaram_Gondi Gonm Meetei_Mayek Mtei Mende_Kikakui Mend Meroitic_Cursive Merc Meroitic_Hieroglyphs Mero Miao Plrd Modi Mongolian Mong Mro Mroo Multani Mult Myanmar Mymr Nabataean Nbat New_Tai_Lue Talu Newa Newa Nko Nkoo Nushu Nshu Ogham Ogam Ol_Chiki Olck Old_Hungarian Hung Old_Italic Ital Old_North_Arabian Narb Old_Permic Perm Old_Persian Xpeo Old_South_Arabian Sarb Old_Turkic Orkh Oriya Orya Osage Osge Osmanya Osma Pahawh_Hmong Hmng Palmyrene Palm Pau_Cin_Hau Pauc Phags_Pa Phag Phoenician Phnx Psalter_Pahlavi Phlp Rejang Rjng Runic Runr Samaritan Samr Saurashtra Saur Sharada Shrd Shavian Shaw Siddham Sidd SignWriting Sgnw Sinhala Sinh Sora_Sompeng Sora Soyombo Soyo Sundanese Sund Syloti_Nagri Sylo Syriac Syrc Tagalog Tglg Tagbanwa Tagb Tai_Le Tale Tai_Tham Lana Tai_Viet Tavt Takri Takr Tamil Taml Tangut Tang Telugu Telu Thaana Thaa Thai Thai Tibetan Tibt Tifinagh Tfng Tirhuta Tirh Ugaritic Ugar Vai Vaii Warang_Citi Wara Yi Yiii Zanabazar_Square Zanb", lt = ot + " Dogra Dogr Gunjala_Gondi Gong Hanifi_Rohingya Rohg Makasar Maka Medefaidrin Medf Old_Sogdian Sogo Sogdian Sogd", dt = lt + " Elymaic Elym Nandinagari Nand Nyiakeng_Puachue_Hmong Hmnp Wancho Wcho", ht = dt + " Chorasmian Chrs Diak Dives_Akuru Khitan_Small_Script Kits Yezi Yezidi", ct = ht + " Cypro_Minoan Cpmn Old_Uyghur Ougr Tangsa Tnsa Toto Vithkuqi Vith", gr = ct + " " + hr, fr = {
   9: ot,
   10: lt,
   11: dt,
@@ -10663,17 +10723,17 @@ var hr = "Berf Beria_Erfe Gara Garay Gukh Gurung_Khema Hrkt Katakana_Or_Hiragana
 }, ut = {};
 function br(e) {
   var n = ut[e] = {
-    binary: Se(ur[e] + " " + Kn),
+    binary: Se(ur[e] + " " + Tn),
     binaryOfStrings: Se(pr[e]),
     nonBinary: {
-      General_Category: Se(Kn),
+      General_Category: Se(Tn),
       Script: Se(fr[e])
     }
   };
   n.nonBinary.Script_Extensions = n.nonBinary.Script, n.nonBinary.gc = n.nonBinary.General_Category, n.nonBinary.sc = n.nonBinary.Script, n.nonBinary.scx = n.nonBinary.Script_Extensions;
 }
-for (var tn = 0, Cn = [9, 10, 11, 12, 13, 14]; tn < Cn.length; tn += 1) {
-  var kr = Cn[tn];
+for (var tn = 0, Bn = [9, 10, 11, 12, 13, 14]; tn < Bn.length; tn += 1) {
+  var kr = Bn[tn];
   br(kr);
 }
 var L = ie.prototype, Xe = function(n, t) {
@@ -10693,8 +10753,8 @@ var be = function(n) {
   this.parser = n, this.validFlags = "gim" + (n.options.ecmaVersion >= 6 ? "uy" : "") + (n.options.ecmaVersion >= 9 ? "s" : "") + (n.options.ecmaVersion >= 13 ? "d" : "") + (n.options.ecmaVersion >= 15 ? "v" : ""), this.unicodeProperties = ut[n.options.ecmaVersion >= 14 ? 14 : n.options.ecmaVersion], this.source = "", this.flags = "", this.start = 0, this.switchU = !1, this.switchV = !1, this.switchN = !1, this.pos = 0, this.lastIntValue = 0, this.lastStringValue = "", this.lastAssertionIsQuantifiable = !1, this.numCapturingParens = 0, this.maxBackReference = 0, this.groupNames = /* @__PURE__ */ Object.create(null), this.backReferenceNames = [], this.branchID = null;
 };
 be.prototype.reset = function(n, t, i) {
-  var r = i.indexOf("v") !== -1, a = i.indexOf("u") !== -1;
-  this.start = n | 0, this.source = t + "", this.flags = i, r && this.parser.options.ecmaVersion >= 15 ? (this.switchU = !0, this.switchV = !0, this.switchN = !0) : (this.switchU = a && this.parser.options.ecmaVersion >= 6, this.switchV = !1, this.switchN = a && this.parser.options.ecmaVersion >= 9);
+  var r = i.indexOf("v") !== -1, s = i.indexOf("u") !== -1;
+  this.start = n | 0, this.source = t + "", this.flags = i, r && this.parser.options.ecmaVersion >= 15 ? (this.switchU = !0, this.switchV = !0, this.switchN = !0) : (this.switchU = s && this.parser.options.ecmaVersion >= 6, this.switchV = !1, this.switchN = s && this.parser.options.ecmaVersion >= 9);
 };
 be.prototype.raise = function(n) {
   this.parser.raiseRecoverable(this.start, "Invalid regular expression: /" + this.source + "/: " + n);
@@ -10704,19 +10764,19 @@ be.prototype.at = function(n, t) {
   var i = this.source, r = i.length;
   if (n >= r)
     return -1;
-  var a = i.charCodeAt(n);
-  if (!(t || this.switchU) || a <= 55295 || a >= 57344 || n + 1 >= r)
-    return a;
+  var s = i.charCodeAt(n);
+  if (!(t || this.switchU) || s <= 55295 || s >= 57344 || n + 1 >= r)
+    return s;
   var o = i.charCodeAt(n + 1);
-  return o >= 56320 && o <= 57343 ? (a << 10) + o - 56613888 : a;
+  return o >= 56320 && o <= 57343 ? (s << 10) + o - 56613888 : s;
 };
 be.prototype.nextIndex = function(n, t) {
   t === void 0 && (t = !1);
   var i = this.source, r = i.length;
   if (n >= r)
     return r;
-  var a = i.charCodeAt(n), o;
-  return !(t || this.switchU) || a <= 55295 || a >= 57344 || n + 1 >= r || (o = i.charCodeAt(n + 1)) < 56320 || o > 57343 ? n + 1 : n + 2;
+  var s = i.charCodeAt(n), o;
+  return !(t || this.switchU) || s <= 55295 || s >= 57344 || n + 1 >= r || (o = i.charCodeAt(n + 1)) < 56320 || o > 57343 ? n + 1 : n + 2;
 };
 be.prototype.current = function(n) {
   return n === void 0 && (n = !1), this.at(this.pos, n);
@@ -10732,8 +10792,8 @@ be.prototype.eat = function(n, t) {
 };
 be.prototype.eatChars = function(n, t) {
   t === void 0 && (t = !1);
-  for (var i = this.pos, r = 0, a = n; r < a.length; r += 1) {
-    var o = a[r], l = this.at(i, t);
+  for (var i = this.pos, r = 0, s = n; r < s.length; r += 1) {
+    var o = s[r], l = this.at(i, t);
     if (l === -1 || l !== o)
       return !1;
     i = this.nextIndex(i, t);
@@ -10741,9 +10801,9 @@ be.prototype.eatChars = function(n, t) {
   return this.pos = i, !0;
 };
 L.validateRegExpFlags = function(e) {
-  for (var n = e.validFlags, t = e.flags, i = !1, r = !1, a = 0; a < t.length; a++) {
-    var o = t.charAt(a);
-    n.indexOf(o) === -1 && this.raise(e.start, "Invalid regular expression flag"), t.indexOf(o, a + 1) > -1 && this.raise(e.start, "Duplicate regular expression flag"), o === "u" && (i = !0), o === "v" && (r = !0);
+  for (var n = e.validFlags, t = e.flags, i = !1, r = !1, s = 0; s < t.length; s++) {
+    var o = t.charAt(s);
+    n.indexOf(o) === -1 && this.raise(e.start, "Invalid regular expression flag"), t.indexOf(o, s + 1) > -1 && this.raise(e.start, "Duplicate regular expression flag"), o === "u" && (i = !0), o === "v" && (r = !0);
   }
   this.options.ecmaVersion >= 15 && i && r && this.raise(e.start, "Invalid regular expression flag");
 };
@@ -10911,8 +10971,8 @@ L.regexp_eatUncapturingGroup = function(e) {
         );
         if (t || i) {
           for (var r = 0; r < t.length; r++) {
-            var a = t.charAt(r);
-            t.indexOf(a, r + 1) > -1 && e.raise("Duplicate regular expression modifiers");
+            var s = t.charAt(r);
+            t.indexOf(s, r + 1) > -1 && e.raise("Duplicate regular expression modifiers");
           }
           if (i) {
             var o = this.regexp_eatModifiers(e);
@@ -10997,8 +11057,8 @@ L.regexp_groupSpecifier = function(e) {
     if (t)
       if (n)
         for (var i = 0, r = t; i < r.length; i += 1) {
-          var a = r[i];
-          a.separatedFrom(e.branchID) || e.raise("Duplicate capture group name");
+          var s = r[i];
+          s.separatedFrom(e.branchID) || e.raise("Duplicate capture group name");
         }
       else
         e.raise("Duplicate capture group name");
@@ -11106,7 +11166,7 @@ L.regexp_eatRegExpUnicodeEscapeSequence = function(e, n) {
     if (this.regexp_eatFixedHexDigits(e, 4)) {
       var r = e.lastIntValue;
       if (i && r >= 55296 && r <= 56319) {
-        var a = e.pos;
+        var s = e.pos;
         if (e.eat(
           92
           /* \ */
@@ -11118,7 +11178,7 @@ L.regexp_eatRegExpUnicodeEscapeSequence = function(e, n) {
           if (o >= 56320 && o <= 57343)
             return e.lastIntValue = (r - 55296) * 1024 + (o - 56320) + 65536, !0;
         }
-        e.pos = a, e.lastIntValue = r;
+        e.pos = s, e.lastIntValue = r;
       }
       return !0;
     }
@@ -11434,9 +11494,9 @@ function Er(e) {
 }
 L.regexp_eatClassSetReservedPunctuator = function(e) {
   var n = e.current();
-  return Tr(n) ? (e.lastIntValue = n, e.advance(), !0) : !1;
+  return Kr(n) ? (e.lastIntValue = n, e.advance(), !0) : !1;
 };
-function Tr(e) {
+function Kr(e) {
   return e === 33 || e === 35 || e === 37 || e === 38 || e === 44 || e === 45 || e >= 58 && e <= 62 || e === 64 || e === 96 || e === 126;
 }
 L.regexp_eatClassControlLetter = function(e) {
@@ -11521,7 +11581,7 @@ typeof Symbol < "u" && (W[Symbol.iterator] = function() {
     next: function() {
       var n = e.getToken();
       return {
-        done: n.type === s.eof,
+        done: n.type === a.eof,
         value: n
       };
     }
@@ -11530,7 +11590,7 @@ typeof Symbol < "u" && (W[Symbol.iterator] = function() {
 W.nextToken = function() {
   var e = this.curContext();
   if ((!e || !e.preserveSpace) && this.skipSpace(), this.start = this.pos, this.options.locations && (this.startLoc = this.curPosition()), this.pos >= this.input.length)
-    return this.finishToken(s.eof);
+    return this.finishToken(a.eof);
   if (e.override)
     return e.override(this);
   this.readToken(this.fullCharCodeAtPos());
@@ -11551,7 +11611,7 @@ W.fullCharCodeAtPos = function() {
 W.skipBlockComment = function() {
   var e = this.options.onComment && this.curPosition(), n = this.pos, t = this.input.indexOf("*/", this.pos += 2);
   if (t === -1 && this.raise(this.pos - 2, "Unterminated comment"), this.pos = t + 2, this.options.locations)
-    for (var i = void 0, r = n; (i = Un(this.input, r, this.pos)) > -1; )
+    for (var i = void 0, r = n; (i = Zn(this.input, r, this.pos)) > -1; )
       ++this.curLine, r = this.lineStart = i;
   this.options.onComment && this.options.onComment(
     !0,
@@ -11563,7 +11623,7 @@ W.skipBlockComment = function() {
   );
 };
 W.skipLineComment = function(e) {
-  for (var n = this.pos, t = this.options.onComment && this.curPosition(), i = this.input.charCodeAt(this.pos += e); this.pos < this.input.length && !Be(i); )
+  for (var n = this.pos, t = this.options.onComment && this.curPosition(), i = this.input.charCodeAt(this.pos += e); this.pos < this.input.length && !Ce(i); )
     i = this.input.charCodeAt(++this.pos);
   this.options.onComment && this.options.onComment(
     !1,
@@ -11602,7 +11662,7 @@ W.skipSpace = function() {
         }
         break;
       default:
-        if (e > 8 && e < 14 || e >= 5760 && Zn.test(String.fromCharCode(e)))
+        if (e > 8 && e < 14 || e >= 5760 && Un.test(String.fromCharCode(e)))
           ++this.pos;
         else
           break e;
@@ -11619,15 +11679,15 @@ W.readToken_dot = function() {
   if (e >= 48 && e <= 57)
     return this.readNumber(!0);
   var n = this.input.charCodeAt(this.pos + 2);
-  return this.options.ecmaVersion >= 6 && e === 46 && n === 46 ? (this.pos += 3, this.finishToken(s.ellipsis)) : (++this.pos, this.finishToken(s.dot));
+  return this.options.ecmaVersion >= 6 && e === 46 && n === 46 ? (this.pos += 3, this.finishToken(a.ellipsis)) : (++this.pos, this.finishToken(a.dot));
 };
 W.readToken_slash = function() {
   var e = this.input.charCodeAt(this.pos + 1);
-  return this.exprAllowed ? (++this.pos, this.readRegexp()) : e === 61 ? this.finishOp(s.assign, 2) : this.finishOp(s.slash, 1);
+  return this.exprAllowed ? (++this.pos, this.readRegexp()) : e === 61 ? this.finishOp(a.assign, 2) : this.finishOp(a.slash, 1);
 };
 W.readToken_mult_modulo_exp = function(e) {
-  var n = this.input.charCodeAt(this.pos + 1), t = 1, i = e === 42 ? s.star : s.modulo;
-  return this.options.ecmaVersion >= 7 && e === 42 && n === 42 && (++t, i = s.starstar, n = this.input.charCodeAt(this.pos + 2)), n === 61 ? this.finishOp(s.assign, t + 1) : this.finishOp(i, t);
+  var n = this.input.charCodeAt(this.pos + 1), t = 1, i = e === 42 ? a.star : a.modulo;
+  return this.options.ecmaVersion >= 7 && e === 42 && n === 42 && (++t, i = a.starstar, n = this.input.charCodeAt(this.pos + 2)), n === 61 ? this.finishOp(a.assign, t + 1) : this.finishOp(i, t);
 };
 W.readToken_pipe_amp = function(e) {
   var n = this.input.charCodeAt(this.pos + 1);
@@ -11635,27 +11695,27 @@ W.readToken_pipe_amp = function(e) {
     if (this.options.ecmaVersion >= 12) {
       var t = this.input.charCodeAt(this.pos + 2);
       if (t === 61)
-        return this.finishOp(s.assign, 3);
+        return this.finishOp(a.assign, 3);
     }
-    return this.finishOp(e === 124 ? s.logicalOR : s.logicalAND, 2);
+    return this.finishOp(e === 124 ? a.logicalOR : a.logicalAND, 2);
   }
-  return n === 61 ? this.finishOp(s.assign, 2) : this.finishOp(e === 124 ? s.bitwiseOR : s.bitwiseAND, 1);
+  return n === 61 ? this.finishOp(a.assign, 2) : this.finishOp(e === 124 ? a.bitwiseOR : a.bitwiseAND, 1);
 };
 W.readToken_caret = function() {
   var e = this.input.charCodeAt(this.pos + 1);
-  return e === 61 ? this.finishOp(s.assign, 2) : this.finishOp(s.bitwiseXOR, 1);
+  return e === 61 ? this.finishOp(a.assign, 2) : this.finishOp(a.bitwiseXOR, 1);
 };
 W.readToken_plus_min = function(e) {
   var n = this.input.charCodeAt(this.pos + 1);
-  return n === e ? n === 45 && !this.inModule && this.input.charCodeAt(this.pos + 2) === 62 && (this.lastTokEnd === 0 || le.test(this.input.slice(this.lastTokEnd, this.pos))) ? (this.skipLineComment(3), this.skipSpace(), this.nextToken()) : this.finishOp(s.incDec, 2) : n === 61 ? this.finishOp(s.assign, 2) : this.finishOp(s.plusMin, 1);
+  return n === e ? n === 45 && !this.inModule && this.input.charCodeAt(this.pos + 2) === 62 && (this.lastTokEnd === 0 || le.test(this.input.slice(this.lastTokEnd, this.pos))) ? (this.skipLineComment(3), this.skipSpace(), this.nextToken()) : this.finishOp(a.incDec, 2) : n === 61 ? this.finishOp(a.assign, 2) : this.finishOp(a.plusMin, 1);
 };
 W.readToken_lt_gt = function(e) {
   var n = this.input.charCodeAt(this.pos + 1), t = 1;
-  return n === e ? (t = e === 62 && this.input.charCodeAt(this.pos + 2) === 62 ? 3 : 2, this.input.charCodeAt(this.pos + t) === 61 ? this.finishOp(s.assign, t + 1) : this.finishOp(s.bitShift, t)) : n === 33 && e === 60 && !this.inModule && this.input.charCodeAt(this.pos + 2) === 45 && this.input.charCodeAt(this.pos + 3) === 45 ? (this.skipLineComment(4), this.skipSpace(), this.nextToken()) : (n === 61 && (t = 2), this.finishOp(s.relational, t));
+  return n === e ? (t = e === 62 && this.input.charCodeAt(this.pos + 2) === 62 ? 3 : 2, this.input.charCodeAt(this.pos + t) === 61 ? this.finishOp(a.assign, t + 1) : this.finishOp(a.bitShift, t)) : n === 33 && e === 60 && !this.inModule && this.input.charCodeAt(this.pos + 2) === 45 && this.input.charCodeAt(this.pos + 3) === 45 ? (this.skipLineComment(4), this.skipSpace(), this.nextToken()) : (n === 61 && (t = 2), this.finishOp(a.relational, t));
 };
 W.readToken_eq_excl = function(e) {
   var n = this.input.charCodeAt(this.pos + 1);
-  return n === 61 ? this.finishOp(s.equality, this.input.charCodeAt(this.pos + 2) === 61 ? 3 : 2) : e === 61 && n === 62 && this.options.ecmaVersion >= 6 ? (this.pos += 2, this.finishToken(s.arrow)) : this.finishOp(e === 61 ? s.eq : s.prefix, 1);
+  return n === 61 ? this.finishOp(a.equality, this.input.charCodeAt(this.pos + 2) === 61 ? 3 : 2) : e === 61 && n === 62 && this.options.ecmaVersion >= 6 ? (this.pos += 2, this.finishToken(a.arrow)) : this.finishOp(e === 61 ? a.eq : a.prefix, 1);
 };
 W.readToken_question = function() {
   var e = this.options.ecmaVersion;
@@ -11664,23 +11724,23 @@ W.readToken_question = function() {
     if (n === 46) {
       var t = this.input.charCodeAt(this.pos + 2);
       if (t < 48 || t > 57)
-        return this.finishOp(s.questionDot, 2);
+        return this.finishOp(a.questionDot, 2);
     }
     if (n === 63) {
       if (e >= 12) {
         var i = this.input.charCodeAt(this.pos + 2);
         if (i === 61)
-          return this.finishOp(s.assign, 3);
+          return this.finishOp(a.assign, 3);
       }
-      return this.finishOp(s.coalesce, 2);
+      return this.finishOp(a.coalesce, 2);
     }
   }
-  return this.finishOp(s.question, 1);
+  return this.finishOp(a.question, 1);
 };
 W.readToken_numberSign = function() {
   var e = this.options.ecmaVersion, n = 35;
   if (e >= 13 && (++this.pos, n = this.fullCharCodeAtPos(), fe(n, !0) || n === 92))
-    return this.finishToken(s.privateId, this.readWord1());
+    return this.finishToken(a.privateId, this.readWord1());
   this.raise(this.pos, "Unexpected character '" + ke(n) + "'");
 };
 W.getTokenFromCode = function(e) {
@@ -11691,27 +11751,27 @@ W.getTokenFromCode = function(e) {
       return this.readToken_dot();
     // Punctuation tokens.
     case 40:
-      return ++this.pos, this.finishToken(s.parenL);
+      return ++this.pos, this.finishToken(a.parenL);
     case 41:
-      return ++this.pos, this.finishToken(s.parenR);
+      return ++this.pos, this.finishToken(a.parenR);
     case 59:
-      return ++this.pos, this.finishToken(s.semi);
+      return ++this.pos, this.finishToken(a.semi);
     case 44:
-      return ++this.pos, this.finishToken(s.comma);
+      return ++this.pos, this.finishToken(a.comma);
     case 91:
-      return ++this.pos, this.finishToken(s.bracketL);
+      return ++this.pos, this.finishToken(a.bracketL);
     case 93:
-      return ++this.pos, this.finishToken(s.bracketR);
+      return ++this.pos, this.finishToken(a.bracketR);
     case 123:
-      return ++this.pos, this.finishToken(s.braceL);
+      return ++this.pos, this.finishToken(a.braceL);
     case 125:
-      return ++this.pos, this.finishToken(s.braceR);
+      return ++this.pos, this.finishToken(a.braceR);
     case 58:
-      return ++this.pos, this.finishToken(s.colon);
+      return ++this.pos, this.finishToken(a.colon);
     case 96:
       if (this.options.ecmaVersion < 6)
         break;
-      return ++this.pos, this.finishToken(s.backQuote);
+      return ++this.pos, this.finishToken(a.backQuote);
     case 48:
       var n = this.input.charCodeAt(this.pos + 1);
       if (n === 120 || n === 88)
@@ -11764,7 +11824,7 @@ W.getTokenFromCode = function(e) {
     case 63:
       return this.readToken_question();
     case 126:
-      return this.finishOp(s.prefix, 1);
+      return this.finishOp(a.prefix, 1);
     case 35:
       return this.readToken_numberSign();
   }
@@ -11793,8 +11853,8 @@ W.readRegexp = function() {
   }
   var r = this.input.slice(t, this.pos);
   ++this.pos;
-  var a = this.pos, o = this.readWord1();
-  this.containsEsc && this.unexpected(a);
+  var s = this.pos, o = this.readWord1();
+  this.containsEsc && this.unexpected(s);
   var l = this.regexpState || (this.regexpState = new be(this));
   l.reset(t, r, o), this.validateRegExpFlags(l), this.validateRegExpPattern(l);
   var h = null;
@@ -11802,10 +11862,10 @@ W.readRegexp = function() {
     h = new RegExp(r, o);
   } catch {
   }
-  return this.finishToken(s.regexp, { pattern: r, flags: o, value: h });
+  return this.finishToken(a.regexp, { pattern: r, flags: o, value: h });
 };
 W.readInt = function(e, n, t) {
-  for (var i = this.options.ecmaVersion >= 12 && n === void 0, r = t && this.input.charCodeAt(this.pos) === 48, a = this.pos, o = 0, l = 0, h = 0, u = n ?? 1 / 0; h < u; ++h, ++this.pos) {
+  for (var i = this.options.ecmaVersion >= 12 && n === void 0, r = t && this.input.charCodeAt(this.pos) === 48, s = this.pos, o = 0, l = 0, h = 0, u = n ?? 1 / 0; h < u; ++h, ++this.pos) {
     var b = this.input.charCodeAt(this.pos), y = void 0;
     if (i && b === 95) {
       r && this.raiseRecoverable(this.pos, "Numeric separator is not allowed in legacy octal numeric literals"), l === 95 && this.raiseRecoverable(this.pos, "Numeric separator must be exactly one underscore"), h === 0 && this.raiseRecoverable(this.pos, "Numeric separator is not allowed at the first of digits"), l = b;
@@ -11815,9 +11875,9 @@ W.readInt = function(e, n, t) {
       break;
     l = b, o = o * e + y;
   }
-  return i && l === 95 && this.raiseRecoverable(this.pos - 1, "Numeric separator is not allowed at the last of digits"), this.pos === a || n != null && this.pos - a !== n ? null : o;
+  return i && l === 95 && this.raiseRecoverable(this.pos - 1, "Numeric separator is not allowed at the last of digits"), this.pos === s || n != null && this.pos - s !== n ? null : o;
 };
-function Kr(e, n) {
+function Tr(e, n) {
   return n ? parseInt(e, 8) : parseFloat(e.replace(/_/g, ""));
 }
 function vt(e) {
@@ -11827,7 +11887,7 @@ W.readRadixNumber = function(e) {
   var n = this.pos;
   this.pos += 2;
   var t = this.readInt(e);
-  return t == null && this.raise(this.start + 2, "Expected number in radix " + e), this.options.ecmaVersion >= 11 && this.input.charCodeAt(this.pos) === 110 ? (t = vt(this.input.slice(n, this.pos)), ++this.pos) : fe(this.fullCharCodeAtPos()) && this.raise(this.pos, "Identifier directly after number"), this.finishToken(s.num, t);
+  return t == null && this.raise(this.start + 2, "Expected number in radix " + e), this.options.ecmaVersion >= 11 && this.input.charCodeAt(this.pos) === 110 ? (t = vt(this.input.slice(n, this.pos)), ++this.pos) : fe(this.fullCharCodeAtPos()) && this.raise(this.pos, "Identifier directly after number"), this.finishToken(a.num, t);
 };
 W.readNumber = function(e) {
   var n = this.pos;
@@ -11837,11 +11897,11 @@ W.readNumber = function(e) {
   var i = this.input.charCodeAt(this.pos);
   if (!t && !e && this.options.ecmaVersion >= 11 && i === 110) {
     var r = vt(this.input.slice(n, this.pos));
-    return ++this.pos, fe(this.fullCharCodeAtPos()) && this.raise(this.pos, "Identifier directly after number"), this.finishToken(s.num, r);
+    return ++this.pos, fe(this.fullCharCodeAtPos()) && this.raise(this.pos, "Identifier directly after number"), this.finishToken(a.num, r);
   }
   t && /[89]/.test(this.input.slice(n, this.pos)) && (t = !1), i === 46 && !t && (++this.pos, this.readInt(10), i = this.input.charCodeAt(this.pos)), (i === 69 || i === 101) && !t && (i = this.input.charCodeAt(++this.pos), (i === 43 || i === 45) && ++this.pos, this.readInt(10) === null && this.raise(n, "Invalid number")), fe(this.fullCharCodeAtPos()) && this.raise(this.pos, "Identifier directly after number");
-  var a = Kr(this.input.slice(n, this.pos), t);
-  return this.finishToken(s.num, a);
+  var s = Tr(this.input.slice(n, this.pos), t);
+  return this.finishToken(a.num, s);
 };
 W.readCodePoint = function() {
   var e = this.input.charCodeAt(this.pos), n;
@@ -11859,9 +11919,9 @@ W.readString = function(e) {
     var i = this.input.charCodeAt(this.pos);
     if (i === e)
       break;
-    i === 92 ? (n += this.input.slice(t, this.pos), n += this.readEscapedChar(!1), t = this.pos) : i === 8232 || i === 8233 ? (this.options.ecmaVersion < 10 && this.raise(this.start, "Unterminated string constant"), ++this.pos, this.options.locations && (this.curLine++, this.lineStart = this.pos)) : (Be(i) && this.raise(this.start, "Unterminated string constant"), ++this.pos);
+    i === 92 ? (n += this.input.slice(t, this.pos), n += this.readEscapedChar(!1), t = this.pos) : i === 8232 || i === 8233 ? (this.options.ecmaVersion < 10 && this.raise(this.start, "Unterminated string constant"), ++this.pos, this.options.locations && (this.curLine++, this.lineStart = this.pos)) : (Ce(i) && this.raise(this.start, "Unterminated string constant"), ++this.pos);
   }
-  return n += this.input.slice(t, this.pos++), this.finishToken(s.string, n);
+  return n += this.input.slice(t, this.pos++), this.finishToken(a.string, n);
 };
 var St = {};
 W.tryReadTemplateToken = function() {
@@ -11886,10 +11946,10 @@ W.readTmplToken = function() {
     this.pos >= this.input.length && this.raise(this.start, "Unterminated template");
     var t = this.input.charCodeAt(this.pos);
     if (t === 96 || t === 36 && this.input.charCodeAt(this.pos + 1) === 123)
-      return this.pos === this.start && (this.type === s.template || this.type === s.invalidTemplate) ? t === 36 ? (this.pos += 2, this.finishToken(s.dollarBraceL)) : (++this.pos, this.finishToken(s.backQuote)) : (e += this.input.slice(n, this.pos), this.finishToken(s.template, e));
+      return this.pos === this.start && (this.type === a.template || this.type === a.invalidTemplate) ? t === 36 ? (this.pos += 2, this.finishToken(a.dollarBraceL)) : (++this.pos, this.finishToken(a.backQuote)) : (e += this.input.slice(n, this.pos), this.finishToken(a.template, e));
     if (t === 92)
       e += this.input.slice(n, this.pos), e += this.readEscapedChar(!0), n = this.pos;
-    else if (Be(t)) {
+    else if (Ce(t)) {
       switch (e += this.input.slice(n, this.pos), ++this.pos, t) {
         case 13:
           this.input.charCodeAt(this.pos) === 10 && ++this.pos;
@@ -11917,7 +11977,7 @@ W.readInvalidTemplateToken = function() {
           break;
       // fall through
       case "`":
-        return this.finishToken(s.invalidTemplate, this.input.slice(this.start, this.pos));
+        return this.finishToken(a.invalidTemplate, this.input.slice(this.start, this.pos));
       case "\r":
         this.input[this.pos + 1] === `
 ` && ++this.pos;
@@ -11984,7 +12044,7 @@ W.readEscapedChar = function(e) {
           e ? "Octal literal in template string" : "Octal literal in strict mode"
         ), String.fromCharCode(r);
       }
-      return Be(n) ? (this.options.locations && (this.lineStart = this.pos, ++this.curLine), "") : String.fromCharCode(n);
+      return Ce(n) ? (this.options.locations && (this.lineStart = this.pos, ++this.curLine), "") : String.fromCharCode(n);
   }
 };
 W.readHexChar = function(e) {
@@ -11999,10 +12059,10 @@ W.readWord1 = function() {
       this.pos += r <= 65535 ? 1 : 2;
     else if (r === 92) {
       this.containsEsc = !0, e += this.input.slice(t, this.pos);
-      var a = this.pos;
+      var s = this.pos;
       this.input.charCodeAt(++this.pos) !== 117 && this.invalidStringToken(this.pos, "Expecting Unicode escape sequence \\uXXXX"), ++this.pos;
       var o = this.readCodePoint();
-      (n ? fe : ye)(o, i) || this.invalidStringToken(a, "Invalid Unicode escape"), e += ke(o), t = this.pos;
+      (n ? fe : ye)(o, i) || this.invalidStringToken(s, "Invalid Unicode escape"), e += ke(o), t = this.pos;
     } else
       break;
     n = !1;
@@ -12010,34 +12070,34 @@ W.readWord1 = function() {
   return e + this.input.slice(t, this.pos);
 };
 W.readWord = function() {
-  var e = this.readWord1(), n = s.name;
+  var e = this.readWord1(), n = a.name;
   return this.keywords.test(e) && (n = bn[e]), this.finishToken(n, e);
 };
-var Cr = "8.17.0";
+var Br = "8.17.0";
 ie.acorn = {
   Parser: ie,
-  version: Cr,
+  version: Br,
   defaultOptions: dn,
   Position: Ve,
   SourceLocation: Ye,
   getLineInfo: Wn,
   Node: Qe,
-  TokenType: H,
-  tokTypes: s,
+  TokenType: q,
+  tokTypes: a,
   keywordTypes: bn,
   TokContext: ge,
   tokContexts: Q,
   isIdentifierChar: ye,
   isIdentifierStart: fe,
   Token: zn,
-  isNewLine: Be,
+  isNewLine: Ce,
   lineBreak: le,
   lineBreakG: Qi,
-  nonASCIIwhitespace: Zn
+  nonASCIIwhitespace: Un
 };
 const Fr = new Float64Array(1);
 new Uint32Array(Fr.buffer);
-const Br = 'repair ["name"|id ...]', Pr = 'estimate [all|"name"|id ...] [walls <n>] [infill <%>] [layer <mm>] [top <n>] [bottom <n>] [density <g/cm³>]', Y = (e, n, t, i, r) => ({ id: e, title: { en: n, de: t }, group: i, source: r.replace(/;\s*/g, `;
+const Cr = 'repair ["name"|id ...]', Pr = 'estimate [all|"name"|id ...] [walls <n>] [infill <%>] [layer <mm>] [top <n>] [bottom <n>] [density <g/cm³>]', Y = (e, n, t, i, r) => ({ id: e, title: { en: n, de: t }, group: i, source: r.replace(/;\s*/g, `;
 `).replace(/,\s*(?=(?:box|cylinder|sphere|move|rotate|scale|union|subtract|intersect|repeat)\()/g, `,
   `).trim() + `
 ` });
@@ -12092,7 +12152,7 @@ Object.freeze([
     extrudeProfile: "height, profile[, twist, steps, topScaleX, topScaleY]",
     revolve: "profile[, angle, segments]",
     sweep: "profile, [[x, y, z], arc(via, to), …][, {twist: 0, scale: 1, segments: 96}]",
-    thread: 'diameter, pitch, length[, {type: "external", hand: "right", clearance: 0, ends: "both", segments: 72}]',
+    thread: 'diameter, pitch, length[, {type: "external", hand: "right", clearance: 0, ends: "both", angle: 60, segments: 72}]',
     coil: 'profile, radius, pitch, turns[, {endRadius: 5, hand: "right", segments: 72}]',
     rib: "body, [[x, y, z], arc(via, to), …], thickness[, {direction: [0, 0, -1], draft: 0}]",
     loft: '[[[x, y, z], …], …][, {pairing: "closest"}]',
@@ -12124,6 +12184,7 @@ Object.freeze([
   ...Le("profile", {
     circle2d: "radius[, segments]",
     rectangle2d: "width, depth[, center]",
+    teardrop2d: "radius[, overhangDeg, segments]",
     polygon2d: "[[x, y], …][, [paths]]",
     polygonGenerated2d: "points[, [paths]]",
     path2d: "[[x, y], arc([via], [to]), …][, segments]",
@@ -12183,12 +12244,12 @@ Object.freeze([
   ...Le("part", { arc: "[x, y, z], [x, y, z]", formatText: '"text", value, …', formatSCAD: '"text", value, …' })
 ]);
 Object.freeze({
-  files: Ke.statements,
-  includes: Ke.tokens,
-  depth: Ke.depth,
-  originalBytes: Ke.sourceBytes,
-  expandedBytes: Ke.sourceBytes,
-  expandedTokens: Ke.tokens
+  files: Te.statements,
+  includes: Te.tokens,
+  depth: Te.depth,
+  originalBytes: Te.sourceBytes,
+  expandedBytes: Te.sourceBytes,
+  expandedTokens: Te.tokens
 });
 new TextEncoder();
 new Set(`
@@ -12206,8 +12267,8 @@ jscad primitives booleans transforms extrusions hulls geometries geom2 geom3 cub
     const h = l / 32 * 2 * Math.PI;
     e.push([16 * Math.sin(h) ** 3, 13 * Math.cos(h) - 5 * Math.cos(2 * h) - 2 * Math.cos(3 * h) - Math.cos(4 * h)]);
   }
-  const n = e.map((l) => l[0]), t = e.map((l) => l[1]), i = Math.max(...n) - Math.min(...n), r = Math.max(...t) - Math.min(...t), a = (Math.max(...t) + Math.min(...t)) / 2, o = Math.max(i, r);
-  return e.map(([l, h]) => [l / o, (h - a) / o]).reverse();
+  const n = e.map((l) => l[0]), t = e.map((l) => l[1]), i = Math.max(...n) - Math.min(...n), r = Math.max(...t) - Math.min(...t), s = (Math.max(...t) + Math.min(...t)) / 2, o = Math.max(i, r);
+  return e.map(([l, h]) => [l / o, (h - s) / o]).reverse();
 })();
 const d = (e, n, t = {}) => ({ name: e, kind: n, ...t }), Re = (e) => d(e, "point", { optional: !0, plane: "XY" }), Fn = [
   { name: "help", aliases: ["?"], description: "Command help", usage: "help [command]", category: "terminal", editsModel: !1, arguments: [d("command", "command", { optional: !0 })], headless: !0 },
@@ -12281,9 +12342,11 @@ const d = (e, n, t = {}) => ({ name: e, kind: n, ...t }), Re = (e) => d(e, "poin
   { name: "part", aliases: [], description: "Insert a standard part with ISO dimensions: screw, nut, washer or heat-set insert", usage: "part <socket-head|button-head|countersunk|hex-bolt|set-screw|hex-nut|washer|heat-set-insert> <M2…M20> [length] [at X,Y,Z] [axis X,Y,Z] [envelope|threaded]", category: "create", editsModel: !0, arguments: [d("family", "keyword", { values: ["socket-head", "button-head", "countersunk", "hex-bolt", "set-screw", "hex-nut", "washer", "heat-set-insert"] }), d("thread", "keyword"), d("options", "keyword", { optional: !0, repeated: !0 })], headless: !0 },
   { name: "fasteners", aliases: [], description: "List the ISO fastener tables: clearance holes, tap drills, heads, nuts, washers, inserts", usage: "fasteners [M2…M20]", category: "analysis", editsModel: !1, arguments: [d("thread", "keyword", { optional: !0 })], headless: !0 },
   { name: "split", aliases: [], description: "Split a body at a plane, or by another body, into two bodies (both kernels; the exact path cuts the B-rep)", usage: 'split ["name"|id] <x|y|z|-x|-y|-z|X,Y,Z> [offset] [both|positive|negative] | split ["name"|id] by "tool" [both|outside|inside] [--keep-tool]', category: "feature", editsModel: !0, arguments: [d("targets", "bodies", { optional: !0 }), d("normal", "keyword"), d("offset", "number", { optional: !0, min: -1e5, max: 1e5 }), d("keep", "keyword", { optional: !0, values: ["both", "positive", "negative"] })], headless: !0 },
-  { name: "repair", aliases: ["mend"], description: "Repair mesh bodies (STL, OBJ, PLY, 3MF): join corners a hair apart, remove triangles without area and doubled ones, split T-junctions, turn triangles and shells to face the right way, close openings and merge overlapping shells; lists every change, refuses what it cannot fix safely, one Undo step", usage: Br, category: "feature", editsModel: !0, arguments: [d("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "repair", aliases: ["mend"], description: "Repair mesh bodies (STL, OBJ, PLY, 3MF): join corners a hair apart, remove triangles without area and doubled ones, split T-junctions, turn triangles and shells to face the right way, close openings and merge overlapping shells; lists every change, refuses what it cannot fix safely, one Undo step", usage: Cr, category: "feature", editsModel: !0, arguments: [d("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
   { name: "lay-flat", aliases: ["face-down"], description: "Put a face of a body on the bed: turn the body about its middle so that the given direction (out of that face) points down, then drop it onto the bed; reports how much lies on the bed. One Undo step", usage: 'lay-flat ["name"|id] <x|-x|y|-y|z|-z|X,Y,Z>', category: "transform", editsModel: !0, arguments: [d("targets", "bodies", { optional: !0 }), d("direction", "keyword")], headless: !0 },
   { name: "fit-bed", aliases: ["split-to-fit"], description: "Split a body that is too large for the bed into pieces that fit, with holes for alignment pins at every joint (at least two per pair of pieces) and the pins as bodies to print; one Undo step", usage: 'fit-bed ["name"|id] [bed X,Y,Z] [pin <diameter>] [pin-length <mm>] [clearance <mm>] [wall <mm>] [no-pins]', category: "feature", editsModel: !0, arguments: [d("targets", "bodies", { optional: !0 })], headless: !0 },
+  { name: "arrange", aliases: ["pack-bed", "nest-bed"], description: "Drop printable bodies onto Z=0 and pack them onto one or more printer build plates with a clean gap and optional 90° Z turns; one Undo step", usage: "arrange [bodies…] [bed X,Y] [gap <mm>] [margin <mm>] [no-rotate]", category: "transform", editsModel: !0, arguments: [d("targets", "bodies", { optional: !0 })], headless: !0 },
+  { name: "place", aliases: ["set-transform"], description: "Set absolute position, rotation, scale and/or colour of a named body in one idempotent step", usage: 'place <"name"|id> [at X,Y,Z] [rotate RX,RY,RZ] [scale SX,SY,SZ] [color #rrggbb]', category: "transform", editsModel: !0, arguments: [d("target", "bodies")], headless: !0 },
   { name: "estimate", aliases: ["filament", "print-time"], description: "Filament weight, length and print time as a slicer would print the bodies: walls, top and bottom skins and infill instead of solid bodies, with the range of the error measured against a slicer; time is far less certain than weight; read-only", usage: Pr, category: "analysis", editsModel: !1, arguments: [d("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
   { name: "materials", aliases: ["mass"], description: "Report the material, colour, volume and mass of each body, per material and per colour, and fused or overlapping materials; read-only", usage: 'materials [all|"name"|id ...] [--exact]', category: "analysis", editsModel: !1, arguments: [d("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
   { name: "blends", aliases: [], description: "Inspect the fillets, rounds, chamfers and freeform blends of bodies on their exact B-rep, with their radii and tangency; read-only", usage: 'blends [all|"name"|id ...]', category: "analysis", editsModel: !1, arguments: [d("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
@@ -12319,7 +12382,7 @@ const d = (e, n, t = {}) => ({ name: e, kind: n, ...t }), Re = (e) => d(e, "poin
   { name: "sweep", aliases: ["variants"], description: "Parameter sweep: build the model over values of one or two parameters and report volume, area, box, mass and optional checks per value, without changing it; sweep apply commits values as one Undo step", usage: "sweep [<parameter> <values> [by <parameter> <values>] [interference [<clearance mm>]] [printability] | apply <parameter> <value> [by <parameter> <value>]]", category: "analysis", editsModel: !0, arguments: [d("parameter", "keyword", { optional: !0 }), d("values", "keyword", { optional: !0 })], headless: !0 },
   { name: "diff", aliases: ["compare"], description: "Revision diff: added, removed and changed nodes, parameters, program sources and the volume and box of each body between an earlier state and the current model; read-only", usage: "diff [undo <n> | revision <serial>] [--no-geometry]", category: "analysis", editsModel: !1, arguments: [d("reference", "keyword", { optional: !0, values: ["undo", "revision"] }), d("n", "number", { optional: !0 })], headless: !0 },
   { name: "journal", aliases: [], description: "Summarize or export the command journal", usage: "journal [export [cadscript|replay]]", category: "terminal", editsModel: !1, arguments: [d("action", "keyword", { optional: !0, values: ["export"] }), d("format", "keyword", { optional: !0, values: ["cadscript", "replay"] })], headless: !0 }
-], Bn = { sketch: ["push/pull", "press pull", "extrude", "pad", "boss", "Drücken/Ziehen", "Extrusion", "Extrudieren", "Aufpolsterung", "Austragung"], subtract: ["pocket", "cut extrude", "difference", "Tasche", "Differenz", "Abziehen"], union: ["group", "combine", "merge", "Gruppieren", "Vereinigen", "Kombinieren"], hole: ["hole tool", "hole wizard", "Bohrung", "Bohrungswerkzeug"], "round-edges": ["fillet", "round", "Verrundung", "Abrunden", "Rundung"], "bevel-edges": ["chamfer", "Fase", "Anfasen", "Abschrägen"], "hollow-body": ["shell", "Wandstärke", "Schale", "Aushöhlen"], "tilt-faces": ["draft", "taper", "Formschräge", "Entformungsschräge", "Auszugsschräge"], flange: ["flange", "edge flange", "Lasche", "Flansch"], revolve: ["revolve", "lathe", "Rotation", "Drehen"], mirror: ["mirror", "Spiegeln"], pattern: ["array", "pattern", "Muster", "Anordnung", "Reihe"], "split-body": ["split", "Trennen", "Teilen"], scale: ["resize", "Skalieren"] }, un = [
+], Cn = { sketch: ["push/pull", "press pull", "extrude", "pad", "boss", "Drücken/Ziehen", "Extrusion", "Extrudieren", "Aufpolsterung", "Austragung"], subtract: ["pocket", "cut extrude", "difference", "Tasche", "Differenz", "Abziehen"], union: ["group", "combine", "merge", "Gruppieren", "Vereinigen", "Kombinieren"], hole: ["hole tool", "hole wizard", "Bohrung", "Bohrungswerkzeug"], "round-edges": ["fillet", "round", "Verrundung", "Abrunden", "Rundung"], "bevel-edges": ["chamfer", "Fase", "Anfasen", "Abschrägen"], "hollow-body": ["shell", "Wandstärke", "Schale", "Aushöhlen"], "tilt-faces": ["draft", "taper", "Formschräge", "Entformungsschräge", "Auszugsschräge"], flange: ["flange", "edge flange", "Lasche", "Flansch"], revolve: ["revolve", "lathe", "Rotation", "Drehen"], mirror: ["mirror", "Spiegeln"], pattern: ["array", "pattern", "Muster", "Anordnung", "Reihe"], "split-body": ["split", "Trennen", "Teilen"], scale: ["resize", "Skalieren"] }, un = [
   { command: "shapes", label: "Find a shape", alias: "shape browser primitives" },
   { command: "model-library", label: "Model library", alias: "parts catalog" },
   { command: "sketch", label: "Sketch & extrude", alias: "profile DXF" },
@@ -12343,6 +12406,7 @@ const d = (e, n, t = {}) => ({ name: e, kind: n, ...t }), Re = (e) => d(e, "poin
   { command: "print-estimate", label: "Filament and time", alias: "filament weight grams print time duration slicer estimate infill walls", requires: "hasBodies" },
   { command: "lay-flat", label: "Put a face on the bed", alias: "lay flat orient bottom print bed rotate", requires: "hasSelection" },
   { command: "fit-bed", label: "Split to fit the bed", alias: "too large print bed pieces pins dowels cut", requires: "hasSelection" },
+  { command: "arrange-bed", label: "Arrange on build plate", alias: "pack nest layout bed plates 3mf print", requires: "hasBodies" },
   { command: "repair-mesh", label: "Repair mesh", alias: "STL fix close holes flipped normals non-manifold watertight heal mend", requires: "hasSelection" },
   { command: "materials", label: "Materials and mass", alias: "multi-material colour filament weight density print", requires: "hasBodies" },
   { command: "surface-blends", label: "Inspect surface blends", alias: "fillet round chamfer radius tangency G1 exact B-rep", requires: "hasBodies" },
@@ -12363,6 +12427,12 @@ const d = (e, n, t = {}) => ({ name: e, kind: n, ...t }), Re = (e) => d(e, "poin
   { command: "round-edges", label: "Round edges", alias: "fillet rounding exact B-rep", requires: "canWrapBody" },
   { command: "bevel-edges", label: "Bevel edges", alias: "chamfer exact B-rep", requires: "canWrapBody" },
   { command: "tilt-faces", label: "Tilt faces", alias: "draft mould taper exact B-rep", requires: "canWrapBody" },
+  { command: "defeature-faces", label: "Defeature faces", alias: "remove delete faces holes pockets bosses fillets heal exact B-rep", requires: "canWrapBody" },
+  { command: "offset-faces", label: "Push-Pull face", alias: "offset face push pull move normal exact B-rep", requires: "canWrapBody" },
+  { command: "move-faces", label: "Move hole, pocket or boss", alias: "move turn rotate face hole pocket boss exact B-rep", requires: "canWrapBody" },
+  { command: "replace-face", label: "Replace face", alias: "replace extend trim face plane slanted exact B-rep", requires: "canWrapBody" },
+  { command: "dome-faces", label: "Dome", alias: "dome face dish convex concave spherical cap nurbs exact B-rep", requires: "canWrapBody" },
+  { command: "split-face", label: "Split face", alias: "divide imprint cut face plane sketch exact B-rep", requires: "canWrapBody" },
   { command: "sketch-on-face", label: "Sketch on a face", alias: "sketch here pocket boss extrude cut workplane face", requires: "canWrapBody" },
   { command: "script-number", label: "Change a number in the script", alias: "code script CAD Script number literal parameter drag face", requires: "canWrapBody" },
   { command: "hollow-body", label: "Hollow", alias: "shell wall exact B-rep", requires: "canWrapBody" },
@@ -12429,17 +12499,21 @@ const d = (e, n, t = {}) => ({ name: e, kind: n, ...t }), Re = (e) => d(e, "poin
   { command: "show-all", label: "Show all", alias: "unhide reveal visible bodies", requires: "hasBodies" },
   { command: "projection", label: "Toggle projection", alias: "perspective orthographic" },
   { command: "workplane", label: "Show workplane" },
+  { command: "workplane-face", label: "Workplane on face", alias: "temporary workplane align face ground" },
+  { command: "section-analysis", label: "Section analysis", alias: "clipping plane cross section cut view inside inspect" },
   { command: "objects", label: "Objects" },
   { command: "properties", label: "Properties" },
   { command: "readout", label: "Show on-canvas parameters", alias: "transform values XYZ" },
-  { command: "export", label: "Export geometry", alias: "STL 3MF", requires: "canExport" }
-], Mr = { undo: ["u"], redo: ["re"], delete: ["erase", "del"], duplicate: ["dup"], fit: ["zoom"], union: ["join"] }, Lr = { mirror: "feature", pattern: "feature", revolve: "feature", manufacturing: "analysis", interference: "analysis", "measure-mesh": "analysis", "section-probe": "analysis", "parameter-sweep": "analysis", "revision-diff": "analysis", "surface-blends": "analysis", "step-evidence": "analysis", "split-body": "feature", "split-by-body": "feature", "subtract-keep": "feature", "edit-split": "feature", "repair-mesh": "feature", "lay-flat": "transform", "fit-bed": "feature", "print-estimate": "analysis", undo: "history", redo: "history", copy: "edit", cut: "edit", paste: "edit", duplicate: "edit", delete: "edit", drop: "transform", union: "boolean", subtract: "boolean", intersect: "boolean", "select-all": "selection", deselect: "selection", fit: "view", home: "view", top: "view", front: "view", right: "view", back: "view", left: "view", bottom: "view", projection: "view", workplane: "view" }, Rr = /* @__PURE__ */ new Set(["undo", "redo", "duplicate", "delete", "union", "subtract", "intersect", "select-all", "deselect", "drop", "mirror", "pattern", "revolve"]), Ir = /* @__PURE__ */ new Set(["undo", "redo", "cut", "paste", "duplicate", "delete", "drop", "union", "subtract", "intersect", "mirror", "pattern", "revolve"]), Ce = d("targets", "bodies", { optional: !0, repeated: !0 }), Pn = {
-  union: { usage: 'union [all|"name"|id ...]', arguments: [Ce] },
-  subtract: { usage: 'subtract ["base" "tool" ...] [--keep-tool]', arguments: [Ce] },
-  intersect: { usage: 'intersect [all|"name"|id ...] [--keep-tool]', arguments: [Ce] },
-  delete: { usage: 'delete [all|"name"|id ...]', arguments: [Ce] },
-  duplicate: { usage: 'duplicate [all|"name"|id ...]', arguments: [Ce] },
-  drop: { usage: 'drop [all|"name"|id ...]', arguments: [Ce] },
+  { command: "export", label: "Export geometry", alias: "STL 3MF", requires: "canExport" },
+  { command: "slice-print", label: "Slice and print…", alias: "gcode kiri moto bambu lan printer slice", requires: "canExport" },
+  { command: "open-in-slicer", label: "Open in slicer…", alias: "bambu studio orcaslicer prusaslicer cura 3mf", requires: "canExport" }
+], Mr = { undo: ["u"], redo: ["re"], delete: ["erase", "del"], duplicate: ["dup"], fit: ["zoom"], union: ["join"] }, Lr = { mirror: "feature", pattern: "feature", revolve: "feature", manufacturing: "analysis", interference: "analysis", "measure-mesh": "analysis", "section-probe": "analysis", "parameter-sweep": "analysis", "revision-diff": "analysis", "surface-blends": "analysis", "step-evidence": "analysis", "split-body": "feature", "split-by-body": "feature", "subtract-keep": "feature", "edit-split": "feature", "repair-mesh": "feature", "lay-flat": "transform", "fit-bed": "feature", "print-estimate": "analysis", undo: "history", redo: "history", copy: "edit", cut: "edit", paste: "edit", duplicate: "edit", delete: "edit", drop: "transform", union: "boolean", subtract: "boolean", intersect: "boolean", "select-all": "selection", deselect: "selection", fit: "view", home: "view", top: "view", front: "view", right: "view", back: "view", left: "view", bottom: "view", projection: "view", workplane: "view" }, Rr = /* @__PURE__ */ new Set(["undo", "redo", "duplicate", "delete", "union", "subtract", "intersect", "select-all", "deselect", "drop", "mirror", "pattern", "revolve"]), Ir = /* @__PURE__ */ new Set(["undo", "redo", "cut", "paste", "duplicate", "delete", "drop", "union", "subtract", "intersect", "mirror", "pattern", "revolve"]), Be = d("targets", "bodies", { optional: !0, repeated: !0 }), Pn = {
+  union: { usage: 'union [all|"name"|id ...]', arguments: [Be] },
+  subtract: { usage: 'subtract ["base" "tool" ...] [--keep-tool]', arguments: [Be] },
+  intersect: { usage: 'intersect [all|"name"|id ...] [--keep-tool]', arguments: [Be] },
+  delete: { usage: 'delete [all|"name"|id ...]', arguments: [Be] },
+  duplicate: { usage: 'duplicate [all|"name"|id ...]', arguments: [Be] },
+  drop: { usage: 'drop [all|"name"|id ...]', arguments: [Be] },
   mirror: { usage: 'mirror ["name"|id] <yz|xz|xy> [offset]', arguments: [d("target", "bodies", { optional: !0 }), d("plane", "keyword", { values: ["yz", "xz", "xy"] }), d("offset", "number", { optional: !0, min: -1e5, max: 1e5 })] },
   pattern: { usage: 'pattern ["name"|id] linear <x|y|z> <count> <spacing> | pattern ["name"|id] circular <x|y|z> <count> [sweep <deg>] [center <a>,<b>] | pattern ["name"|id] path <"line"> <count> [spacing <mm>] [start <mm>] [reverse] [upright]', arguments: [d("target", "bodies", { optional: !0 }), d("mode", "keyword", { values: ["linear", "circular", "path"] }), d("axis", "keyword", { values: ["x", "y", "z"] }), d("count", "number", { min: 2, max: 64 }), d("options", "keyword", { optional: !0, repeated: !0 })] },
   revolve: { usage: 'revolve <sketch ID or "name"> [angle] [axis <offset>]', arguments: [d("sketch", "sketch"), d("angle", "number", { optional: !0, min: -360, max: 360 }), d("axis", "keyword", { optional: !0, values: ["axis"] })] }
@@ -12453,7 +12527,7 @@ const d = (e, n, t = {}) => ({ name: e, kind: n, ...t }), Re = (e) => d(e, "poin
   if (n < 0)
     return;
   const t = un[n];
-  return { label: t.label, order: n, ...t.alias ? { keywords: t.alias } : {}, ...Bn[e] ? { otherNames: Bn[e] } : {}, ...t.requires ? { requires: t.requires } : {} };
+  return { label: t.label, order: n, ...t.alias ? { keywords: t.alias } : {}, ...Cn[e] ? { otherNames: Cn[e] } : {}, ...t.requires ? { requires: t.requires } : {} };
 };
 yt([
   ...Fn.map(({ headless: e, ...n }) => {
@@ -12524,30 +12598,30 @@ const xn = [
   { view: "Top view", horizontal: 0, vertical: 1, depth: 2, near: 1 },
   { view: "Front view", horizontal: 0, vertical: 2, depth: 1, near: -1 },
   { view: "Right view", horizontal: 1, vertical: 2, depth: 0, near: 1 }
-], rn = (e, n) => e[0] * n[0] + e[1] * n[1], Ue = (e) => Math.hypot(e[0], e[1]);
+], rn = (e, n) => e[0] * n[0] + e[1] * n[1], Ze = (e) => Math.hypot(e[0], e[1]);
 function Vr(e, n) {
   let t = 0.5 * Math.atan2(2 * rn(e, n), rn(e, e) - rn(n, n)), i = [e[0] * Math.cos(t) + n[0] * Math.sin(t), e[1] * Math.cos(t) + n[1] * Math.sin(t)], r = [-e[0] * Math.sin(t) + n[0] * Math.cos(t), -e[1] * Math.sin(t) + n[1] * Math.cos(t)];
-  Ue(r) > Ue(i) && ([i, r] = [r, [-i[0], -i[1]]], t += Math.PI / 2);
-  const a = Ue(i);
-  if (!(a > 1e-12))
+  Ze(r) > Ze(i) && ([i, r] = [r, [-i[0], -i[1]]], t += Math.PI / 2);
+  const s = Ze(i);
+  if (!(s > 1e-12))
     return;
-  const o = Math.min(1, Ue(r) / a);
+  const o = Math.min(1, Ze(r) / s);
   if (o < 1e-9)
     return;
   const l = i[0] * r[1] - i[1] * r[0] < 0;
   let h = 0;
   return (i[0] < -1e-12 || Math.abs(i[0]) <= 1e-12 && i[1] < 0) && (i = [-i[0], -i[1]], h = Math.PI), { major: i, ratio: o, reversed: l, toT: (b) => (l ? -(b - t) : b - t) + h };
 }
-const M = (e, n) => e[0] * n[0] + e[1] * n[1] + e[2] * n[2], se = (e, n) => [e[1] * n[2] - e[2] * n[1], e[2] * n[0] - e[0] * n[2], e[0] * n[1] - e[1] * n[0]], $ = (e, n) => [e[0] - n[0], e[1] - n[1], e[2] - n[2]], O = (e, n, t = 1) => [e[0] + n[0] * t, e[1] + n[1] * t, e[2] + n[2] * t], ne = (e) => {
+const M = (e, n) => e[0] * n[0] + e[1] * n[1] + e[2] * n[2], ae = (e, n) => [e[1] * n[2] - e[2] * n[1], e[2] * n[0] - e[0] * n[2], e[0] * n[1] - e[1] * n[0]], $ = (e, n) => [e[0] - n[0], e[1] - n[1], e[2] - n[2]], O = (e, n, t = 1) => [e[0] + n[0] * t, e[1] + n[1] * t, e[2] + n[2] * t], ne = (e) => {
   const n = Math.hypot(e[0], e[1], e[2]);
   return [e[0] / n, e[1] / n, e[2] / n];
-}, sn = (e) => [e === 0 ? 1 : 0, e === 1 ? 1 : 0, e === 2 ? 1 : 0], Gr = xn.map(({ horizontal: e, vertical: n, depth: t, near: i }) => ({ u: sn(e), v: sn(n), d: sn(t).map((r) => r * i) })), Ze = (() => {
+}, an = (e) => [e === 0 ? 1 : 0, e === 1 ? 1 : 0, e === 2 ? 1 : 0], Gr = xn.map(({ horizontal: e, vertical: n, depth: t, near: i }) => ({ u: an(e), v: an(n), d: an(t).map((r) => r * i) })), Ue = (() => {
   const e = ne([1, -1, 1]), n = ne(O([0, 0, 1], e, -e[2]));
-  return { u: se(n, e), v: n, d: e };
-})(), xe = 96, jr = 4e7, Ur = 1e7, Zr = Math.cos(Math.PI / 6), mn = () => new Error(Ne("This assembly exceeds the drawing detail limit. Use a simpler representation."));
+  return { u: ae(n, e), v: n, d: e };
+})(), xe = 96, jr = 4e7, Zr = 1e7, Ur = Math.cos(Math.PI / 6), mn = () => new Error(Ne("This assembly exceeds the drawing detail limit. Use a simpler representation."));
 function pn(e, n, t, i) {
-  const r = ne(t), a = ne($(i, e)), o = se(r, a);
-  return { center: [...e], U: a.map((l) => l * n), V: o.map((l) => l * n), normal: r, radius: n };
+  const r = ne(t), s = ne($(i, e)), o = ae(r, s);
+  return { center: [...e], U: s.map((l) => l * n), V: o.map((l) => l * n), normal: r, radius: n };
 }
 function Dn(e, n) {
   const t = $(n, e.center), i = M(e.U, e.U), r = M(e.V, e.V);
@@ -12555,32 +12629,32 @@ function Dn(e, n) {
 }
 const gn = (e, n) => O(O(e.center, e.U, Math.cos(n)), e.V, Math.sin(n));
 function zt(e, n, t, i) {
-  const r = Math.max(4, Math.ceil(Math.abs(e) / (2 * Math.PI) * 128)), a = Array.from({ length: r + 1 }, (o, l) => e * l / r);
+  const r = Math.max(4, Math.ceil(Math.abs(e) / (2 * Math.PI) * 128)), s = Array.from({ length: r + 1 }, (o, l) => e * l / r);
   for (const o of [i.u, i.v])
     for (const l of [Math.atan2(M(t, o), M(n, o))])
       for (const h of [l, l + Math.PI, l - Math.PI, l + 2 * Math.PI, l - 2 * Math.PI]) {
         const u = e >= 0 ? h : -h, b = Math.abs(e);
-        u > 1e-9 && u < b - 1e-9 && a.push(h);
+        u > 1e-9 && u < b - 1e-9 && s.push(h);
       }
-  return [...new Set(a)].sort((o, l) => e >= 0 ? o - l : l - o);
+  return [...new Set(s)].sort((o, l) => e >= 0 ? o - l : l - o);
 }
 function Or(e, n, t) {
-  const i = n.map((k) => e[k]), r = i.find((k) => k?.surface === "cylinder" && k.axis && k.radius), a = i.find((k) => k?.surface === "plane");
-  if (!r || !a)
+  const i = n.map((k) => e[k]), r = i.find((k) => k?.surface === "cylinder" && k.axis && k.radius), s = i.find((k) => k?.surface === "plane");
+  if (!r || !s)
     return;
-  const o = ne(r.axis.direction), l = r.axis.origin, h = ne(a.normal), u = M(o, h);
+  const o = ne(r.axis.direction), l = r.axis.origin, h = ne(s.normal), u = M(o, h);
   if (Math.abs(u) < 1e-9 || Math.abs(u) > 1 - 1e-12)
     return;
-  const b = O(l, o, M($(a.point, l), h) / u), y = ne(O(o, h, -u)), I = se(h, y), g = r.radius, f = { center: b, U: y.map((k) => k * g / Math.abs(u)), V: I.map((k) => k * g), normal: h }, C = Math.max(1, g / Math.abs(u));
+  const b = O(l, o, M($(s.point, l), h) / u), y = ne(O(o, h, -u)), I = ae(h, y), g = r.radius, f = { center: b, U: y.map((k) => k * g / Math.abs(u)), V: I.map((k) => k * g), normal: h }, B = Math.max(1, g / Math.abs(u));
   for (let k = 0; k < t.length; k += 3) {
-    const B = [t[k], t[k + 1], t[k + 2]], G = gn(f, Dn(f, B));
-    if (Math.hypot(...$(B, G)) > 1e-6 * C)
+    const C = [t[k], t[k + 1], t[k + 2]], G = gn(f, Dn(f, C));
+    if (Math.hypot(...$(C, G)) > 1e-6 * B)
       return;
   }
   return f;
 }
 function Wr(e, n, t) {
-  const i = (y) => Dn(e, [n[3 * y], n[3 * y + 1], n[3 * y + 2]]), r = n.length / 3, a = i(0), o = [a];
+  const i = (y) => Dn(e, [n[3 * y], n[3 * y + 1], n[3 * y + 2]]), r = n.length / 3, s = i(0), o = [s];
   for (let y = 1; y < r; y++) {
     let I = i(y);
     for (; I - o[y - 1] > Math.PI; )
@@ -12589,7 +12663,7 @@ function Wr(e, n, t) {
       I += 2 * Math.PI;
     o.push(I);
   }
-  const l = Math.sign(o[1] - a) || 1, h = t ? 2 * Math.PI * l : Math.max(-2 * Math.PI, Math.min(2 * Math.PI, o[r - 1] - a)), u = O(e.U.map((y) => y * Math.cos(a)), e.V, Math.sin(a)), b = O(e.V.map((y) => y * Math.cos(a)), e.U, -Math.sin(a));
+  const l = Math.sign(o[1] - s) || 1, h = t ? 2 * Math.PI * l : Math.max(-2 * Math.PI, Math.min(2 * Math.PI, o[r - 1] - s)), u = O(e.U.map((y) => y * Math.cos(s)), e.V, Math.sin(s)), b = O(e.V.map((y) => y * Math.cos(s)), e.U, -Math.sin(s));
   return { conic: { ...e, U: u, V: b }, sweep: h };
 }
 function _r(e, n, t, i) {
@@ -12597,96 +12671,96 @@ function _r(e, n, t, i) {
   return { ...r.conic, angles: zt(r.sweep, r.conic.U, r.conic.V, i) };
 }
 function Xr(e, n) {
-  const t = e.axis.origin, i = ne(e.axis.direction), r = e.point, a = e.normal, o = $(r, t), l = O(o, i, -M(o, i)), h = Math.hypot(...l);
+  const t = e.axis.origin, i = ne(e.axis.direction), r = e.point, s = e.normal, o = $(r, t), l = O(o, i, -M(o, i)), h = Math.hypot(...l);
   if (h < 1e-9)
     return;
   const u = l.map((m) => m / h);
-  let b = ne(O(u.map((m) => m * M(a, i)), i, -M(a, u)));
+  let b = ne(O(u.map((m) => m * M(s, i)), i, -M(s, u)));
   const y = M(b, u);
   if (Math.abs(y) < 1e-9)
     return;
   const I = O(r, b, -h / y);
   M($(r, I), b) < 0 && (b = b.map((m) => -m));
-  const g = M($(r, I), i) >= 0 ? i : i.map((m) => -m), f = Math.acos(Math.min(1, Math.abs(M(b, g)))), C = ne(Math.abs(g[0]) < 0.9 ? se(g, [1, 0, 0]) : se(g, [0, 1, 0])), k = se(g, C), B = M(C, n.d), G = M(k, n.d), N = Math.hypot(B, G);
+  const g = M($(r, I), i) >= 0 ? i : i.map((m) => -m), f = Math.acos(Math.min(1, Math.abs(M(b, g)))), B = ne(Math.abs(g[0]) < 0.9 ? ae(g, [1, 0, 0]) : ae(g, [0, 1, 0])), k = ae(g, B), C = M(B, n.d), G = M(k, n.d), N = Math.hypot(C, G);
   if (N < 1e-12)
     return;
   const F = Math.tan(f) * M(g, n.d) / N;
   if (Math.abs(F) > 1)
     return;
-  const E = Math.atan2(G, B), T = Math.acos(F), x = (m) => ne(O(g.map((p) => p * Math.cos(f)), O(C.map((p) => p * Math.cos(m)), k, Math.sin(m)), Math.sin(f))), c = [x(E + T), x(E - T)];
+  const E = Math.atan2(G, C), K = Math.acos(F), x = (m) => ne(O(g.map((p) => p * Math.cos(f)), O(B.map((p) => p * Math.cos(m)), k, Math.sin(m)), Math.sin(f))), c = [x(E + K), x(E - K)];
   return { snap: (m) => {
     const p = $(m, I);
     let w = c[0], D = 1 / 0;
-    for (const K of c) {
-      const A = M(p, K), P = Math.hypot(...O(p, K, -A));
-      P < D && (D = P, w = K);
+    for (const T of c) {
+      const A = M(p, T), P = Math.hypot(...O(p, T, -A));
+      P < D && (D = P, w = T);
     }
     return O(I, w, M(p, w));
   } };
 }
 function Yr(e, n, t) {
-  const i = e.axis.origin, r = ne(e.axis.direction), a = e.radius, o = e.point, l = e.normal, h = [O(o, l, -a), O(o, l, a)].map((g) => {
-    const f = $(g, i), C = M(f, r), k = Math.hypot(...O(f, r, -C)), B = t.reduce((G, N) => {
-      const F = $(N, i), E = M(F, r), T = Math.hypot(...O(F, r, -E));
-      return G + Math.abs(Math.hypot(T - k, E - C) - a);
+  const i = e.axis.origin, r = ne(e.axis.direction), s = e.radius, o = e.point, l = e.normal, h = [O(o, l, -s), O(o, l, s)].map((g) => {
+    const f = $(g, i), B = M(f, r), k = Math.hypot(...O(f, r, -B)), C = t.reduce((G, N) => {
+      const F = $(N, i), E = M(F, r), K = Math.hypot(...O(F, r, -E));
+      return G + Math.abs(Math.hypot(K - k, E - B) - s);
     }, 0);
-    return { h: C, R: k, error: B };
+    return { h: B, R: k, error: C };
   }).sort((g, f) => g.error - f.error), { h: u, R: b } = h[0];
   if (!(b > 1e-9))
     return;
   const y = (g) => {
-    const f = $(g, i), C = O(f, r, -M(f, r)), k = Math.hypot(...C), B = k > 1e-12 ? C.map((G) => G / k) : ne(Math.abs(r[0]) < 0.9 ? se(r, [1, 0, 0]) : se(r, [0, 1, 0]));
-    return { u: B, c: O(O(i, r, u), B, b) };
+    const f = $(g, i), B = O(f, r, -M(f, r)), k = Math.hypot(...B), C = k > 1e-12 ? B.map((G) => G / k) : ne(Math.abs(r[0]) < 0.9 ? ae(r, [1, 0, 0]) : ae(r, [0, 1, 0]));
+    return { u: C, c: O(O(i, r, u), C, b) };
   }, I = Math.abs(M(r, n.d)) > 1 - 1e-9;
   return {
     snap: (g) => {
-      const { u: f, c: C } = y(g), k = $(g, C), B = M(n.d, r), G = [], N = O(f.map((D) => D * B), r, -M(n.d, f)), F = Math.hypot(...N);
+      const { u: f, c: B } = y(g), k = $(g, B), C = M(n.d, r), G = [], N = O(f.map((D) => D * C), r, -M(n.d, f)), F = Math.hypot(...N);
       if (F > 1e-12) {
-        const D = N.map((K) => K / F);
-        G.push(O(C, D, M(k, D) >= 0 ? a : -a));
+        const D = N.map((T) => T / F);
+        G.push(O(B, D, M(k, D) >= 0 ? s : -s));
       }
-      const E = M(k, f) / a, T = M(k, r) / a, x = ne(Math.abs(r[0]) < 0.9 ? se(r, [1, 0, 0]) : se(r, [0, 1, 0])), c = se(r, x), m = M(n.d, x), p = M(n.d, c), w = Math.hypot(m, p);
+      const E = M(k, f) / s, K = M(k, r) / s, x = ne(Math.abs(r[0]) < 0.9 ? ae(r, [1, 0, 0]) : ae(r, [0, 1, 0])), c = ae(r, x), m = M(n.d, x), p = M(n.d, c), w = Math.hypot(m, p);
       if (Math.abs(E) > 1e-12 && w > 1e-12) {
-        const D = -T * B / (E * w);
+        const D = -K * C / (E * w);
         if (Math.abs(D) <= 1) {
-          const K = Math.atan2(p, m), A = Math.atan2(M(f, c), M(f, x));
-          for (const P of [K + Math.acos(D), K - Math.acos(D)]) {
+          const T = Math.atan2(p, m), A = Math.atan2(M(f, c), M(f, x));
+          for (const P of [T + Math.acos(D), T - Math.acos(D)]) {
             const V = P + 2 * Math.PI * Math.round((A - P) / (2 * Math.PI)), v = O(x.map((S) => S * Math.cos(V)), c, Math.sin(V)), z = O(O(i, r, u), v, b);
-            G.push(O(O(z, v, a * E), r, a * T));
+            G.push(O(O(z, v, s * E), r, s * K));
           }
         }
       }
       if (!G.length) {
-        const D = O(k, se(f, r), -M(k, se(f, r))), K = Math.hypot(...D) || 1;
-        return O(C, D, a / K);
+        const D = O(k, ae(f, r), -M(k, ae(f, r))), T = Math.hypot(...D) || 1;
+        return O(B, D, s / T);
       }
-      return G.reduce((D, K) => Math.hypot(...$(K, g)) < Math.hypot(...$(D, g)) ? K : D);
+      return G.reduce((D, T) => Math.hypot(...$(T, g)) < Math.hypot(...$(D, g)) ? T : D);
     },
     // Seen along the axis, the outlines are the circles of radius R ± r.
     circle: I ? (g) => {
-      const { u: f } = y(g), C = $(g, i), k = Math.hypot(...O(C, r, -M(C, r))), B = O(i, r, M(C, r));
-      return Math.abs(k - (b + a)) < Math.abs(k - (b - a)) || b - a <= 1e-9 ? pn(B, b + a, r, O(B, f, 1)) : pn(B, b - a, r, O(B, f, 1));
+      const { u: f } = y(g), B = $(g, i), k = Math.hypot(...O(B, r, -M(B, r))), C = O(i, r, M(B, r));
+      return Math.abs(k - (b + s)) < Math.abs(k - (b - s)) || b - s <= 1e-9 ? pn(C, b + s, r, O(C, f, 1)) : pn(C, b - s, r, O(C, f, 1));
     } : void 0
   };
 }
-function Hr(e, n, t, i) {
-  const r = [], { faces: a } = e, o = (f, C) => [f[3 * C], f[3 * C + 1], f[3 * C + 2]];
+function qr(e, n, t, i) {
+  const r = [], { faces: s } = e, o = (f, B) => [f[3 * B], f[3 * B + 1], f[3 * B + 2]];
   for (const f of e.edges) {
-    const C = f.points.length / 3;
-    if (C < 2)
+    const B = f.points.length / 3;
+    if (B < 2)
       continue;
     if (f.faces.length === 2) {
-      const [F, E] = f.faces.map((T) => a[T]);
+      const [F, E] = f.faces.map((K) => s[K]);
       if (F && E && F.surface === "plane" && E.surface === "plane" && M(F.normal, E.normal) > 1 - 1e-9 && Math.abs(M($(F.point, E.point), F.normal)) < 1e-6)
         continue;
     }
-    const k = o(f.points, 0), B = o(f.points, C - 1), G = new Set(f.faces.map((F) => Fe(n, F)));
+    const k = o(f.points, 0), C = o(f.points, B - 1), G = new Set(f.faces.map((F) => Fe(n, F)));
     if (f.curve === "line") {
-      r.push({ body: n, bounds: G, points: [k, B], line: [k, B] });
+      r.push({ body: n, bounds: G, points: [k, C], line: [k, C] });
       continue;
     }
     let N;
-    if (f.circle && f.circle.radius > 0 ? N = pn(f.circle.center, f.circle.radius, f.circle.axis, k) : f.curve === "ellipse" && (N = Or(a, f.faces, f.points)), N) {
+    if (f.circle && f.circle.radius > 0 ? N = pn(f.circle.center, f.circle.radius, f.circle.axis, k) : f.curve === "ellipse" && (N = Or(s, f.faces, f.points)), N) {
       const F = _r(N, f.points, f.closed, t);
       if (f.circle && !f.closed) {
         const E = Math.sign(F.angles[1] - F.angles[0]) || 1;
@@ -12695,76 +12769,76 @@ function Hr(e, n, t, i) {
       r.push({ body: n, bounds: G, points: F.angles.map((E) => gn(F, E)), conic: F });
       continue;
     }
-    r.push({ body: n, bounds: G, points: Array.from({ length: C }, (F, E) => o(f.points, E)) });
+    r.push({ body: n, bounds: G, points: Array.from({ length: B }, (F, E) => o(f.points, E)) });
   }
   const { positions: l } = e.mesh, { normals: h, pairs: u } = xt(e), b = (f) => [l[3 * f], l[3 * f + 1], l[3 * f + 2]], y = (f) => h[3 * f] * t.d[0] + h[3 * f + 1] * t.d[1] + h[3 * f + 2] * t.d[2] > 1e-9, I = /* @__PURE__ */ new Map();
   for (let f = 0; f < u.length; f += 5) {
     if (y(u[f + 3]) === y(u[f + 4]))
       continue;
-    const C = u[f + 2], k = I.get(C), B = [u[f], u[f + 1]];
-    k ? k.push(B) : I.set(C, [B]);
+    const B = u[f + 2], k = I.get(B), C = [u[f], u[f + 1]];
+    k ? k.push(C) : I.set(B, [C]);
   }
   const g = /* @__PURE__ */ new Map();
   for (const f of e.edges)
-    for (const C of f.faces) {
-      let k = g.get(C);
-      k || g.set(C, k = /* @__PURE__ */ new Set([Fe(n, C)]));
-      for (const B of f.faces)
-        k.add(Fe(n, B));
+    for (const B of f.faces) {
+      let k = g.get(B);
+      k || g.set(B, k = /* @__PURE__ */ new Set([Fe(n, B)]));
+      for (const C of f.faces)
+        k.add(Fe(n, C));
     }
-  for (const [f, C] of I) {
-    const k = a[f], B = k.surface === "cylinder" || k.surface === "cone" ? void 0 : g.get(f);
+  for (const [f, B] of I) {
+    const k = s[f], C = k.surface === "cylinder" || k.surface === "cone" ? void 0 : g.get(f);
     let G;
     if (k.surface === "cylinder" && k.axis && k.radius) {
-      const F = k.axis.origin, E = ne(k.axis.direction), T = se(E, t.d), x = Math.hypot(...T);
+      const F = k.axis.origin, E = ne(k.axis.direction), K = ae(E, t.d), x = Math.hypot(...K);
       if (x < 1e-9)
         continue;
-      const c = T.map((p) => p / x), m = k.radius;
+      const c = K.map((p) => p / x), m = k.radius;
       G = { snap: (p) => {
         const w = M($(p, F), E), D = O(F, E, w);
         return O(D, c, M($(p, D), c) >= 0 ? m : -m);
       } };
     } else if (k.surface === "sphere" && k.axis && k.radius) {
-      const F = k.axis.origin, E = k.radius, T = ne(t.u), x = ne(t.v), c = { center: [...F], U: T.map((m) => m * E), V: x.map((m) => m * E), normal: se(T, x), radius: E };
+      const F = k.axis.origin, E = k.radius, K = ne(t.u), x = ne(t.v), c = { center: [...F], U: K.map((m) => m * E), V: x.map((m) => m * E), normal: ae(K, x), radius: E };
       G = { snap: (m) => {
-        const p = $(m, F), w = M(p, T), D = M(p, x), K = Math.hypot(w, D) || 1;
-        return O(O(F, T, E * w / K), x, E * D / K);
+        const p = $(m, F), w = M(p, K), D = M(p, x), T = Math.hypot(w, D) || 1;
+        return O(O(F, K, E * w / T), x, E * D / T);
       }, circle: () => c };
     } else if (k.surface === "cone" && k.axis)
       G = Xr(k, t);
     else if (k.surface === "torus" && k.axis && k.radius) {
       const F = /* @__PURE__ */ new Set();
-      for (const [E, T] of C)
-        F.add(E), F.add(T);
+      for (const [E, K] of B)
+        F.add(E), F.add(K);
       G = Yr(k, t, [...F].slice(0, 24).map(b));
     }
     G || (i.tessellated += 1);
     const N = G ? Fe(n, f) : void 0;
-    for (const F of qr(C)) {
-      const E = F.map((x) => G ? G.snap(b(x)) : b(x)), T = G?.circle?.(E[0]);
-      if (T) {
-        const x = E.map((c) => Dn(T, c));
+    for (const F of Hr(B)) {
+      const E = F.map((x) => G ? G.snap(b(x)) : b(x)), K = G?.circle?.(E[0]);
+      if (K) {
+        const x = E.map((c) => Dn(K, c));
         for (let c = 1; c < x.length; c++) {
           for (; x[c] - x[c - 1] > Math.PI; )
             x[c] -= 2 * Math.PI;
           for (; x[c] - x[c - 1] < -Math.PI; )
             x[c] += 2 * Math.PI;
         }
-        r.push({ body: n, bounds: B, points: x.map((c) => gn(T, c)), own: N, conic: { ...T, angles: x } });
+        r.push({ body: n, bounds: C, points: x.map((c) => gn(K, c)), own: N, conic: { ...K, angles: x } });
       } else
-        r.push({ body: n, bounds: B, points: E, own: N });
+        r.push({ body: n, bounds: C, points: E, own: N });
     }
   }
   return r;
 }
-function qr(e) {
+function Hr(e) {
   const n = /* @__PURE__ */ new Map();
   for (const [o, l] of e)
     for (const [h, u] of [[o, l], [l, o]]) {
       const b = n.get(h);
       b ? b.push(u) : n.set(h, [u]);
     }
-  const t = /* @__PURE__ */ new Set(), i = (o, l) => o < l ? o + "," + l : l + "," + o, r = [], a = (o, l) => {
+  const t = /* @__PURE__ */ new Set(), i = (o, l) => o < l ? o + "," + l : l + "," + o, r = [], s = (o, l) => {
     const h = [o, l];
     t.add(i(o, l));
     let u = o, b = l;
@@ -12779,16 +12853,16 @@ function qr(e) {
   for (const [o, l] of n)
     if (l.length !== 2)
       for (const h of l)
-        t.has(i(o, h)) || r.push(a(o, h));
+        t.has(i(o, h)) || r.push(s(o, h));
   for (const [o, l] of e)
-    t.has(i(o, l)) || r.push(a(o, l));
+    t.has(i(o, l)) || r.push(s(o, l));
   return r;
 }
 function Jr(e, n, t) {
   const i = [];
   for (const r of e.edges) {
-    const [a, ...o] = r.normals;
-    if (o.length && !o.some((u) => M(a, u) < Zr || M(a, t.d) > 1e-8 != M(u, t.d) > 1e-8))
+    const [s, ...o] = r.normals;
+    if (o.length && !o.some((u) => M(s, u) < Ur || M(s, t.d) > 1e-8 != M(u, t.d) > 1e-8))
       continue;
     const l = e.vertices[r.a], h = e.vertices[r.b];
     i.push({ body: n, points: [l, h], line: [l, h] });
@@ -12797,34 +12871,34 @@ function Jr(e, n, t) {
 }
 const Fe = (e, n) => e * 1048576 + n;
 function Qr(e, n, t) {
-  const { indices: i, faceOf: r } = e.mesh, { boundary: a, across: o } = xt(e);
-  return { positions: e.mesh.positions, indices: i, faceOf: r, margin: (l, h, u) => a[3 * l + h] === 0 ? 0 : a[3 * l + h] === 1 || !u ? n : t, across: (l, h) => o[3 * l + h] };
+  const { indices: i, faceOf: r } = e.mesh, { boundary: s, across: o } = xt(e);
+  return { positions: e.mesh.positions, indices: i, faceOf: r, margin: (l, h, u) => s[3 * l + h] === 0 ? 0 : s[3 * l + h] === 1 || !u ? n : t, across: (l, h) => o[3 * l + h] };
 }
 const Ln = /* @__PURE__ */ new WeakMap();
 function xt(e) {
   let n = Ln.get(e);
   if (n)
     return n;
-  const { positions: t, indices: i, faceOf: r } = e.mesh, a = i.length / 3, o = t.length / 3, l = new Float64Array(3 * a), h = new Uint8Array(3 * a), u = new Int32Array(3 * a).fill(-1), b = [], y = /* @__PURE__ */ new Map();
-  for (let g = 0; g < a; g++) {
-    const f = 3 * i[3 * g], C = 3 * i[3 * g + 1], k = 3 * i[3 * g + 2], B = t[C] - t[f], G = t[C + 1] - t[f + 1], N = t[C + 2] - t[f + 2], F = t[k] - t[f], E = t[k + 1] - t[f + 1], T = t[k + 2] - t[f + 2], x = G * T - N * E, c = N * F - B * T, m = B * E - G * F, p = Math.hypot(x, c, m) || 1;
+  const { positions: t, indices: i, faceOf: r } = e.mesh, s = i.length / 3, o = t.length / 3, l = new Float64Array(3 * s), h = new Uint8Array(3 * s), u = new Int32Array(3 * s).fill(-1), b = [], y = /* @__PURE__ */ new Map();
+  for (let g = 0; g < s; g++) {
+    const f = 3 * i[3 * g], B = 3 * i[3 * g + 1], k = 3 * i[3 * g + 2], C = t[B] - t[f], G = t[B + 1] - t[f + 1], N = t[B + 2] - t[f + 2], F = t[k] - t[f], E = t[k + 1] - t[f + 1], K = t[k + 2] - t[f + 2], x = G * K - N * E, c = N * F - C * K, m = C * E - G * F, p = Math.hypot(x, c, m) || 1;
     l[3 * g] = x / p, l[3 * g + 1] = c / p, l[3 * g + 2] = m / p;
     for (let w = 0; w < 3; w++)
       y.set(i[3 * g + w] * o + i[3 * g + (w + 1) % 3], g);
   }
   const I = e.faces.map((g) => g.surface !== "plane");
-  for (let g = 0; g < a; g++)
+  for (let g = 0; g < s; g++)
     for (let f = 0; f < 3; f++) {
-      const C = i[3 * g + f], k = i[3 * g + (f + 1) % 3], B = y.get(k * o + C);
-      if (B === void 0 || r[B] !== r[g]) {
-        B !== void 0 && (u[3 * g + f] = r[B]), h[3 * g + f] = B !== void 0 && !I[r[g]] && !I[r[B]] ? 1 : 2;
+      const B = i[3 * g + f], k = i[3 * g + (f + 1) % 3], C = y.get(k * o + B);
+      if (C === void 0 || r[C] !== r[g]) {
+        C !== void 0 && (u[3 * g + f] = r[C]), h[3 * g + f] = C !== void 0 && !I[r[g]] && !I[r[C]] ? 1 : 2;
         continue;
       }
-      C < k && I[r[g]] && b.push(C, k, r[g], g, B);
+      B < k && I[r[g]] && b.push(B, k, r[g], g, C);
     }
   return n = { normals: l, boundary: h, across: u, pairs: Uint32Array.from(b) }, Ln.set(e, n), n;
 }
-function Rn(e, n, t, i, r, a, o) {
+function Rn(e, n, t, i, r, s, o) {
   const l = (N) => [M(N, t.u) - i[0], M(N, t.v) - i[1], M(N, t.d)], [h, u] = [Math.max(r[0], 1e-6), Math.max(r[1], 1e-6)], b = Array.from({ length: xe * xe }, () => []), y = (N, F) => Math.min(xe - 1, Math.max(0, Math.floor(N / F * xe)));
   let I = 0, g = 0;
   const f = () => {
@@ -12832,14 +12906,14 @@ function Rn(e, n, t, i, r, a, o) {
       throw mn();
   };
   for (const [N, F] of n.entries()) {
-    const { positions: E, indices: T, faceOf: x } = F;
-    for (let c = 0; c < T.length / 3; c++) {
-      const [m, p, w] = [0, 1, 2].map((z) => l([E[3 * T[3 * c + z]], E[3 * T[3 * c + z] + 1], E[3 * T[3 * c + z] + 2]])), D = (p[0] - m[0]) * (w[1] - m[1]) - (p[1] - m[1]) * (w[0] - m[0]);
+    const { positions: E, indices: K, faceOf: x } = F;
+    for (let c = 0; c < K.length / 3; c++) {
+      const [m, p, w] = [0, 1, 2].map((z) => l([E[3 * K[3 * c + z]], E[3 * K[3 * c + z] + 1], E[3 * K[3 * c + z] + 2]])), D = (p[0] - m[0]) * (w[1] - m[1]) - (p[1] - m[1]) * (w[0] - m[0]);
       if (Math.abs(D) < 1e-10)
         continue;
-      const K = (z, S) => Math.hypot(S[0] - z[0], S[1] - z[1]), A = (z, S, q, Z) => {
-        const _ = F.margin?.(c, z, Z) ?? 0;
-        return _ ? _ * K(S, q) / Math.abs(D) : 0;
+      const T = (z, S) => Math.hypot(S[0] - z[0], S[1] - z[1]), A = (z, S, H, U) => {
+        const _ = F.margin?.(c, z, U) ?? 0;
+        return _ ? _ * T(S, H) / Math.abs(D) : 0;
       }, P = (z) => {
         const S = F.across?.(c, z) ?? -1;
         return S < 0 ? -1 : Fe(N, S);
@@ -12864,11 +12938,11 @@ function Rn(e, n, t, i, r, a, o) {
           f(), b[z * xe + S].push(v);
     }
   }
-  const C = (N, F, E, T) => {
-    const { a: x, b: c, c: m, det: p } = N, D = T?.has(N.owner) ? N.margin : T ? N.narrow.map((z, S) => T.has(N.across[S]) ? N.margin[S] : z) : N.narrow, K = (z) => {
-      const S = z[0] - x[0], q = z[1] - x[1], Z = (S * (m[1] - x[1]) - q * (m[0] - x[0])) / p, _ = ((c[0] - x[0]) * q - (c[1] - x[1]) * S) / p;
-      return [1 - Z - _ - D[0], Z - D[1], _ - D[2], x[2] + Z * (c[2] - x[2]) + _ * (m[2] - x[2]) - z[2] - a];
-    }, A = K(F), P = K(E);
+  const B = (N, F, E, K) => {
+    const { a: x, b: c, c: m, det: p } = N, D = K?.has(N.owner) ? N.margin : K ? N.narrow.map((z, S) => K.has(N.across[S]) ? N.margin[S] : z) : N.narrow, T = (z) => {
+      const S = z[0] - x[0], H = z[1] - x[1], U = (S * (m[1] - x[1]) - H * (m[0] - x[0])) / p, _ = ((c[0] - x[0]) * H - (c[1] - x[1]) * S) / p;
+      return [1 - U - _ - D[0], U - D[1], _ - D[2], x[2] + U * (c[2] - x[2]) + _ * (m[2] - x[2]) - z[2] - s];
+    }, A = T(F), P = T(E);
     let V = 0, v = 1;
     for (let z = 0; z < 4; z++) {
       if (A[z] <= 0 && P[z] <= 0) {
@@ -12879,27 +12953,27 @@ function Rn(e, n, t, i, r, a, o) {
       A[z] < 0 ? V = Math.max(V, A[z] / (A[z] - P[z])) : P[z] < 0 && (v = Math.min(v, A[z] / (A[z] - P[z])));
     }
     return v - V > 1e-9 ? [V, v] : void 0;
-  }, k = [], B = /* @__PURE__ */ new Map();
+  }, k = [], C = /* @__PURE__ */ new Map();
   let G = 0;
   for (const N of e) {
     const F = N.points.map(l), E = [];
-    for (let T = 0; T + 1 < F.length; T++) {
-      const x = F[T], c = F[T + 1], m = Math.hypot(c[0] - x[0], c[1] - x[1]);
+    for (let K = 0; K + 1 < F.length; K++) {
+      const x = F[K], c = F[K + 1], m = Math.hypot(c[0] - x[0], c[1] - x[1]);
       if (m < 1e-7)
         continue;
-      const p = Math.min(x[2], c[2]) + a, w = [];
+      const p = Math.min(x[2], c[2]) + s, w = [];
       G++;
       let D = !1;
-      const [K, A] = x[0] <= c[0] ? [x, c] : [c, x], P = A[0] - K[0], V = A[1] - K[1], v = h / xe, z = y(K[0], h), S = y(A[0], h);
-      for (let U = z; U <= S && !D; U++) {
-        const J = P < 1e-12 ? [K[1], A[1]] : [K[1] + V * Math.max(0, (U * v - K[0]) / P), K[1] + V * Math.min(1, ((U + 1) * v - K[0]) / P)];
+      const [T, A] = x[0] <= c[0] ? [x, c] : [c, x], P = A[0] - T[0], V = A[1] - T[1], v = h / xe, z = y(T[0], h), S = y(A[0], h);
+      for (let Z = z; Z <= S && !D; Z++) {
+        const J = P < 1e-12 ? [T[1], A[1]] : [T[1] + V * Math.max(0, (Z * v - T[0]) / P), T[1] + V * Math.min(1, ((Z + 1) * v - T[0]) / P)];
         for (let ee = y(Math.min(...J), u); ee <= y(Math.max(...J), u) && !D; ee++)
-          for (const ae of b[ee * xe + U]) {
-            if (f(), ae.stamp === G || ae.nearest <= p || ae.owner === N.own || (ae.stamp = G, ae.right < Math.min(x[0], c[0]) || ae.left > Math.max(x[0], c[0]) || ae.top < Math.min(x[1], c[1]) || ae.bottom > Math.max(x[1], c[1])))
+          for (const se of b[ee * xe + Z]) {
+            if (f(), se.stamp === G || se.nearest <= p || se.owner === N.own || (se.stamp = G, se.right < Math.min(x[0], c[0]) || se.left > Math.max(x[0], c[0]) || se.top < Math.min(x[1], c[1]) || se.bottom > Math.max(x[1], c[1])))
               continue;
-            if (++g > Ur)
+            if (++g > Zr)
               throw mn();
-            const de = C(ae, x, c, N.bounds);
+            const de = B(se, x, c, N.bounds);
             if (de) {
               if (de[0] <= 1e-9 && de[1] >= 1 - 1e-9) {
                 D = !0;
@@ -12910,86 +12984,86 @@ function Rn(e, n, t, i, r, a, o) {
           }
       }
       if (D) {
-        const U = { candidate: N, chord: T, from: 0, to: 1, hidden: !0 };
-        B.set(U, m), E.push(U);
+        const Z = { candidate: N, chord: K, from: 0, to: 1, hidden: !0 };
+        C.set(Z, m), E.push(Z);
         continue;
       }
-      w.sort((U, J) => U[0] - J[0]);
-      let q = 0;
-      const Z = [], _ = (U, J, ee) => {
-        (J - U) * m > 1e-7 && Z.push({ candidate: N, chord: T, from: U, to: J, hidden: ee });
+      w.sort((Z, J) => Z[0] - J[0]);
+      let H = 0;
+      const U = [], _ = (Z, J, ee) => {
+        (J - Z) * m > 1e-7 && U.push({ candidate: N, chord: K, from: Z, to: J, hidden: ee });
       };
-      for (let U = 0; U < w.length; U++) {
-        const [J] = w[U];
-        let ee = w[U][1];
-        for (; U + 1 < w.length && w[U + 1][0] <= ee + 1e-9; )
-          ee = Math.max(ee, w[++U][1]);
-        _(q, J, !1), _(J, ee, !0), q = ee;
+      for (let Z = 0; Z < w.length; Z++) {
+        const [J] = w[Z];
+        let ee = w[Z][1];
+        for (; Z + 1 < w.length && w[Z + 1][0] <= ee + 1e-9; )
+          ee = Math.max(ee, w[++Z][1]);
+        _(H, J, !1), _(J, ee, !0), H = ee;
       }
-      _(q, 1, !1);
-      for (const U of Z)
-        B.set(U, (U.to - U.from) * m);
-      E.push(...Z);
+      _(H, 1, !1);
+      for (const Z of U)
+        C.set(Z, (Z.to - Z.from) * m);
+      E.push(...U);
     }
-    k.push(...$r(E, B, o));
+    k.push(...$r(E, C, o));
   }
   return k;
 }
 function $r(e, n, t) {
-  const i = [], r = (a, o, l) => {
+  const i = [], r = (s, o, l) => {
     const h = i.at(-1);
-    h && h.hidden === a ? (h.pieces.push(...o), h.length += l) : i.push({ hidden: a, pieces: [...o], length: l });
+    h && h.hidden === s ? (h.pieces.push(...o), h.length += l) : i.push({ hidden: s, pieces: [...o], length: l });
   };
-  for (const a of e)
-    r(a.hidden, [a], n.get(a) ?? 0);
+  for (const s of e)
+    r(s.hidden, [s], n.get(s) ?? 0);
   for (; i.length > 1; ) {
-    let a = 0;
+    let s = 0;
     for (let u = 1; u < i.length; u++)
-      i[u].length < i[a].length && (a = u);
-    if (i[a].length > t)
+      i[u].length < i[s].length && (s = u);
+    if (i[s].length > t)
       break;
-    const o = Math.max(0, a - 1), l = i.slice(o, a + 2), h = !i[a].hidden;
+    const o = Math.max(0, s - 1), l = i.slice(o, s + 2), h = !i[s].hidden;
     i.splice(o, l.length, { hidden: h, pieces: l.flatMap((u) => u.pieces), length: l.reduce((u, b) => u + b.length, 0) });
   }
-  for (const a of i)
-    for (const o of a.pieces)
-      o.hidden = a.hidden;
+  for (const s of i)
+    for (const o of s.pieces)
+      o.hidden = s.hidden;
   return e;
 }
 function In(e, n, t) {
   let i = [[e, n]];
-  for (const [r, a] of t)
-    i = i.flatMap(([o, l]) => a <= o || r >= l ? [[o, l]] : [...r > o ? [[o, r]] : [], ...a < l ? [[a, l]] : []]);
+  for (const [r, s] of t)
+    i = i.flatMap(([o, l]) => s <= o || r >= l ? [[o, l]] : [...r > o ? [[o, r]] : [], ...s < l ? [[s, l]] : []]);
   return i;
 }
 function Nn(e, n, t, i, r) {
-  const a = (c) => [M(c, n.u) - t[0], M(c, n.v) - t[1]], o = [], l = [], h = /* @__PURE__ */ new Map();
+  const s = (c) => [M(c, n.u) - t[0], M(c, n.v) - t[1]], o = [], l = [], h = /* @__PURE__ */ new Map();
   for (const c of e) {
-    const { candidate: m, chord: p, from: w, to: D } = c, { points: K, conic: A } = m, P = A ? M(A.normal, n.d) : 0;
+    const { candidate: m, chord: p, from: w, to: D } = c, { points: T, conic: A } = m, P = A ? M(A.normal, n.d) : 0;
     if (A && A.radius !== void 0 && Math.abs(P) > 1 - 1e-9) {
-      const S = A.angles[p], q = A.angles[p + 1], Z = a(A.center), _ = Math.sign(P), U = Math.atan2(M(A.U, n.v), M(A.U, n.u)), J = (de) => U + _ * de, ee = J(S + (q - S) * w), ae = J(S + (q - S) * D);
-      l.push({ key: Z.map((de) => Math.round(de / i)).join(",") + ":" + Math.round(A.radius / i), center: Z, radius: A.radius, from: Math.min(ee, ae), to: Math.max(ee, ae), hidden: c.hidden });
+      const S = A.angles[p], H = A.angles[p + 1], U = s(A.center), _ = Math.sign(P), Z = Math.atan2(M(A.U, n.v), M(A.U, n.u)), J = (de) => Z + _ * de, ee = J(S + (H - S) * w), se = J(S + (H - S) * D);
+      l.push({ key: U.map((de) => Math.round(de / i)).join(",") + ":" + Math.round(A.radius / i), center: U, radius: A.radius, from: Math.min(ee, se), to: Math.max(ee, se), hidden: c.hidden });
       continue;
     }
     if (A && Math.abs(P) > 1e-6) {
       let S = h.get(A);
       if (S === void 0 && (S = Vr([M(A.U, n.u), M(A.U, n.v)], [M(A.V, n.u), M(A.V, n.v)]) ?? null, h.set(A, S)), S) {
-        const q = A.angles[p], Z = A.angles[p + 1], _ = S.toT(q + (Z - q) * w), U = S.toT(q + (Z - q) * D), J = a(A.center), ee = Math.hypot(...S.major), ae = J.map((de) => Math.round(de / i)).join(",") + ":" + S.major.map((de) => Math.round(de / i)).join(",") + ":" + Math.round(S.ratio * ee / i);
-        l.push({ key: ae, center: J, radius: ee, ellipse: { major: S.major, ratio: S.ratio }, from: Math.min(_, U), to: Math.max(_, U), hidden: c.hidden });
+        const H = A.angles[p], U = A.angles[p + 1], _ = S.toT(H + (U - H) * w), Z = S.toT(H + (U - H) * D), J = s(A.center), ee = Math.hypot(...S.major), se = J.map((de) => Math.round(de / i)).join(",") + ":" + S.major.map((de) => Math.round(de / i)).join(",") + ":" + Math.round(S.ratio * ee / i);
+        l.push({ key: se, center: J, radius: ee, ellipse: { major: S.major, ratio: S.ratio }, from: Math.min(_, Z), to: Math.max(_, Z), hidden: c.hidden });
         continue;
       }
     }
-    const V = K[p], v = K[p + 1], z = (S) => a(O(V, $(v, V), S));
+    const V = T[p], v = T[p + 1], z = (S) => s(O(V, $(v, V), S));
     o.push({ a: z(w), b: z(D), hidden: c.hidden, piece: c, depth: M(O(V, $(v, V), (w + D) / 2), n.d) });
   }
   const u = Math.max(i * 50, 1), b = /* @__PURE__ */ new Map(), y = (c, m) => {
-    const p = Math.floor(Math.min(c.a[0], c.b[0]) / u), w = Math.floor(Math.max(c.a[0], c.b[0]) / u), D = Math.floor(Math.min(c.a[1], c.b[1]) / u), K = Math.floor(Math.max(c.a[1], c.b[1]) / u);
-    if ((w - p + 1) * (K - D + 1) > 4096) {
+    const p = Math.floor(Math.min(c.a[0], c.b[0]) / u), w = Math.floor(Math.max(c.a[0], c.b[0]) / u), D = Math.floor(Math.min(c.a[1], c.b[1]) / u), T = Math.floor(Math.max(c.a[1], c.b[1]) / u);
+    if ((w - p + 1) * (T - D + 1) > 4096) {
       m("wide");
       return;
     }
     for (let A = p; A <= w; A++)
-      for (let P = D; P <= K; P++)
+      for (let P = D; P <= T; P++)
         m(A + "," + P);
   }, I = (c) => {
     const m = c.b[0] - c.a[0], p = c.b[1] - c.a[1], w = Math.hypot(m, p);
@@ -13002,15 +13076,15 @@ function Nn(e, n, t, i, r) {
     });
     for (const A of b.get("wide") ?? [])
       D.add(A);
-    const K = [];
+    const T = [];
     for (const A of D) {
       const P = (S) => Math.abs((S[0] - c.a[0]) * p - (S[1] - c.a[1]) * m) / w;
       if (P(A.a) > i || P(A.b) > i)
         continue;
       const V = (S) => ((S[0] - c.a[0]) * m + (S[1] - c.a[1]) * p) / (w * w), v = V(A.a), z = V(A.b);
-      K.push([Math.min(v, z), Math.max(v, z)]);
+      T.push([Math.min(v, z), Math.max(v, z)]);
     }
-    return K.length ? In(0, 1, K).filter(([A, P]) => (P - A) * w > i).map(([A, P]) => ({ ...c, a: [c.a[0] + m * A, c.a[1] + p * A], b: [c.a[0] + m * P, c.a[1] + p * P] })) : [c];
+    return T.length ? In(0, 1, T).filter(([A, P]) => (P - A) * w > i).map(([A, P]) => ({ ...c, a: [c.a[0] + m * A, c.a[1] + p * A], b: [c.a[0] + m * P, c.a[1] + p * P] })) : [c];
   }, g = [];
   for (const c of o.filter((m) => !m.hidden).sort((m, p) => p.depth - m.depth))
     for (const m of I(c))
@@ -13021,25 +13095,25 @@ function Nn(e, n, t, i, r) {
   if (r)
     for (const c of o)
       c.hidden && g.push(...I(c));
-  const f = [], C = /* @__PURE__ */ new Map();
+  const f = [], B = /* @__PURE__ */ new Map();
   for (const c of l) {
-    const m = C.get(c.key);
-    m ? m.push(c) : C.set(c.key, [c]);
+    const m = B.get(c.key);
+    m ? m.push(c) : B.set(c.key, [c]);
   }
-  const k = 2 * Math.PI, B = (c) => {
+  const k = 2 * Math.PI, C = (c) => {
     const m = [];
     for (const [p, w] of c) {
       if (w - p >= k - 1e-9) {
         m.push([0, k]);
         continue;
       }
-      const D = Math.floor(p / k) * k, K = p - D, A = w - D;
-      A > k ? m.push([K, k], [0, A - k]) : m.push([K, A]);
+      const D = Math.floor(p / k) * k, T = p - D, A = w - D;
+      A > k ? m.push([T, k], [0, A - k]) : m.push([T, A]);
     }
     return m.sort((p, w) => p[0] - w[0]);
   }, G = (c) => {
     const m = [];
-    for (const [p, w] of B(c)) {
+    for (const [p, w] of C(c)) {
       const D = m.at(-1);
       D && p <= D[1] + 1e-9 ? D[1] = Math.max(D[1], w) : m.push([p, w]);
     }
@@ -13049,20 +13123,20 @@ function Nn(e, n, t, i, r) {
     }
     return m;
   }, N = [];
-  for (const c of C.values()) {
+  for (const c of B.values()) {
     const { center: m, radius: p, ellipse: w } = c[0], D = (P, V, v) => {
       w ? N.push({ center: m, major: w.major, ratio: w.ratio, start: P, sweep: V, hidden: v }) : f.push({ center: m, radius: p, start: P, sweep: V, hidden: v });
-    }, K = G(c.filter((P) => !P.hidden).map((P) => [P.from, P.to]));
-    for (const [P, V] of K)
+    }, T = G(c.filter((P) => !P.hidden).map((P) => [P.from, P.to]));
+    for (const [P, V] of T)
       D(P, Math.min(2 * Math.PI, V - P), !1);
     if (!r)
       continue;
-    const A = B(K).flatMap(([P, V]) => [[P, V], [P + k, V + k]]);
+    const A = C(T).flatMap(([P, V]) => [[P, V], [P + k, V + k]]);
     for (const [P, V] of G(c.filter((v) => v.hidden).map((v) => [v.from, v.to])))
       for (const [v, z] of In(P, V, A))
         (z - v) * p > i && D(v, z - v, !0);
   }
-  const F = [], E = [], T = [], x = /* @__PURE__ */ new Map();
+  const F = [], E = [], K = [], x = /* @__PURE__ */ new Map();
   for (const c of g) {
     if (c.piece.candidate.line) {
       if (F.push(...c.a, ...c.b, c.hidden ? 1 : 0), !c.hidden) {
@@ -13079,18 +13153,18 @@ function Nn(e, n, t, i, r) {
     let m;
     for (const p of c) {
       const w = m?.points.at(-1);
-      m && m.hidden === p.hidden && w && Math.hypot(w[0] - p.a[0], w[1] - p.a[1]) <= i ? m.points.push(p.b) : (m = { points: [p.a, p.b], hidden: p.hidden }, T.push(m));
+      m && m.hidden === p.hidden && w && Math.hypot(w[0] - p.a[0], w[1] - p.a[1]) <= i ? m.points.push(p.b) : (m = { points: [p.a, p.b], hidden: p.hidden }, K.push(m));
     }
   }
-  for (const c of T) {
+  for (const c of K) {
     const m = c.points, p = [m[0]];
     for (let w = 1; w + 1 < m.length; w++) {
-      const D = p.at(-1), K = m[w], A = m[w + 1], P = Math.hypot(A[0] - D[0], A[1] - D[1]);
-      P > 0 && Math.abs((K[0] - D[0]) * (A[1] - D[1]) - (K[1] - D[1]) * (A[0] - D[0])) / P <= i * 0.01 && (K[0] - D[0]) * (A[0] - K[0]) + (K[1] - D[1]) * (A[1] - K[1]) >= 0 || p.push(K);
+      const D = p.at(-1), T = m[w], A = m[w + 1], P = Math.hypot(A[0] - D[0], A[1] - D[1]);
+      P > 0 && Math.abs((T[0] - D[0]) * (A[1] - D[1]) - (T[1] - D[1]) * (A[0] - D[0])) / P <= i * 0.01 && (T[0] - D[0]) * (A[0] - T[0]) + (T[1] - D[1]) * (A[1] - T[1]) >= 0 || p.push(T);
     }
     p.push(m.at(-1)), c.points = p;
   }
-  return { segments: F, picks: E, lines: { arcs: f, polylines: T, ellipses: N } };
+  return { segments: F, picks: E, lines: { arcs: f, polylines: K, ellipses: N } };
 }
 function Dt(e, n) {
   const t = e.faces[n];
@@ -13099,9 +13173,9 @@ function Dt(e, n) {
   const i = O(t.axis.origin, ne(t.axis.direction), M($(t.point, t.axis.origin), ne(t.axis.direction)));
   return M($(t.point, i), t.normal) >= 0 ? !1 : e.edges.some((r) => r.closed && r.circle && r.faces.includes(n));
 }
-function es(e, n, t, i) {
+function ea(e, n, t, i) {
   const r = [];
-  for (const [a, o] of e.entries())
+  for (const [s, o] of e.entries())
     if (o)
       for (const [l, h] of o.faces.entries()) {
         if (!Dt(o, l) || Math.abs(M(ne(h.axis.direction), n.d)) < 1 - 1e-9)
@@ -13110,28 +13184,28 @@ function es(e, n, t, i) {
         if (r.some((g) => y(g.center, g.radius)))
           continue;
         const I = i.arcs.some((g) => !g.hidden && y(g.center, g.radius) && g.sweep >= 2 * Math.PI - 1e-6);
-        r.push({ body: a, center: u, radius: b, visible: I });
+        r.push({ body: s, center: u, radius: b, visible: I });
       }
   return r;
 }
-function ns(e, n, t) {
+function na(e, n, t) {
   const i = /* @__PURE__ */ new Map();
   for (const r of e)
-    for (const [a, o] of r.faces.entries()) {
-      if (!Dt(r, a))
+    for (const [s, o] of r.faces.entries()) {
+      if (!Dt(r, s))
         continue;
       const l = Math.round(o.radius * 2e6) / 1e6;
       i.set(l, (i.get(l) ?? 0) + 1);
     }
-  return { size: [0, 1, 2].map((r) => t[r] - n[r]), holes: [...i].sort((r, a) => r[0] - a[0]).map(([r, a]) => ({ diameter: r, count: a })) };
+  return { size: [0, 1, 2].map((r) => t[r] - n[r]), holes: [...i].sort((r, s) => r[0] - s[0]).map(([r, s]) => ({ diameter: r, count: s })) };
 }
-function ts(e, n) {
+function ta(e, n) {
   const t = e.bodies.filter((v) => !v.reference && !v.hole && v.indices.length > 0);
   if (!t.length)
     throw new Error(Ne("Add a solid body to draw the assembly."));
-  const i = new Map(n.bodies.map((v) => [v.id, v])), r = new Map(n.failures.map((v) => [v.id, v])), a = [1 / 0, 1 / 0, 1 / 0], o = [-1 / 0, -1 / 0, -1 / 0], l = (v, z) => {
+  const i = new Map(n.bodies.map((v) => [v.id, v])), r = new Map(n.failures.map((v) => [v.id, v])), s = [1 / 0, 1 / 0, 1 / 0], o = [-1 / 0, -1 / 0, -1 / 0], l = (v, z) => {
     for (const S of [0, 1, 2])
-      a[S] = Math.min(a[S], v[S]), o[S] = Math.max(o[S], z[S]);
+      s[S] = Math.min(s[S], v[S]), o[S] = Math.max(o[S], z[S]);
   };
   for (const v of t) {
     l(v.bounds.min, v.bounds.max);
@@ -13140,41 +13214,41 @@ function ts(e, n) {
   }
   if (t.reduce((v, z) => v + (i.has(z.id) ? 0 : z.indices.length / 3), 0) > 1e5)
     throw mn();
-  const u = Math.max(1e-6, ...t.map((v) => i.get(v.id)?.tolerance ?? 0)), b = Math.max(...[0, 1, 2].map((v) => o[v] - a[v])), y = Math.max(2 * u, b * 1e-7, 1e-6), I = 2 * u, g = Math.max(1e-6, b * 1e-9), f = Math.max(1e-4, u * 0.5), C = /* @__PURE__ */ new Map(), k = t.map((v) => {
+  const u = Math.max(1e-6, ...t.map((v) => i.get(v.id)?.tolerance ?? 0)), b = Math.max(...[0, 1, 2].map((v) => o[v] - s[v])), y = Math.max(2 * u, b * 1e-7, 1e-6), I = 2 * u, g = Math.max(1e-6, b * 1e-9), f = Math.max(1e-4, u * 0.5), B = /* @__PURE__ */ new Map(), k = t.map((v) => {
     const z = i.get(v.id);
     return z ? Qr(z, g, I) : { positions: v.positions, indices: v.indices };
-  }), B = { tessellated: 0 }, G = (v, z) => t.flatMap((S, q) => {
-    const Z = i.get(S.id);
-    if (Z)
-      return Hr(Z, q, v, z ? B : { tessellated: 0 });
-    let _ = C.get(S.id);
-    return _ || (_ = At(S), C.set(S.id, _)), Jr(_, q, v);
-  }), N = [0, 1, 2, 3, 4, 5, 6, 7].map((v) => [v & 1 ? o[0] : a[0], v & 2 ? o[1] : a[1], v & 4 ? o[2] : a[2]]), F = (v) => {
-    const z = N.map((q) => M(q, v.u)), S = N.map((q) => M(q, v.v));
+  }), C = { tessellated: 0 }, G = (v, z) => t.flatMap((S, H) => {
+    const U = i.get(S.id);
+    if (U)
+      return qr(U, H, v, z ? C : { tessellated: 0 });
+    let _ = B.get(S.id);
+    return _ || (_ = At(S), B.set(S.id, _)), Jr(_, H, v);
+  }), N = [0, 1, 2, 3, 4, 5, 6, 7].map((v) => [v & 1 ? o[0] : s[0], v & 2 ? o[1] : s[1], v & 4 ? o[2] : s[2]]), F = (v) => {
+    const z = N.map((H) => M(H, v.u)), S = N.map((H) => M(H, v.v));
     return { offset: [Math.min(...z), Math.min(...S)], extent: [Math.max(...z) - Math.min(...z), Math.max(...S) - Math.min(...S)] };
-  }, E = [], T = [], x = t.map((v) => i.get(v.id)), c = xn.map((v, z) => {
-    const S = Gr[z], { offset: q, extent: Z } = F(S), _ = Rn(G(S, !0), k, S, q, Z, y, 3 * I), U = Nn(_, S, q, f, !0);
-    return E.push(U.lines), T.push(es(x, S, q, U.lines)), { view: v.view, width: Z[0], height: Z[1], segments: Float64Array.from(U.segments), edgePicks: Float64Array.from(U.picks) };
-  }), { offset: m, extent: p } = F(Ze), w = Nn(Rn(G(Ze, !1), k, Ze, m, p, y, 3 * I), Ze, m, f, !1), D = t.filter((v) => !i.has(v.id)).map((v) => {
+  }, E = [], K = [], x = t.map((v) => i.get(v.id)), c = xn.map((v, z) => {
+    const S = Gr[z], { offset: H, extent: U } = F(S), _ = Rn(G(S, !0), k, S, H, U, y, 3 * I), Z = Nn(_, S, H, f, !0);
+    return E.push(Z.lines), K.push(ea(x, S, H, Z.lines)), { view: v.view, width: U[0], height: U[1], segments: Float64Array.from(Z.segments), edgePicks: Float64Array.from(Z.picks) };
+  }), { offset: m, extent: p } = F(Ue), w = Nn(Rn(G(Ue, !1), k, Ue, m, p, y, 3 * I), Ue, m, f, !1), D = t.filter((v) => !i.has(v.id)).map((v) => {
     const z = r.get(v.id);
     return { id: v.id, name: z?.name ?? v.id, reason: z?.message ?? Ne("The exact kernel did not return this body.") };
-  }), K = t.filter((v) => i.has(v.id)).map((v) => v.id), A = [1 / 0, 1 / 0, 1 / 0], P = [-1 / 0, -1 / 0, -1 / 0];
-  for (const v of K) {
+  }), T = t.filter((v) => i.has(v.id)).map((v) => v.id), A = [1 / 0, 1 / 0, 1 / 0], P = [-1 / 0, -1 / 0, -1 / 0];
+  for (const v of T) {
     const z = i.get(v).bounds;
     for (const S of [0, 1, 2])
       A[S] = Math.min(A[S], z.min[S]), P[S] = Math.max(P[S], z.max[S]);
   }
-  const V = K.length ? ns(K.map((v) => i.get(v)), A, P) : { size: [0, 0, 0], holes: [] };
+  const V = T.length ? na(T.map((v) => i.get(v)), A, P) : { size: [0, 0, 0], holes: [] };
   return {
     views: c,
-    origin: a,
+    origin: s,
     bodyIds: t.map((v) => v.id),
     sourceKey: e.sourceKey,
     lines: E,
-    holes: T,
+    holes: K,
     iso: { width: p[0], height: p[1], segments: Float64Array.from(w.segments), lines: w.lines },
-    exact: { exactBodies: K, meshBodies: D, tessellatedSilhouettes: B.tessellated, tolerance: u, ...V },
-    topology: K.map((v) => {
+    exact: { exactBodies: T, meshBodies: D, tessellatedSilhouettes: C.tessellated, tolerance: u, ...V },
+    topology: T.map((v) => {
       const z = i.get(v);
       return {
         id: v,
@@ -13184,12 +13258,12 @@ function ts(e, n) {
     })
   };
 }
-const De = 48, is = 1e5, rs = 16e6, ss = 25e5, as = Math.cos(Math.PI / 6), fn = () => new Error(Ne("This assembly exceeds the drawing detail limit. Use a simpler representation.")), an = (e, n, t = n) => ({
+const De = 48, ia = 1e5, ra = 16e6, aa = 25e5, sa = Math.cos(Math.PI / 6), fn = () => new Error(Ne("This assembly exceeds the drawing detail limit. Use a simpler representation.")), sn = (e, n, t = n) => ({
   left: Math.min(e[0], n[0], t[0]),
   bottom: Math.min(e[1], n[1], t[1]),
   right: Math.max(e[0], n[0], t[0]),
   top: Math.max(e[1], n[1], t[1])
-}), os = (e, n) => e.left <= n.right && e.right >= n.left && e.bottom <= n.top && e.top >= n.bottom, ls = (e, n) => e[0] * n[0] + e[1] * n[1] + e[2] * n[2];
+}), oa = (e, n) => e.left <= n.right && e.right >= n.left && e.bottom <= n.top && e.top >= n.bottom, la = (e, n) => e[0] * n[0] + e[1] * n[1] + e[2] * n[2];
 function At(e) {
   const n = /* @__PURE__ */ new Map(), t = [], i = [];
   for (let o = 0; o < e.positions.length; o += 3) {
@@ -13197,24 +13271,24 @@ function At(e) {
     let u = n.get(h);
     u === void 0 && (u = t.length, n.set(h, u), t.push(l)), i.push(u);
   }
-  const r = [], a = /* @__PURE__ */ new Map();
+  const r = [], s = /* @__PURE__ */ new Map();
   for (let o = 0; o < e.indices.length; o += 3) {
-    const l = i[e.indices[o]], h = i[e.indices[o + 1]], u = i[e.indices[o + 2]], b = t[l], y = t[h], I = t[u], [g, f, C] = y.map((T, x) => T - b[x]), [k, B, G] = I.map((T, x) => T - b[x]), N = [f * G - C * B, C * k - g * G, g * B - f * k], F = Math.hypot(...N);
+    const l = i[e.indices[o]], h = i[e.indices[o + 1]], u = i[e.indices[o + 2]], b = t[l], y = t[h], I = t[u], [g, f, B] = y.map((K, x) => K - b[x]), [k, C, G] = I.map((K, x) => K - b[x]), N = [f * G - B * C, B * k - g * G, g * C - f * k], F = Math.hypot(...N);
     if (F <= 1e-12)
       continue;
     const E = [N[0] / F, N[1] / F, N[2] / F];
     r.push({ a: l, b: h, c: u });
-    for (const [T, x] of [[l, h], [h, u], [u, l]]) {
-      const c = Math.min(T, x), m = Math.max(T, x), p = c * t.length + m, w = a.get(p);
-      w ? w.normals.push(E) : a.set(p, { a: c, b: m, normals: [E] });
+    for (const [K, x] of [[l, h], [h, u], [u, l]]) {
+      const c = Math.min(K, x), m = Math.max(K, x), p = c * t.length + m, w = s.get(p);
+      w ? w.normals.push(E) : s.set(p, { a: c, b: m, normals: [E] });
     }
   }
-  return { vertices: t, faces: r, edges: [...a.values()] };
+  return { vertices: t, faces: r, edges: [...s.values()] };
 }
-function ds(e, n, t, i) {
-  const { a: r, b: a, c: o, det: l } = e, h = (g) => {
-    const f = g[0] - r[0], C = g[1] - r[1], k = (f * (o[1] - r[1]) - C * (o[0] - r[0])) / l, B = ((a[0] - r[0]) * C - (a[1] - r[1]) * f) / l;
-    return [k, B, 1 - k - B, r[2] + k * (a[2] - r[2]) + B * (o[2] - r[2]) - g[2] - i];
+function da(e, n, t, i) {
+  const { a: r, b: s, c: o, det: l } = e, h = (g) => {
+    const f = g[0] - r[0], B = g[1] - r[1], k = (f * (o[1] - r[1]) - B * (o[0] - r[0])) / l, C = ((s[0] - r[0]) * B - (s[1] - r[1]) * f) / l;
+    return [k, C, 1 - k - C, r[2] + k * (s[2] - r[2]) + C * (o[2] - r[2]) - g[2] - i];
   }, u = h(n), b = h(t);
   let y = 0, I = 1;
   for (let g = 0; g < u.length; g++) {
@@ -13227,103 +13301,103 @@ function ds(e, n, t, i) {
   }
   return I - y > 1e-8 ? [y, I] : void 0;
 }
-function hs(e, n, t, i) {
-  const { horizontal: r, vertical: a, depth: o, near: l } = n, h = i[r] - t[r], u = i[a] - t[a], b = Math.max(1e-6, Math.min(2e-3, (i[o] - t[o]) * 1e-6)), y = e.map((E) => E.vertices.map((T) => [T[r] - t[r], T[a] - t[a], T[o] * l])), I = Array.from({ length: De * De }, () => []), g = (E, T) => Math.min(De - 1, Math.max(0, Math.floor(E / T * De))), f = (E, T) => {
+function ha(e, n, t, i) {
+  const { horizontal: r, vertical: s, depth: o, near: l } = n, h = i[r] - t[r], u = i[s] - t[s], b = Math.max(1e-6, Math.min(2e-3, (i[o] - t[o]) * 1e-6)), y = e.map((E) => E.vertices.map((K) => [K[r] - t[r], K[s] - t[s], K[o] * l])), I = Array.from({ length: De * De }, () => []), g = (E, K) => Math.min(De - 1, Math.max(0, Math.floor(E / K * De))), f = (E, K) => {
     const x = g(E.left, h), c = g(E.right, h), m = g(E.bottom, u), p = g(E.top, u);
     for (let w = m; w <= p; w++)
       for (let D = x; D <= c; D++)
-        T(w * De + D);
-  }, C = (E, T, x) => {
-    const [c, m] = E[0] <= T[0] ? [E, T] : [T, E], p = m[0] - c[0];
+        K(w * De + D);
+  }, B = (E, K, x) => {
+    const [c, m] = E[0] <= K[0] ? [E, K] : [K, E], p = m[0] - c[0];
     if (p < 1e-10) {
-      f(an(E, T), x);
+      f(sn(E, K), x);
       return;
     }
     const w = m[1] - c[1], D = h / De;
-    for (let K = g(c[0], h); K <= g(m[0], h); K++) {
-      const A = c[1] + w * Math.max(0, (K * D - c[0]) / p), P = c[1] + w * Math.min(1, ((K + 1) * D - c[0]) / p);
+    for (let T = g(c[0], h); T <= g(m[0], h); T++) {
+      const A = c[1] + w * Math.max(0, (T * D - c[0]) / p), P = c[1] + w * Math.min(1, ((T + 1) * D - c[0]) / p);
       for (let V = g(Math.min(A, P), u); V <= g(Math.max(A, P), u); V++)
-        x(V * De + K);
+        x(V * De + T);
     }
   };
-  let k = 0, B = 0;
+  let k = 0, C = 0;
   const G = () => {
-    if (++k > rs)
+    if (++k > ra)
       throw fn();
   };
-  for (const [E, T] of e.entries())
-    for (const x of T.faces) {
+  for (const [E, K] of e.entries())
+    for (const x of K.faces) {
       const [c, m, p] = [y[E][x.a], y[E][x.b], y[E][x.c]], w = (m[0] - c[0]) * (p[1] - c[1]) - (m[1] - c[1]) * (p[0] - c[0]);
       if (Math.abs(w) < 1e-10)
         continue;
-      const D = { a: c, b: m, c: p, det: w, box: an(c, m, p), nearest: Math.max(c[2], m[2], p[2]) };
-      f(D.box, (K) => {
-        G(), I[K].push(D);
+      const D = { a: c, b: m, c: p, det: w, box: sn(c, m, p), nearest: Math.max(c[2], m[2], p[2]) };
+      f(D.box, (T) => {
+        G(), I[T].push(D);
       });
     }
   const N = [], F = [];
-  for (const [E, T] of e.entries())
-    for (const x of T.edges) {
+  for (const [E, K] of e.entries())
+    for (const x of K.edges) {
       const [c, ...m] = x.normals;
-      if (m.length && !m.some((Z) => ls(c, Z) < as || c[o] * l > 1e-8 != Z[o] * l > 1e-8))
+      if (m.length && !m.some((U) => la(c, U) < sa || c[o] * l > 1e-8 != U[o] * l > 1e-8))
         continue;
       const p = y[E][x.a], w = y[E][x.b], D = Math.hypot(w[0] - p[0], w[1] - p[1]);
       if (D < 1e-5)
         continue;
-      const K = an(p, w), A = Math.min(p[2], w[2]) + b, P = /* @__PURE__ */ new Set(), V = [];
+      const T = sn(p, w), A = Math.min(p[2], w[2]) + b, P = /* @__PURE__ */ new Set(), V = [];
       let v = !1;
-      C(p, w, (Z) => {
+      B(p, w, (U) => {
         if (!v)
-          for (const _ of I[Z]) {
-            if (G(), _.nearest <= A || !os(K, _.box) || P.has(_))
+          for (const _ of I[U]) {
+            if (G(), _.nearest <= A || !oa(T, _.box) || P.has(_))
               continue;
-            if (P.add(_), ++B > ss)
+            if (P.add(_), ++C > aa)
               throw fn();
-            const U = ds(_, p, w, b);
-            if (U) {
-              if (U[0] <= 1e-8 && U[1] >= 1 - 1e-8) {
+            const Z = da(_, p, w, b);
+            if (Z) {
+              if (Z[0] <= 1e-8 && Z[1] >= 1 - 1e-8) {
                 V.splice(0, V.length, [0, 1]), v = !0;
                 break;
               }
-              V.push(U);
+              V.push(Z);
             }
           }
-      }), V.sort((Z, _) => Z[0] - _[0]);
-      const z = (Z) => [p[0] + (w[0] - p[0]) * Z, p[1] + (w[1] - p[1]) * Z], S = (Z, _, U) => {
-        if ((_ - Z) * D <= 1e-5)
+      }), V.sort((U, _) => U[0] - _[0]);
+      const z = (U) => [p[0] + (w[0] - p[0]) * U, p[1] + (w[1] - p[1]) * U], S = (U, _, Z) => {
+        if ((_ - U) * D <= 1e-5)
           return;
-        const J = z(Z), ee = z(_);
-        N.push(...J, ...ee, U ? 1 : 0), U || F.push(E, ...T.vertices[x.a], ...T.vertices[x.b], ...J, ...ee);
+        const J = z(U), ee = z(_);
+        N.push(...J, ...ee, Z ? 1 : 0), Z || F.push(E, ...K.vertices[x.a], ...K.vertices[x.b], ...J, ...ee);
       };
-      let q = 0;
-      for (let Z = 0; Z < V.length; Z++) {
-        const [_, U] = V[Z];
-        let J = U;
-        for (; Z + 1 < V.length && V[Z + 1][0] <= J + 1e-8; )
-          J = Math.max(J, V[++Z][1]);
-        S(q, _, !1), S(_, J, !0), q = J;
+      let H = 0;
+      for (let U = 0; U < V.length; U++) {
+        const [_, Z] = V[U];
+        let J = Z;
+        for (; U + 1 < V.length && V[U + 1][0] <= J + 1e-8; )
+          J = Math.max(J, V[++U][1]);
+        S(H, _, !1), S(_, J, !0), H = J;
       }
-      S(q, 1, !1);
+      S(H, 1, !1);
     }
   return { view: n.view, width: h, height: u, segments: Float64Array.from(N), edgePicks: Float64Array.from(F) };
 }
-function cs(e) {
+function ca(e) {
   const n = e.bodies.filter((o) => !o.reference && !o.hole && o.indices.length > 0);
   if (!n.length)
     throw new Error(Ne("Add a solid body to draw the assembly."));
-  if (n.reduce((o, l) => o + l.indices.length / 3, 0) > is)
+  if (n.reduce((o, l) => o + l.indices.length / 3, 0) > ia)
     throw fn();
   const t = [1 / 0, 1 / 0, 1 / 0], i = [-1 / 0, -1 / 0, -1 / 0];
   for (const o of n)
     for (const l of [0, 1, 2])
       t[l] = Math.min(t[l], o.bounds.min[l]), i[l] = Math.max(i[l], o.bounds.max[l]);
   const r = n.map(At);
-  return { views: xn.map((o) => hs(r, o, t, i)), origin: t, bodyIds: n.map((o) => o.id), sourceKey: e.sourceKey };
+  return { views: xn.map((o) => ha(r, o, t, i)), origin: t, bodyIds: n.map((o) => o.id), sourceKey: e.sourceKey };
 }
 self.onmessage = (e) => {
   try {
-    Zi(e.data.locale);
-    const { geometry: n, exact: t } = e.data, i = t ? ts(n, t) : cs(n);
+    Ui(e.data.locale);
+    const { geometry: n, exact: t } = e.data, i = t ? ta(n, t) : ca(n);
     self.postMessage({ projection: i }, { transfer: i.views.flatMap((r) => [r.segments.buffer, r.edgePicks.buffer]) });
   } catch (n) {
     self.postMessage({ error: n instanceof Error ? n.message : String(n) });
