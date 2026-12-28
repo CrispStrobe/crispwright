@@ -695,7 +695,7 @@
       },
       "delivery": "optional-user-download",
       "bundled": false,
-      "origin": "https://raw.githubusercontent.com/CrispStrobe/ftlc-wasm/c2592a7047f4bd1f8a7c99cba517dc5ac4e9166a/packs/0.4.28/",
+      "origin": "https://crispstrobe.github.io/ftlc-wasm/packs/0.4.28/",
       "cacheName": "bw-ftlc-wasm-v1",
       "storage": "indexeddb",
       "files": [

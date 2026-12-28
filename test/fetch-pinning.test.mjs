@@ -912,9 +912,9 @@ const CENSUS = [
         file: 'overlay/scratch-gui/src/lib/runtime-package-inventory.json',
         kind: 'raw',
         text: 'raw.githubusercontent.com/CrispStrobe/ftlc-wasm/c2592a7047f4bd1f8a7c99cba517dc5ac4e9166a/packs/0.4.28/',
-        class: 'sha-const',
-        why: 'Origin of the optional FTLC pack: a full commit, and every member is verified against its '
-           + 'pinned byte length and SHA-256 before it is stored. SHA_CONSTANTS below checks the ref.'
+        class: 'source-link',
+        why: 'Immutable source provenance of the optional FTLC pack, recorded alongside its GitHub Pages '
+           + 'download origin and per-member byte lengths and SHA-256 values. SHA_CONSTANTS below checks the ref.'
     },
     {
         file: 'overlay/scratch-gui/src/lib/runtime-package-inventory.mjs',
