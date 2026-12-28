@@ -1,0 +1,24 @@
+#!/usr/bin/osascript
+-- SPDX-License-Identifier: BSD-3-Clause
+-- Format only an explicit selection. Never execute the selection as AppleScript.
+on run
+    if application id "MSWD" is not running then error "Open the worksheet and select a line of BASIC first."
+    with timeout of 10 seconds
+        tell application id "MSWD"
+            if (count of documents) = 0 then error "Open a document and select a line of BASIC first."
+            set selectedRange to text object of selection
+            set sourceLine to content of selectedRange as text
+            my checkSelection(sourceLine)
+            set name of font object of selectedRange to "CrispBASIC Font"
+            activate
+        end tell
+    end timeout
+end run
+
+on checkSelection(sourceLine)
+    if sourceLine ends with return and (length of sourceLine) > 1 then set sourceLine to text 1 thru -2 of sourceLine
+    if sourceLine contains return or sourceLine contains linefeed or sourceLine contains (character id 11) then error "Select only one BASIC line."
+    ignoring white space
+        if sourceLine is "" then error "Select a BASIC program first."
+    end ignoring
+end checkSelection

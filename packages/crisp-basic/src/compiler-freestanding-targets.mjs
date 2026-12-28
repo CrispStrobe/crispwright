@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Direct C99 cross compilation. No other language compiler/runtime is used.
-import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {copyFile, mkdir, mkdtemp, readFile, rename, rm, stat} from 'node:fs/promises';
+import {copyFile, mkdir, readFile, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {publishArtifactSet} from './artifact-output.mjs';
+import {assertDistinctArtifactPaths, compilerWorkspace, sameFile} from './compiler-output-paths.mjs';
+import {runWorkspaceTool} from './compiler-workspace-tool.mjs';
 
 const supportRoot = fileURLToPath(new URL('../compiler-platforms/', import.meta.url));
 import {FREESTANDING_COMPILER_TARGETS, resolveFreestandingTarget} from './compiler-target-catalog.mjs';
@@ -19,43 +21,9 @@ export class FreestandingBuildError extends Error {
 
 function executablePath(name) { return name && /[\\/]/.test(name) ? path.resolve(name) : name; }
 
-async function run(executable, args, {cwd, timeoutMs, signal}, commands) {
-    const command = {executable, args: [...args]};
-    commands.push(command);
-    return new Promise((resolve, reject) => {
-        const child = spawn(executable, args, {cwd, signal, shell: false, stdio: ['ignore', 'pipe', 'pipe']});
-        let stdout = '', stderr = '', length = 0, settled = false;
-        const finish = (error, result) => {
-            if (settled) return;
-            settled = true; clearTimeout(timer);
-            error ? reject(error) : resolve(result);
-        };
-        const timer = setTimeout(() => {
-            child.kill('SIGKILL');
-            finish(new FreestandingBuildError('build-timeout', `${executable} exceeded ${timeoutMs} ms`, {command, stdout, stderr}));
-        }, timeoutMs);
-        const collect = which => chunk => {
-            length += chunk.length;
-            if (length > 1024 * 1024) {
-                child.kill('SIGKILL');
-                finish(new FreestandingBuildError('build-output-limit', 'Cross compiler output exceeded 1 MiB', {command}));
-                return;
-            }
-            if (which === 'stdout') stdout += chunk; else stderr += chunk;
-        };
-        child.stdout.on('data', collect('stdout'));
-        child.stderr.on('data', collect('stderr'));
-        child.once('error', error => finish(new FreestandingBuildError(
-            error.name === 'AbortError' ? 'build-cancelled' : 'toolchain-unavailable', `${executable}: ${error.message}`, {command})));
-        child.once('close', (code, signalName) => {
-            command.exitCode = code;
-            if (code) finish(new FreestandingBuildError('build-failed',
-                `${executable} failed (${signalName || code})${stderr ? `\n${stderr.trim()}` : ''}`, {command, stdout, stderr, exitCode: code}));
-            else if (signalName) finish(new FreestandingBuildError('build-cancelled', `${executable} terminated by ${signalName}`, {command}));
-            else finish(null, {stdout, stderr});
-        });
-    });
-}
+const run = (executable, args, options, commands) =>
+    runWorkspaceTool(executable, args, options, commands,
+        (code, message, details) => new FreestandingBuildError(code, message, details), {cross: true});
 
 /** Validate architecture, real file-backed entry, load bounds and SRAM vectors.
  * A parsed ELF does not establish successful execution on a target CPU. */
@@ -116,14 +84,6 @@ export function inspectCompiledElf(bytes, targetOrName) {
         segments: segments.sort((a, b) => a.addr - b.addr)};
 }
 
-async function aliasesSource(source, destination) {
-    if (source === destination) return true;
-    const [left, right] = await Promise.all([stat(source), stat(destination).catch(error => {
-        if (error.code === 'ENOENT') return null; throw error;
-    })]);
-    return right && left.dev === right.dev && left.ino === right.ino;
-}
-
 function companion(destination, extension) {
     const parsed = path.parse(destination);
     return path.join(parsed.dir, parsed.name + extension);
@@ -133,7 +93,7 @@ function companion(destination, extension) {
  * Bare-metal targets require a matching newlib/picolibc with binary64 math.
  * Linux targets use the selected cross compiler's static libc and libm. */
 export async function buildFreestandingC({sourcePath, target: name, output, cc, objcopy,
-    timeoutMs = 120000, signal, buildDirectory, libcSpecs, cFlags = []} = {}) {
+    timeoutMs = 120000, signal, buildDirectory, libcSpecs, cFlags = [], additionalInputs = []} = {}) {
     const target = resolveFreestandingTarget(name);
     if (!target) throw new TypeError(`Unknown direct C cross target ${JSON.stringify(name)}`);
     if (typeof sourcePath !== 'string' || !sourcePath || typeof output !== 'string' || !output)
@@ -146,19 +106,34 @@ export async function buildFreestandingC({sourcePath, target: name, output, cc, 
     if (target.bareMetal && !destination.endsWith('.elf')) throw new TypeError(`${target.id} output must use .elf`);
     const destinations = [destination, companion(destination, '.image.json'),
         ...(target.bareMetal ? [companion(destination, '.bin')] : [])];
-    for (const pathName of destinations) if (await aliasesSource(source, pathName))
-        throw new TypeError('Compiler artifacts must not replace the generated C source');
-    if (buildDirectory && await aliasesSource(source, path.join(path.resolve(buildDirectory), 'program.elf')))
-        throw new TypeError('Compiler build directory must not replace the generated C source');
-    if (new Set(destinations).size !== destinations.length) throw new TypeError('Compiler artifact paths must be distinct');
+    const inputs = [source, ...additionalInputs.map(filename => path.resolve(filename))];
+    if (buildDirectory) {
+        const work = path.resolve(buildDirectory);
+        const elf = path.join(work, 'program.elf');
+        const generated = path.join(work, 'program.c');
+        for (const input of inputs) {
+            if (await sameFile(input, elf) || (input !== source && await sameFile(input, generated)))
+                throw new TypeError('Compiler build directory must not replace the generated C source or other compiler inputs');
+        }
+        inputs.push(generated);
+    }
+    const checkOutput = async () => {
+        if (signal?.aborted) throw new FreestandingBuildError('build-cancelled', 'Build cancelled');
+        await assertDistinctArtifactPaths(inputs, destinations,
+            'Compiler artifacts must not replace the generated C source or other compiler inputs');
+    };
+    await checkOutput();
     const executable = executablePath(cc || process.env[target.id === 'riscv32' ? 'RISCV_CC' : target.id === 'rp2040-sram' ? 'ARM_CC' : 'CROSS_CC'] || target.toolchain);
     await mkdir(path.dirname(destination), {recursive: true});
-    const work = buildDirectory ? path.resolve(buildDirectory) : await mkdtemp(path.join(path.dirname(destination), '.crispbasic-cross-'));
-    if (buildDirectory) await mkdir(work, {recursive: true});
+    const scratch = ['program.elf'];
+    if (buildDirectory && !await sameFile(source, path.join(path.resolve(buildDirectory), 'program.c')))
+        scratch.push('program.c');
+    const {work, release} = await compilerWorkspace({buildDirectory, output: destination, destinations,
+        scratch, prefix: '.crispbasic-cross-'});
     const options = {cwd: work, timeoutMs, signal}, commands = [];
     try {
         const generated = path.join(work, 'program.c');
-        if (!await aliasesSource(source, generated)) await copyFile(source, generated);
+        if (!await sameFile(source, generated)) await copyFile(source, generated);
         const selectedSpecs = libcSpecs || process.env[target.id === 'riscv32' ? 'RISCV_LIBC_SPECS' : 'ARM_LIBC_SPECS'];
         let specs = selectedSpecs ? [`--specs=${executablePath(selectedSpecs)}`] : [];
         if (target.id === 'riscv32' && !specs.length) {
@@ -195,20 +170,17 @@ export async function buildFreestandingC({sourcePath, target: name, output, cc, 
             for (const segment of populated) Buffer.from(segment.bytes, 'base64').copy(raw, segment.addr - target.origin);
             products.push({bytes: raw, path: destinations[2], format: 'binary'});
         }
-        // Every compiler and artifact validation gate has passed before any
-        // requested path is replaced. Failed builds preserve previous outputs.
-        const {writeFile} = await import('node:fs/promises');
-        const artifacts = [];
-        for (const product of products) {
-            const stage = `${product.path}.crispbasic-${process.pid}-${Math.random().toString(16).slice(2)}`;
-            try {
-                await writeFile(stage, product.bytes, {mode: product.format === 'elf' && !target.bareMetal ? 0o755 : 0o644});
-                await rename(stage, product.path);
-            } finally { await rm(stage, {force: true}); }
-            artifacts.push({path: product.path, format: product.format, bytes: product.bytes.length,
-                sha256: createHash('sha256').update(product.bytes).digest('hex')});
-        }
+        const {artifacts, retainedBackups} = await publishArtifactSet(products.map(product => ({
+            destination: product.path,
+            async writeArtifact(artifact) {
+                await writeFile(artifact, product.bytes, {mode: product.format === 'elf' && !target.bareMetal ? 0o755 : 0o644});
+                return {path: product.path, format: product.format, bytes: product.bytes.length,
+                    sha256: createHash('sha256').update(product.bytes).digest('hex')};
+            }
+        })), {checkOutput, signal});
         return {schemaVersion: 1, target: target.id, toolchain: target.toolchain, artifacts, commands,
+            ...(retainedBackups.length ? {retainedOutputBackups: retainedBackups} : {}),
+            ...(buildDirectory ? {buildDirectory: work} : {}),
             validation: {status: 'build-only', simulator: 'not-run', hardware: 'not-run'}};
-    } finally { if (!buildDirectory) await rm(work, {recursive: true, force: true}); }
+    } finally { await release?.(); }
 }

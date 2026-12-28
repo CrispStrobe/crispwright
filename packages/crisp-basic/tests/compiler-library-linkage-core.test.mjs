@@ -37,7 +37,12 @@ const liba = library('liba', [
     'DEF FNviaprivate(x) = FN_private@liba(x)',
     'DEF PROCthrow : ERROR 77, "thrown" : ENDPROC',
     'DEF PROCjump : GOTO 10 : ENDPROC',
-    'DEF FNrefused = 1 + USR(1)'
+    'DEF FNrefused = 1 + USR(1)',
+    'DEF PROCloopfail',
+    'REPEAT',
+    'num%=1',
+    'UNTIL num% DIV 0',
+    'ENDPROC'
 ]);
 const libb = library('libb', ['DEF FNa(x) = x * 3', 'DEF FNb = 42'], 'b');
 const libraries = {'@lib$/liba.bbc': liba, '@lib$/libb.bbc': libb};
@@ -85,6 +90,57 @@ test('only definitions reachable by name are linked, closed over library-to-libr
     assert.equal(metadata.libraries[0].filename, 'lib/liba.bbc');
 });
 
+test('library retries check numeric literals in newly reachable routines', () => {
+    const numeric = library('numeric', [
+        'DEF PROCnumeric',
+        'PRINT 1e3',
+        'ENDPROC'
+    ]);
+    const entry = library('entry', [
+        'DEF PROCentry',
+        'PRINT "entry"',
+        'DEF PROCtail',
+        'PROCnumeric',
+        'ENDPROC'
+    ], 'b');
+    const libraries = {'@lib$/numeric.bbc': numeric, '@lib$/entry.bbc': entry};
+    const setup = ['INSTALL @lib$+"numeric"', 'INSTALL @lib$+"entry"', '*LOWERCASE ON'];
+    assert.ok(compileSource(lines(...setup, 'END'), {libraries}).c);
+    const error = refusal(lines(...setup, 'PROCentry', 'END'), 'unsupported-os-command', {libraries});
+    assert.equal(error.filename, 'lib/numeric.bbc');
+    assert.equal(error.line, 2);
+    assert.match(error.message, /a number followed by a lowercase e/);
+});
+
+test('a shadowed library DEF reached by fall-through still links its dependencies', () => {
+    const entry = library('entry', [
+        'DEF PROCentry',
+        'PRINT "entry"',
+        'DEF PROCtail',
+        'PROCdependency',
+        'ENDPROC'
+    ]);
+    const dependency = library('dependency', ['DEF PROCdependency : ENDPROC'], 'b');
+    const libraries = {'@lib$/dependency.bbc': dependency, '@lib$/entry.bbc': entry};
+    const {metadata} = compileSource(lines('INSTALL @lib$+"dependency"', 'INSTALL @lib$+"entry"',
+        'PROCentry', 'END', 'DEF PROCtail : ENDPROC'), {libraries});
+    assert.deepEqual(metadata.libraries.map(unit => unit.definitions), [['PROCdependency'], ['PROCentry']]);
+});
+
+test('board precision checks report the first linked wide numeric member', () => {
+    const records = library('records', [
+        'DEF PROCunused', 'DIM s{0%%}', 'ENDPROC',
+        'DEF PROCwide', 'DIM s{0%%}', 'ENDPROC'
+    ]);
+    const options = {target: 'pico', libraries: {'records.bbc': records}};
+    const install = 'INSTALL "records"';
+    assert.doesNotThrow(() => compileSource(lines(install, 'END'), options));
+    const error = refusal(lines(install, 'PROCwide', 'END'), 'target-precision', options);
+    assert.equal(error.filename, 'lib/records.bbc');
+    assert.equal(error.line, 5);
+    assert.equal(error.column, 7);
+});
+
 test('a program DEF wins over a library DEF; within one file the last DEF wins', async t => {
     const result = await run(t, lines('INSTALL @lib$+"liba"', 'PRINT FNa(5);" ";FNlast;" ";FNdup', 'PROCdup', 'END',
         'DEF FNa(x) = x * 10', 'DEF FNdup = 1', 'DEF FNdup = 2', 'DEF PROCdup : PRINT "first" : ENDPROC',
@@ -119,6 +175,12 @@ test('an untrapped No such FN/PROC stops the program with error 29', async t => 
     assert.equal(result.status, 1);
     assert.equal(result.stdout, 'x\r\n');
     assert.match(result.stderr, /error 29: No such FN\/PROC/);
+});
+
+test('an untrapped error in a library loop condition reports physical line zero', async t => {
+    const result = await run(t, lines('INSTALL @lib$+"liba"', 'PROCloopfail', 'END'));
+    assert.equal(result.status, 1);
+    assert.equal(result.stderr, 'BASIC line 0: division by zero\n');
 });
 
 test('raising HIMEM above the library base (HIMEM at the first INSTALL) discards every library', async t => {
@@ -190,6 +252,24 @@ test('linkage is opt-in: without a library table INSTALL keeps its refusal and @
     refusal(lines('INSTALL @lib$+"liba"'), 'unsupported-install', {libraries: undefined});
     const {metadata} = compileSource(lines('PRINT FNx@y(1)', 'END', 'DEF FNx@y(a) = a'));
     assert.equal(metadata.procedures, 1);
+});
+
+test('a locked library rejects a FIFO before waiting for file data', {
+    skip: process.platform === 'win32' ? 'POSIX FIFO fixture' : false
+}, async t => {
+    const directory = await workspace(t), fifo = join(directory, 'locked.bbc');
+    const created = spawnSync('mkfifo', [fifo], {encoding: 'utf8', timeout: 5000});
+    assert.ifError(created.error);
+    assert.equal(created.status, 0, created.stderr);
+    const module = new URL('../src/library-lock.mjs', import.meta.url);
+    const result = spawnSync(process.execPath, ['--input-type=module', '-e', `
+        import assert from 'node:assert/strict';
+        import {loadLockedLibraries} from ${JSON.stringify(module.href)};
+        const lock = {bbcSDL: {libraries: [{install: 'locked.bbc', path: 'lib/locked.bbc', bytes: 42, sha256: '0'.repeat(64)}]}};
+        assert.throws(() => loadLockedLibraries({directory: process.argv[1], lock}), /Library SHA-256.*size mismatch/);
+    `, directory], {encoding: 'utf8', timeout: 3500, killSignal: 'SIGKILL'});
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stderr);
 });
 
 test('the pinned library lock matches the BBCSDL checkout when one is present', {skip: !existsSync(new URL('../.build/BBCSDL/.git', import.meta.url))}, async () => {
