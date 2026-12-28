@@ -79,11 +79,6 @@ a change to 36 mm, the crane stopped at 35.250 mm and paid out to
 all 67 samples, with zero controller disagreements. Both dependency
 scope checks passed.
 
-The integrated touch test can now run separately with
-`--part=ui --ui-only=hoist`. It includes scrubbing to the start
-and commanding reverse at the live stop. Machine load prevented
-a fresh GUI build and integrated browser run for this follow-up.
-
 On a tilted shaft at 1,600 Hz, a 0.005°/s command could give either
 zero travel or 0.007667° in one second. Keeping the unrounded
 orientation between small steps gave 0.0049997° in both cases.
@@ -97,8 +92,7 @@ change from 96f6aabb and revised contacts on Quasar, Titan and Cyclone.
 All 22 CAD robot archives matched a fresh build byte for byte. Chromium
 ran the packaged simulation worker through the full Quasar stroke and
 return, Titan clamp to 120° and Cyclone sweep. The CAD tab retains its
-200 Hz solver. The LEGO implementation runs independently. The integrated
-GUI rebuild and browser checks with the new SDK remain pending.
+200 Hz solver. The LEGO implementation runs independently.
 
 The replay CLI now accepts `--scenario FILE` with an optional `--trace`.
 The crane script used the editor's 36 mm stop, reversed at 5,200 ms and
@@ -108,3 +102,23 @@ unresolved checks. Selecting the hit at 350 ms now shows the rope
 reading from that frame. A local motor bench with a deliberately
 missed target finished its later phases and returned status 3.
 All 53 focused tests and the dependency scope check passed.
+
+### Production GUI and emulated touch, 28 December
+
+The production build at `f195664b7b` passed the seven CAD browser
+variants and the shipped Quasar, Titan and Cyclone programs with the
+updated browser checks. A separate CAD-disabled build passed as well.
+
+Both Robot Lab touch runs passed in Chromium. Starting the example
+program had put the crane winch on hold during a direct motor test.
+The crane and excavator tests now drive C with a single controller.
+The hoist run selected the 350 ms sample with 85.11 mm free. The
+combined motion run rendered the interpolated pose with 85.41 mm
+from the preceding sample. Both kept the live stop intact and paid
+out to about 56.2 mm at the first sample after 1.5 s of reverse.
+The combined run also accounted for all 325 excavator pairs.
+
+The focused suite passed 92 tests. The edited crane worker test passed
+separately. The English and German crane lessons now describe all
+three motors and the winch limit. Both lesson tests passed and the
+generator reproduced all 314 lesson files.

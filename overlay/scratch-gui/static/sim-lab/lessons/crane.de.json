@@ -2,21 +2,21 @@
   "version": 1,
   "id": "crane",
   "language": "de",
-  "what": "Ein Kran mit zwei Motoren hebt seinen Ausleger mit einem kleinen Spindelaktuator und schwenkt ihn über einen Getriebedrehkranz. Motor A treibt mit einem 8-Zahn-Ritzel den 28-Zahn-Drehkranz an. Motor B dreht die Aktuatorspindel. Der Haken hängt an der Auslegerspitze; eine aktive Winde ist nicht enthalten. Vier gesteckte Stützen tragen einen Kran mit Spindelausleger, Zahnkranz-Schwenkung und Seilwinde. Vergleiche Spindelweg, Trommeldrehung und Hakenhöhe.",
+  "what": "Vier gesteckte Stützen tragen einen Kran mit Spindelausleger, Zahnkranz-Schwenkung und Seilwinde. Vergleiche Spindelweg, Trommeldrehung und Hakenhöhe. Motor A schwenkt den Drehkranz, Motor B hebt und senkt den Ausleger und Motor C wickelt das Seil mit der Last auf oder ab. Der Kran steht frei auf dem Boden.",
   "try": [
-    "Wähle Kran unter Beispiele. Das Programm wird automatisch geladen. Starte die gespeicherte Stellung: Der Ausleger hebt sich, schwenkt um eine Vierteldrehung, senkt sich und schwenkt zurück.",
-    "Vergleiche die Drehung von Motor A und Drehkranz. 315 Grad am Antrieb ergeben nominal 90 Grad am Drehkranz.",
-    "Beobachte den kleinen Aktuatorhub und den viel größeren Hakenweg. Vor einem weiteren Lauf zurücksetzen; vergleiche mit Spindelkran und Sarrus Lift."
+    "Wähle Kran unter Beispiele und starte das automatisch geladene Programm aus der gespeicherten Stellung. Der Ausleger hebt sich, schwenkt um eine Vierteldrehung, senkt sich und schwenkt zurück. Danach dreht C zum Aufwickeln um 540 Grad gegen den Uhrzeigersinn, pausiert und dreht zum Abwickeln um 540 Grad im Uhrzeigersinn.",
+    "Vergleiche Motor A mit dem Drehkranz. Das Ritzel mit 8 Zähnen bewegt den Drehkranz mit 28 Zähnen um etwa 90 Grad, wenn sich A um 315 Grad dreht. Beobachte, wie die Seilführung steigt, wenn B den Aktuator ausfährt.",
+    "Pausiere während der Windenphase. Öffne die Statistik und wähle „Bewegung prüfen“. Gehe die Aufzeichnung durch und vergleiche den Wert „Freies Seil“ mit der Bewegung der Last. Setze den Kran vor einem weiteren Lauf zurück."
   ],
-  "why": "Das 8-Zahn-Ritzel am 28-Zahn-Drehkranz untersetzt den Winkel mit 8/28 und erhöht das ideale Drehmoment vor Reibungsverlusten um den Kehrwert. Die Spindel wandelt Umdrehungen in Hub um, bei diesem Aktuator nominal 1,2 mm pro Umdrehung. Der Ausleger dreht sich um sein Gelenk; Winkel und Hakenhöhe hängen deshalb von den Befestigungspunkten des Aktuators ab. Der Hakenweg ist nicht einfach gleich dem Spindelhub.",
-  "matters": "Kräne verbinden Untersetzung, Spindelumsetzung und Hebelwirkung. Das Beispiel isoliert Auslegerhub und Schwenkung. Es belegt keine reale Tragfähigkeit, Seilwinde oder Überlastsicherung echter Hardware.",
+  "why": "Der Drehkranz dreht sich um 8/28 des Ritzelwinkels. Das ideale Drehmoment steigt vor Verlusten um den Faktor 28/8. Pro Umdrehung von Motor B dreht das Getriebe die Spindel einmal. Fünf Umdrehungen fahren den Aktuator um etwa 6 mm aus, wobei die Auslegergeometrie die Seilführung um etwa 40 mm anhebt. Motor C treibt die Trommel über zwei Zahnräder mit je 16 Zähnen im Verhältnis 1:1 an. Bei ruhendem Ausleger wickeln 1,5 Umdrehungen einer Trommel mit 2,8 mm Radius etwa 26,4 mm Seil auf. Die freie Seillänge ist die Seillänge zwischen der letzten Führung und dem Anschlagpunkt an der Last. Ein schlaffes Seil kann länger als der direkte Abstand sein. Pendelt die Last, kann sich ihre Höhe bei gleicher freier Seillänge ändern.",
+  "matters": "Die virtuelle Hubgrenze unterbricht das Aufwickeln bei der eingestellten freien Seillänge von 32 mm. In Gegenrichtung lässt sich das Seil weiter abwickeln. Durch Trägheit kann die Trommel über den Schaltpunkt hinauslaufen. Nutze beim Ändern der Simulation kurze Bewegungen und prüfe den Abstand zu anderen Teilen in der Aufzeichnung. Führe diese Versuche in der Simulation durch. Für einen echten Kran müssen Tragfähigkeit und Überlastschutz gesondert geprüft werden.",
   "question": "Wie viele Grad an Motor A ergeben nominal eine Vierteldrehung des Drehkranzes mit 28 Zähnen?",
-  "answer": "315 Grad: 90 Grad werden mit 28/8 multipliziert. Das Ritzel muss sich weiter drehen als der Drehkranz, weil es weniger Zähne hat. Das ideale Drehmoment ändert sich um den Kehrwert des Winkelverhältnisses, vor Reibung und Verlusten.",
+  "answer": "315 Grad. Multipliziere 90 Grad mit 28/8. Das Ritzel muss sich weiter drehen als der Drehkranz, weil es weniger Zähne hat. Das ideale Drehmoment steigt vor Verlusten um denselben Faktor.",
   "further": [
-    "Vergleiche während des gesamten Hubs Spindelweg und tatsächliche Hakenhöhe statt ein konstantes Verhältnis anzunehmen.",
+    "Schätze bei ruhendem Ausleger, wie viel Seil eine halbe Trommelumdrehung aufwickelt. Probiere diese kürzere Bewegung aus der gespeicherten Stellung aus und vergleiche die Aufzeichnung mit dem erwarteten Wert von etwa 8,8 mm.",
     "Vergleiche mit dem Spindelkran für eine andere Aktuatorgeometrie und mit Sarrus Lift für eine senkrecht geführte Plattform."
   ],
-  "formula": "Drehkranz: φaus = φA × 8/28; 315° → 90°. Aktuator: Δl ≈ 1,2 mm × UmdrehungenB.",
+  "formula": "Drehkranzwinkel = Winkel von A × 8/28. Aktuatorhub ≈ 1,2 mm × Umdrehungen von B. Aufgewickelte Seillänge ≈ 2π × 2,8 mm × Umdrehungen von C in Aufwickelrichtung.",
   "related": [
     "screw-crane.ldr",
     "sarrus-lift.ldr",

@@ -1452,9 +1452,10 @@ try {
             await page.getByTestId('bw-sim-lab-model').selectOption('excavator.ldr');
             await page.waitForFunction(() => window.__bwSimLab.status === 'ready' &&
                 window.__bwSimLab._pane.state.modelFile === 'excavator.ldr' && window.__bwSimLab._pane.session);
-            await tool(page, 'run', {tap:true});
+            // The dropdown also loads the demo. Drive C directly so its
+            // program cannot overwrite the requested turn during recording.
+            assert.equal(await page.evaluate(() => window.__bwSimLab.api.setMotorSpeed('C',300)), true);
             await page.waitForFunction(() => window.__bwSimLab.status === 'running');
-            await page.evaluate(() => window.__bwSimLab.api.setMotorSpeed('C',300));
             await page.waitForFunction(() => window.__bwSimLab._pane.session.time >= 4200, null, {timeout:90000});
             await tool(page, 'pause', {tap:true});
             await page.waitForFunction(() => window.__bwSimLab.status === 'paused');
@@ -1537,8 +1538,8 @@ try {
             await page.getByTestId('bw-sim-lab-mode-simulate').tap();
             await page.waitForFunction(() => window.__bwSimLab.mode === 'simulate' && window.__bwSimLab.status === 'ready' &&
                 window.__bwSimLab._pane.session, null, {timeout:60000});
-            await tool(page,'run',{tap:true});
-            await page.waitForFunction(() => window.__bwSimLab.status === 'running');
+            // setMotorSpeed starts the clock. Run would also start crane.bw,
+            // which holds C while it raises and slews the boom.
             const drive = async (speed, duration) => {
                 const {start, accepted} = await page.evaluate(async v => {
                     const {api, _pane} = window.__bwSimLab;
@@ -1559,7 +1560,20 @@ try {
                 await page.waitForFunction(t => window.__bwSimLab._pane.replay.frames.at(-1)?.t === t, result.t);
                 return result;
             };
-            const stopped = await drive(-300, 5200);
+            // Match the CLI's seven physics ticks per sample through the
+            // outrigger hit. The full motion run keeps the normal VM clock
+            // throughout and exercises the interpolated preview instead.
+            if (HOIST_ONLY) await page.evaluate(async () => {
+                const pane = window.__bwSimLab._pane;
+                pane.record(true);
+                pane.hub.motors.runAtSpeed('C', -300);
+                for (let i = 0; i < 10; i++) {
+                    pane.session.tick(35);
+                    await pane.session.idle();
+                    pane.record(true);
+                }
+            });
+            const stopped = await drive(-300, HOIST_ONLY ? 4850 : 5200);
             assert.ok(stopped.free >= 35 && stopped.free <= 36, JSON.stringify(stopped));
             await tool(page,'show-stats',{tap:true});
             await motion.locator('summary').tap();
@@ -1569,6 +1583,62 @@ try {
             assert.ok((await line.innerText()).includes('Free line · ' + displayed + ' mm'));
             assert.match(await line.innerText(),/Limit reached/);
             await page.screenshot({path:resolve(artifacts,'sim-lab-hoist-limit.png')});
+            // The first ground contact can fall on a recorded pose or
+            // between samples, depending on the worker's recording cadence.
+            await motion.getByRole('button', {name:'Check whole robot'}).tap();
+            const finding = motion.getByLabel('Review finding');
+            await finding.waitFor({timeout:60000});
+            const options = await finding.locator('option').allTextContents();
+            const contact = options.findIndex(item => item.includes('ground') &&
+                item.includes('outrigger') && item.includes(' s · '));
+            assert.ok(contact >= 0, JSON.stringify(options));
+            await finding.selectOption(String(contact));
+            const time = options[contact].match(/· (\d+\.\d+) s ·/)[1];
+            // Observe the snapshot actually sent to the 3D view by Show parts.
+            const observed = await page.evaluateHandle(() => {
+                const {view} = window.__bwSimLab._pane;
+                const render = view.render;
+                const probe = {restore: () => { view.render = render; }};
+                view.render = (snapshot, options) => {
+                    const result = render(snapshot, options);
+                    if (options?.replaying && options.force) probe.snapshot = snapshot;
+                    return result;
+                };
+                return probe;
+            });
+            try {
+                await motion.getByRole('button', {name:/Show parts/}).tap();
+                await page.waitForFunction(probe => Boolean(probe.snapshot), observed);
+                const review = await observed.evaluate(probe => {
+                    const {replay, state, session, motionPreview} = window.__bwSimLab._pane;
+                    const at = state.replayAt;
+                    const frame = replay.frames[at];
+                    return {at, sample:frame.t, next:replay.frames[at+1]?.t, preview:motionPreview?.time ?? null,
+                        free:frame.ropes[0].free * 1000, live:session.time,
+                        rendered:probe.snapshot === (motionPreview?.snapshot ?? frame.snapshot)};
+                });
+                if (HOIST_ONLY) {
+                    assert.equal(review.sample, 350);
+                    assert.equal(review.preview, null);
+                }
+                assert.equal(review.live, stopped.t);
+                assert.equal(review.rendered, true);
+                assert.equal(await motion.getByRole('slider').inputValue(), String(review.at));
+                assert.equal(((review.preview ?? review.sample) / 1000).toFixed(4), time);
+                // A hit on the right endpoint must move the cursor forward.
+                // Otherwise the rope reading comes from the preceding sample.
+                if (review.preview !== null) assert.ok(review.sample < review.preview && review.preview < review.next,
+                    JSON.stringify(review));
+                const reading = review.free.toLocaleString('en', {maximumSignificantDigits:4});
+                assert.ok((await line.innerText()).includes('Free line · ' + reading + ' mm'));
+                assert.equal((await line.innerText()).includes('Recorded sample'), review.preview !== null);
+                console.log('Crane ground contact', options[contact], review);
+                await line.scrollIntoViewIfNeeded();
+                await page.screenshot({path:resolve(artifacts,'sim-lab-hoist-contact.png')});
+            } finally {
+                await observed.evaluate(probe => probe.restore());
+                await observed.dispose();
+            }
             await motion.getByRole('slider').fill('0');
             await page.waitForFunction(() => window.__bwSimLab._pane.state.replayAt === 0);
             assert.match(await line.innerText(),/Free line · 88\./);
@@ -1577,11 +1647,18 @@ try {
             // should pay out from there, well below the original 88 mm.
             await page.getByRole('button', {name:'Close statistics'}).tap();
             const released = await drive(300, 1500);
-            assert.ok(released.t >= stopped.t + 1500 && released.free > stopped.free + 12 && released.free < 80,
-                JSON.stringify({stopped, released}));
+            // A touch on Pause may arrive several VM frames late. Check
+            // the first recorded sample at 1.5 s, then check the live pose.
+            const payout = await page.evaluate(t => {
+                const frame = window.__bwSimLab._pane.replay.frames.find(f => f.t >= t);
+                return frame && {t:frame.t, free:frame.ropes[0].free * 1000};
+            }, stopped.t + 1500);
+            assert.ok(payout && payout.t <= stopped.t + 1540 && payout.free >= 53 && payout.free <= 58,
+                JSON.stringify({stopped, payout, released}));
+            assert.ok(released.t >= payout.t && released.free >= payout.free - .1, JSON.stringify(released));
             assert.equal(await page.evaluate(() => window.__bwSimLab._pane.state.replayAt), null);
             console.log('PASS hoist stop: invalid edit, disable, 36 mm setting, worker limit, replay and reverse',
-                {stopped, released});
+                {stopped, payout, released});
         } catch (error) {
             await page.screenshot({path: resolve(artifacts, 'sim-lab-hoist-failure.png')}).catch(() => {});
             throw error;

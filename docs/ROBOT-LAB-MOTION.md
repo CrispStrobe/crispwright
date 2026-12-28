@@ -214,8 +214,24 @@ state before and after reverse, with zero controller disagreements.
 
 Run the editor and worker test alone with
 `node --import ./scripts/lib/register-gui-scope.mjs --test --test-name-pattern='an edited crane hoist' test/bw-sim-physics-worker-session.test.mjs`.
-The separate touch check uses `--part=ui --ui-only=hoist`. It also edits
-the input, scrubs to the first sample, and resumes from the live stop.
+
+Both touch checks use `scripts/verify-sim-lab-browser.mjs --part=ui`.
+They edit the stop, drive motor C, select the outrigger contact with
+**Show parts**, scrub to the start, then reverse at the live stop.
+The motor API starts the clock. Tapping Run as well starts the example
+program, which holds C while it raises and slews the boom.
+
+- With `--ui-only=hoist`, the worker first advances in ten steps of
+  35 ms, matching the CLI recording. The hit falls exactly on the
+  350 ms sample. The slider, 3D pose and free line (85.11 mm) must all
+  refer to that sample.
+- With `--ui-only=motion`, the normal VM clock records at 30 Hz.
+  The hit falls between 333.33 and 366.67 ms. The view interpolates
+  the pose and labels the rope reading from the earlier recorded sample.
+
+The stopped clock stays put during review. A Pause tap can arrive late
+on a slow display, so the test measures payout at the first sample
+1.5 s after reversing and checks the live position separately.
 
 ### Releasing a stalled SPIKE motor
 
