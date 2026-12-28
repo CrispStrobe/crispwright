@@ -10,9 +10,10 @@ export const WIRED_386DX_CGA_LESSON = 'i80386dx-cga';
 
 export const WIRED_386DX_PC_LESSON = 'i80386dx-pc';
 export const WIRED_386DX_VGA_LESSON = 'i80386dx-vga';
+export const WIRED_386DX_NETWORK_LESSON = 'i80386dx-network';
 
 export const isWired386DXVideoLesson = lesson =>
-    [WIRED_386DX_CGA_LESSON, WIRED_386DX_PC_LESSON, WIRED_386DX_VGA_LESSON].includes(lesson);
+    [WIRED_386DX_CGA_LESSON, WIRED_386DX_PC_LESSON, WIRED_386DX_VGA_LESSON, WIRED_386DX_NETWORK_LESSON].includes(lesson);
 
 export const loadWired386DXBoardModule = () => import(
     /* webpackChunkName: "cw-board" */ 'cw-board/experimental/i80386dx-memory-board.js');
@@ -54,12 +55,33 @@ export const hasWired386DXVGA = (board, editor) =>
     canBuildPC(board, editor) && typeof Reflect.get(editor, 'WIRED_386DX_VGA_PC') === 'string' &&
     typeof editor.createVGAColorDiskette === 'function';
 
+// Older boards silently ignore the network option. Probe the smallest board
+// once per factory, without booting a PC or retaining its RAM.
+const networkSupport = new WeakMap();
+export const hasWired386DXNetwork = (board, editor) => {
+    if (!hasWired386DXVGA(board, editor) || typeof Reflect.get(editor, 'hasWired386DXNetwork') !== 'function') {
+        return false;
+    }
+    const create = board.createI80386DXMemoryBoard;
+    if (!networkSupport.has(create)) {
+        try {
+            networkSupport.set(create, Boolean(create({enabled: true, network: true}).networkCard));
+        } catch {
+            networkSupport.set(create, false);
+        }
+    }
+    return networkSupport.get(create);
+};
+
 const OPTIONAL_LESSONS = {
     [WIRED_386DX_COM1_LESSON]: {name: 'COM1', profile: 'WIRED_386DX_COM1', supported: hasWired386DXCOM1},
     [WIRED_386DX_IRQ_LESSON]: {name: 'timer interrupt', profile: 'WIRED_386DX_IRQ', supported: hasWired386DXIRQ},
     [WIRED_386DX_CGA_LESSON]: {name: 'color graphics', profile: 'WIRED_386DX_CGA', supported: hasWired386DXCGA},
     [WIRED_386DX_PC_LESSON]: {name: 'PC', profile: 'WIRED_386DX_PC', supported: hasWired386DXPC},
-    [WIRED_386DX_VGA_LESSON]: {name: 'VGA PC', profile: 'WIRED_386DX_VGA_PC', supported: hasWired386DXVGA}
+    [WIRED_386DX_VGA_LESSON]: {name: 'VGA PC', profile: 'WIRED_386DX_VGA_PC', supported: hasWired386DXVGA},
+    [WIRED_386DX_NETWORK_LESSON]: {
+        name: 'VGA PC with NE2000', profile: 'WIRED_386DX_VGA_PC', supported: hasWired386DXNetwork
+    }
 };
 
 /** The lessons beyond the memory lesson that both packages of this build can run. */
@@ -92,6 +114,7 @@ export function buildWired386DXDocument (lesson, board, editor) {
         throw new Error(`This build does not include the wired 386DX ${optional.name} lesson.`);
     }
     const options = optional && {profile: Reflect.get(editor, optional.profile)};
+    if (lesson === WIRED_386DX_NETWORK_LESSON) options.network = true;
     return editor.createI80386DXLesson(board.createI80386DXMemoryBoard, options);
 }
 

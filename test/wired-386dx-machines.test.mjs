@@ -3,6 +3,7 @@ import {useProduction} from './helpers/controller-gui-effect.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {
+    WIRED_386DX_NETWORK_LESSON, hasWired386DXNetwork,
     WIRED_386DX_IRQ_LESSON, hasWired386DXIRQ, wired386DXInterruptROM,
     buildWired386DXDocument, hasWired386DXVGA, isWired386DXVideoLesson, WIRED_386DX_VGA_LESSON,
     withWired386DXTypingDisk, createWired386DXCOM1Terminal, hasWired386DXCOM1, openWired386DXBench, wired386DXCircuitBoard, wired386DXLessons,
@@ -125,14 +126,57 @@ test('the COM1 lesson requires both supplier capabilities and uses its own bench
     }), true);
 });
 
+test('NE2000 requires both packages and does not change the default VGA lesson', async () => {
+    let probes = 0;
+    const board = {
+        createI80386DXCircuitBoard() {},
+        createI80386DXMemoryBoard(options) {
+            probes++;
+            return {networkCard: options.network};
+        }
+    };
+    const editor = {
+        WIRED_386DX_VGA_PC: 'vga',
+        createVGAColorDiskette() {},
+        createI80386DXLesson: (factory, options) => options
+    };
+    assert.deepEqual(wired386DXLessons(board, editor), [WIRED_386DX_VGA_LESSON]);
+    assert.equal(probes, 0);
+    editor.hasWired386DXNetwork = () => true;
+    for (const createI80386DXMemoryBoard of [() => ({}), () => { throw new Error('Unsupported'); }]) {
+        const old = {...board, createI80386DXMemoryBoard};
+        assert.deepEqual(wired386DXLessons(old, editor), [WIRED_386DX_VGA_LESSON]);
+        assert.throws(() => buildWired386DXDocument(WIRED_386DX_NETWORK_LESSON, old, editor), /NE2000/);
+    }
+    assert.deepEqual(wired386DXLessons(board, editor), [WIRED_386DX_VGA_LESSON, WIRED_386DX_NETWORK_LESSON]);
+    assert.deepEqual(buildWired386DXDocument(WIRED_386DX_NETWORK_LESSON, board, editor), {profile: 'vga', network: true});
+    assert.deepEqual(buildWired386DXDocument(WIRED_386DX_VGA_LESSON, board, editor), {profile: 'vga'});
+    assert.equal(probes, 1);
+});
+
+test('the NE2000 option tracks a real LAN fixture on the installed VGA PC', async () => {
+    const board = await import('cw-board/experimental/i80386dx-memory-board.js');
+    const editor = await import('cw-circuit-ui/model/i80386dx-wired-lesson.js');
+    const option = wired386DXLessons(board, editor).includes(WIRED_386DX_NETWORK_LESSON);
+    const supportsLAN = typeof editor.hasWired386DXNetwork === 'function' &&
+        Boolean(board.createI80386DXMemoryBoard({enabled: true, cpuPackage: 'pga132', network: true}).networkCard);
+    assert.equal(option, supportsLAN);
+    if (!option) return;
+    const doc = buildWired386DXDocument(WIRED_386DX_NETWORK_LESSON, board, editor);
+    assert.equal(editor.wired386DXProfile(doc.parts), editor.WIRED_386DX_VGA_PC);
+    assert.equal(editor.hasWired386DXNetwork(doc.parts), true);
+    assert.equal(editor.hasWired386DXNetwork(buildWired386DXDocument(WIRED_386DX_VGA_LESSON, board, editor).parts), false);
+});
+
 test('a lesson is offered when both packages have what it needs', async () => {
     const [board, editor] = await Promise.all([
         import('cw-board/experimental/i80386dx-memory-board.js'), import('cw-circuit-ui/model/i80386dx-wired-lesson.js')
     ]);
+    const network = hasWired386DXNetwork(board, editor) ? [WIRED_386DX_NETWORK_LESSON] : [];
     assert.deepEqual(wired386DXLessons(board, editor),
-        [WIRED_386DX_COM1_LESSON, WIRED_386DX_IRQ_LESSON, WIRED_386DX_CGA_LESSON, WIRED_386DX_PC_LESSON, WIRED_386DX_VGA_LESSON], 'the pinned packages have them all');
+        [WIRED_386DX_COM1_LESSON, WIRED_386DX_IRQ_LESSON, WIRED_386DX_CGA_LESSON, WIRED_386DX_PC_LESSON, WIRED_386DX_VGA_LESSON, ...network]);
     assert.deepEqual(wired386DXLessons({...board, createI80386DXCGARingsROM: undefined}, editor),
-        [WIRED_386DX_COM1_LESSON, WIRED_386DX_IRQ_LESSON, WIRED_386DX_PC_LESSON, WIRED_386DX_VGA_LESSON]);
+        [WIRED_386DX_COM1_LESSON, WIRED_386DX_IRQ_LESSON, WIRED_386DX_PC_LESSON, WIRED_386DX_VGA_LESSON, ...network]);
     assert.deepEqual(wired386DXLessons({...board, createI80386DXCircuitBoard: undefined}, editor),
         [WIRED_386DX_COM1_LESSON, WIRED_386DX_IRQ_LESSON, WIRED_386DX_CGA_LESSON]);
     for (const [b, e] of [
@@ -216,8 +260,9 @@ test('the VGA handoff delivers an actual video PC and keeps serial and memory le
     const editor = await import('cw-circuit-ui/model/i80386dx-wired-lesson.js');
     assert.equal(hasWired386DXVGA(board, {...editor, WIRED_386DX_VGA_PC: undefined}), false);
     assert.equal(hasWired386DXVGA({...board, createI80386DXMemoryBoard: undefined}, editor), false);
+    const network = hasWired386DXNetwork(board, editor) ? [WIRED_386DX_NETWORK_LESSON] : [];
     assert.deepEqual(wired386DXLessons(board, editor).filter(isWired386DXVideoLesson),
-        [WIRED_386DX_CGA_LESSON, WIRED_386DX_PC_LESSON, WIRED_386DX_VGA_LESSON]);
+        [WIRED_386DX_CGA_LESSON, WIRED_386DX_PC_LESSON, WIRED_386DX_VGA_LESSON, ...network]);
     assert.equal(isWired386DXVideoLesson(WIRED_386DX_LESSON), false);
     const host = new EventTarget();
     let received;
@@ -306,7 +351,7 @@ test('accepted video lessons open Controller and a refused handoff leaves the cu
     assert.equal(await open(WIRED_386DX_VGA_LESSON)(signal), false);
     assert.deepEqual(actions, []);
     accepted = true;
-    for (const lesson of [WIRED_386DX_PC_LESSON, WIRED_386DX_CGA_LESSON, WIRED_386DX_VGA_LESSON]) {
+    for (const lesson of [WIRED_386DX_PC_LESSON, WIRED_386DX_CGA_LESSON, WIRED_386DX_VGA_LESSON, WIRED_386DX_NETWORK_LESSON]) {
         assert.ok(await open(lesson)(signal));
         assert.deepEqual(actions.splice(0), ['stop', 'retire', ['standalone', false], ['video', true], 'play',
             {fullWidth: false, dock: 'controller'}, ['right', 'm'], 4]);

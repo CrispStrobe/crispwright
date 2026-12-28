@@ -162,6 +162,25 @@ test('wired PC adapter selection respects search, path and the chosen launch', a
     });
 });
 
+test('wired PC search can launch the NE2000 separately from plain VGA', async () => {
+    const opened = [];
+    await withManager({
+        preferredMachine: 'i80386',
+        onOpenWired386DXVGA: () => { opened.push('VGA'); return false; },
+        onOpenWired386DXNetwork: () => { opened.push('LAN'); return false; }
+    }, async (root, props) => {
+        const card = () => props('bw-mm-wired-386dx-card');
+        const query = value => act(() => root.findByProps({type: 'search'}).props.onChange({target: {value}}));
+        assert.equal(card().value, 'VGA');
+        query('ne2000');
+        assert.equal(card().value, 'VGA + NE2000');
+        await act(async () => props('bw-mm-wired-386dx-pc-open').onClick());
+        assert.deepEqual(opened, ['LAN']);
+        query('');
+        assert.equal(card().value, 'VGA');
+    });
+});
+
 test('Machines imports its own Export all backup atomically', async () => {
     const machines = [config('i8086', 'Guest A'), config('i80386', 'Guest B')];
     const store = createMemoryMachineStore(machines);
