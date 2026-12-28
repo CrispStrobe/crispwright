@@ -162,12 +162,19 @@ runtime pin after this signing step and rebuild with that pin. The receipt's
 runtime-pin check covers the package before Apple's TestFlight re-signing;
 launching the installed TestFlight simulator was not tested in this delivery.
 
-## Document 110 and the rebuilt robot projects (27 December 2026)
+## Document 110 and the rebuilt robot projects (28 December 2026)
 
-The CAD tab uses [CrispCAD 8305547f](https://github.com/CrispStrobe/CrispCAD/commit/8305547f880e041aa326bfd1f87c3cf7a1495d0f).
-This adds patterns along a line, conditions and verifies small inertias in Jolt
-and filters redundant ring contacts in new planetary sets. The separate LEGO
-core loads no CAD SDK code.
+The CAD tab uses [CrispCAD ed9ba1ae](https://github.com/CrispStrobe/CrispCAD/commit/ed9ba1aedd5c4415df4b9f21812b5976771e7e69).
+The editor supports hiding bodies, saved views and drawing styles. Its STL
+repair preview locates defects and compares the two surfaces in both
+directions. The FDM check rejects slices without extrusion. These changes
+keep document version 110. A rendering failure offers a retry and an
+unchanged copy of the saved project. The light theme makes view controls
+and the next action easier to see.
+
+The SDK also includes patterns along a line, inertia checks in Jolt and
+filtering of redundant ring contacts in new planetary sets. The separate
+LEGO core loads no CAD SDK code.
 
 Compared with the first build at `f3776939`, the physics engine accumulates turns too
 small for a single solver step when a scripted scenario enables
@@ -181,13 +188,23 @@ widgets, wiring and board configuration. Existing saved projects and revisions
 keep their original geometry. A fresh factory build and repackaging the embedded
 documents both reproduced the 22 archives and manifest byte for byte.
 
-Local checks covered the SDK manifest, nine fetch pin tests, the DWG fixture
+Three presets changed after the inertia correction. The Quasar blank
+has two bevels to help the ejector clear the stop. Titan uses separate
+collision pieces for the pilot and through bore. Cyclone uses a tapered
+puck with a single convex body. The [motion checks](https://github.com/CrispStrobe/CrispCAD/blob/main/docs/ROBOT-REDESIGN.md#motion-after-the-inertia-correction)
+cover initial clamping and sweeping. Continuing to drive Titan after contact
+can displace the stock, and Cyclone lifts the puck higher at 400 Hz.
+
+Checks covered the SDK manifest, nine fetch pin tests, the DWG fixture
 (unchanged, 6,448 bytes), the shared interaction sources, Jolt version and the
-project round trips from document 41 through 110. The packaged simulation
-worker ran in Node with a simulated worker message channel. On Quasar, the
-dial turned 1.50000004° in 50 ms at 30°/s. The worker accepted a brake command
-and cleared the scene on park. The integrated browser checks covered the
-earlier build at `f3776939` and still need a rerun at `8305547f`.
+project round trips from document 41 through 110.
+
+CrispCAD's `scripts/verify-brickwright-worker.mjs` ran the packaged worker in
+Chromium with the CAD documents from these three archives. Quasar turned
+1.50000004° in 50 ms, restarted after parking, ejected to 80 mm and returned.
+At 250 ms Titan's opening was 16.38 mm around 16 mm stock and Cyclone had
+moved its puck 20.53 mm along Y. The integrated browser checks covered the
+earlier build at `f3776939` and still need a rerun at `ed9ba1ae`.
 
 ## CrispCAD 0.2.0: document version 109, sketcher, curves in space, work on single faces (25 December 2026)
 

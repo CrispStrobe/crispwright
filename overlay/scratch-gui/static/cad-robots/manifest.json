@@ -75,8 +75,8 @@
       "id": "robot-cyclone-sorter",
       "name": "Cyclone 2-axis gantry sorter",
       "file": "cyclone.sb3",
-      "bytes": 296512,
-      "sha256": "dfbdded554d3a4616e518d109b8d5bcb1e741a7cc3e59e4586ecbd6a9c2bc87b",
+      "bytes": 275091,
+      "sha256": "ca8fe92dfe99b2fa2b9b0b5667f6e01f365b94a559beea5863d578a92424c715",
       "widgets": [
         "motorA",
         "motorB",
@@ -177,8 +177,8 @@
       "id": "robot-titan-vise",
       "name": "Titan 3-axis rotary vise",
       "file": "titan.sb3",
-      "bytes": 81057,
-      "sha256": "1f754d1238fdc33e5b0d7b5987827642e48c60eb259395e22c151b8404bea734",
+      "bytes": 88326,
+      "sha256": "7ea0002589544ad6233346db0eacea7546560056c58f8a08feee23364c322b6d",
       "widgets": [
         "motorB",
         "motorC",
@@ -281,8 +281,8 @@
       "file": "quasar.sb3",
       "simulationNote": "Run performs one index → press → eject cycle, then enables manual Widgets. Reset restores the blank. The blank is rigid: pressing does not deform it. Linear stages are ideal actuators.",
       "simulationNoteDe": "Start führt einen Indexier-, Press- und Auswurfzyklus aus, danach steuern die Widgets manuell. Zurücksetzen setzt das Werkstück zurück. Es bleibt starr und wird nicht verformt. Die Linearachsen sind ideale Aktuatoren.",
-      "bytes": 93164,
-      "sha256": "1cbcb5e48c88cbacc22db7c31ec3cab867fb2f5e8a8dce47e854af504c1309a1",
+      "bytes": 93277,
+      "sha256": "4bc171b966a03b37dc1295d162a520d4c8909988eb1644831903ddd7a06d86a2",
       "widgets": [
         "motorB",
         "motorC",
