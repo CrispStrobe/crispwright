@@ -26,6 +26,11 @@ cancels the earlier selection. Reset or Stop cancels a pending confirmation.
 Finish or cancel a disk change before stepping. If you release a mouse
 button while paused, the PC receives the release when you resume.
 
+The worker queues complete AT keyboard sequences for the Controller screen.
+If it cannot accept a new key, the Controller reports the refusal. Release
+and press the key again after the guest catches up. Releases for accepted
+keys wait in order, even when the keyboard queue fills during Pause.
+
 The worker option separates PC execution from the editor. The independent
 **Native blocks** option applies to eligible paged 32-bit code. It does
 nothing for the 16-bit prompt. Measure actual block counters before attributing

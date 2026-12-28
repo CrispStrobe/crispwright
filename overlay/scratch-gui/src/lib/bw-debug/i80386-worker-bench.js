@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
+import {pcSet1Bytes} from '../bw-machines/pc-scancodes.js';
 import {createI80386Worker} from 'cw-board/i80386-worker.js';
 import {createI80386WorkerSession, i80386PacedFrameBudget, I80386_MAX_FRAME_NS}
     from 'cw-board/i80386-worker-session.js';
@@ -18,6 +19,33 @@ export async function createWorkerBench (options, {signal, worker, onError, now 
     let selection = 0;
     const pointer = [];
     const serial = [];
+    const pressed = new Set();
+    const releases = [];
+    function clearKeyboard () {
+        pressed.clear();
+        releases.length = 0;
+    }
+    function flushReleases () {
+        while (releases.length && session.keySequence(releases[0])) releases.shift();
+    }
+    // Reserve complete scan sequences at the worker queue boundary. A
+    // pending break blocks new makes, so at most one break per held key
+    // can accumulate even if the guest stops accepting keyboard bytes.
+    function keyEvent ({code, down}) {
+        if (!live() || intent === 'stopped' || typeof down !== 'boolean') return false;
+        const bytes = pcSet1Bytes(code, down, true);
+        if (!bytes) return false;
+        if (down === pressed.has(code)) return true;
+        flushReleases();
+        if (down) {
+            if (releases.length || !session.keySequence(bytes)) return false;
+            pressed.add(code);
+        } else {
+            pressed.delete(code);
+            if (bytes.length && (releases.length || !session.keySequence(bytes))) releases.push(bytes);
+        }
+        return true;
+    }
     const state = () => ({intent: stepping ? 'running' : intent, stepping, speed, pumps,
         halted: intent === 'paused' && !stepping, why});
     const live = () => !closed && !signal?.aborted;
@@ -62,6 +90,7 @@ export async function createWorkerBench (options, {signal, worker, onError, now 
         control++;
         swapping = null;
         generation++;
+        clearKeyboard();
         intent = 'stopped';
         pointer.length = serial.length = 0;
         session.close();
@@ -116,6 +145,7 @@ export async function createWorkerBench (options, {signal, worker, onError, now 
             if (result !== 'busy') pointer.shift();
         }
         if (intent !== 'running' || !live() || token !== generation) return;
+        flushReleases();
         const elapsed = previousTime === null ? 1000 / 60 : time - previousTime;
         previousTime = time;
         const sample = time - sampledAt >= 100;
@@ -137,6 +167,7 @@ export async function createWorkerBench (options, {signal, worker, onError, now 
         control++;
         swapping = null;
         generation++;
+        clearKeyboard();
         pointer.length = serial.length = buttonsQueued = pumps = 0;
         previousTime = null;
         sampledAt = -Infinity;
@@ -206,7 +237,7 @@ export async function createWorkerBench (options, {signal, worker, onError, now 
         capabilities: () => ({steps: ['insn'], breakpoints: ['code'], symbols: false,
             recording: [], spaces: {}, keys: pc.inputCapabilities.keyboard ? ['scancode'] : []}),
         regs: () => registers, timeNs: () => timeNs, video: () => frame, reset,
-        keyIn: byte => live() && intent !== 'stopped' && session.keyIn(byte),
+        keyIn: byte => live() && intent !== 'stopped' && !releases.length && session.keyIn(byte),
         async snapshotAtaMaster () {
             const token = generation;
             const result = await session.snapshotAtaMaster();
@@ -243,7 +274,7 @@ export async function createWorkerBench (options, {signal, worker, onError, now 
     return {
         target,
         adapter: {
-            mouseIn,
+            mouseIn, keyEvent,
             onSerial (sink) { serialSink = sink; },
             sendSerial (byte) {
                 if (!live() || intent === 'stopped' || serial.length >= 4096 ||

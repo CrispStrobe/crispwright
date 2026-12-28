@@ -507,3 +507,118 @@ test('a newly attached serial terminal never receives the tail of the previous b
     assert.deepEqual(output, []);
     assert.equal(f.session.state().intent, 'paused');
 });
+
+test('AT input queues complete enhanced keys and keeps the raw byte path available', async t => {
+    const f = await fixture(t);
+    const key = f.adapter.keyEvent;
+    assert.equal(key({code: 'ArrowUp', down: true}), false);
+    f.session.start();
+    assert.equal(key({code: 'Unknown', down: true}), false);
+    assert.equal(key({code: 'KeyA', down: 1}), false);
+    assert.equal(key({code: 'ArrowUp', down: true}), true);
+    assert.equal(key({code: 'ArrowUp', down: true}), true);
+    assert.equal(key({code: 'ArrowUp', down: false}), true);
+    assert.equal(f.target.keyIn(30), true);
+    f.session.pump();
+    await drain();
+    assert.deepEqual(f.calls.flatMap(c => c.args?.inputs?.map(e => e.byte) || []),
+        [0xe0, 0x48, 0xe0, 0xc8, 30]);
+});
+
+for (const [code, make, release] of [
+    ['ControlRight', [224, 29], [224, 157]],
+    ['PrintScreen', [224, 42, 224, 55], [224, 183, 224, 170]],
+    ['Pause', [225, 29, 69, 225, 157, 197], []]
+]) {
+    test(code + ' cannot leave a prefix in the last slot of the AT queue', async t => {
+        const f = await fixture(t);
+        f.session.start();
+        const key = down => f.adapter.keyEvent({code, down});
+        for (let i = 0; i < 255; i++) assert.ok(f.target.keyIn(30));
+        assert.equal(key(true), false);
+        assert.equal(f.target.keyIn(158), true);
+        const sent = () => f.calls.flatMap(c => c.args?.inputs?.map(e => e.byte) || []);
+        for (let i = 0; i < 32 && sent().length < 256; i++) {
+            f.session.pump();
+            await drain();
+        }
+        assert.deepEqual(sent(), [...Array(255).fill(30), 158]);
+        assert.equal(key(true), true);
+        assert.equal(key(false), true);
+        f.session.pump();
+        await drain();
+        assert.deepEqual(sent().slice(256), [...make, ...release]);
+    });
+}
+
+test('releases after Pause survive backpressure in order and cannot be overtaken', async t => {
+    const f = await fixture(t);
+    f.session.start();
+    const key = (code, down) => f.adapter.keyEvent({code, down});
+    assert.ok(key('ControlRight', true));
+    assert.ok(key('KeyA', true));
+    for (let i = 0; i < 252; i++) assert.ok(f.target.keyIn(32));
+    f.session.pause();
+    assert.ok(key('ControlRight', false));
+    assert.ok(key('KeyA', false));
+    assert.equal(key('KeyB', true), false);
+    assert.equal(f.target.keyIn(31), false);
+    f.session.resume();
+    const sent = () => f.calls.flatMap(c => c.args?.inputs?.map(e => e.byte) || []);
+    for (let i = 0; i < 32 && sent().length < 258; i++) {
+        f.session.pump();
+        await drain();
+    }
+    assert.deepEqual(sent(), [224, 29, 30, ...Array(252).fill(32), 224, 157, 158]);
+    assert.ok(key('KeyB', true));
+});
+
+test('reset forgets both held keys and deferred breaks', async t => {
+    const f = await fixture(t);
+    f.session.start();
+    const key = (code, down) => f.adapter.keyEvent({code, down});
+    assert.ok(key('ShiftLeft', true));
+    assert.ok(key('KeyA', true));
+    for (let i = 0; i < 254; i++) assert.ok(f.target.keyIn(32));
+    assert.ok(key('ShiftLeft', false));
+    f.target.reset();
+    key('KeyA', false);
+    assert.ok(key('KeyA', true));
+    f.session.pump();
+    await drain();
+    assert.deepEqual(f.calls.flatMap(c => c.args?.inputs?.map(e => e.byte) || []), [30]);
+});
+
+test('after a stalled worker, extended and keypad keys remain distinct at AT port 60h', async t => {
+    const {createI80386Adapter} = await import('cw-board/i80386-adapter.js');
+    const at = createI80386Adapter({profile: 'freedos-vga'});
+    let busy = true;
+    const f = await fixture(t, (command, args) => {
+        if (command !== 'advance') return;
+        // Only one byte is consumed per slice. The next slice must resume
+        // inside a multi-byte sequence without duplicating the prefix.
+        const first = args.inputs[0];
+        const accepted = !busy && first && at.keyIn(first.byte);
+        return {status: 'running', acceptedInputs: accepted ? 1 : 0};
+    });
+    f.session.start();
+    for (const code of ['ArrowLeft', 'Numpad4', 'ControlRight', 'ControlLeft']) {
+        assert.ok(f.adapter.keyEvent({code, down: true}));
+        assert.ok(f.adapter.keyEvent({code, down: false}));
+    }
+    f.session.pump();
+    await drain();
+    assert.equal(at.machine._in(0x64) & 1, 0);
+    busy = false;
+    const bytes = [];
+    for (let i = 0; i < 16; i++) {
+        f.session.pump();
+        await drain();
+        while (at.machine._in(0x64) & 1) {
+            assert.ok(bytes.length < 12, 'unexpected extra keyboard data');
+            bytes.push(at.machine._in(0x60));
+        }
+    }
+    assert.deepEqual(bytes, [224, 75, 224, 203, 75, 203, 224, 29, 224, 157, 29, 157]);
+    assert.deepEqual(f.errors, []);
+});
