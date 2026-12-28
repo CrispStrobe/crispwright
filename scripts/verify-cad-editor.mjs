@@ -108,6 +108,10 @@ try{
    assert.equal(await page.getByTestId('bw-sim-lab-help-build').count(),0);
    if(ipad){const a=await page.getByRole('tab',{name:'Robots',exact:true}).boundingBox(),b=await page.getByTestId('bw-chrome-toggle').boundingBox();assert.ok(a.x+a.width<=b.x,`Robots tab overlaps menu toggle: ${JSON.stringify({a,b})}`);}
    await page.getByRole('tab',{name:'Code',exact:true}).click();
+   // The tab can be selected while the lazy importer is still loading.
+   // Exercise Settings from the mounted Code workspace.
+   await page.getByTestId('bw-code-editor').waitFor({state:'visible'});
+   trace('Code ready');
   }
   assert.equal(await page.getByRole('tab',{name:'CAD',exact:true}).count(),0);
   assert.equal(requests.some(url=>url.includes('/cad-sdk/')),false);
@@ -121,6 +125,7 @@ try{
    await page.getByTestId('bw-settings-menu-trigger').click();
    if(!await page.getByLabel('CAD Editor',{exact:true}).isVisible())await page.getByText('Workspace',{exact:true}).click();
    await page.getByLabel('CAD Editor',{exact:true}).selectOption(value);
+   assert.equal(await page.evaluate(()=>localStorage.getItem('bw-cad-enabled')),value,'CAD preference should persist after selection');
   };
   await toggle('1');await page.getByRole('tab',{name:'CAD',exact:true}).waitFor();
   assert.equal(requests.some(url=>url.includes('/cad-sdk/')),false,'enabling alone does not load CAD');

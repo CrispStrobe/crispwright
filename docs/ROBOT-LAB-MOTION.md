@@ -115,8 +115,8 @@ A separation proof covers both endpoints. The search tests the
 initial pose explicitly and rechecks the final pose only for parts
 still capable of contact there. A hit beginning after the last
 subdivision midpoint is still visible. In the sliding test a sphere,
-box and cylinder each reach the later impact within the 200-probe
-budget. A separate 4 nm inward movement still registers.
+box and cylinder each reach the later impact in 21 probes out of
+a budget of 200. A separate 4 nm inward movement still registers.
 
 The angle comes from the distance between the two unit quaternions,
 choosing their nearer signs. For a 16 nanoradian rotation their dot

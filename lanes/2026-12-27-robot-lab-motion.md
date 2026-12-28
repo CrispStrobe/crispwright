@@ -224,3 +224,42 @@ All 82 focused editor, replay and travel tests, four worker checks and
 the dependency scope check passed. The isolated Chromium touch checks
 at 35 ms and 30 Hz agreed with the CLI on the crane foot and preview
 time. The integrated build above predates this numerical change.
+
+### Compare recording intervals, 29 December
+
+`--scenario FILE --compare-steps` in `c741366991` checks the recorded
+motion against every completed physics step from one simulation. The
+recordings share snapshots and apply the collider sample limit separately.
+With the edited crane the default preview was 1.521 ms later than the
+every-step preview. At 1 Hz the difference rose to 588.204 ms.
+
+On the long standard excavator run, two body pairs exhausted the
+50,000-probe budget at 200 Hz. Both wheels and the rear ball had
+unresolved contact times. In `ce875bb7a8` a separation proof includes
+the end of its interval. The fixed floor check projects the cylinder
+disk and uses the same tolerance as Build for all three shapes.
+The excavator now completes in 184,873 probes with all four contacts
+bounded. The work limits are unchanged.
+
+All five standard models at both lengths matched separate 200 Hz runs
+exactly in their every-step reports. The recorded and every-step
+checks finished with zero unresolved checks. All observed times and
+part identities were preserved within each schedule. The largest
+shift between the two schedules was 6.318 ms for the front ball.
+
+The production checks used the combined tree of `8562b9cfb3` and
+`main` at `62ae77582c`, with the changes above applied. The first
+desktop Robots-to-CAD check timed out after selecting the CAD setting.
+The test now waits for the Code workspace to mount before opening
+Settings and checks that each toggle persisted. Both desktop and
+emulated iPad runs passed on the rebuilt editor. The original cause
+of the timeout remains unconfirmed.
+
+The final build passed 131 focused checks, four worker checks, the
+dependency scope and boot payload checks, 957 SDK file digests and
+22 project hashes. Both touch runs passed. The hoist and motion
+previews matched the CLI at 343.493 and 341.694 ms respectively.
+The other five CAD browser variants and the Quasar, Titan and Cyclone
+programs passed on the first build. Webpack reported its asset and
+entrypoint size warnings on both builds. A later `main` bump to the
+wired 386DX drive UI (`8e06b63f07`) is outside the tested tree.
