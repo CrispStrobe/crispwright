@@ -47,7 +47,9 @@ const sha = text => createHash('sha256').update(text).digest('hex');
 const seedFile = `${profile}/probe-seed.json`;
 
 mkdirSync(profile, {recursive: true});
-const context = await chromium.launchPersistentContext(profile, {headless: true});
+const context = await chromium.launchPersistentContext(profile, {
+    headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
+});
 const errors = [];
 let code = 0;
 const result = {stage, url: base, at: new Date().toISOString(), chunks: {}};
