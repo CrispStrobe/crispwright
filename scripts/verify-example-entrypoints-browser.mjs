@@ -74,10 +74,35 @@ async function startCircuitFromFlag (page) {
     await page.getByRole('radio', {name: 'Sim mode', exact: true}).filter({visible: true}).first().click();
 }
 
+async function checkUnoEndpoint (page, degrees) {
+    const servo = page.locator('[data-servo-mode="position"]').filter({visible: true}).first();
+    const deadline = Date.now() + timeout;
+    let last;
+    while (Date.now() < deadline) {
+        const sample = await sampleDevice(page, 'servo');
+        const drawing = await servo.evaluate(element => ({
+            label: element.querySelector('text')?.textContent,
+            rotation: element.querySelector('g[transform^="rotate"]')?.transform.baseVal.getItem(0).angle
+        }));
+        last = {angle: sample.angle, ...drawing};
+        if (Math.abs(sample.angle - degrees) < 1 && drawing.label === degrees + '°' &&
+            Math.abs(drawing.rotation - (degrees - 90)) < 1) return;
+        await delay(40);
+    }
+    assert.fail('Expected the Uno servo and its visible horn at ' + degrees + '°. Last sample ' + JSON.stringify(last));
+}
+
 async function checkServo (page, part, checkMotion) {
     const start = await waitForDevice(page, part, sample => sample.signal === 'pulse', 'The board did not drive a servo pulse.');
-    await waitForDevice(page, part, sample => checkMotion ?
-        Math.abs(sample.angle - start.angle) > 15 : sample.angle >= 175, 'The servo did not reach the expected position.');
+    if (checkMotion) {
+        await waitForDevice(page, part, sample => Math.abs(sample.angle - start.angle) > 15,
+            'The Pico servo did not sweep.');
+    } else {
+        // A stopped Uno retains its last position. Seeing 180° alone can
+        // therefore pass even when the second Run did nothing.
+        await checkUnoEndpoint(page, 0);
+        await checkUnoEndpoint(page, 180);
+    }
     assert.equal(await page.getByText(
         /Circuit power changed; BASIC stopped|Stop the circuit-CAD simulation before starting the debugger/
     ).count(), 0);
@@ -130,8 +155,12 @@ try {
     for (const servo of servoCases) {
         await example(servo.name + ' runs from Code', async page => {
             await loadFromCode(page, servo);
-            await runCode(page).click();
-            await checkServo(page, servo.part, servo.checkMotion);
+            const attempts = servo.machine === 'arduino-uno' ? 2 : 1;
+            for (let attempt = 0; attempt < attempts; attempt++) {
+                await runCode(page).click();
+                await checkServo(page, servo.part, servo.checkMotion);
+                await page.getByTestId('bw-crispbasic-stop').waitFor({state: 'hidden'});
+            }
         });
         await example(servo.name + ' runs from Circuit after the green flag', async page => {
             await loadFromCode(page, servo);
