@@ -44,7 +44,8 @@ async function reviewModel ({name, port, speed, control, full, hoist, custom, tr
     const model = custom?.text ?? read('static/sim-lab/models/'+name+'.ldr');
     const text = control ? model.replace(/^0 !BW HOIST_STOP hoistCord .*$/m,'') : model;
     if (control && text === model) throw new Error('Missing crane stop in control comparison');
-    const {session,issues} = await SimSession.fromText(text,{catalog,hubState});
+    const mat = custom?.scenario.mat;
+    const {session,issues} = await SimSession.fromText(text,{catalog,hubState,mat});
     if (!session) throw new Error(name+' '+JSON.stringify(issues));
     const frames = [];
     const capture = () => {
@@ -85,7 +86,7 @@ async function reviewModel ({name, port, speed, control, full, hoist, custom, tr
         const it = reviewRobotTravel(session.mechanism,frames);
         let step;
         do { step = it.next(); } while (!step.done);
-        return {name,port,speed,frames:frames.length,durationMs:session.time,winding,...playback,...step.value};
+        return {name,mat,port,speed,frames:frames.length,durationMs:session.time,winding,...playback,...step.value};
     } finally { session.dispose(); }
 }
 

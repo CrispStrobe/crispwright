@@ -19,6 +19,7 @@ test('replay rejects misspelled commands, invalid limits and partial controller 
     assert.throws(() => validateScenario({...input, phases: [{ms: 20000}, {ms: 5}]}), /20 s/);
     assert.throws(() => validateScenario({...input, hoistStopsMm: {line: '32'}}), /stop/);
     assert.throws(() => validateScenario({...input, phases: []}), /phases/);
+    for (const mat of ['Plain','__proto__',null,42]) assert.throws(() => validateScenario({...input, mat}), /mat/);
 });
 
 test('the replay CLI drives the edited crane through both phases and checks the whole recording', async () => {
@@ -26,14 +27,15 @@ test('the replay CLI drives the edited crane through both phases and checks the 
     const {results: [r], exitCode} = await reviewReplay(['--scenario', file, '--trace']);
     assert.equal(exitCode, 0);
     assert.equal(r.durationMs, 6700);
+    assert.equal(r.mat, 'plain');
     assert.equal(r.checked, r.total);
     assert.equal(r.exhausted, false);
     assert.equal(r.unresolved, 0);
     assert.equal(r.findings.length, 1);
     const [{second, hit}] = r.findings;
     assert.equal(second, 'ground');
-    assert.deepEqual(hit.parts, ['outriggerLF']);
-    assert.ok(hit.earliestPossibleTime > 343 && hit.time < 344, JSON.stringify(hit));
+    assert.deepEqual(hit.parts, ['outriggerRF']);
+    assert.ok(hit.earliestPossibleTime > 343.47 && hit.time < 343.51, JSON.stringify(hit));
     assert.ok(hit.time >= hit.earliestPossibleTime && hit.time - hit.earliestPossibleTime < 0.05);
     assert.deepEqual(r.failures, []);
     assert.ok(Math.abs(r.hoistStopsMm.hoistCord - 36) < 1e-8);
@@ -60,6 +62,7 @@ test('a local hubless model runs from the script directory and reports failed ch
     const {results: [r], exitCode} = await reviewReplay(['--scenario', file]);
     assert.equal(exitCode, 3);
     assert.equal(r.samples, undefined);
+    assert.equal(r.mat, undefined);
     assert.equal(r.durationMs, 605);
     assert.deepEqual(r.failures, [{phase: 1, ms: 250, metric: 'angleDeg', key: 'A', min: 10000, max: 10001,
         value: r.phases[0].angleDeg.A}]);

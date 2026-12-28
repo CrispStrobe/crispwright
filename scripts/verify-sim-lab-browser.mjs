@@ -195,6 +195,21 @@ import {TIDAL_PRESETS,judgeTidalRun} from './lib/sim-lab-tidal-judge.mjs';
 import {judgeExpandedRun} from './lib/sim-lab-expanded-judge.mjs';
 import {mechanicsInteractions, manualMechanicsInteractions} from './lib/sim-lab-mechanics-gate.mjs';
 import {STEP_MS} from '../overlay/scratch-gui/src/lib/bw-sim/hub-bridge.js';
+import {collidersOf,projectionRadius} from '../overlay/scratch-gui/src/lib/bw-sim/editor/overlap.js';
+import {rotationMatrix} from '../overlay/scratch-gui/src/lib/bw-sim/measurements/travel.js';
+import {quatNormalize} from '../overlay/scratch-gui/src/lib/bw-sim/mech/vec.js';
+
+// Measure both feet against the horizontal floor in the pose actually
+// drawn. A different mat or rounded transforms can change the first foot.
+const footDepths = bodies => {
+    const up = [0,1,0];
+    const [ground,feet] = bodies.map(({pose,colliders}) => collidersOf({
+        position:pose.slice(0,3),rotation:rotationMatrix(quatNormalize(pose.slice(3)))
+    },{colliders}));
+    const top = ground[0].centre[1]+projectionRadius(ground[0],up);
+    return Object.fromEntries(feet.map((foot,i) => [bodies[1].colliders[i].part,
+        1000*(top-foot.centre[1]+projectionRadius(foot,up))]));
+};
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const build = resolve(process.env.BW_BUILD || `${root}/packages/scratch-gui/build`);
@@ -1619,9 +1634,27 @@ try {
                 if (HOIST_ONLY) {
                     assert.equal(review.sample, 315);
                     assert.equal(review.next, 350);
-                    assert.ok(review.preview > 343 && review.preview < 344, JSON.stringify(review));
-                    assert.match(options[contact], /outriggerLF/);
-                    assert.match(await motion.innerText(), /First overlap in replay/);
+                    assert.ok(review.preview > 343.47 && review.preview < 343.51, JSON.stringify(review));
+                    const supports = await observed.evaluate(({snapshot}) => {
+                        const {bodies} = window.__bwSimLab._pane.session.mechanism;
+                        const front = c => /^outrigger[LR]F$/.test(c.part);
+                        return [bodies.find(b => b.id === 'ground'),bodies.find(b => b.colliders.some(front))].map(body => {
+                            const i = snapshot.bodyIds.indexOf(body.id)*7;
+                            return {pose:Array.from(snapshot.bodies.subarray(i,i+7)),
+                                colliders:body.id === 'ground' ? body.colliders : body.colliders.filter(front)};
+                        });
+                    });
+                    const depths = footDepths(supports);
+                    console.log('Front foot overlap in mm',depths);
+                    assert.deepEqual(Object.keys(depths).sort(),['outriggerLF','outriggerRF']);
+                    const [first,other] = Object.keys(depths).sort((a,b) => depths[b]-depths[a]);
+                    assert.ok(depths[first] >= 0.2 && depths[other] < 0.2,JSON.stringify(depths));
+                    assert.equal(first,'outriggerRF');
+                    assert.ok(options[contact].endsWith(first),options[contact]);
+                    const onset = motion.getByText('First overlap in replay · 343.48–343.5 ms', {exact:true});
+                    await onset.scrollIntoViewIfNeeded();
+                    assert.ok(await onset.isVisible());
+                    await page.screenshot({path:resolve(artifacts,'sim-lab-hoist-onset.png')});
                 }
                 assert.equal(review.live, stopped.t);
                 assert.equal(review.rendered, true);

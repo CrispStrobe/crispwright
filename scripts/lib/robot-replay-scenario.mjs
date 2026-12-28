@@ -7,6 +7,7 @@ import {createEditor} from '../../overlay/scratch-gui/src/lib/bw-sim/editor/edit
 import {STEP_MS} from '../../overlay/scratch-gui/src/lib/bw-sim/hub-bridge.js';
 import {parseModel, serializeModel} from '../../overlay/scratch-gui/src/lib/bw-sim/model/ldraw-model.js';
 import {MODELS, MODELS_BASE} from '../../overlay/scratch-gui/src/lib/bw-sim/sim-session.js';
+import {MATS} from '../../overlay/scratch-gui/src/lib/bw-sim/world/mats.js';
 
 const fields = (object = {}, context, keys) => {
     if (!object || typeof object !== 'object' || Array.isArray(object)) throw new Error(context + ' must be an object');
@@ -17,8 +18,9 @@ const fields = (object = {}, context, keys) => {
 };
 
 export function validateScenario (input) {
-    fields(input, 'scenario', ['model', 'hoistStopsMm', 'phases']);
+    fields(input, 'scenario', ['model', 'mat', 'hoistStopsMm', 'phases']);
     if (typeof input.model !== 'string' || !input.model.endsWith('.ldr')) throw new Error('Expected a .ldr model');
+    if (input.mat !== undefined && !MATS.some(mat => mat.id === input.mat)) throw new Error('Unknown replay mat');
     if (!Array.isArray(input.phases) || !input.phases.length) throw new Error('Expected non-empty phases');
     for (const [id, mm] of fields(input.hoistStopsMm, 'hoistStopsMm')) {
         if (mm !== null && !Number.isFinite(mm)) throw new Error('Invalid stop for ' + id);
@@ -64,7 +66,9 @@ export function readScenario (file, catalog) {
         for (const [id, mm] of Object.entries(scenario.hoistStopsMm)) {
             editor.apply({type: 'setHoistStop', id, minFreeLdu: mm === null ? null : mm / (1000 * LDU_M)});
         }
-        text = serializeModel(editor.model);
+        // Match exitBuild in the GUI. Rounding the untouched part transforms
+        // to six decimals can change which outrigger reaches the floor first.
+        text = serializeModel(editor.model, {precision: 12});
     }
     return {scenario, text};
 }

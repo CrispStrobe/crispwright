@@ -97,8 +97,8 @@ return, Titan clamp to 120° and Cyclone sweep. The CAD tab retains its
 The replay CLI now accepts `--scenario FILE` with an optional `--trace`.
 The crane script used the editor's 36 mm stop, reversed at 5,200 ms and
 recorded 194 samples. All 91 body pairs were accounted for, including
-14 exclusions. The outrigger contact with the floor still has two
-unresolved checks. Selecting the hit at 350 ms now shows the rope
+14 exclusions. That run left two unresolved checks for the outriggers
+against the floor. Selecting the hit at 350 ms showed the rope
 reading from that frame. A local motor bench with a deliberately
 missed target finished its later phases and returned status 3.
 All 53 focused tests and the dependency scope check passed.
@@ -133,12 +133,32 @@ candidate parts. Ambiguous turns, earlier unresolved spans and exhausted
 work still suppress the lower bound. Simulation and saved poses are
 unchanged.
 
-The CLI and worker checks place the left front foot first between
-343.446 and 343.459 ms. All 91 pairs are accounted for, including
-14 exclusions. No checks remain unresolved for this recording.
-The 56 travel, replay and scenario tests passed, as did the separate
-worker and bilingual panel tests. An isolated Chromium touch check
-showed the interpolated pose with the 315 ms rope reading and then
-the exact 350 ms reading on the next slider step. The production GUI
-touch results above predate this change. Rerun the integrated hoist
-and motion checks after rebuilding the GUI.
+The original CLI and worker checks agreed on the left front foot.
+The production browser disagreed. The CLI rounded 21 part transforms
+to six decimals after an edit and started the crane at its authored
+placement. Build keeps twelve decimals and the Plain mat sets a start
+pose. With both inputs matched, all eleven poses through 350 ms were
+identical in Node and Chromium. Scripts can now set an optional `mat`
+ID. Omitting it keeps the authored placement.
+
+With 35 ms samples the right front foot crosses the 0.2 mm allowance
+first between 343.480 and 343.494 ms. All 91 pairs are accounted for,
+including 14 exclusions, with no unresolved checks. With a 36 mm stop
+the worker and main thread agree on 35.249 mm before reversal and
+55.611 mm after 1.5 s of payout.
+
+The checker also accounts for the different overlap allowances on
+shaft caps and sides. All 2,352 perpendicular shaft crossings now fall
+within the reported bounds. The earlier search missed 1,176. Three
+parallel slides each finished in 28 probes within a budget of 200.
+Both replay lengths on the five standard models covered 598 body pairs
+including 87 exclusions with no unresolved checks.
+
+The 101 focused tests and two worker checks passed, including the
+dependency scope check. Two independent CPU runs produced identical
+194-sample traces. The rebuilt production GUI preserved 957 SDK assets
+and 22 robot projects. The startup payload check and both integrated
+Chromium touch checks passed. In the rendered hoist preview the right
+foot overlapped the floor by 0.200002 mm and the left by 0.178413 mm.
+The browser test checks the displayed time range, the selected part
+and the 315 ms rope reading before advancing the slider to 350 ms.

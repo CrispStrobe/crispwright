@@ -126,6 +126,7 @@ node --import ./scripts/lib/register-gui-scope.mjs scripts/review-robot-replay.m
 ```json
 {
   "model": "crane.ldr",
+  "mat": "plain",
   "hoistStopsMm": {"hoistCord": 36},
   "phases": [
     {"ms": 5200, "motors": {"C": -300}, "expect": {"freeMm": {"hoistCord": [35, 36]}}},
@@ -135,9 +136,16 @@ node --import ./scripts/lib/register-gui-scope.mjs scripts/review-robot-replay.m
 ```
 
 Use a shipped model name or a path relative to the JSON file. Use
-`./crane.ldr` for a local file that shares a catalogue name. The optional
-`hoistStopsMm` map uses rope identifiers from the model. A value of
-`null` removes that stop for the run.
+`./crane.ldr` for a local file that shares a catalogue name. Set `mat` to an
+[editor mat ID](../overlay/scratch-gui/src/lib/bw-sim/world/mats.js)
+to include its starting pose, surface, obstacles and loads. IDs are
+case sensitive. Omit `mat` to keep the model at its authored placement.
+Even the Plain mat sets a starting pose.
+
+The optional `hoistStopsMm` map uses rope identifiers from the model.
+A value of `null` removes that stop for the run. The CLI writes edited
+transforms in memory with the same twelve decimal places as Build.
+Rounding them to six changed which crane foot reached the floor first.
 
 * Give each phase a positive `ms` duration in multiples of the 5 ms
   controller tick. The full script fits in the editor's 20 s replay window.
@@ -207,12 +215,13 @@ interpolated contact the panel labels the recorded sample it used.
 A hit exactly on a recorded pose selects that frame for the slider,
 readings and 3D view.
 
-In the scripted 36 mm crane run the first overlap is the left front
-outrigger against the floor. The range shown is 343.44–343.46 ms,
-rounded outwards. All 91 body pairs are accounted for, including
-14 exclusions, with zero unresolved checks. The preview shows the
-interpolated pose and labels the 315 ms reading of 85.63 mm. Move the
-slider forward one step for the 350 ms pose and 85.11 mm reading.
+With the Plain mat and 35 ms samples, the scripted 36 mm crane run
+shows the right front outrigger crossing the 0.2 mm floor allowance
+first. The bounds round outwards to 343.48–343.50 ms. All 91 body
+pairs are accounted for, including 14 exclusions, with zero unresolved
+checks. The preview shows the interpolated pose and labels the 315 ms
+reading of 85.63 mm. Move the slider forward one step for the 350 ms
+pose and 85.11 mm reading.
 
 Free length means line available below the guide. It can exceed the
 actual distance to the tie when there is slack.
@@ -253,19 +262,20 @@ and would need a separate implementation on a physical crane.
 ### Testing an edited stop
 
 The worker test changes the crane setting in Build from 32 to 36 mm,
-serializes the edited model, and loads it in two simulations. Free line
-and tension agreed exactly in all 67 samples taken at 100 ms intervals.
+serializes the edited model, and loads it on the Plain mat in two
+simulations. Free line and tension agreed exactly in all 67 samples
+taken at 100 ms intervals.
 The main thread and worker reported the same poses, encoders and motor
 state before and after reverse, with zero controller disagreements.
 
 | Phase at 300°/s | Time | Free line |
 | --- | ---: | ---: |
 | Initial | 0 s | 88.880 mm |
-| Stopped, just before reverse | 5.2 s | 35.250 mm |
-| After reverse | 6.7 s | 55.625 mm |
+| Stopped, just before reverse | 5.2 s | 35.249 mm |
+| After reverse | 6.7 s | 55.611 mm |
 
-Run the editor and worker test alone with
-`node --import ./scripts/lib/register-gui-scope.mjs --test --test-name-pattern='an edited crane hoist' test/bw-sim-physics-worker-session.test.mjs`.
+Run both worker checks with
+`node --import ./scripts/lib/register-gui-scope.mjs --test --test-name-pattern='first outrigger contact|an edited crane hoist' test/bw-sim-physics-worker-session.test.mjs`.
 
 Both touch checks use `scripts/verify-sim-lab-browser.mjs --part=ui`.
 They edit the stop, drive motor C, select the outrigger contact with
@@ -274,11 +284,15 @@ The motor API starts the clock. Tapping Run as well starts the example
 program, which holds C while it raises and slews the boom.
 
 - With `--ui-only=hoist`, the worker first advances in ten steps of
-  35 ms, matching the CLI recording. Check the preview and then the
-  next recorded sample as described above.
+  35 ms, matching the CLI recording. The test measures both front
+  feet in the displayed pose. At 343.493 ms the right overlaps the
+  floor by 0.200002 mm and the left by 0.178413 mm. It also checks
+  the slider and the next recorded sample.
 - With `--ui-only=motion`, the normal VM clock records at 30 Hz.
-  The hit falls between 333.33 and 366.67 ms. The view interpolates
-  the pose and labels the rope reading from the earlier recorded sample.
+  The same foot crosses first. Interpolating between 333.33 and
+  366.67 ms gives a preview at 344.47 ms with 85.41 mm from the
+  earlier sample. Changing the recording interval changes the path
+  between saved poses. The time bounds apply to that path only.
 
 The stopped clock stays put during review. A Pause tap can arrive late
 on a slow display, so the test measures payout at the first sample

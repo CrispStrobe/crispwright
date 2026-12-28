@@ -136,7 +136,7 @@ test('the first outrigger contact falls between the same worker and main-thread 
     const file = 'crane.ldr';
     const editor = createEditor({model: parseModel(modelText(file)).model, catalog: CATALOG});
     editor.apply({type: 'setHoistStop', id: 'hoistCord', minFreeLdu: 90});
-    const p = await pair(file, {text: serializeModel(editor.model)});
+    const p = await pair(file, {text: serializeModel(editor.model, {precision: 12}), mat: 'plain'});
     t.after(() => p.close());
     const frames = [];
     for (let i=0; i<=10; i++) {
@@ -152,8 +152,8 @@ test('the first outrigger contact falls between the same worker and main-thread 
     const {unresolved,findings} = step.value;
     assert.equal(unresolved,0);
     const {hit} = findings.find(f => f.second === 'ground');
-    assert.deepEqual(hit.parts,['outriggerLF']);
-    assert.ok(hit.earliestPossibleTime > 343 && hit.time < 344,JSON.stringify(hit));
+    assert.deepEqual(hit.parts,['outriggerRF']);
+    assert.ok(hit.earliestPossibleTime > 343.47 && hit.time < 343.51,JSON.stringify(hit));
     assert.equal(hit.index,9);
     assert.equal(frames[9].free.toFixed(2),'85.63');
     assert.equal(frames[10].free.toFixed(2),'85.11');
@@ -164,7 +164,7 @@ test('an edited crane hoist reaches the same switch and unwinds in the worker an
     const file = 'crane.ldr';
     const editor = createEditor({model: parseModel(modelText(file)).model, catalog: CATALOG});
     editor.apply({type: 'setHoistStop', id: 'hoistCord', minFreeLdu: 90});
-    const p = await pair(file, {text: serializeModel(editor.model)});
+    const p = await pair(file, {text: serializeModel(editor.model, {precision: 12}), mat: 'plain'});
     try {
         const rope = p.there.mechanism.couplings.find(c => c.kind === 'rope');
         assert.ok(Math.abs(rope.minFreeM - 0.036) < 1e-9);
