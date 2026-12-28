@@ -695,7 +695,7 @@
       },
       "delivery": "optional-user-download",
       "bundled": false,
-      "origin": "https://raw.githubusercontent.com/CrispStrobe/crispwright/678cdb0229bf68a65a9fdf608e010ae53a989e7d/overlay/scratch-gui/static/ftlc/",
+      "origin": "https://raw.githubusercontent.com/CrispStrobe/ftlc-wasm/c2592a7047f4bd1f8a7c99cba517dc5ac4e9166a/packs/0.4.28/",
       "cacheName": "bw-ftlc-wasm-v1",
       "storage": "indexeddb",
       "files": [
@@ -706,8 +706,8 @@
       "integrity": {
         "status": "sha256-pinned",
         "algorithm": "SHA-256",
-        "sourceRevision": "678cdb0229bf68a65a9fdf608e010ae53a989e7d",
-        "sourceBaseUrl": "https://raw.githubusercontent.com/CrispStrobe/crispwright/678cdb0229bf68a65a9fdf608e010ae53a989e7d/overlay/scratch-gui/static/ftlc/",
+        "sourceRevision": "c2592a7047f4bd1f8a7c99cba517dc5ac4e9166a",
+        "sourceBaseUrl": "https://raw.githubusercontent.com/CrispStrobe/ftlc-wasm/c2592a7047f4bd1f8a7c99cba517dc5ac4e9166a/packs/0.4.28/",
         "artifacts": {
           "ftlc.wasm.gz": {
             "sha256": "f5609132970f6247de5e84a2e755ee60ec7f155d408f5307805b1ae15b81115b",

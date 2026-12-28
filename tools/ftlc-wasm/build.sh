@@ -15,7 +15,8 @@ seed=${2:+$(realpath "$2")}
 src=$work/ftlc
 if [ ! -d "$src/.git" ]; then
     git init -q "$src"
-    git -C "$src" fetch -q --depth 1 https://github.com/rysana-os/ftlc "$commit"
+    git -C "$src" fetch -q --depth 1 https://github.com/rysana-os/ftlc "$commit" ||
+        git -C "$src" fetch -q --depth 1 https://github.com/CrispStrobe/ftlc "$commit" # our fork
     git -C "$src" checkout -q --detach FETCH_HEAD
 fi
 [ "$(git -C "$src" rev-parse HEAD)" = "$commit" ] || { echo "$src is not at $commit" >&2; exit 1; }

@@ -911,7 +911,7 @@ const CENSUS = [
     {
         file: 'overlay/scratch-gui/src/lib/runtime-package-inventory.json',
         kind: 'raw',
-        text: 'raw.githubusercontent.com/CrispStrobe/crispwright/678cdb0229bf68a65a9fdf608e010ae53a989e7d/overlay/scratch-gui/static/ftlc/',
+        text: 'raw.githubusercontent.com/CrispStrobe/ftlc-wasm/c2592a7047f4bd1f8a7c99cba517dc5ac4e9166a/packs/0.4.28/',
         class: 'sha-const',
         why: 'Origin of the optional FTLC pack: a full commit, and every member is verified against its '
            + 'pinned byte length and SHA-256 before it is stored. SHA_CONSTANTS below checks the ref.'
@@ -919,8 +919,8 @@ const CENSUS = [
     {
         file: 'overlay/scratch-gui/src/lib/runtime-package-inventory.mjs',
         kind: 'raw',
-        text: 'raw.githubusercontent.com/CrispStrobe/crispwright/678cdb0229bf68a65a9fdf608e010ae53a989e7d/overlay/scratch-gui/static/ftlc/',
-        class: 'sha-const',
+        text: 'raw.githubusercontent.com/CrispStrobe/ftlc-wasm/c2592a7047f4bd1f8a7c99cba517dc5ac4e9166a/packs/0.4.28/',
+        class: 'source-link',
         why: 'Generated ESM copy of the canonical FTLC pack record, held to it by the inventory generator check.'
     },
     {
@@ -934,7 +934,7 @@ const CENSUS = [
         file: 'overlay/scratch-gui/src/lib/bw-machines/lessons.js',
         kind: 'raw',
         text: 'raw.githubusercontent.com/CrispStrobe/brickwright-media-lab/${LINUX_MEDIA_COMMIT}/riscv32-linux',
-        class: 'sha-const',
+        class: 'source-link',
         why: 'The Linux-on-RISC-V lesson media (kernel Image + BusyBox initramfs, GPL-2.0/LGPL-2.1), '
            + 'fetched at RUN TIME in the learner\'s browser from brickwright-media-lab and never part of '
            + 'this build (verify-no-gpl-in-build). LINUX_MEDIA_COMMIT is a 40-hex constant in the same '
@@ -1339,9 +1339,9 @@ const SHA_CONSTANTS = [
     ['overlay/scratch-gui/src/lib/runtime-package-inventory.mjs',
         /\\"sourceBaseUrl\\"\s*:\s*\\"https:\/\/raw\.githubusercontent\.com\/CrispStrobe\/sdcc-wasm\/([^/]+)\//],
     ['overlay/scratch-gui/src/lib/runtime-package-inventory.json',
-        /"origin"\s*:\s*"https:\/\/raw\.githubusercontent\.com\/CrispStrobe\/crispwright\/([^/]+)\//],
+        /"sourceBaseUrl"\s*:\s*"https:\/\/raw\.githubusercontent\.com\/CrispStrobe\/ftlc-wasm\/([^/]+)\//],
     ['overlay/scratch-gui/src/lib/runtime-package-inventory.mjs',
-        /\\"origin\\"\s*:\s*\\"https:\/\/raw\.githubusercontent\.com\/CrispStrobe\/crispwright\/([^/]+)\//],
+        /\\"sourceBaseUrl\\"\s*:\s*\\"https:\/\/raw\.githubusercontent\.com\/CrispStrobe\/ftlc-wasm\/([^/]+)\//],
     ['.github/workflows/build.yml', /^\s*FLOOR=(\S+)/m],
     // The unit job now decodes the registered local carrier instead of fetching
     // the supplier. Its admission constant must still name a complete commit.

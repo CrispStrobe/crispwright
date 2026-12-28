@@ -10,8 +10,9 @@ record, `test/asset-*.test.mjs` and `scripts/verify-asset-manager.mjs`. The
 Toolchains dialog keeps the 8051 route choice only, and the Code tab's install
 buttons use the same queue. The CrispLLVM and SDCC pins do not change.
 
-The FTLC pack's origin is a commit of this repository, pinned by full SHA. It has
-to stay reachable until the pack has a home of its own.
+The FTLC pack is published by [ftlc-wasm](https://github.com/CrispStrobe/ftlc-wasm),
+one folder per version. Its origin is a commit there, pinned by full SHA, until
+GitHub Pages serves that repository.
 
 Not in the manager yet: the desktop app's offline artwork library and the guest
 disk images, which have their own downloads.

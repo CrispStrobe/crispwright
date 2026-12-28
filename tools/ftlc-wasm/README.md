@@ -94,9 +94,8 @@ and `l_randomizePivot`, because the pack has no `<signal.h>` or `clock()`.
 ## Update the pack
 
 1. Change `commit` and `expected` in `build.sh`, and build.
-2. Publish `ftlc.wasm.gz` with FTLC's `LICENSE` (as `LICENSE.txt`) and
-   `docs/apache-2.0.txt` at an address that never changes its contents. The host
-   must allow cross-origin requests, and range requests for resuming.
+2. In [ftlc-wasm](https://github.com/CrispStrobe/ftlc-wasm), add `packs/<version>/` with `ftlc.wasm.gz`, FTLC's `LICENSE` (as
+   `LICENSE.txt`) and `docs/apache-2.0.txt`. Never change a published folder.
 3. Update the `ftlc-wasm` record (origin, version, sizes, SHA-256) in
    `overlay/scratch-gui/src/lib/runtime-package-inventory.json` and run
    `node scripts/generate-runtime-package-inventory.mjs`. Update `FTLC_PIN` in
