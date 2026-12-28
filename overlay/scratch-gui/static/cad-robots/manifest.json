@@ -177,8 +177,8 @@
       "id": "robot-titan-vise",
       "name": "Titan 3-axis rotary vise",
       "file": "titan.sb3",
-      "bytes": 88326,
-      "sha256": "7ea0002589544ad6233346db0eacea7546560056c58f8a08feee23364c322b6d",
+      "bytes": 88296,
+      "sha256": "a3a9ee82f7d37d070588fc6396f5d53d01af39642e9382bab0996e5c2f035b3a",
       "widgets": [
         "motorB",
         "motorC",

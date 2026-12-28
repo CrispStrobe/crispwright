@@ -14,7 +14,7 @@ function c8(e) {
   if (!(d > 0 && d < 1 / 0))
     return 0;
   for (let w = 0; w < n; w++) {
-    const x = 9 * w, S = t[x + 3] - t[x], k = t[x + 4] - t[x + 1], A = t[x + 5] - t[x + 2], T = t[x + 6] - t[x], I = t[x + 7] - t[x + 1], z = t[x + 8] - t[x + 2], E = k * z - A * I, G = A * T - S * z, Z = S * I - k * T, L = Math.hypot(E, G, Z);
+    const x = 9 * w, S = t[x + 3] - t[x], k = t[x + 4] - t[x + 1], A = t[x + 5] - t[x + 2], T = t[x + 6] - t[x], I = t[x + 7] - t[x + 1], _ = t[x + 8] - t[x + 2], E = k * _ - A * I, G = A * T - S * _, Z = S * I - k * T, L = Math.hypot(E, G, Z);
     r[w] = L / 2, L > 0 && (i[3 * w] = E / L, i[3 * w + 1] = G / L, i[3 * w + 2] = Z / L);
     for (let J = 0; J < 3; J++)
       s[3 * w + J] = (t[x + J] + t[x + 3 + J] + t[x + 6 + J]) / 3;
@@ -23,18 +23,18 @@ function c8(e) {
   }
   const l = [0, 0, 0], h = (w, x, S, k = 1 / 0) => {
     for (let A = 0; A < n; A++) {
-      const T = w - s[3 * A], I = x - s[3 * A + 1], z = S - s[3 * A + 2], E = k + a[A];
-      if (T * T + I * I + z * z >= E * E)
+      const T = w - s[3 * A], I = x - s[3 * A + 1], _ = S - s[3 * A + 2], E = k + a[A];
+      if (T * T + I * I + _ * _ >= E * E)
         continue;
       const G = 9 * A, Z = i[3 * A], L = i[3 * A + 1], J = i[3 * A + 2];
       let X = r[A] > 0;
       for (let oe = 0; oe < 3; oe++) {
-        const ne = G + 3 * oe, P = G + 3 * ((oe + 1) % 3), O = t[P] - t[ne], V = t[P + 1] - t[ne + 1], B = t[P + 2] - t[ne + 2], ee = w - t[ne], K = x - t[ne + 1], U = S - t[ne + 2];
-        if ((V * U - B * K) * Z + (B * ee - O * U) * L + (O * K - V * ee) * J >= 0)
+        const ne = G + 3 * oe, P = G + 3 * ((oe + 1) % 3), j = t[P] - t[ne], V = t[P + 1] - t[ne + 1], B = t[P + 2] - t[ne + 2], ee = w - t[ne], K = x - t[ne + 1], U = S - t[ne + 2];
+        if ((V * U - B * K) * Z + (B * ee - j * U) * L + (j * K - V * ee) * J >= 0)
           continue;
         X = !1;
-        const re = O * O + V * V + B * B, Y = re ? Math.max(0, Math.min(1, (O * ee + V * K + B * U) / re)) : 0, be = Math.hypot(ee - Y * O, K - Y * V, U - Y * B);
-        be < k && (k = be, l[0] = t[ne] + Y * O, l[1] = t[ne + 1] + Y * V, l[2] = t[ne + 2] + Y * B);
+        const re = j * j + V * V + B * B, Y = re ? Math.max(0, Math.min(1, (j * ee + V * K + B * U) / re)) : 0, be = Math.hypot(ee - Y * j, K - Y * V, U - Y * B);
+        be < k && (k = be, l[0] = t[ne] + Y * j, l[1] = t[ne + 1] + Y * V, l[2] = t[ne + 2] + Y * B);
       }
       if (X) {
         const oe = (w - t[G]) * Z + (x - t[G + 1]) * L + (S - t[G + 2]) * J;
@@ -50,29 +50,29 @@ function c8(e) {
     if (!(r[w] > 0))
       continue;
     const [x, S, k] = [s[3 * w], s[3 * w + 1], s[3 * w + 2]], [A, T, I] = [i[3 * w], i[3 * w + 1], i[3 * w + 2]];
-    let z = d / 2;
-    for (let E = 0; E < 24 && !(h(x - A * z, S - T * z, k - I * z, z - g) >= z - g); E++) {
+    let _ = d / 2;
+    for (let E = 0; E < 24 && !(h(x - A * _, S - T * _, k - I * _, _ - g) >= _ - g); E++) {
       const G = l[0] - x, Z = l[1] - S, L = l[2] - k, J = -(G * A + Z * T + L * I);
       if (!(J > g * g)) {
-        z = 0;
+        _ = 0;
         break;
       }
       const X = (G * G + Z * Z + L * L) / (2 * J);
-      if (!(X < z))
+      if (!(X < _))
         break;
-      z = X;
+      _ = X;
     }
-    z > g && b.push({ at: [x - A * z, S - T * z, k - I * z], radius: z });
+    _ > g && b.push({ at: [x - A * _, S - T * _, k - I * _], radius: _ });
   }
   let p = 0;
   for (const w of b.sort((x, S) => S.radius - x.radius).slice(0, 3)) {
     let { at: x } = w, S = h(...x), k = S / 2;
     for (let A = 0; A < 90 && k > 1e-5 * S; A++) {
       let T, I = S * 1.00000001;
-      for (let z = 0; z < 27; z++) {
-        if (z === 13)
+      for (let _ = 0; _ < 27; _++) {
+        if (_ === 13)
           continue;
-        const E = z % 3 - 1, G = Math.floor(z / 3) % 3 - 1, Z = Math.floor(z / 9) - 1, L = k / Math.hypot(E, G, Z), J = [x[0] + E * L, x[1] + G * L, x[2] + Z * L], X = h(...J);
+        const E = _ % 3 - 1, G = Math.floor(_ / 3) % 3 - 1, Z = Math.floor(_ / 9) - 1, L = k / Math.hypot(E, G, Z), J = [x[0] + E * L, x[1] + G * L, x[2] + Z * L], X = h(...J);
         X > I && (I = X, T = J);
       }
       T ? (x = T, S = I) : k /= 2;
@@ -9871,7 +9871,7 @@ function td(e) {
     for (const U of K)
       g[U] = !1, f[d[U].a]--, f[d[U].b]--;
   }
-  const z = (K, U) => U.reduce((re, Y) => {
+  const _ = (K, U) => U.reduce((re, Y) => {
     const be = s[h(Y)], pe = s[c(Y)], me = m(Y);
     if (be[1] > K[1] != pe[1] > K[1] && K[0] < be[0] + (K[1] - be[1]) * (pe[0] - be[0]) / (pe[1] - be[1]) && (re = !re), me) {
       const Te = _1(be, pe, me);
@@ -9893,7 +9893,7 @@ function td(e) {
   T.forEach((K, U) => {
     if (J[U] > 0)
       return;
-    const re = E(K[0]), Y = L(K), be = X.filter((pe) => L(T[pe]) !== Y && J[pe] > 0 && z(re, T[pe])).sort((pe, me) => J[pe] - J[me])[0];
+    const re = E(K[0]), Y = L(K), be = X.filter((pe) => L(T[pe]) !== Y && J[pe] > 0 && _(re, T[pe])).sort((pe, me) => J[pe] - J[me])[0];
     be !== void 0 && (oe.set(Y, be), ne.set(be, [...ne.get(be) ?? [], U]));
   });
   const P = (K) => {
@@ -9901,10 +9901,10 @@ function td(e) {
     for (let re = oe.get(L(T[K])); re !== void 0 && U <= n.length; re = oe.get(L(T[re])))
       U++;
     return U;
-  }, O = T.map((K, U) => J[U] > 0 ? X.indexOf(U) : -1);
+  }, j = T.map((K, U) => J[U] > 0 ? X.indexOf(U) : -1);
   for (const [K, U] of ne)
     for (const re of U)
-      O[re] = X.indexOf(K);
+      j[re] = X.indexOf(K);
   function V(K) {
     const U = (Re) => d[Re >> 1].curve, re = (Re) => 4 * Math.atan(m(Re)), Y = (Re, tn) => U(Re) === U(tn) && (Re & 1) === (tn & 1);
     let be = K.findIndex((Re, tn) => !Y(K[(tn + K.length - 1) % K.length], Re));
@@ -9925,7 +9925,7 @@ function td(e) {
     return { kind: "outline", points: me, bulges: Te, curves: Oe };
   }
   function B(K) {
-    const U = new Set(K), re = (Oe) => g[Oe >> 1] && U.has(O[I[Oe]]) && !U.has(O[I[Oe ^ 1]]), Y = /* @__PURE__ */ new Set(), be = [];
+    const U = new Set(K), re = (Oe) => g[Oe >> 1] && U.has(j[I[Oe]]) && !U.has(j[I[Oe ^ 1]]), Y = /* @__PURE__ */ new Set(), be = [];
     for (let Oe = 0; Oe < 2 * d.length; Oe++) {
       if (!re(Oe) || Y.has(Oe))
         continue;
@@ -9941,7 +9941,7 @@ function td(e) {
     return be.forEach((Oe, We) => {
       if (pe[We] > 0)
         return;
-      const Re = E(Oe[0]), tn = me.filter((bn) => pe[bn] > -pe[We] && z(Re, be[bn])).sort((bn, He) => pe[bn] - pe[He])[0];
+      const Re = E(Oe[0]), tn = me.filter((bn) => pe[bn] > -pe[We] && _(Re, be[bn])).sort((bn, He) => pe[bn] - pe[He])[0];
       tn !== void 0 && Te.get(tn).push(We);
     }), me.map((Oe) => ({ outer: V(be[Oe]), holes: Te.get(Oe).map((We) => V(be[We])) }));
   }
@@ -9952,7 +9952,7 @@ function td(e) {
       const Te = s[h(me)], Oe = s[c(me)], We = E(me), Re = En(Te, Oe), tn = -(Oe[1] - Te[1]) / Re, bn = (Oe[0] - Te[0]) / Re;
       for (let He = Math.sqrt(J[K]) / 2; He > be && He > jn; He /= 2) {
         const Pe = [We[0] + tn * He, We[1] + bn * He];
-        if (z(Pe, T[K]) && !re.some((Je) => z(Pe, Je))) {
+        if (_(Pe, T[K]) && !re.some((Je) => _(Pe, Je))) {
           Y = Pe, be = He;
           break;
         }
@@ -10630,26 +10630,26 @@ function Lr(e) {
   const A = (E, G, Z) => {
     const L = k / m, J = 1 + (r - 1) * L, X = Math.cos(S * L) * J, oe = Math.sin(S * L) * J;
     x.stations.push({ at: E, u: g1(gt(p, X), gt(g, oe)), v: g1(gt(g, X), gt(p, -oe)), along: G, ...Z ? { mitre: Z } : {} });
-  }, T = (E, G) => o1(g1(E.last, G.first)), I = a.map((E, G) => h[G] && (E.kind === "arc" || a[(G || a.length) - 1].kind === "arc")), z = (E) => {
+  }, T = (E, G) => o1(g1(E.last, G.first)), I = a.map((E, G) => h[G] && (E.kind === "arc" || a[(G || a.length) - 1].kind === "arc")), _ = (E) => {
     const G = a[(E || a.length) - 1], Z = a[E], L = T(G, Z);
     return { station: x.stations.length, ...G.kind === "arc" ? { end: { at: Z.from, along: G.last, normal: L } } : {}, ...Z.kind === "arc" ? { begin: { at: Z.from, along: gt(Z.first, -1), normal: gt(L, -1) } } : {} };
   };
-  return I[0] && x.breaks.push(z(0)), A(t.start, f, h[0] && !(I[0] && a[0].kind === "arc") ? T(a[a.length - 1], a[0]) : void 0), a.forEach((E, G) => {
+  return I[0] && x.breaks.push(_(0)), A(t.start, f, h[0] && !(I[0] && a[0].kind === "arc") ? T(a[a.length - 1], a[0]) : void 0), a.forEach((E, G) => {
     const Z = Math.abs(S) * E.length / m, L = E.kind === "arc" ? E.angle : 0, J = Math.max(1, Math.ceil(s * (L + Z) / (2 * Math.PI) - 1e-9)), X = k, oe = p, ne = g;
     x.step = Math.max(x.step, L / J), x.twistStep = Math.max(x.twistStep, Z / J);
     for (let P = 1; P <= J; P++) {
       k = X + E.length * P / J;
-      const O = P === J, V = O ? E.to : E.kind === "line" ? g1(E.from, gt($t(E.to, E.from), P / J)) : g1(E.centre, i1($t(E.from, E.centre), E.axis, L * P / J)), B = E.kind === "arc" ? i1(E.first, E.axis, L * P / J) : E.first;
-      if (E.kind === "arc" && (p = i1(oe, E.axis, L * P / J), g = i1(ne, E.axis, L * P / J)), O && d && G === a.length - 1) {
+      const j = P === J, V = j ? E.to : E.kind === "line" ? g1(E.from, gt($t(E.to, E.from), P / J)) : g1(E.centre, i1($t(E.from, E.centre), E.axis, L * P / J)), B = E.kind === "arc" ? i1(E.first, E.axis, L * P / J) : E.first;
+      if (E.kind === "arc" && (p = i1(oe, E.axis, L * P / J), g = i1(ne, E.axis, L * P / J)), j && d && G === a.length - 1) {
         I[0] && A(V, B, E.kind === "line" ? T(E, a[0]) : void 0);
         break;
       }
-      const ee = a[G + 1], K = O && I[G + 1];
-      if (A(V, B, O && h[G + 1] && !(K && E.kind === "arc") ? T(E, ee) : void 0), O && h[G + 1]) {
+      const ee = a[G + 1], K = j && I[G + 1];
+      if (A(V, B, j && h[G + 1] && !(K && E.kind === "arc") ? T(E, ee) : void 0), j && h[G + 1]) {
         const U = Mt(E.last, ee.first), re = Math.atan2(b1(U), dt(E.last, ee.first)), Y = o1(U);
         p = i1(p, Y, re), g = i1(g, Y, re), x.runs.push({ segment: G + 1, at: V, u: p, v: g, along: ee.first });
       }
-      K && (x.breaks.push(z(G + 1)), A(V, ee.first, ee.kind === "line" ? T(E, ee) : void 0));
+      K && (x.breaks.push(_(G + 1)), A(V, ee.first, ee.kind === "line" ? T(E, ee) : void 0));
     }
   }), A3.set(e, x), x;
 }
@@ -10728,24 +10728,24 @@ function rq(e, n) {
   if (c && p > 1e-6 && p < 1 - 1e-9)
     throw new Error(u("A rib along a bent line grows square to the plane of the line, or in it."));
   const w = (X) => {
-    const oe = (ne, P, O) => {
+    const oe = (ne, P, j) => {
       if (P.kind === "line")
         return Kt(Sn(P.to, ne));
       const V = Sn(P.via, ne), B = Sn(P.to, ne), ee = st(V, B), K = Qn(ee, ee);
       if (!(K > 1e-18))
         throw new Error(u("An arc of the rib’s line needs three different points that are not in one line."));
       const U = Wn(ne, Kn(Wn(Kn(st(B, ee), Qn(V, V)), Kn(st(ee, V), Qn(B, B))), 1 / (2 * K)));
-      return Kt(st(ee, Sn(O ? P.to : ne, U)));
+      return Kt(st(ee, Sn(j ? P.to : ne, U)));
     };
     return [oe(t.start, X[0], !1), oe(s[s.length - 2], X[X.length - 1], !0)];
   }, [x, S] = w(t.segments), k = Sn(s[0], Kn(x, g)), A = Wn(s[s.length - 1], Kn(S, g)), T = (X) => {
-    const oe = i / 4, ne = i * 0.01, P = i * 0.03, O = [];
+    const oe = i / 4, ne = i * 0.01, P = i * 0.03, j = [];
     return s.slice(1).forEach((V, B) => {
       if (t.segments[B].kind === "arc")
         return;
       const K = s[B], U = Sn(V, K), re = Wn(K, Kn(U, 0.02)), Y = Wn(K, Kn(U, 0.98)), be = Kn(X(B), oe), pe = (me) => [Sn(re, be), Sn(Y, be), Wn(Y, be), Wn(re, be)].map((Te) => Wn(Te, Kn(f, me)));
-      O.push(F2(pe(ne), pe(P)));
-    }), O;
+      j.push(F2(pe(ne), pe(P)));
+    }), j;
   }, I = [k, ...s.slice(1, -1), A];
   if (!c || p > 0.5) {
     const X = c ? Kn(c, Qn(c, f) > 0 ? 1 : -1) : f;
@@ -10764,8 +10764,8 @@ function rq(e, n) {
         const We = Kn(Te, V / Oe), Re = Wn(U, Kn(f, B));
         ee.push(Wn(Re, We)), K.push(Sn(Re, We));
       }), { left: ee, right: K };
-    }, ne = oe(i / 2, 0), P = oe(i / 2 + g * b, g), O = ({ left: V, right: B }, ee) => [V[ee], V[ee + 1], B[ee + 1], B[ee]];
-    return { tool: E3(I.slice(1).map((V, B) => F2(O(ne, B), O(P, B)))), probes: T((V) => Kt(st(X, Sn(s[V + 1], s[V])))) };
+    }, ne = oe(i / 2, 0), P = oe(i / 2 + g * b, g), j = ({ left: V, right: B }, ee) => [V[ee], V[ee + 1], B[ee + 1], B[ee]];
+    return { tool: E3(I.slice(1).map((V, B) => F2(j(ne, B), j(P, B)))), probes: T((V) => Kt(st(X, Sn(s[V + 1], s[V])))) };
   }
   if (h)
     throw new Error(u("A gusset needs straight lines. Draw the line of the rib square to its direction to use arcs."));
@@ -10777,7 +10777,7 @@ function rq(e, n) {
   const Z = Math.max(...I.map((X) => Qn(X, f))) + g, L = Kn(c, i / 2), J = (X) => Wn(X, Kn(f, Z - Qn(X, f)));
   return { tool: E3(I.slice(1).map((X, oe) => {
     const ne = I[oe], P = [ne, X, J(X), J(ne)];
-    return F2(P.map((O) => Sn(O, L)), P.map((O) => Wn(O, L)));
+    return F2(P.map((j) => Sn(j, L)), P.map((j) => Wn(j, L)));
   })), probes: T(() => c) };
 }
 function sq(e, n, t, i, r) {
@@ -10793,8 +10793,8 @@ function sq(e, n, t, i, r) {
       return Wn(c, Wn(Kn(f, Math.cos(A)), Kn(st(m, f), Math.sin(A))));
     };
     for (let k = 0; k < x; k++) {
-      const A = S(k + 0.02), T = S(k + 0.98), I = Kn(Kt(st(t, Sn(T, A))), r / 4), z = (E) => [Sn(A, I), Sn(T, I), Wn(T, I), Wn(A, I)].map((G) => Wn(G, Kn(i, E)));
-      s.push(F2(z(r * 0.01), z(r * 0.03)));
+      const A = S(k + 0.02), T = S(k + 0.98), I = Kn(Kt(st(t, Sn(T, A))), r / 4), _ = (E) => [Sn(A, I), Sn(T, I), Wn(T, I), Wn(A, I)].map((G) => Wn(G, Kn(i, E)));
+      s.push(F2(_(r * 0.01), _(r * 0.03)));
     }
   }), s;
 }
@@ -11442,70 +11442,70 @@ function I3(e, n) {
   return t;
 }
 function $0(e, n) {
-  const { points: t, closed: i } = e, r = t.map((z) => z.at.map(n)), s = t.length, a = i ? s : s - 1;
-  for (const [z, E] of r.entries())
+  const { points: t, closed: i } = e, r = t.map((_) => _.at.map(n)), s = t.length, a = i ? s : s - 1;
+  for (const [_, E] of r.entries())
     if (E.some((G) => !(Math.abs(G) <= 1e5)))
-      throw new Error(u`Point ${z + 1} of the curve is further than 100000 mm away.`);
-  for (let z = 0; z < a; z++)
-    if (!(Tt(Cn(r[(z + 1) % s], r[z])) > 1e-6))
-      throw new Error(u`Points ${z + 1} and ${(z + 1) % s + 1} of the curve lie on the same place.`);
-  const o = (z) => !!t[z].smooth && (!!i || z > 0 && z < s - 1), q = (z) => !!t[z].way && (o(z) || !i && (z === 0 || z === s - 1)), d = (z) => !t[z].straight && !t[z].through && (o(z) || o((z + 1) % s) || q(z) || q((z + 1) % s)), l = t.map((z, E) => q(E) ? Qt([...z.way]) : void 0);
-  for (const [z, E] of t.entries())
+      throw new Error(u`Point ${_ + 1} of the curve is further than 100000 mm away.`);
+  for (let _ = 0; _ < a; _++)
+    if (!(Tt(Cn(r[(_ + 1) % s], r[_])) > 1e-6))
+      throw new Error(u`Points ${_ + 1} and ${(_ + 1) % s + 1} of the curve lie on the same place.`);
+  const o = (_) => !!t[_].smooth && (!!i || _ > 0 && _ < s - 1), q = (_) => !!t[_].way && (o(_) || !i && (_ === 0 || _ === s - 1)), d = (_) => !t[_].straight && !t[_].through && (o(_) || o((_ + 1) % s) || q(_) || q((_ + 1) % s)), l = t.map((_, E) => q(E) ? Qt([..._.way]) : void 0);
+  for (const [_, E] of t.entries())
     if (E.way) {
-      if (!q(z))
-        throw new Error(u`Point ${z + 1} is a corner. Make it smooth to give it a direction.`);
-      if ((i || z < s - 1) && !d(z) || (i || z > 0) && !d((z + s - 1) % s))
-        throw new Error(u`Point ${z + 1} is at a straight line, which gives the direction there.`);
+      if (!q(_))
+        throw new Error(u`Point ${_ + 1} is a corner. Make it smooth to give it a direction.`);
+      if ((i || _ < s - 1) && !d(_) || (i || _ > 0) && !d((_ + s - 1) % s))
+        throw new Error(u`Point ${_ + 1} is at a straight line, which gives the direction there.`);
     }
-  const h = t.map((z, E) => z.through && (i || E < s - 1) ? ws(r[E], { via: z.through, to: r[(E + 1) % s] }) : void 0), c = (z) => h[z] ? Qt(h[z].y) : b(z), m = (z) => {
-    const E = h[z];
-    return E ? Qt(ut(Gn(E.y, Math.cos(E.angle)), E.x, -Math.sin(E.angle))) : b(z);
-  }, f = new Array(a), b = (z) => Qt(Cn(r[(z + 1) % s], r[z])), g = (z) => Tt(Cn(r[(z + 1) % s], r[z])), p = Math.max(...r.map((z, E) => E < a ? g(E) : 0)), w = Math.max(5e-3, Math.min(0.02, p * 2e-4)), x = i ? Array.from({ length: s }, (z, E) => E).find((z) => !o(z) || !d(z) || !d((z + s - 1) % s)) : 0;
+  const h = t.map((_, E) => _.through && (i || E < s - 1) ? ws(r[E], { via: _.through, to: r[(E + 1) % s] }) : void 0), c = (_) => h[_] ? Qt(h[_].y) : b(_), m = (_) => {
+    const E = h[_];
+    return E ? Qt(ut(Gn(E.y, Math.cos(E.angle)), E.x, -Math.sin(E.angle))) : b(_);
+  }, f = new Array(a), b = (_) => Qt(Cn(r[(_ + 1) % s], r[_])), g = (_) => Tt(Cn(r[(_ + 1) % s], r[_])), p = Math.max(...r.map((_, E) => E < a ? g(E) : 0)), w = Math.max(5e-3, Math.min(0.02, p * 2e-4)), x = i ? Array.from({ length: s }, (_, E) => E).find((_) => !o(_) || !d(_) || !d((_ + s - 1) % s)) : 0;
   if (x === void 0)
-    K3(r, void 0, void 0, !0, l).forEach((z, E) => {
-      f[E] = I3(z, w);
+    K3(r, void 0, void 0, !0, l).forEach((_, E) => {
+      f[E] = I3(_, w);
     });
   else
-    for (let z = 0; z < a; z++) {
-      const E = (x + z) % s;
+    for (let _ = 0; _ < a; _++) {
+      const E = (x + _) % s;
       if (!d(E)) {
         f[E] = [h[E] ? { kind: "arc", via: [...t[E].through], to: r[(E + 1) % s] } : { kind: "line", to: r[(E + 1) % s] }];
         continue;
       }
-      let G = z;
+      let G = _;
       for (; G + 1 < a && o((x + G + 1) % s) && d((x + G + 1) % s); )
         G++;
-      const Z = Array.from({ length: G - z + 2 }, (X, oe) => r[(x + z + oe) % s]), L = (x + G + 1) % s, J = (E + s - 1) % s;
-      K3(Z, o(E) ? m(J) : void 0, o(L) ? c(L) : void 0, !1, Z.map((X, oe) => l[(x + z + oe) % s])).forEach((X, oe) => {
-        f[(x + z + oe) % s] = I3(X, w);
-      }), z = G;
+      const Z = Array.from({ length: G - _ + 2 }, (X, oe) => r[(x + _ + oe) % s]), L = (x + G + 1) % s, J = (E + s - 1) % s;
+      K3(Z, o(E) ? m(J) : void 0, o(L) ? c(L) : void 0, !1, Z.map((X, oe) => l[(x + _ + oe) % s])).forEach((X, oe) => {
+        f[(x + _ + oe) % s] = I3(X, w);
+      }), _ = G;
     }
   const S = new Array(a).fill(0), k = [...r];
-  for (let z = 0; z < s; z++) {
-    const E = t[z].radius === void 0 ? 0 : n(t[z].radius);
-    if (!E || !i && (z === 0 || z === s - 1))
+  for (let _ = 0; _ < s; _++) {
+    const E = t[_].radius === void 0 ? 0 : n(t[_].radius);
+    if (!E || !i && (_ === 0 || _ === s - 1))
       continue;
     if (!(E > 0 && E <= 1e5))
-      throw new Error(u`Point ${z + 1}: the radius must be larger than 0.`);
-    const G = (z + s - 1) % s;
-    if (d(G) || d(z) || h[G] || h[z])
-      throw new Error(u`Point ${z + 1} can only be rounded between two straight lines.`);
-    const Z = b(G), L = b(z), J = bi(Z, L);
+      throw new Error(u`Point ${_ + 1}: the radius must be larger than 0.`);
+    const G = (_ + s - 1) % s;
+    if (d(G) || d(_) || h[G] || h[_])
+      throw new Error(u`Point ${_ + 1} can only be rounded between two straight lines.`);
+    const Z = b(G), L = b(_), J = bi(Z, L);
     if (J < 1e-6)
       continue;
     if (J > Math.PI - 1e-3)
-      throw new Error(u`At point ${z + 1} the curve turns straight back. It cannot be rounded there.`);
+      throw new Error(u`At point ${_ + 1} the curve turns straight back. It cannot be rounded there.`);
     const X = E * Math.tan(J / 2);
-    if (S[G] += X, S[z] += X, S[G] > g(G) + 1e-9 || S[z] > g(z) + 1e-9)
-      throw new Error(u`The radius at point ${z + 1} is too large for the lines beside it.`);
-    const oe = ut(r[z], Z, -X), ne = ut(r[z], L, X);
-    f[G] = [...f[G].slice(0, -1), { kind: "line", to: oe }], f[z] = [Ra(oe, Z, ne), ...f[z]], k[z] = oe;
+    if (S[G] += X, S[_] += X, S[G] > g(G) + 1e-9 || S[_] > g(_) + 1e-9)
+      throw new Error(u`The radius at point ${_ + 1} is too large for the lines beside it.`);
+    const oe = ut(r[_], Z, -X), ne = ut(r[_], L, X);
+    f[G] = [...f[G].slice(0, -1), { kind: "line", to: oe }], f[_] = [Ra(oe, Z, ne), ...f[_]], k[_] = oe;
   }
   const A = [], T = [];
   let I = k[0];
-  for (let z = 0; z < a; z++) {
+  for (let _ = 0; _ < a; _++) {
     T.push(A.length);
-    for (const E of f[z])
+    for (const E of f[_])
       Tt(Cn(E.to, I)) > 1e-7 && A.push(E), I = E.to;
   }
   return i && Tt(Cn(I, k[0])) > 1e-7 && A.push({ kind: "line", to: k[0] }), { start: k[0], segments: A, from: T };
@@ -11597,18 +11597,18 @@ function Jq(e, { count: n, spacing: t, start: i = 0, reverse: r, fixed: s }) {
     throw new Error(u("Use a spacing of at least 0.01 mm along the line"));
   if (t !== void 0 && (o ? l * (n - 1) > q - 1e-6 : l * (n - 1) > d + 1e-6))
     throw new Error(u`${n} copies ${p2(l)} mm apart need ${p2(l * (n - 1))} mm. The line has ${p2(d)} mm.`);
-  const h = y5(a), c = a.segments.flatMap((z, E) => J0(h[E], z) ?? []), m = o ? [...c, ...c] : c, f = [], b = [];
+  const h = y5(a), c = a.segments.flatMap((_, E) => J0(h[E], _) ?? []), m = o ? [...c, ...c] : c, f = [], b = [];
   let g = 0, p = [1, 0, 0, 0];
-  for (const [z, E] of m.entries())
-    z && (p = f2(Xq(m[z - 1].last, E.first), p)), f.push(g), b.push(p), p = f2(E.turned(E.length), p), g += E.length;
-  const w = (z) => {
+  for (const [_, E] of m.entries())
+    _ && (p = f2(Xq(m[_ - 1].last, E.first), p)), f.push(g), b.push(p), p = f2(E.turned(E.length), p), g += E.length;
+  const w = (_) => {
     let E = m.length - 1;
-    for (; E > 0 && f[E] > z + 1e-6; )
+    for (; E > 0 && f[E] > _ + 1e-6; )
       E--;
-    const G = Math.max(0, Math.min(m[E].length, z - f[E]));
+    const G = Math.max(0, Math.min(m[E].length, _ - f[E]));
     return { at: m[E].at(G), turn: f2(m[E].turned(G), b[E]) };
   }, x = w(i), [S, k, A, T] = x.turn, I = [S, -k, -A, -T];
-  return Array.from({ length: n - 1 }, (z, E) => {
+  return Array.from({ length: n - 1 }, (_, E) => {
     const G = w(i + l * (E + 1));
     let Z = f2(G.turn, I);
     Z[0] < 0 && (Z = Z.map((oe) => -oe));
@@ -12441,10 +12441,10 @@ function R3(e) {
     throw new Error(u("Smooth loft folds back along Z; space its sections further apart or reduce their offsets"));
   }, a = i.control[0].map((k) => [k[2]]), o = Math.sign(t[1][0][2] - t[0][0][2]), q = R2(a, i.knots, i.degree), d = fl(i), l = Math.abs(t.at(-1)[0][2] - t[0][0][2]);
   for (let k = 0; k + 1 < d.length; k++) {
-    const A = d[k], T = d[k + 1], I = Qi(q.knots, q.degree, q.control.length, (A + T) / 2), z = (oe) => o * ts(q.control, q.knots, q.degree, oe, I)[0], E = z(A), G = z((A + T) / 2), Z = z(T), L = 2 * (E - 2 * G + Z), J = G * 4 - 3 * E - Z, X = [E, Z];
+    const A = d[k], T = d[k + 1], I = Qi(q.knots, q.degree, q.control.length, (A + T) / 2), _ = (oe) => o * ts(q.control, q.knots, q.degree, oe, I)[0], E = _(A), G = _((A + T) / 2), Z = _(T), L = 2 * (E - 2 * G + Z), J = G * 4 - 3 * E - Z, X = [E, Z];
     if (L > 0) {
       const oe = -J / (2 * L);
-      oe > 0 && oe < 1 && X.push(z(A + (T - A) * oe));
+      oe > 0 && oe < 1 && X.push(_(A + (T - A) * oe));
     }
     Math.min(...X) <= 1e-9 * l && s();
   }
@@ -12462,9 +12462,9 @@ function R3(e) {
       for (const Z of [A, T])
         I = Math.max(I, Math.hypot(...ts(E.control, E.knots, E.degree, Z, G)));
     }
-    const z = Math.min(bh, Math.max(1, Math.ceil((T - A) * Math.sqrt(I / (8 * c)))));
-    for (let E = 0; E < z; E++)
-      g.push(A + (T - A) * E / z);
+    const _ = Math.min(bh, Math.max(1, Math.ceil((T - A) * Math.sqrt(I / (8 * c)))));
+    for (let E = 0; E < _; E++)
+      g.push(A + (T - A) * E / _);
   }
   if (g.push(1), 4 * r * (g.length - 1) + 2 > 2e5)
     throw new Error(u("Estimated mesh budget exceeds 200000 faces"));
@@ -12855,14 +12855,14 @@ function Nh(e) {
       t(u`Unknown modeling function “${H.name}”`, H.at);
     return V3.set(H, x(")").at + 1), H;
   }
-  const I = /* @__PURE__ */ Object.create(null), z = /* @__PURE__ */ Object.create(null), E = /* @__PURE__ */ Object.create(null), G = /* @__PURE__ */ new Map(), Z = /* @__PURE__ */ new Map();
+  const I = /* @__PURE__ */ Object.create(null), _ = /* @__PURE__ */ Object.create(null), E = /* @__PURE__ */ Object.create(null), G = /* @__PURE__ */ new Map(), Z = /* @__PURE__ */ new Map();
   let L, J = 0;
   for (; q < r.length; ) {
     ++J > et.statements && i(u("Too many statements"), p());
     const D = w();
     if (L && t(u("Return must be the final statement"), D.at), D.text === "param" || D.text === "const") {
       const we = S();
-      (Object.hasOwn(z, we) || Object.hasOwn(E, we) || Z.has(we)) && t(u`Duplicate name “${we}”`, D.at);
+      (Object.hasOwn(_, we) || Object.hasOwn(E, we) || Z.has(we)) && t(u`Duplicate name “${we}”`, D.at);
       let H;
       if (D.text === "param" || g() === ":") {
         x(":");
@@ -12878,18 +12878,18 @@ function Nh(e) {
         const Ye = JSON.parse(Fe.text);
         (!Ye.trim() || Ye.length > 80) && t(u('A fit is named in quotes: fit "Brick stud"'), Fe.at), H !== "mm" && t(u("Only a parameter in mm can name a fit"), Fe.at), I[we] = Ye;
       }
-      D.text === "param" ? z[we] = { unit: H, expression: fe.text } : E[we] = { unit: H, expression: fe.text }, Object.keys(z).length > 64 && i(u("at most 64 named parameters are supported"), D.at), G.set(we, fe.at), o.push({ kind: D.text, name: we, ...H ? { unit: H } : {}, at: D.at, value: { text: fe.text, at: fe.at } });
+      D.text === "param" ? _[we] = { unit: H, expression: fe.text } : E[we] = { unit: H, expression: fe.text }, Object.keys(_).length > 64 && i(u("at most 64 named parameters are supported"), D.at), G.set(we, fe.at), o.push({ kind: D.text, name: we, ...H ? { unit: H } : {}, at: D.at, value: { text: fe.text, at: fe.at } });
     } else if (D.text === "let") {
       const we = S();
-      (Z.has(we) || Object.hasOwn(z, we) || Object.hasOwn(E, we)) && t(u`Duplicate name “${we}”`, D.at), x("="), Z.set(we, T());
+      (Z.has(we) || Object.hasOwn(_, we) || Object.hasOwn(E, we)) && t(u`Duplicate name “${we}”`, D.at), x("="), Z.set(we, T());
     } else D.text === "return" ? L = T() : t(u("Expected param, const, let or return"), D.at);
     x(";");
   }
   L || t(u("Finish the program with return shape;"));
-  const X = structuredClone({ ...z, ...E });
+  const X = structuredClone({ ..._, ...E });
   for (const [D, we] of Object.entries(e.parameters))
-    Object.hasOwn(z, D) || t(u`Unknown parameter override “${D}”`), (typeof we != "string" || !we.trim()) && t(u`Invalid override for “${D}”`), X[D].expression = we;
-  let oe = /* @__PURE__ */ new Map(), ne = "", P = "", O = "", V = 0;
+    Object.hasOwn(_, D) || t(u`Unknown parameter override “${D}”`), (typeof we != "string" || !we.trim()) && t(u`Invalid override for “${D}”`), X[D].expression = we;
+  let oe = /* @__PURE__ */ new Map(), ne = "", P = "", j = "", V = 0;
   const B = /* @__PURE__ */ Object.create(null), ee = /* @__PURE__ */ new WeakMap(), K = /* @__PURE__ */ new Set();
   let U = 0;
   function re(D, we) {
@@ -12918,13 +12918,13 @@ function Nh(e) {
           throw new Error(u`Expected ${Tn}`);
         In = { ...Le, length: de, angle: De };
       }
-      return fe.size < 4096 && fe.set(Fe, In), Object.hasOwn(z, D) && (B[D] = In), In;
+      return fe.size < 4096 && fe.set(Fe, In), Object.hasOwn(_, D) && (B[D] = In), In;
     } finally {
       K.delete(D);
     }
   }
   try {
-    for (const D of Object.keys(z))
+    for (const D of Object.keys(_))
       re(D);
   } catch (D) {
     if (D instanceof Et)
@@ -12952,8 +12952,8 @@ function Nh(e) {
   function me(D, we = 0) {
     const H = Te(D, we);
     if (D.kind === "call" && D.name !== "forRange" && D.name !== "forValues" && !G3.has(H)) {
-      G3.set(H, D.at + ne), O3.set(H, { call: D, bindings: oe, within: O });
-      const fe = O, Fe = P;
+      G3.set(H, D.at + ne), O3.set(H, { call: D, bindings: oe, within: j });
+      const fe = j, Fe = P;
       Fh.set(H, (Ye) => `${fe}=${Ye ? Kh(D, D.name === "hull") : D.name}${Fe}`);
     }
     return H;
@@ -12968,10 +12968,10 @@ function Nh(e) {
       pe.has(D.name) && t(u`Shape dependency cycle at “${D.name}”`, D.at);
       const De = Z.get(D.name);
       De || t(u`Unknown shape “${D.name}”`, D.at), pe.add(D.name);
-      const _e = O;
-      O = D.name;
+      const _e = j;
+      j = D.name;
       const Ne = me(De, we + 1);
-      return O = _e, pe.delete(D.name), de.set(D.name, Ne), Ne;
+      return j = _e, pe.delete(D.name), de.set(D.name, Ne), Ne;
     }
     const H = D.scalars.length, fe = (de, De = de) => {
       (H < de || H > De) && t(u`${D.name} requires ${de}${De === de ? "" : `–${De}`} numeric arguments`, D.at);
@@ -13258,7 +13258,7 @@ function Nh(e) {
     };
     tn = we(tn), bn = He = 0, Pe(tn);
   }
-  const Je = r.some((D) => D.text === "path2d"), sn = { shape: tn, parameters: z, values: Object.fromEntries(Object.keys(z).map((D) => [D, B[D]])), expandedNodes: bn, estimatedFaces: He, usesLoft: d, usesSmoothLoft: l, usesLoftPairing: h, usesExactPostOp: c, usesSweep: m, usesPath: Je, usesHelix: f, usesRib: b, fits: { ...I } };
+  const Je = r.some((D) => D.text === "path2d"), sn = { shape: tn, parameters: _, values: Object.fromEntries(Object.keys(_).map((D) => [D, B[D]])), expandedNodes: bn, estimatedFaces: He, usesLoft: d, usesSmoothLoft: l, usesLoftPairing: h, usesExactPostOp: c, usesSweep: m, usesPath: Je, usesHelix: f, usesRib: b, fits: { ...I } };
   return Ph.set(sn, { calls: a, declarations: o, end: (D) => V3.get(D) ?? D.at, shape: (D) => O3.get(D) }), sn;
 }
 const Lh = 56, pl = (e) => e.startsWith("code:") ? e.slice(5) : void 0, N2 = {
@@ -13485,16 +13485,16 @@ function V1(e, n, t = {}) {
       }
       if (m.name === "minRange" || m.name === "maxRange") {
         (![5, 6].includes(m.args.length) || m.args[0].kind !== "name") && Qe(u("Invalid range reduction"));
-        const p = m.args[0].name, [w, x, S] = m.args.slice(1, 4).map((z) => {
-          const E = c(z);
+        const p = m.args[0].name, [w, x, S] = m.args.slice(1, 4).map((_) => {
+          const E = c(_);
           return (E.boolean || E.length || E.angle) && Qe(u("function requires a dimensionless argument")), E.value;
         }), k = (x - w) / S, A = S === 0 ? 0 : Math.max(0, Math.floor(k + 4 * Number.EPSILON * Math.max(1, Math.abs(k))) + 1);
         (!S || !Number.isSafeInteger(A)) && Qe(u("Invalid range reduction")), A > 256 && ui(u("Range reduction exceeds 256 values"));
         const T = d.get(p);
         let I;
         try {
-          for (let z = 0; z < A; z++) {
-            if (d.set(p, r(w + z * S)), m.args.length === 6 && !s(c(m.args[4])))
+          for (let _ = 0; _ < A; _++) {
+            if (d.set(p, r(w + _ * S)), m.args.length === 6 && !s(c(m.args[4])))
               continue;
             const E = c(m.args.at(-1));
             I = Z3(m.name === "minRange" ? "min" : "max", I ? [I, E] : [E]);
@@ -13514,7 +13514,7 @@ function V1(e, n, t = {}) {
         (!k || !Number.isSafeInteger(T) || T > 256) && Qe(u("Range reduction exceeds 256 values"));
         const I = m.name === "filterAt" ? c(m.args[5]) : void 0;
         I && (I.boolean || I.length || I.angle || !Number.isInteger(I.value) || I.value < 0) && Qe(u("List index is outside the available values"));
-        const z = d.get(w);
+        const _ = d.get(w);
         let E = 0, G = 0;
         try {
           for (let Z = 0; Z < T; Z++) {
@@ -13528,7 +13528,7 @@ function V1(e, n, t = {}) {
           }
           return I && Qe(u("List index is outside the available values")), N1(r(E));
         } finally {
-          z ? d.set(w, z) : d.delete(w);
+          _ ? d.set(w, _) : d.delete(w);
         }
       }
       if (m.name === "pick") {
@@ -13968,12 +13968,12 @@ function _l(e, n, t) {
     if (s === t)
       return !0;
     const a = e.nodes[s];
-    return i.has(s) || !a ? !1 : (i.add(s), (a.kind === "boolean" ? a.inputs : a.kind === "loft" ? r6(a) : [..."source" in a && typeof a.source == "string" ? [a.source] : [], ...a.kind === "exact-feature" ? a.others ?? [] : []]).some(r));
+    return i.has(s) || !a ? !1 : (i.add(s), (a.kind === "boolean" ? a.inputs : a.kind === "loft" ? ro(a) : [..."source" in a && typeof a.source == "string" ? [a.source] : [], ...a.kind === "exact-feature" ? a.others ?? [] : []]).some(r));
   };
   return r(n);
 }
 function yc(e, n) {
-  return e?.kind === "instance" ? [...n(e), e.source] : e?.kind === "loft" && e.sections.some((t) => t.on !== void 0) ? [...n(e), ...r6(e)] : n(e);
+  return e?.kind === "instance" ? [...n(e), e.source] : e?.kind === "loft" && e.sections.some((t) => t.on !== void 0) ? [...n(e), ...ro(e)] : n(e);
 }
 const vc = 51, Sc = 53, zc = Object.freeze(["coincident", "concentric", "distance", "angle", "tangent", "edge-coincident", "symmetric"]), _c = ["coincident", "concentric", "distance"];
 function Dc(e, n) {
@@ -14256,7 +14256,7 @@ function eu(e, n, t) {
     return a === t || !!o && (ps(o).some((q) => s(q.body)) || o.kind === "space" && !!o.on && r(o.on.sketch));
   }, s = (a) => {
     const o = e.nodes[a];
-    return i.has(a) || !o ? !1 : (i.add(a), i6(o).some(r) || G5(o).some(s));
+    return i.has(a) || !o ? !1 : (i.add(a), io(o).some(r) || G5(o).some(s));
   };
   return s(n);
 }
@@ -15278,7 +15278,7 @@ function Jl(e, n) {
   }, c = { ...c4(i, h), ...i.sheet ? { sheet: c4(i.sheet, h) } : {} };
   if (i.sketchId) {
     const m = e.sketches?.[i.sketchId], { id: f, made: b, ...g } = m?.profile ?? { id: "" };
-    delete c.sketchId, c.sketch = m ? { plane: typeof m.plane == "object" && "face" in m.plane ? { ...m.plane, face: pi(m.plane.face, h) } : m.plane, profile: g, ...e6(e, i.sketchId) ? { behind: !0 } : {} } : null, m && o(g);
+    delete c.sketchId, c.sketch = m ? { plane: typeof m.plane == "object" && "face" in m.plane ? { ...m.plane, face: pi(m.plane.face, h) } : m.plane, profile: g, ...eo(e, i.sketchId) ? { behind: !0 } : {} } : null, m && o(g);
   }
   return a.push(...fm(t)), z1(nr(l.length ? [1, c, s, d(), l] : [1, c, s, d()]));
 }
@@ -15296,26 +15296,26 @@ function Ql(e, n = !1) {
     t.set(l, T), i.push(null);
     const I = { ...A };
     if (h && (I.transform = { scale: m.transform.scale }), m.kind === "exact-feature" && delete I.display, m.kind === "exact-body" && (delete I.display, delete I.measures, delete I.origin, I.brep = Mu(m)), (m.kind === "surface" || n) && delete I.display, m.kind === "instance" && (I.source = e.nodes[m.source] ? q(m.source, !n) : null), m.kind === "code" && delete I.sweep, m.kind === "loft") {
-      for (const z of ["display", "sections", "guides", "start", "end"])
-        delete I[z];
-      I.loft = l6(e, l);
+      for (const _ of ["display", "sections", "guides", "start", "end"])
+        delete I[_];
+      I.loft = lo(e, l);
     }
     if (m.kind === "pattern" && m.pattern.mode === "path") {
-      const z = e.sketches?.[m.pattern.path];
+      const _ = e.sketches?.[m.pattern.path];
       let E = null;
       try {
-        z && (E = $r(e, z).path);
+        _ && (E = $r(e, _).path);
       } catch {
       }
       I.pattern = { ...m.pattern, path: E };
     }
-    if (m.kind === "exact-feature" && m.others && (I.others = m.others.map((z) => q(z))), m.kind === "boolean" && (I.inputs = m.inputs.map((z) => q(z))), (m.kind === "mirror" || m.kind === "split" || m.kind === "rib" || m.kind === "pattern" || m.kind === "exact-feature") && (I.source = q(m.source)), m.kind === "extrusion" || m.kind === "revolution" || m.kind === "rib" || m.kind === "exact-feature" && m.sketchId) {
-      const z = m.sketchId, E = e.sketches?.[z];
-      if (E && !r.has(z)) {
+    if (m.kind === "exact-feature" && m.others && (I.others = m.others.map((_) => q(_))), m.kind === "boolean" && (I.inputs = m.inputs.map((_) => q(_))), (m.kind === "mirror" || m.kind === "split" || m.kind === "rib" || m.kind === "pattern" || m.kind === "exact-feature") && (I.source = q(m.source)), m.kind === "extrusion" || m.kind === "revolution" || m.kind === "rib" || m.kind === "exact-feature" && m.sketchId) {
+      const _ = m.sketchId, E = e.sketches?.[_];
+      if (E && !r.has(_)) {
         const { id: G, made: Z, ...L } = E.profile;
-        r.set(z, { plane: E.plane, profile: L, ...o(E.plane), ...e6(e, z) ? { behind: !0 } : {} }), a(L);
+        r.set(_, { plane: E.plane, profile: L, ...o(E.plane), ...eo(e, _) ? { behind: !0 } : {} }), a(L);
       }
-      I.sketchId = E ? nr(r.get(z)) : null;
+      I.sketchId = E ? nr(r.get(_)) : null;
     }
     return a(I), i[T] = I, T;
   };
@@ -15348,7 +15348,7 @@ function K5(e, n) {
     z2.delete(n);
   }
 }
-function e6(e, n) {
+function eo(e, n) {
   const t = e.sketches?.[n]?.profile;
   return t?.kind === "space" && t.meets ? vm(e, t.meets) : !!t && ps(t).some((i) => !!e.nodes[i.body] && (K5(e, i.body) !== i.was || t.kind === "space" && !!t.on && !!e.sketches[t.on.sketch] && Sm(e, t.on) !== t.on.line));
 }
@@ -15367,7 +15367,7 @@ function zm(e) {
   const n = Object.keys(e.parameters).sort().map((t) => [t, e.parameters[t]]);
   return z1(JSON.stringify([e.version, e.source, n]));
 }
-function n6(e) {
+function no(e) {
   if (!k1(e) || Object.keys(e).some((s) => s !== "sourceKey" && s !== "positions" && s !== "indices") || typeof e.sourceKey != "string" || !$l.test(e.sourceKey))
     return !1;
   const { positions: n, indices: t } = e;
@@ -15406,13 +15406,13 @@ function j2(e) {
     message: e.display ? u`${e.name}: the exact ${n} is out of date after an upstream change. Recompute it with the exact kernel (Recompute exact, or the terminal command recompute exact).` : u`${e.name}: the exact ${n} has not been computed yet. Recompute it with the exact kernel (Recompute exact, or the terminal command recompute exact).`
   });
 }
-const _m = 32, Dm = 16, f4 = 10, t6 = (e) => !!e && typeof e == "object" && !Array.isArray(e);
+const _m = 32, Dm = 16, f4 = 10, to = (e) => !!e && typeof e == "object" && !Array.isArray(e);
 function Am(e, n, t, i) {
   const r = (o) => o === void 0 || (typeof o == "number" ? Number.isFinite(o) && Math.abs(o) <= 1e6 : typeof o == "string" && !!o.trim() && o.length <= 500), { sections: s, guides: a } = e;
-  return n >= j8 && e.loftVersion === 1 && Array.isArray(s) && s.length >= 2 && s.length <= _m && s.every((o) => t6(o) && t(o.sketchId) && r(o.offset) && (o.on === void 0 || n >= X8 && o.on !== e.id && i(o.on)) && Object.keys(o).every((q) => q === "sketchId" || q === "offset" || q === "on")) && (a === void 0 || Array.isArray(a) && a.length > 0 && a.length <= Dm && new Set(a).size === a.length && a.every(t)) && r(e.start) && r(e.end) && (e.straight === void 0 || e.straight === !0) && (e.ring === void 0 || e.ring === !0 && n >= Y8) && (e.display === void 0 || n6(e.display));
+  return n >= j8 && e.loftVersion === 1 && Array.isArray(s) && s.length >= 2 && s.length <= _m && s.every((o) => to(o) && t(o.sketchId) && r(o.offset) && (o.on === void 0 || n >= X8 && o.on !== e.id && i(o.on)) && Object.keys(o).every((q) => q === "sketchId" || q === "offset" || q === "on")) && (a === void 0 || Array.isArray(a) && a.length > 0 && a.length <= Dm && new Set(a).size === a.length && a.every(t)) && r(e.start) && r(e.end) && (e.straight === void 0 || e.straight === !0) && (e.ring === void 0 || e.ring === !0 && n >= Y8) && (e.display === void 0 || no(e.display));
 }
-const i6 = (e) => e.kind === "code" ? e.sweep ? Yh(e.sweep) : [] : e.kind === "loft" ? [...e.sections.map((n) => n.sketchId), ...e.guides ?? []] : e.kind === "pattern" ? e.pattern?.mode === "path" ? [e.pattern.path] : [] : "sketchId" in e && e.sketchId ? [e.sketchId] : [], r6 = (e) => [...new Set(e.sections.flatMap((n) => n.on === void 0 ? [] : [n.on]))], s6 = (e, n) => ({ ...e, sections: e.sections.map((t) => t.offset === void 0 ? t : { ...t, offset: n(t.offset) }), ...e.start === void 0 ? {} : { start: n(e.start) }, ...e.end === void 0 ? {} : { end: n(e.end) } }), Em = (e, n) => Math.hypot(e[0] - n[0], e[1] - n[1], e[2] - n[2]), Mm = (e, n, t) => ir(jl(Xi(e, n)), Xi(e, t));
-function a6(e, n, t) {
+const io = (e) => e.kind === "code" ? e.sweep ? Yh(e.sweep) : [] : e.kind === "loft" ? [...e.sections.map((n) => n.sketchId), ...e.guides ?? []] : e.kind === "pattern" ? e.pattern?.mode === "path" ? [e.pattern.path] : [] : "sketchId" in e && e.sketchId ? [e.sketchId] : [], ro = (e) => [...new Set(e.sections.flatMap((n) => n.on === void 0 ? [] : [n.on]))], so = (e, n) => ({ ...e, sections: e.sections.map((t) => t.offset === void 0 ? t : { ...t, offset: n(t.offset) }), ...e.start === void 0 ? {} : { start: n(e.start) }, ...e.end === void 0 ? {} : { end: n(e.end) } }), Em = (e, n) => Math.hypot(e[0] - n[0], e[1] - n[1], e[2] - n[2]), Mm = (e, n, t) => ir(jl(Xi(e, n)), Xi(e, t));
+function ao(e, n, t) {
   try {
     const i = (d) => {
       const l = n.sketches?.[d];
@@ -15477,13 +15477,13 @@ function a6(e, n, t) {
   }
 }
 function $a(e) {
-  return Array.isArray(e) ? "[" + e.map($a).join(",") + "]" : t6(e) ? "{" + Object.keys(e).filter((n) => e[n] !== void 0).sort().map((n) => JSON.stringify(n) + ":" + $a(e[n])).join(",") + "}" : JSON.stringify(e) ?? "null";
+  return Array.isArray(e) ? "[" + e.map($a).join(",") + "]" : to(e) ? "{" + Object.keys(e).filter((n) => e[n] !== void 0).sort().map((n) => JSON.stringify(n) + ":" + $a(e[n])).join(",") + "}" : JSON.stringify(e) ?? "null";
 }
-function l6(e, n) {
+function lo(e, n) {
   const t = e.nodes[n];
   if (t?.kind !== "loft")
     throw new Error(u`${n} is not a loft`);
-  const { sections: i, guides: r, start: s, end: a, straight: o, ring: q } = a6(t, e), d = /* @__PURE__ */ new Set(), l = (f) => {
+  const { sections: i, guides: r, start: s, end: a, straight: o, ring: q } = ao(t, e), d = /* @__PURE__ */ new Set(), l = (f) => {
     const { id: b, made: g, ...p } = f.profile;
     for (const w of tm(f))
       for (const x of w.match(/[A-Za-z_]\w*/g) ?? [])
@@ -15504,7 +15504,7 @@ function l6(e, n) {
   }
   return z1($a([1, "loft", c, m]));
 }
-var Cm = [509, 0, 227, 0, 150, 4, 294, 9, 1368, 2, 2, 1, 6, 3, 41, 2, 5, 0, 166, 1, 574, 3, 9, 9, 7, 9, 32, 4, 318, 1, 78, 5, 71, 10, 50, 3, 123, 2, 54, 14, 32, 10, 3, 1, 11, 3, 46, 10, 8, 0, 46, 9, 7, 2, 37, 13, 2, 9, 6, 1, 45, 0, 13, 2, 49, 13, 9, 3, 2, 11, 83, 11, 7, 0, 3, 0, 158, 11, 6, 9, 7, 3, 56, 1, 2, 6, 3, 1, 3, 2, 10, 0, 11, 1, 3, 6, 4, 4, 68, 8, 2, 0, 3, 0, 2, 3, 2, 4, 2, 0, 15, 1, 83, 17, 10, 9, 5, 0, 82, 19, 13, 9, 214, 6, 3, 8, 28, 1, 83, 16, 16, 9, 82, 12, 9, 9, 7, 19, 58, 14, 5, 9, 243, 14, 166, 9, 71, 5, 2, 1, 3, 3, 2, 0, 2, 1, 13, 9, 120, 6, 3, 6, 4, 0, 29, 9, 41, 6, 2, 3, 9, 0, 10, 10, 47, 15, 199, 7, 137, 9, 54, 7, 2, 7, 17, 9, 57, 21, 2, 13, 123, 5, 4, 0, 2, 1, 2, 6, 2, 0, 9, 9, 49, 4, 2, 1, 2, 4, 9, 9, 55, 9, 266, 3, 10, 1, 2, 0, 49, 6, 4, 4, 14, 10, 5350, 0, 7, 14, 11465, 27, 2343, 9, 87, 9, 39, 4, 60, 6, 26, 9, 535, 9, 470, 0, 2, 54, 8, 3, 82, 0, 12, 1, 19628, 1, 4178, 9, 519, 45, 3, 22, 543, 4, 4, 5, 9, 7, 3, 6, 31, 3, 149, 2, 1418, 49, 513, 54, 5, 49, 9, 0, 15, 0, 23, 4, 2, 14, 1361, 6, 2, 16, 3, 6, 2, 1, 2, 4, 101, 0, 161, 6, 10, 9, 357, 0, 62, 13, 499, 13, 245, 1, 2, 9, 233, 0, 3, 0, 8, 1, 6, 0, 475, 6, 110, 6, 6, 9, 4759, 9, 787719, 239], o6 = [0, 11, 2, 25, 2, 18, 2, 1, 2, 14, 3, 13, 35, 122, 70, 52, 268, 28, 4, 48, 48, 31, 14, 29, 6, 37, 11, 29, 3, 35, 5, 7, 2, 4, 43, 157, 19, 35, 5, 35, 5, 39, 9, 51, 13, 10, 2, 14, 2, 6, 2, 1, 2, 10, 2, 14, 2, 6, 2, 1, 4, 51, 13, 310, 10, 21, 11, 7, 25, 5, 2, 41, 2, 8, 70, 5, 3, 0, 2, 43, 2, 1, 4, 0, 3, 22, 11, 22, 10, 30, 66, 18, 2, 1, 11, 21, 11, 25, 7, 25, 39, 55, 7, 1, 65, 0, 16, 3, 2, 2, 2, 28, 43, 28, 4, 28, 36, 7, 2, 27, 28, 53, 11, 21, 11, 18, 14, 17, 111, 72, 56, 50, 14, 50, 14, 35, 39, 27, 10, 22, 251, 41, 7, 1, 17, 5, 57, 28, 11, 0, 9, 21, 43, 17, 47, 20, 28, 22, 13, 52, 58, 1, 3, 0, 14, 44, 33, 24, 27, 35, 30, 0, 3, 0, 9, 34, 4, 0, 13, 47, 15, 3, 22, 0, 2, 0, 36, 17, 2, 24, 20, 1, 64, 6, 2, 0, 2, 3, 2, 14, 2, 9, 8, 46, 39, 7, 3, 1, 3, 21, 2, 6, 2, 1, 2, 4, 4, 0, 19, 0, 13, 4, 31, 9, 2, 0, 3, 0, 2, 37, 2, 0, 26, 0, 2, 0, 45, 52, 19, 3, 21, 2, 31, 47, 21, 1, 2, 0, 185, 46, 42, 3, 37, 47, 21, 0, 60, 42, 14, 0, 72, 26, 38, 6, 186, 43, 117, 63, 32, 7, 3, 0, 3, 7, 2, 1, 2, 23, 16, 0, 2, 0, 95, 7, 3, 38, 17, 0, 2, 0, 29, 0, 11, 39, 8, 0, 22, 0, 12, 45, 20, 0, 19, 72, 200, 32, 32, 8, 2, 36, 18, 0, 50, 29, 113, 6, 2, 1, 2, 37, 22, 0, 26, 5, 2, 1, 2, 31, 15, 0, 24, 43, 261, 18, 16, 0, 2, 12, 2, 33, 125, 0, 80, 921, 103, 110, 18, 195, 2637, 96, 16, 1071, 18, 5, 26, 3994, 6, 582, 6842, 29, 1763, 568, 8, 30, 18, 78, 18, 29, 19, 47, 17, 3, 32, 20, 6, 18, 433, 44, 212, 63, 33, 24, 3, 24, 45, 74, 6, 0, 67, 12, 65, 1, 2, 0, 15, 4, 10, 7381, 42, 31, 98, 114, 8702, 3, 2, 6, 2, 1, 2, 290, 16, 0, 30, 2, 3, 0, 15, 3, 9, 395, 2309, 106, 6, 12, 4, 8, 8, 9, 5991, 84, 2, 70, 2, 1, 3, 0, 3, 1, 3, 3, 2, 11, 2, 0, 2, 6, 2, 64, 2, 3, 3, 7, 2, 6, 2, 27, 2, 3, 2, 4, 2, 0, 4, 6, 2, 339, 3, 24, 2, 24, 2, 30, 2, 24, 2, 30, 2, 24, 2, 30, 2, 24, 2, 30, 2, 24, 2, 7, 1845, 30, 7, 5, 262, 61, 147, 44, 11, 6, 17, 0, 322, 29, 19, 43, 485, 27, 229, 29, 3, 0, 208, 30, 2, 2, 2, 1, 2, 6, 3, 4, 10, 1, 225, 6, 2, 3, 2, 1, 2, 14, 2, 196, 60, 67, 8, 0, 1205, 3, 2, 26, 2, 1, 2, 0, 3, 0, 2, 9, 2, 3, 2, 0, 2, 0, 7, 0, 5, 0, 2, 0, 2, 0, 2, 2, 2, 1, 2, 0, 3, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 1, 2, 0, 3, 3, 2, 6, 2, 3, 2, 3, 2, 0, 2, 9, 2, 16, 6, 2, 2, 4, 2, 16, 4421, 42719, 33, 4381, 3, 5773, 3, 7472, 16, 621, 2467, 541, 1507, 4938, 6, 8489], Tm = "‌‍·̀-ͯ·҃-֑҇-ׇֽֿׁׂׅׄؐ-ًؚ-٩ٰۖ-ۜ۟-۪ۤۧۨ-ۭ۰-۹ܑܰ-݊ަ-ް߀-߉߫-߽߳ࠖ-࠙ࠛ-ࠣࠥ-ࠧࠩ-࡙࠭-࡛ࢗ-࢟࣊-ࣣ࣡-ःऺ-़ा-ॏ॑-ॗॢॣ०-९ঁ-ঃ়া-ৄেৈো-্ৗৢৣ০-৯৾ਁ-ਃ਼ਾ-ੂੇੈੋ-੍ੑ੦-ੱੵઁ-ઃ઼ા-ૅે-ૉો-્ૢૣ૦-૯ૺ-૿ଁ-ଃ଼ା-ୄେୈୋ-୍୕-ୗୢୣ୦-୯ஂா-ூெ-ைொ-்ௗ௦-௯ఀ-ఄ఼ా-ౄె-ైొ-్ౕౖౢౣ౦-౯ಁ-ಃ಼ಾ-ೄೆ-ೈೊ-್ೕೖೢೣ೦-೯ೳഀ-ഃ഻഼ാ-ൄെ-ൈൊ-്ൗൢൣ൦-൯ඁ-ඃ්ා-ුූෘ-ෟ෦-෯ෲෳัิ-ฺ็-๎๐-๙ັິ-ຼ່-໎໐-໙༘༙༠-༩༹༵༷༾༿ཱ-྄྆྇ྍ-ྗྙ-ྼ࿆ါ-ှ၀-၉ၖ-ၙၞ-ၠၢ-ၤၧ-ၭၱ-ၴႂ-ႍႏ-ႝ፝-፟፩-፱ᜒ-᜕ᜲ-᜴ᝒᝓᝲᝳ឴-៓៝០-៩᠋-᠍᠏-᠙ᢩᤠ-ᤫᤰ-᤻᥆-᥏᧐-᧚ᨗ-ᨛᩕ-ᩞ᩠-᩿᩼-᪉᪐-᪙᪰-᪽ᪿ-᫝᫠-᫫ᬀ-ᬄ᬴-᭄᭐-᭙᭫-᭳ᮀ-ᮂᮡ-ᮭ᮰-᮹᯦-᯳ᰤ-᰷᱀-᱉᱐-᱙᳐-᳔᳒-᳨᳭᳴᳷-᳹᷀-᷿‌‍‿⁀⁔⃐-⃥⃜⃡-⃰⳯-⵿⳱ⷠ-〪ⷿ-゙゚〯・꘠-꘩꙯ꙴ-꙽ꚞꚟ꛰꛱ꠂ꠆ꠋꠣ-ꠧ꠬ꢀꢁꢴ-ꣅ꣐-꣙꣠-꣱ꣿ-꤉ꤦ-꤭ꥇ-꥓ꦀ-ꦃ꦳-꧀꧐-꧙ꧥ꧰-꧹ꨩ-ꨶꩃꩌꩍ꩐-꩙ꩻ-ꩽꪰꪲ-ꪴꪷꪸꪾ꪿꫁ꫫ-ꫯꫵ꫶ꯣ-ꯪ꯬꯭꯰-꯹ﬞ︀-️︠-︯︳︴﹍-﹏０-９＿･", d6 = "ªµºÀ-ÖØ-öø-ˁˆ-ˑˠ-ˤˬˮͰ-ʹͶͷͺ-ͽͿΆΈ-ΊΌΎ-ΡΣ-ϵϷ-ҁҊ-ԯԱ-Ֆՙՠ-ֈא-תׯ-ײؠ-يٮٯٱ-ۓەۥۦۮۯۺ-ۼۿܐܒ-ܯݍ-ޥޱߊ-ߪߴߵߺࠀ-ࠕࠚࠤࠨࡀ-ࡘࡠ-ࡪࡰ-ࢇࢉ-࢏ࢠ-ࣉऄ-हऽॐक़-ॡॱ-ঀঅ-ঌএঐও-নপ-রলশ-হঽৎড়ঢ়য়-ৡৰৱৼਅ-ਊਏਐਓ-ਨਪ-ਰਲਲ਼ਵਸ਼ਸਹਖ਼-ੜਫ਼ੲ-ੴઅ-ઍએ-ઑઓ-નપ-રલળવ-હઽૐૠૡૹଅ-ଌଏଐଓ-ନପ-ରଲଳଵ-ହଽଡ଼ଢ଼ୟ-ୡୱஃஅ-ஊஎ-ஐஒ-கஙசஜஞடணதந-பம-ஹௐఅ-ఌఎ-ఐఒ-నప-హఽౘ-ౚ౜ౝౠౡಀಅ-ಌಎ-ಐಒ-ನಪ-ಳವ-ಹಽ೜-ೞೠೡೱೲഄ-ഌഎ-ഐഒ-ഺഽൎൔ-ൖൟ-ൡൺ-ൿඅ-ඖක-නඳ-රලව-ෆก-ะาำเ-ๆກຂຄຆ-ຊຌ-ຣລວ-ະາຳຽເ-ໄໆໜ-ໟༀཀ-ཇཉ-ཬྈ-ྌက-ဪဿၐ-ၕၚ-ၝၡၥၦၮ-ၰၵ-ႁႎႠ-ჅჇჍა-ჺჼ-ቈቊ-ቍቐ-ቖቘቚ-ቝበ-ኈኊ-ኍነ-ኰኲ-ኵኸ-ኾዀዂ-ዅወ-ዖዘ-ጐጒ-ጕጘ-ፚᎀ-ᎏᎠ-Ᏽᏸ-ᏽᐁ-ᙬᙯ-ᙿᚁ-ᚚᚠ-ᛪᛮ-ᛸᜀ-ᜑᜟ-ᜱᝀ-ᝑᝠ-ᝬᝮ-ᝰក-ឳៗៜᠠ-ᡸᢀ-ᢨᢪᢰ-ᣵᤀ-ᤞᥐ-ᥭᥰ-ᥴᦀ-ᦫᦰ-ᧉᨀ-ᨖᨠ-ᩔᪧᬅ-ᬳᭅ-ᭌᮃ-ᮠᮮᮯᮺ-ᯥᰀ-ᰣᱍ-ᱏᱚ-ᱽᲀ-ᲊᲐ-ᲺᲽ-Ჿᳩ-ᳬᳮ-ᳳᳵᳶᳺᴀ-ᶿḀ-ἕἘ-Ἕἠ-ὅὈ-Ὅὐ-ὗὙὛὝὟ-ώᾀ-ᾴᾶ-ᾼιῂ-ῄῆ-ῌῐ-ΐῖ-Ίῠ-Ῥῲ-ῴῶ-ῼⁱⁿₐ-ₜℂℇℊ-ℓℕ℘-ℝℤΩℨK-ℹℼ-ℿⅅ-ⅉⅎⅠ-ↈⰀ-ⳤⳫ-ⳮⳲⳳⴀ-ⴥⴧⴭⴰ-ⵧⵯⶀ-ⶖⶠ-ⶦⶨ-ⶮⶰ-ⶶⶸ-ⶾⷀ-ⷆⷈ-ⷎⷐ-ⷖⷘ-ⷞ々-〇〡-〩〱-〵〸-〼ぁ-ゖ゛-ゟァ-ヺー-ヿㄅ-ㄯㄱ-ㆎㆠ-ㆿㇰ-ㇿ㐀-䶿一-ꒌꓐ-ꓽꔀ-ꘌꘐ-ꘟꘪꘫꙀ-ꙮꙿ-ꚝꚠ-ꛯꜗ-ꜟꜢ-ꞈꞋ-Ƛ꟱-ꠁꠃ-ꠅꠇ-ꠊꠌ-ꠢꡀ-ꡳꢂ-ꢳꣲ-ꣷꣻꣽꣾꤊ-ꤥꤰ-ꥆꥠ-ꥼꦄ-ꦲꧏꧠ-ꧤꧦ-ꧯꧺ-ꧾꨀ-ꨨꩀ-ꩂꩄ-ꩋꩠ-ꩶꩺꩾ-ꪯꪱꪵꪶꪹ-ꪽꫀꫂꫛ-ꫝꫠ-ꫪꫲ-ꫴꬁ-ꬆꬉ-ꬎꬑ-ꬖꬠ-ꬦꬨ-ꬮꬰ-ꭚꭜ-ꭩꭰ-ꯢ가-힣ힰ-ퟆퟋ-ퟻ豈-舘並-龎ﬀ-ﬆﬓ-ﬗיִײַ-ﬨשׁ-זּטּ-לּמּנּסּףּפּצּ-ﮱﯓ-ﴽﵐ-ﶏﶒ-ﷇﷰ-ﷻﹰ-ﹴﹶ-ﻼＡ-Ｚａ-ｚｦ-ﾾￂ-ￇￊ-ￏￒ-ￗￚ-ￜ", sa = {
+var Cm = [509, 0, 227, 0, 150, 4, 294, 9, 1368, 2, 2, 1, 6, 3, 41, 2, 5, 0, 166, 1, 574, 3, 9, 9, 7, 9, 32, 4, 318, 1, 78, 5, 71, 10, 50, 3, 123, 2, 54, 14, 32, 10, 3, 1, 11, 3, 46, 10, 8, 0, 46, 9, 7, 2, 37, 13, 2, 9, 6, 1, 45, 0, 13, 2, 49, 13, 9, 3, 2, 11, 83, 11, 7, 0, 3, 0, 158, 11, 6, 9, 7, 3, 56, 1, 2, 6, 3, 1, 3, 2, 10, 0, 11, 1, 3, 6, 4, 4, 68, 8, 2, 0, 3, 0, 2, 3, 2, 4, 2, 0, 15, 1, 83, 17, 10, 9, 5, 0, 82, 19, 13, 9, 214, 6, 3, 8, 28, 1, 83, 16, 16, 9, 82, 12, 9, 9, 7, 19, 58, 14, 5, 9, 243, 14, 166, 9, 71, 5, 2, 1, 3, 3, 2, 0, 2, 1, 13, 9, 120, 6, 3, 6, 4, 0, 29, 9, 41, 6, 2, 3, 9, 0, 10, 10, 47, 15, 199, 7, 137, 9, 54, 7, 2, 7, 17, 9, 57, 21, 2, 13, 123, 5, 4, 0, 2, 1, 2, 6, 2, 0, 9, 9, 49, 4, 2, 1, 2, 4, 9, 9, 55, 9, 266, 3, 10, 1, 2, 0, 49, 6, 4, 4, 14, 10, 5350, 0, 7, 14, 11465, 27, 2343, 9, 87, 9, 39, 4, 60, 6, 26, 9, 535, 9, 470, 0, 2, 54, 8, 3, 82, 0, 12, 1, 19628, 1, 4178, 9, 519, 45, 3, 22, 543, 4, 4, 5, 9, 7, 3, 6, 31, 3, 149, 2, 1418, 49, 513, 54, 5, 49, 9, 0, 15, 0, 23, 4, 2, 14, 1361, 6, 2, 16, 3, 6, 2, 1, 2, 4, 101, 0, 161, 6, 10, 9, 357, 0, 62, 13, 499, 13, 245, 1, 2, 9, 233, 0, 3, 0, 8, 1, 6, 0, 475, 6, 110, 6, 6, 9, 4759, 9, 787719, 239], oo = [0, 11, 2, 25, 2, 18, 2, 1, 2, 14, 3, 13, 35, 122, 70, 52, 268, 28, 4, 48, 48, 31, 14, 29, 6, 37, 11, 29, 3, 35, 5, 7, 2, 4, 43, 157, 19, 35, 5, 35, 5, 39, 9, 51, 13, 10, 2, 14, 2, 6, 2, 1, 2, 10, 2, 14, 2, 6, 2, 1, 4, 51, 13, 310, 10, 21, 11, 7, 25, 5, 2, 41, 2, 8, 70, 5, 3, 0, 2, 43, 2, 1, 4, 0, 3, 22, 11, 22, 10, 30, 66, 18, 2, 1, 11, 21, 11, 25, 7, 25, 39, 55, 7, 1, 65, 0, 16, 3, 2, 2, 2, 28, 43, 28, 4, 28, 36, 7, 2, 27, 28, 53, 11, 21, 11, 18, 14, 17, 111, 72, 56, 50, 14, 50, 14, 35, 39, 27, 10, 22, 251, 41, 7, 1, 17, 5, 57, 28, 11, 0, 9, 21, 43, 17, 47, 20, 28, 22, 13, 52, 58, 1, 3, 0, 14, 44, 33, 24, 27, 35, 30, 0, 3, 0, 9, 34, 4, 0, 13, 47, 15, 3, 22, 0, 2, 0, 36, 17, 2, 24, 20, 1, 64, 6, 2, 0, 2, 3, 2, 14, 2, 9, 8, 46, 39, 7, 3, 1, 3, 21, 2, 6, 2, 1, 2, 4, 4, 0, 19, 0, 13, 4, 31, 9, 2, 0, 3, 0, 2, 37, 2, 0, 26, 0, 2, 0, 45, 52, 19, 3, 21, 2, 31, 47, 21, 1, 2, 0, 185, 46, 42, 3, 37, 47, 21, 0, 60, 42, 14, 0, 72, 26, 38, 6, 186, 43, 117, 63, 32, 7, 3, 0, 3, 7, 2, 1, 2, 23, 16, 0, 2, 0, 95, 7, 3, 38, 17, 0, 2, 0, 29, 0, 11, 39, 8, 0, 22, 0, 12, 45, 20, 0, 19, 72, 200, 32, 32, 8, 2, 36, 18, 0, 50, 29, 113, 6, 2, 1, 2, 37, 22, 0, 26, 5, 2, 1, 2, 31, 15, 0, 24, 43, 261, 18, 16, 0, 2, 12, 2, 33, 125, 0, 80, 921, 103, 110, 18, 195, 2637, 96, 16, 1071, 18, 5, 26, 3994, 6, 582, 6842, 29, 1763, 568, 8, 30, 18, 78, 18, 29, 19, 47, 17, 3, 32, 20, 6, 18, 433, 44, 212, 63, 33, 24, 3, 24, 45, 74, 6, 0, 67, 12, 65, 1, 2, 0, 15, 4, 10, 7381, 42, 31, 98, 114, 8702, 3, 2, 6, 2, 1, 2, 290, 16, 0, 30, 2, 3, 0, 15, 3, 9, 395, 2309, 106, 6, 12, 4, 8, 8, 9, 5991, 84, 2, 70, 2, 1, 3, 0, 3, 1, 3, 3, 2, 11, 2, 0, 2, 6, 2, 64, 2, 3, 3, 7, 2, 6, 2, 27, 2, 3, 2, 4, 2, 0, 4, 6, 2, 339, 3, 24, 2, 24, 2, 30, 2, 24, 2, 30, 2, 24, 2, 30, 2, 24, 2, 30, 2, 24, 2, 7, 1845, 30, 7, 5, 262, 61, 147, 44, 11, 6, 17, 0, 322, 29, 19, 43, 485, 27, 229, 29, 3, 0, 208, 30, 2, 2, 2, 1, 2, 6, 3, 4, 10, 1, 225, 6, 2, 3, 2, 1, 2, 14, 2, 196, 60, 67, 8, 0, 1205, 3, 2, 26, 2, 1, 2, 0, 3, 0, 2, 9, 2, 3, 2, 0, 2, 0, 7, 0, 5, 0, 2, 0, 2, 0, 2, 2, 2, 1, 2, 0, 3, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 1, 2, 0, 3, 3, 2, 6, 2, 3, 2, 3, 2, 0, 2, 9, 2, 16, 6, 2, 2, 4, 2, 16, 4421, 42719, 33, 4381, 3, 5773, 3, 7472, 16, 621, 2467, 541, 1507, 4938, 6, 8489], Tm = "‌‍·̀-ͯ·҃-֑҇-ׇֽֿׁׂׅׄؐ-ًؚ-٩ٰۖ-ۜ۟-۪ۤۧۨ-ۭ۰-۹ܑܰ-݊ަ-ް߀-߉߫-߽߳ࠖ-࠙ࠛ-ࠣࠥ-ࠧࠩ-࡙࠭-࡛ࢗ-࢟࣊-ࣣ࣡-ःऺ-़ा-ॏ॑-ॗॢॣ०-९ঁ-ঃ়া-ৄেৈো-্ৗৢৣ০-৯৾ਁ-ਃ਼ਾ-ੂੇੈੋ-੍ੑ੦-ੱੵઁ-ઃ઼ા-ૅે-ૉો-્ૢૣ૦-૯ૺ-૿ଁ-ଃ଼ା-ୄେୈୋ-୍୕-ୗୢୣ୦-୯ஂா-ூெ-ைொ-்ௗ௦-௯ఀ-ఄ఼ా-ౄె-ైొ-్ౕౖౢౣ౦-౯ಁ-ಃ಼ಾ-ೄೆ-ೈೊ-್ೕೖೢೣ೦-೯ೳഀ-ഃ഻഼ാ-ൄെ-ൈൊ-്ൗൢൣ൦-൯ඁ-ඃ්ා-ුූෘ-ෟ෦-෯ෲෳัิ-ฺ็-๎๐-๙ັິ-ຼ່-໎໐-໙༘༙༠-༩༹༵༷༾༿ཱ-྄྆྇ྍ-ྗྙ-ྼ࿆ါ-ှ၀-၉ၖ-ၙၞ-ၠၢ-ၤၧ-ၭၱ-ၴႂ-ႍႏ-ႝ፝-፟፩-፱ᜒ-᜕ᜲ-᜴ᝒᝓᝲᝳ឴-៓៝០-៩᠋-᠍᠏-᠙ᢩᤠ-ᤫᤰ-᤻᥆-᥏᧐-᧚ᨗ-ᨛᩕ-ᩞ᩠-᩿᩼-᪉᪐-᪙᪰-᪽ᪿ-᫝᫠-᫫ᬀ-ᬄ᬴-᭄᭐-᭙᭫-᭳ᮀ-ᮂᮡ-ᮭ᮰-᮹᯦-᯳ᰤ-᰷᱀-᱉᱐-᱙᳐-᳔᳒-᳨᳭᳴᳷-᳹᷀-᷿‌‍‿⁀⁔⃐-⃥⃜⃡-⃰⳯-⵿⳱ⷠ-〪ⷿ-゙゚〯・꘠-꘩꙯ꙴ-꙽ꚞꚟ꛰꛱ꠂ꠆ꠋꠣ-ꠧ꠬ꢀꢁꢴ-ꣅ꣐-꣙꣠-꣱ꣿ-꤉ꤦ-꤭ꥇ-꥓ꦀ-ꦃ꦳-꧀꧐-꧙ꧥ꧰-꧹ꨩ-ꨶꩃꩌꩍ꩐-꩙ꩻ-ꩽꪰꪲ-ꪴꪷꪸꪾ꪿꫁ꫫ-ꫯꫵ꫶ꯣ-ꯪ꯬꯭꯰-꯹ﬞ︀-️︠-︯︳︴﹍-﹏０-９＿･", qo = "ªµºÀ-ÖØ-öø-ˁˆ-ˑˠ-ˤˬˮͰ-ʹͶͷͺ-ͽͿΆΈ-ΊΌΎ-ΡΣ-ϵϷ-ҁҊ-ԯԱ-Ֆՙՠ-ֈא-תׯ-ײؠ-يٮٯٱ-ۓەۥۦۮۯۺ-ۼۿܐܒ-ܯݍ-ޥޱߊ-ߪߴߵߺࠀ-ࠕࠚࠤࠨࡀ-ࡘࡠ-ࡪࡰ-ࢇࢉ-࢏ࢠ-ࣉऄ-हऽॐक़-ॡॱ-ঀঅ-ঌএঐও-নপ-রলশ-হঽৎড়ঢ়য়-ৡৰৱৼਅ-ਊਏਐਓ-ਨਪ-ਰਲਲ਼ਵਸ਼ਸਹਖ਼-ੜਫ਼ੲ-ੴઅ-ઍએ-ઑઓ-નપ-રલળવ-હઽૐૠૡૹଅ-ଌଏଐଓ-ନପ-ରଲଳଵ-ହଽଡ଼ଢ଼ୟ-ୡୱஃஅ-ஊஎ-ஐஒ-கஙசஜஞடணதந-பம-ஹௐఅ-ఌఎ-ఐఒ-నప-హఽౘ-ౚ౜ౝౠౡಀಅ-ಌಎ-ಐಒ-ನಪ-ಳವ-ಹಽ೜-ೞೠೡೱೲഄ-ഌഎ-ഐഒ-ഺഽൎൔ-ൖൟ-ൡൺ-ൿඅ-ඖක-නඳ-රලව-ෆก-ะาำเ-ๆກຂຄຆ-ຊຌ-ຣລວ-ະາຳຽເ-ໄໆໜ-ໟༀཀ-ཇཉ-ཬྈ-ྌက-ဪဿၐ-ၕၚ-ၝၡၥၦၮ-ၰၵ-ႁႎႠ-ჅჇჍა-ჺჼ-ቈቊ-ቍቐ-ቖቘቚ-ቝበ-ኈኊ-ኍነ-ኰኲ-ኵኸ-ኾዀዂ-ዅወ-ዖዘ-ጐጒ-ጕጘ-ፚᎀ-ᎏᎠ-Ᏽᏸ-ᏽᐁ-ᙬᙯ-ᙿᚁ-ᚚᚠ-ᛪᛮ-ᛸᜀ-ᜑᜟ-ᜱᝀ-ᝑᝠ-ᝬᝮ-ᝰក-ឳៗៜᠠ-ᡸᢀ-ᢨᢪᢰ-ᣵᤀ-ᤞᥐ-ᥭᥰ-ᥴᦀ-ᦫᦰ-ᧉᨀ-ᨖᨠ-ᩔᪧᬅ-ᬳᭅ-ᭌᮃ-ᮠᮮᮯᮺ-ᯥᰀ-ᰣᱍ-ᱏᱚ-ᱽᲀ-ᲊᲐ-ᲺᲽ-Ჿᳩ-ᳬᳮ-ᳳᳵᳶᳺᴀ-ᶿḀ-ἕἘ-Ἕἠ-ὅὈ-Ὅὐ-ὗὙὛὝὟ-ώᾀ-ᾴᾶ-ᾼιῂ-ῄῆ-ῌῐ-ΐῖ-Ίῠ-Ῥῲ-ῴῶ-ῼⁱⁿₐ-ₜℂℇℊ-ℓℕ℘-ℝℤΩℨK-ℹℼ-ℿⅅ-ⅉⅎⅠ-ↈⰀ-ⳤⳫ-ⳮⳲⳳⴀ-ⴥⴧⴭⴰ-ⵧⵯⶀ-ⶖⶠ-ⶦⶨ-ⶮⶰ-ⶶⶸ-ⶾⷀ-ⷆⷈ-ⷎⷐ-ⷖⷘ-ⷞ々-〇〡-〩〱-〵〸-〼ぁ-ゖ゛-ゟァ-ヺー-ヿㄅ-ㄯㄱ-ㆎㆠ-ㆿㇰ-ㇿ㐀-䶿一-ꒌꓐ-ꓽꔀ-ꘌꘐ-ꘟꘪꘫꙀ-ꙮꙿ-ꚝꚠ-ꛯꜗ-ꜟꜢ-ꞈꞋ-Ƛ꟱-ꠁꠃ-ꠅꠇ-ꠊꠌ-ꠢꡀ-ꡳꢂ-ꢳꣲ-ꣷꣻꣽꣾꤊ-ꤥꤰ-ꥆꥠ-ꥼꦄ-ꦲꧏꧠ-ꧤꧦ-ꧯꧺ-ꧾꨀ-ꨨꩀ-ꩂꩄ-ꩋꩠ-ꩶꩺꩾ-ꪯꪱꪵꪶꪹ-ꪽꫀꫂꫛ-ꫝꫠ-ꫪꫲ-ꫴꬁ-ꬆꬉ-ꬎꬑ-ꬖꬠ-ꬦꬨ-ꬮꬰ-ꭚꭜ-ꭩꭰ-ꯢ가-힣ힰ-ퟆퟋ-ퟻ豈-舘並-龎ﬀ-ﬆﬓ-ﬗיִײַ-ﬨשׁ-זּטּ-לּמּנּסּףּפּצּ-ﮱﯓ-ﴽﵐ-ﶏﶒ-ﷇﷰ-ﷻﹰ-ﹴﹶ-ﻼＡ-Ｚａ-ｚｦ-ﾾￂ-ￇￊ-ￏￒ-ￗￚ-ￜ", sa = {
   3: "abstract boolean byte char class double enum export extends final float goto implements import int interface long native package private protected public short static super synchronized throws transient volatile",
   5: "class enum extends super const export import",
   6: "enum",
@@ -15514,7 +15514,7 @@ var Cm = [509, 0, 227, 0, 150, 4, 294, 9, 1368, 2, 2, 1, 6, 3, 41, 2, 5, 0, 166,
   5: aa,
   "5module": aa + " export import",
   6: aa + " const class extends export import super"
-}, q6 = /^in(stanceof)?$/, Fm = new RegExp("[" + d6 + "]"), Bm = new RegExp("[" + d6 + Tm + "]");
+}, ho = /^in(stanceof)?$/, Fm = new RegExp("[" + qo + "]"), Bm = new RegExp("[" + qo + Tm + "]");
 function Ya(e, n) {
   for (var t = 65536, i = 0; i < n.length; i += 2) {
     if (t += n[i], t > e)
@@ -15525,10 +15525,10 @@ function Ya(e, n) {
   return !1;
 }
 function c1(e, n) {
-  return e < 65 ? e === 36 : e < 91 ? !0 : e < 97 ? e === 95 : e < 123 ? !0 : e <= 65535 ? e >= 170 && Fm.test(String.fromCharCode(e)) : n === !1 ? !1 : Ya(e, o6);
+  return e < 65 ? e === 36 : e < 91 ? !0 : e < 97 ? e === 95 : e < 123 ? !0 : e <= 65535 ? e >= 170 && Fm.test(String.fromCharCode(e)) : n === !1 ? !1 : Ya(e, oo);
 }
 function X1(e, n) {
-  return e < 48 ? e === 36 : e < 58 ? !0 : e < 65 ? !1 : e < 91 ? !0 : e < 97 ? e === 95 : e < 123 ? !0 : e <= 65535 ? e >= 170 && Bm.test(String.fromCharCode(e)) : n === !1 ? !1 : Ya(e, o6) || Ya(e, Cm);
+  return e < 48 ? e === 36 : e < 58 ? !0 : e < 65 ? !1 : e < 91 ? !0 : e < 97 ? e === 95 : e < 123 ? !0 : e <= 65535 ? e >= 170 && Bm.test(String.fromCharCode(e)) : n === !1 ? !1 : Ya(e, oo) || Ya(e, Cm);
 }
 var _n = function(n, t) {
   t === void 0 && (t = {}), this.label = n, this.keyword = t.keyword, this.beforeExpr = !!t.beforeExpr, this.startsExpr = !!t.startsExpr, this.isLoop = !!t.isLoop, this.isAssign = !!t.isAssign, this.prefix = !!t.prefix, this.postfix = !!t.postfix, this.binop = t.binop || null, this.updateContext = null;
@@ -15637,7 +15637,7 @@ var C = {
 function rr(e) {
   return e === 10 || e === 13 || e === 8232 || e === 8233;
 }
-function h6(e, n, t) {
+function co(e, n, t) {
   t === void 0 && (t = e.length);
   for (var i = n; i < t; i++) {
     var r = e.charCodeAt(i);
@@ -15646,7 +15646,7 @@ function h6(e, n, t) {
   }
   return -1;
 }
-var c6 = /[\u1680\u2000-\u200a\u202f\u205f\u3000\ufeff]/, lt = /(?:\s|\/\/.*|\/\*[^]*?\*\/)*/g, u6 = Object.prototype, Im = u6.hasOwnProperty, Rm = u6.toString, sr = Object.hasOwn || (function(e, n) {
+var uo = /[\u1680\u2000-\u200a\u202f\u205f\u3000\ufeff]/, lt = /(?:\s|\/\/.*|\/\*[^]*?\*\/)*/g, mo = Object.prototype, Im = mo.hasOwnProperty, Rm = mo.toString, sr = Object.hasOwn || (function(e, n) {
   return Im.call(e, n);
 }), p4 = Array.isArray || (function(e) {
   return Rm.call(e) === "[object Array]";
@@ -15666,9 +15666,9 @@ Ur.prototype.offset = function(n) {
 var zs = function(n, t, i) {
   this.start = t, this.end = i, n.sourceFile !== null && (this.source = n.sourceFile);
 };
-function m6(e, n) {
+function fo(e, n) {
   for (var t = 1, i = 0; ; ) {
-    var r = h6(e, i, n);
+    var r = co(e, i, n);
     if (r < 0)
       return new Ur(t, n - i);
     ++t, i = r;
@@ -15800,11 +15800,11 @@ function Vm(e, n) {
     e.locations && (q.loc = new zs(this, a, o)), e.ranges && (q.range = [r, s]), n.push(q);
   };
 }
-var ki = 1, Si = 2, R5 = 4, f6 = 8, N5 = 16, p6 = 32, _s = 64, g6 = 128, zi = 256, Yr = 512, b6 = 1024, Ds = ki | Si | zi;
+var ki = 1, Si = 2, R5 = 4, po = 8, N5 = 16, go = 32, _s = 64, bo = 128, zi = 256, Yr = 512, xo = 1024, Ds = ki | Si | zi;
 function L5(e, n) {
-  return Si | (e ? R5 : 0) | (n ? f6 : 0);
+  return Si | (e ? R5 : 0) | (n ? po : 0);
 }
-var as = 0, V5 = 1, D1 = 2, x6 = 3, w6 = 4, k6 = 5, nt = function(n, t, i) {
+var as = 0, V5 = 1, D1 = 2, wo = 3, ko = 4, yo = 5, nt = function(n, t, i) {
   this.options = n = Lm(n), this.sourceFile = n.sourceFile, this.keywords = j1(Pm[n.ecmaVersion >= 6 ? 6 : n.sourceType === "module" ? "5module" : 5]);
   var r = "";
   n.allowReserved !== !0 && (r = sa[n.ecmaVersion >= 6 ? 6 : n.ecmaVersion === 5 ? 5 : 3], n.sourceType === "module" && (r += " await")), this.reservedWords = j1(r);
@@ -15824,7 +15824,7 @@ Vt.inFunction.get = function() {
   return (this.currentVarScope().flags & Si) > 0;
 };
 Vt.inGenerator.get = function() {
-  return (this.currentVarScope().flags & f6) > 0;
+  return (this.currentVarScope().flags & po) > 0;
 };
 Vt.inAsync.get = function() {
   return (this.currentVarScope().flags & R5) > 0;
@@ -15847,7 +15847,7 @@ Vt.allowSuper.get = function() {
   return (n & _s) > 0 || this.options.allowSuperOutsideMethod;
 };
 Vt.allowDirectSuper.get = function() {
-  return (this.currentThisScope().flags & g6) > 0;
+  return (this.currentThisScope().flags & bo) > 0;
 };
 Vt.treatFunctionsAsVar.get = function() {
   return this.treatFunctionsAsVarInScope(this.currentScope());
@@ -15862,7 +15862,7 @@ Vt.allowNewDotTarget.get = function() {
 };
 Vt.allowUsing.get = function() {
   var e = this.currentScope(), n = e.flags;
-  return !(n & b6 || !this.inModule && n & ki);
+  return !(n & xo || !this.inModule && n & ki);
 };
 Vt.inClassStaticBlock.get = function() {
   return (this.currentVarScope().flags & zi) > 0;
@@ -16001,7 +16001,7 @@ $e.isLet = function(e) {
     if (i === 92)
       return !0;
     var s = this.input.slice(r, t);
-    if (!q6.test(s))
+    if (!ho.test(s))
       return !0;
   }
   return !1;
@@ -16039,7 +16039,7 @@ $e.isUsingKeyword = function(e, n) {
   if (o === 92)
     return !0;
   var d = this.input.slice(q, i);
-  if (q6.test(d))
+  if (ho.test(d))
     return !1;
   if (n && !e && d === "of") {
     lt.lastIndex = i;
@@ -16164,7 +16164,7 @@ $e.parseReturnStatement = function(e) {
   return this.allowReturn || this.raise(this.start, "'return' outside of function"), this.next(), this.eat(C.semi) || this.insertSemicolon() ? e.argument = null : (e.argument = this.parseExpression(), this.semicolon()), this.finishNode(e, "ReturnStatement");
 };
 $e.parseSwitchStatement = function(e) {
-  this.next(), e.discriminant = this.parseParenExpression(), e.cases = [], this.expect(C.braceL), this.labels.push(jm), this.enterScope(b6);
+  this.next(), e.discriminant = this.parseParenExpression(), e.cases = [], this.expect(C.braceL), this.labels.push(jm), this.enterScope(xo);
   for (var n, t = !1; this.type !== C.braceR; )
     if (this.type === C._case || this.type === C._default) {
       var i = this.type === C._case;
@@ -16179,7 +16179,7 @@ $e.parseThrowStatement = function(e) {
 var Gm = [];
 $e.parseCatchClauseParam = function() {
   var e = this.parseBindingAtom(), n = e.type === "Identifier";
-  return this.enterScope(n ? p6 : 0), this.checkLValPattern(e, n ? w6 : D1), this.expect(C.parenR), e;
+  return this.enterScope(n ? go : 0), this.checkLValPattern(e, n ? ko : D1), this.expect(C.parenR), e;
 };
 $e.parseTryStatement = function(e) {
   if (this.next(), e.block = this.parseBlock(), e.handler = null, this.type === C._catch) {
@@ -16245,9 +16245,9 @@ $e.parseVar = function(e, n, t, i) {
 $e.parseVarId = function(e, n) {
   e.id = n === "using" || n === "await using" ? this.parseIdent() : this.parseBindingAtom(), this.checkLValPattern(e.id, n === "var" ? V5 : D1, !1);
 };
-var Ir = 1, Ja = 2, y6 = 4;
+var Ir = 1, Ja = 2, vo = 4;
 $e.parseFunction = function(e, n, t, i, r) {
-  this.initFunction(e), (this.options.ecmaVersion >= 9 || this.options.ecmaVersion >= 6 && !i) && (this.type === C.star && n & Ja && this.unexpected(), e.generator = this.eat(C.star)), this.options.ecmaVersion >= 8 && (e.async = !!i), n & Ir && (e.id = n & y6 && this.type !== C.name ? null : this.parseIdent(), e.id && !(n & Ja) && this.checkLValSimple(e.id, this.strict || e.generator || e.async ? this.treatFunctionsAsVar ? V5 : D1 : x6));
+  this.initFunction(e), (this.options.ecmaVersion >= 9 || this.options.ecmaVersion >= 6 && !i) && (this.type === C.star && n & Ja && this.unexpected(), e.generator = this.eat(C.star)), this.options.ecmaVersion >= 8 && (e.async = !!i), n & Ir && (e.id = n & vo && this.type !== C.name ? null : this.parseIdent(), e.id && !(n & Ja) && this.checkLValSimple(e.id, this.strict || e.generator || e.async ? this.treatFunctionsAsVar ? V5 : D1 : wo));
   var s = this.yieldPos, a = this.awaitPos, o = this.awaitIdentPos;
   return this.yieldPos = 0, this.awaitPos = 0, this.awaitIdentPos = 0, this.enterScope(L5(e.async, e.generator)), n & Ir || (e.id = this.type === C.name ? this.parseIdent() : null), this.parseFunctionParams(e), this.parseFunctionBody(e, t, !1, r), this.yieldPos = s, this.awaitPos = a, this.awaitIdentPos = o, this.finishNode(e, n & Ir ? "FunctionDeclaration" : "FunctionExpression");
 };
@@ -16366,7 +16366,7 @@ $e.parseExportDefaultDeclaration = function() {
   var e;
   if (this.type === C._function || (e = this.isAsyncFunction())) {
     var n = this.startNode();
-    return this.next(), e && this.next(), this.parseFunction(n, Ir | y6, !1, e);
+    return this.next(), e && this.next(), this.parseFunction(n, Ir | vo, !1, e);
   } else if (this.type === C._class) {
     var t = this.startNode();
     return this.parseClass(t, "nullableID");
@@ -16597,7 +16597,7 @@ Ot.checkLValSimple = function(e, n, t) {
   var i = n !== as;
   switch (e.type) {
     case "Identifier":
-      this.strict && this.reservedWordsStrictBind.test(e.name) && this.raiseRecoverable(e.start, (i ? "Binding " : "Assigning to ") + e.name + " in strict mode"), i && (n === D1 && e.name === "let" && this.raiseRecoverable(e.start, "let is disallowed as a lexically bound name"), t && (sr(t, e.name) && this.raiseRecoverable(e.start, "Argument name clash"), t[e.name] = !0), n !== k6 && this.declareName(e.name, n, e.start));
+      this.strict && this.reservedWordsStrictBind.test(e.name) && this.raiseRecoverable(e.start, (i ? "Binding " : "Assigning to ") + e.name + " in strict mode"), i && (n === D1 && e.name === "let" && this.raiseRecoverable(e.start, "let is disallowed as a lexically bound name"), t && (sr(t, e.name) && this.raiseRecoverable(e.start, "Argument name clash"), t[e.name] = !0), n !== yo && this.declareName(e.name, n, e.start));
       break;
     case "ChainExpression":
       this.raiseRecoverable(e.start, "Optional chaining cannot appear in left-hand side");
@@ -16826,7 +16826,7 @@ cn.parseMaybeUnary = function(e, n, t, i) {
     a = this.parseAwait(i), n = !0;
   else if (this.type.prefix) {
     var o = this.startNode(), q = this.type === C.incDec;
-    o.operator = this.value, o.prefix = !0, this.next(), o.argument = this.parseMaybeUnary(null, !0, q, i), this.checkExpressionErrors(e, !0), q ? this.checkLValSimple(o.argument) : this.strict && o.operator === "delete" && v6(o.argument) ? this.raiseRecoverable(o.start, "Deleting local variable in strict mode") : o.operator === "delete" && Qa(o.argument) ? this.raiseRecoverable(o.start, "Private fields can not be deleted") : n = !0, a = this.finishNode(o, q ? "UpdateExpression" : "UnaryExpression");
+    o.operator = this.value, o.prefix = !0, this.next(), o.argument = this.parseMaybeUnary(null, !0, q, i), this.checkExpressionErrors(e, !0), q ? this.checkLValSimple(o.argument) : this.strict && o.operator === "delete" && So(o.argument) ? this.raiseRecoverable(o.start, "Deleting local variable in strict mode") : o.operator === "delete" && Qa(o.argument) ? this.raiseRecoverable(o.start, "Private fields can not be deleted") : n = !0, a = this.finishNode(o, q ? "UpdateExpression" : "UnaryExpression");
   } else if (!n && this.type === C.privateId)
     (i || this.privateNameStack.length === 0) && this.options.checkPrivateFields && this.unexpected(), a = this.parsePrivateIdent(), this.type !== C._in && this.unexpected();
   else {
@@ -16845,8 +16845,8 @@ cn.parseMaybeUnary = function(e, n, t, i) {
   else
     return a;
 };
-function v6(e) {
-  return e.type === "Identifier" || e.type === "ParenthesizedExpression" && v6(e.expression);
+function So(e) {
+  return e.type === "Identifier" || e.type === "ParenthesizedExpression" && So(e.expression);
 }
 function Qa(e) {
   return e.type === "MemberExpression" && e.property.type === "PrivateIdentifier" || e.type === "ChainExpression" && Qa(e.expression) || e.type === "ParenthesizedExpression" && Qa(e.expression);
@@ -17109,7 +17109,7 @@ cn.initFunction = function(e) {
 };
 cn.parseMethod = function(e, n, t) {
   var i = this.startNode(), r = this.yieldPos, s = this.awaitPos, a = this.awaitIdentPos;
-  return this.initFunction(i), this.options.ecmaVersion >= 6 && (i.generator = e), this.options.ecmaVersion >= 8 && (i.async = !!n), this.yieldPos = 0, this.awaitPos = 0, this.awaitIdentPos = 0, this.enterScope(L5(n, i.generator) | _s | (t ? g6 : 0)), this.expect(C.parenL), i.params = this.parseBindingList(C.parenR, !1, this.options.ecmaVersion >= 8), this.checkYieldAwaitInDefaultParams(), this.parseFunctionBody(i, !1, !0, !1), this.yieldPos = r, this.awaitPos = s, this.awaitIdentPos = a, this.finishNode(i, "FunctionExpression");
+  return this.initFunction(i), this.options.ecmaVersion >= 6 && (i.generator = e), this.options.ecmaVersion >= 8 && (i.async = !!n), this.yieldPos = 0, this.awaitPos = 0, this.awaitIdentPos = 0, this.enterScope(L5(n, i.generator) | _s | (t ? bo : 0)), this.expect(C.parenL), i.params = this.parseBindingList(C.parenR, !1, this.options.ecmaVersion >= 8), this.checkYieldAwaitInDefaultParams(), this.parseFunctionBody(i, !1, !0, !1), this.yieldPos = r, this.awaitPos = s, this.awaitIdentPos = a, this.finishNode(i, "FunctionExpression");
 };
 cn.parseArrowExpression = function(e, n, t, i) {
   var r = this.yieldPos, s = this.awaitPos, a = this.awaitIdentPos;
@@ -17123,7 +17123,7 @@ cn.parseFunctionBody = function(e, n, t, i) {
     var o = this.options.ecmaVersion >= 7 && !this.isSimpleParamList(e.params);
     (!s || o) && (a = this.strictDirective(this.end), a && o && this.raiseRecoverable(e.start, "Illegal 'use strict' directive in function with non-simple parameter list"));
     var q = this.labels;
-    this.labels = [], a && (this.strict = !0), this.checkParams(e, !s && !a && !n && !t && this.isSimpleParamList(e.params)), this.strict && e.id && this.checkLValSimple(e.id, k6), e.body = this.parseBlock(!1, void 0, a && !s), e.expression = !1, this.adaptDirectivePrologue(e.body.body), this.labels = q;
+    this.labels = [], a && (this.strict = !0), this.checkParams(e, !s && !a && !n && !t && this.isSimpleParamList(e.params)), this.strict && e.id && this.checkLValSimple(e.id, yo), e.body = this.parseBlock(!1, void 0, a && !s), e.expression = !1, this.adaptDirectivePrologue(e.body.body), this.labels = q;
   }
   this.exitScope();
 };
@@ -17183,7 +17183,7 @@ cn.parseAwait = function(e) {
 };
 var os = nt.prototype;
 os.raise = function(e, n) {
-  var t = m6(this.input, e);
+  var t = fo(this.input, e);
   n += " (" + t.line + ":" + t.column + ")", this.sourceFile && (n += " in " + this.sourceFile);
   var i = new SyntaxError(n);
   throw i.pos = e, i.loc = t, i.raisedAt = this.pos, i;
@@ -17210,16 +17210,16 @@ $1.declareName = function(e, n, t) {
   if (n === D1) {
     var r = this.currentScope();
     i = r.lexical.indexOf(e) > -1 || r.functions.indexOf(e) > -1 || r.var.indexOf(e) > -1, r.lexical.push(e), this.inModule && r.flags & ki && delete this.undefinedExports[e];
-  } else if (n === w6) {
+  } else if (n === ko) {
     var s = this.currentScope();
     s.lexical.push(e);
-  } else if (n === x6) {
+  } else if (n === wo) {
     var a = this.currentScope();
     this.treatFunctionsAsVar ? i = a.lexical.indexOf(e) > -1 : i = a.lexical.indexOf(e) > -1 || a.var.indexOf(e) > -1, a.functions.push(e);
   } else
     for (var o = this.scopeStack.length - 1; o >= 0; --o) {
       var q = this.scopeStack[o];
-      if (q.lexical.indexOf(e) > -1 && !(q.flags & p6 && q.lexical[0] === e) || !this.treatFunctionsAsVarInScope(q) && q.functions.indexOf(e) > -1) {
+      if (q.lexical.indexOf(e) > -1 && !(q.flags & go && q.lexical[0] === e) || !this.treatFunctionsAsVarInScope(q) && q.functions.indexOf(e) > -1) {
         i = !0;
         break;
       }
@@ -17257,14 +17257,14 @@ Hr.startNode = function() {
 Hr.startNodeAt = function(e, n) {
   return new Es(this, e, n);
 };
-function S6(e, n, t, i) {
+function zo(e, n, t, i) {
   return e.type = n, e.end = t, this.options.locations && (e.loc.end = i), this.options.ranges && (e.range[1] = t), e;
 }
 Hr.finishNode = function(e, n) {
-  return S6.call(this, e, n, this.lastTokEnd, this.lastTokEndLoc);
+  return zo.call(this, e, n, this.lastTokEnd, this.lastTokEndLoc);
 };
 Hr.finishNodeAt = function(e, n, t, i) {
-  return S6.call(this, e, n, t, i);
+  return zo.call(this, e, n, t, i);
 };
 Hr.copyNode = function(e) {
   var n = new Es(this, e.start, this.startLoc);
@@ -17272,12 +17272,12 @@ Hr.copyNode = function(e) {
     n[t] = e[t];
   return n;
 };
-var Xm = "Berf Beria_Erfe Gara Garay Gukh Gurung_Khema Hrkt Katakana_Or_Hiragana Kawi Kirat_Rai Krai Nag_Mundari Nagm Ol_Onal Onao Sidetic Sidt Sunu Sunuwar Tai_Yo Tayo Todhri Todr Tolong_Siki Tols Tulu_Tigalari Tutg Unknown Zzzz", z6 = "ASCII ASCII_Hex_Digit AHex Alphabetic Alpha Any Assigned Bidi_Control Bidi_C Bidi_Mirrored Bidi_M Case_Ignorable CI Cased Changes_When_Casefolded CWCF Changes_When_Casemapped CWCM Changes_When_Lowercased CWL Changes_When_NFKC_Casefolded CWKCF Changes_When_Titlecased CWT Changes_When_Uppercased CWU Dash Default_Ignorable_Code_Point DI Deprecated Dep Diacritic Dia Emoji Emoji_Component Emoji_Modifier Emoji_Modifier_Base Emoji_Presentation Extender Ext Grapheme_Base Gr_Base Grapheme_Extend Gr_Ext Hex_Digit Hex IDS_Binary_Operator IDSB IDS_Trinary_Operator IDST ID_Continue IDC ID_Start IDS Ideographic Ideo Join_Control Join_C Logical_Order_Exception LOE Lowercase Lower Math Noncharacter_Code_Point NChar Pattern_Syntax Pat_Syn Pattern_White_Space Pat_WS Quotation_Mark QMark Radical Regional_Indicator RI Sentence_Terminal STerm Soft_Dotted SD Terminal_Punctuation Term Unified_Ideograph UIdeo Uppercase Upper Variation_Selector VS White_Space space XID_Continue XIDC XID_Start XIDS", _6 = z6 + " Extended_Pictographic", D6 = _6, A6 = D6 + " EBase EComp EMod EPres ExtPict", E6 = A6, $m = E6, Ym = {
-  9: z6,
-  10: _6,
-  11: D6,
-  12: A6,
-  13: E6,
+var Xm = "Berf Beria_Erfe Gara Garay Gukh Gurung_Khema Hrkt Katakana_Or_Hiragana Kawi Kirat_Rai Krai Nag_Mundari Nagm Ol_Onal Onao Sidetic Sidt Sunu Sunuwar Tai_Yo Tayo Todhri Todr Tolong_Siki Tols Tulu_Tigalari Tutg Unknown Zzzz", _o = "ASCII ASCII_Hex_Digit AHex Alphabetic Alpha Any Assigned Bidi_Control Bidi_C Bidi_Mirrored Bidi_M Case_Ignorable CI Cased Changes_When_Casefolded CWCF Changes_When_Casemapped CWCM Changes_When_Lowercased CWL Changes_When_NFKC_Casefolded CWKCF Changes_When_Titlecased CWT Changes_When_Uppercased CWU Dash Default_Ignorable_Code_Point DI Deprecated Dep Diacritic Dia Emoji Emoji_Component Emoji_Modifier Emoji_Modifier_Base Emoji_Presentation Extender Ext Grapheme_Base Gr_Base Grapheme_Extend Gr_Ext Hex_Digit Hex IDS_Binary_Operator IDSB IDS_Trinary_Operator IDST ID_Continue IDC ID_Start IDS Ideographic Ideo Join_Control Join_C Logical_Order_Exception LOE Lowercase Lower Math Noncharacter_Code_Point NChar Pattern_Syntax Pat_Syn Pattern_White_Space Pat_WS Quotation_Mark QMark Radical Regional_Indicator RI Sentence_Terminal STerm Soft_Dotted SD Terminal_Punctuation Term Unified_Ideograph UIdeo Uppercase Upper Variation_Selector VS White_Space space XID_Continue XIDC XID_Start XIDS", Do = _o + " Extended_Pictographic", Ao = Do, Eo = Ao + " EBase EComp EMod EPres ExtPict", Mo = Eo, $m = Mo, Ym = {
+  9: _o,
+  10: Do,
+  11: Ao,
+  12: Eo,
+  13: Mo,
   14: $m
 }, Hm = "Basic_Emoji Emoji_Keycap_Sequence RGI_Emoji_Modifier_Sequence RGI_Emoji_Flag_Sequence RGI_Emoji_Tag_Sequence RGI_Emoji_ZWJ_Sequence RGI_Emoji", Jm = {
   9: "",
@@ -17286,16 +17286,16 @@ var Xm = "Berf Beria_Erfe Gara Garay Gukh Gurung_Khema Hrkt Katakana_Or_Hiragana
   12: "",
   13: "",
   14: Hm
-}, x4 = "Cased_Letter LC Close_Punctuation Pe Connector_Punctuation Pc Control Cc cntrl Currency_Symbol Sc Dash_Punctuation Pd Decimal_Number Nd digit Enclosing_Mark Me Final_Punctuation Pf Format Cf Initial_Punctuation Pi Letter L Letter_Number Nl Line_Separator Zl Lowercase_Letter Ll Mark M Combining_Mark Math_Symbol Sm Modifier_Letter Lm Modifier_Symbol Sk Nonspacing_Mark Mn Number N Open_Punctuation Ps Other C Other_Letter Lo Other_Number No Other_Punctuation Po Other_Symbol So Paragraph_Separator Zp Private_Use Co Punctuation P punct Separator Z Space_Separator Zs Spacing_Mark Mc Surrogate Cs Symbol S Titlecase_Letter Lt Unassigned Cn Uppercase_Letter Lu", M6 = "Adlam Adlm Ahom Anatolian_Hieroglyphs Hluw Arabic Arab Armenian Armn Avestan Avst Balinese Bali Bamum Bamu Bassa_Vah Bass Batak Batk Bengali Beng Bhaiksuki Bhks Bopomofo Bopo Brahmi Brah Braille Brai Buginese Bugi Buhid Buhd Canadian_Aboriginal Cans Carian Cari Caucasian_Albanian Aghb Chakma Cakm Cham Cham Cherokee Cher Common Zyyy Coptic Copt Qaac Cuneiform Xsux Cypriot Cprt Cyrillic Cyrl Deseret Dsrt Devanagari Deva Duployan Dupl Egyptian_Hieroglyphs Egyp Elbasan Elba Ethiopic Ethi Georgian Geor Glagolitic Glag Gothic Goth Grantha Gran Greek Grek Gujarati Gujr Gurmukhi Guru Han Hani Hangul Hang Hanunoo Hano Hatran Hatr Hebrew Hebr Hiragana Hira Imperial_Aramaic Armi Inherited Zinh Qaai Inscriptional_Pahlavi Phli Inscriptional_Parthian Prti Javanese Java Kaithi Kthi Kannada Knda Katakana Kana Kayah_Li Kali Kharoshthi Khar Khmer Khmr Khojki Khoj Khudawadi Sind Lao Laoo Latin Latn Lepcha Lepc Limbu Limb Linear_A Lina Linear_B Linb Lisu Lisu Lycian Lyci Lydian Lydi Mahajani Mahj Malayalam Mlym Mandaic Mand Manichaean Mani Marchen Marc Masaram_Gondi Gonm Meetei_Mayek Mtei Mende_Kikakui Mend Meroitic_Cursive Merc Meroitic_Hieroglyphs Mero Miao Plrd Modi Mongolian Mong Mro Mroo Multani Mult Myanmar Mymr Nabataean Nbat New_Tai_Lue Talu Newa Newa Nko Nkoo Nushu Nshu Ogham Ogam Ol_Chiki Olck Old_Hungarian Hung Old_Italic Ital Old_North_Arabian Narb Old_Permic Perm Old_Persian Xpeo Old_South_Arabian Sarb Old_Turkic Orkh Oriya Orya Osage Osge Osmanya Osma Pahawh_Hmong Hmng Palmyrene Palm Pau_Cin_Hau Pauc Phags_Pa Phag Phoenician Phnx Psalter_Pahlavi Phlp Rejang Rjng Runic Runr Samaritan Samr Saurashtra Saur Sharada Shrd Shavian Shaw Siddham Sidd SignWriting Sgnw Sinhala Sinh Sora_Sompeng Sora Soyombo Soyo Sundanese Sund Syloti_Nagri Sylo Syriac Syrc Tagalog Tglg Tagbanwa Tagb Tai_Le Tale Tai_Tham Lana Tai_Viet Tavt Takri Takr Tamil Taml Tangut Tang Telugu Telu Thaana Thaa Thai Thai Tibetan Tibt Tifinagh Tfng Tirhuta Tirh Ugaritic Ugar Vai Vaii Warang_Citi Wara Yi Yiii Zanabazar_Square Zanb", C6 = M6 + " Dogra Dogr Gunjala_Gondi Gong Hanifi_Rohingya Rohg Makasar Maka Medefaidrin Medf Old_Sogdian Sogo Sogdian Sogd", T6 = C6 + " Elymaic Elym Nandinagari Nand Nyiakeng_Puachue_Hmong Hmnp Wancho Wcho", P6 = T6 + " Chorasmian Chrs Diak Dives_Akuru Khitan_Small_Script Kits Yezi Yezidi", F6 = P6 + " Cypro_Minoan Cpmn Old_Uyghur Ougr Tangsa Tnsa Toto Vithkuqi Vith", Qm = F6 + " " + Xm, ef = {
-  9: M6,
-  10: C6,
-  11: T6,
-  12: P6,
-  13: F6,
+}, x4 = "Cased_Letter LC Close_Punctuation Pe Connector_Punctuation Pc Control Cc cntrl Currency_Symbol Sc Dash_Punctuation Pd Decimal_Number Nd digit Enclosing_Mark Me Final_Punctuation Pf Format Cf Initial_Punctuation Pi Letter L Letter_Number Nl Line_Separator Zl Lowercase_Letter Ll Mark M Combining_Mark Math_Symbol Sm Modifier_Letter Lm Modifier_Symbol Sk Nonspacing_Mark Mn Number N Open_Punctuation Ps Other C Other_Letter Lo Other_Number No Other_Punctuation Po Other_Symbol So Paragraph_Separator Zp Private_Use Co Punctuation P punct Separator Z Space_Separator Zs Spacing_Mark Mc Surrogate Cs Symbol S Titlecase_Letter Lt Unassigned Cn Uppercase_Letter Lu", Co = "Adlam Adlm Ahom Anatolian_Hieroglyphs Hluw Arabic Arab Armenian Armn Avestan Avst Balinese Bali Bamum Bamu Bassa_Vah Bass Batak Batk Bengali Beng Bhaiksuki Bhks Bopomofo Bopo Brahmi Brah Braille Brai Buginese Bugi Buhid Buhd Canadian_Aboriginal Cans Carian Cari Caucasian_Albanian Aghb Chakma Cakm Cham Cham Cherokee Cher Common Zyyy Coptic Copt Qaac Cuneiform Xsux Cypriot Cprt Cyrillic Cyrl Deseret Dsrt Devanagari Deva Duployan Dupl Egyptian_Hieroglyphs Egyp Elbasan Elba Ethiopic Ethi Georgian Geor Glagolitic Glag Gothic Goth Grantha Gran Greek Grek Gujarati Gujr Gurmukhi Guru Han Hani Hangul Hang Hanunoo Hano Hatran Hatr Hebrew Hebr Hiragana Hira Imperial_Aramaic Armi Inherited Zinh Qaai Inscriptional_Pahlavi Phli Inscriptional_Parthian Prti Javanese Java Kaithi Kthi Kannada Knda Katakana Kana Kayah_Li Kali Kharoshthi Khar Khmer Khmr Khojki Khoj Khudawadi Sind Lao Laoo Latin Latn Lepcha Lepc Limbu Limb Linear_A Lina Linear_B Linb Lisu Lisu Lycian Lyci Lydian Lydi Mahajani Mahj Malayalam Mlym Mandaic Mand Manichaean Mani Marchen Marc Masaram_Gondi Gonm Meetei_Mayek Mtei Mende_Kikakui Mend Meroitic_Cursive Merc Meroitic_Hieroglyphs Mero Miao Plrd Modi Mongolian Mong Mro Mroo Multani Mult Myanmar Mymr Nabataean Nbat New_Tai_Lue Talu Newa Newa Nko Nkoo Nushu Nshu Ogham Ogam Ol_Chiki Olck Old_Hungarian Hung Old_Italic Ital Old_North_Arabian Narb Old_Permic Perm Old_Persian Xpeo Old_South_Arabian Sarb Old_Turkic Orkh Oriya Orya Osage Osge Osmanya Osma Pahawh_Hmong Hmng Palmyrene Palm Pau_Cin_Hau Pauc Phags_Pa Phag Phoenician Phnx Psalter_Pahlavi Phlp Rejang Rjng Runic Runr Samaritan Samr Saurashtra Saur Sharada Shrd Shavian Shaw Siddham Sidd SignWriting Sgnw Sinhala Sinh Sora_Sompeng Sora Soyombo Soyo Sundanese Sund Syloti_Nagri Sylo Syriac Syrc Tagalog Tglg Tagbanwa Tagb Tai_Le Tale Tai_Tham Lana Tai_Viet Tavt Takri Takr Tamil Taml Tangut Tang Telugu Telu Thaana Thaa Thai Thai Tibetan Tibt Tifinagh Tfng Tirhuta Tirh Ugaritic Ugar Vai Vaii Warang_Citi Wara Yi Yiii Zanabazar_Square Zanb", To = Co + " Dogra Dogr Gunjala_Gondi Gong Hanifi_Rohingya Rohg Makasar Maka Medefaidrin Medf Old_Sogdian Sogo Sogdian Sogd", Po = To + " Elymaic Elym Nandinagari Nand Nyiakeng_Puachue_Hmong Hmnp Wancho Wcho", Fo = Po + " Chorasmian Chrs Diak Dives_Akuru Khitan_Small_Script Kits Yezi Yezidi", Bo = Fo + " Cypro_Minoan Cpmn Old_Uyghur Ougr Tangsa Tnsa Toto Vithkuqi Vith", Qm = Bo + " " + Xm, ef = {
+  9: Co,
+  10: To,
+  11: Po,
+  12: Fo,
+  13: Bo,
   14: Qm
-}, B6 = {};
+}, Ko = {};
 function nf(e) {
-  var n = B6[e] = {
+  var n = Ko[e] = {
     binary: j1(Ym[e] + " " + x4),
     binaryOfStrings: j1(Jm[e]),
     nonBinary: {
@@ -17323,7 +17323,7 @@ ds.prototype.sibling = function() {
   return new ds(this.parent, this.base);
 };
 var u1 = function(n) {
-  this.parser = n, this.validFlags = "gim" + (n.options.ecmaVersion >= 6 ? "uy" : "") + (n.options.ecmaVersion >= 9 ? "s" : "") + (n.options.ecmaVersion >= 13 ? "d" : "") + (n.options.ecmaVersion >= 15 ? "v" : ""), this.unicodeProperties = B6[n.options.ecmaVersion >= 14 ? 14 : n.options.ecmaVersion], this.source = "", this.flags = "", this.start = 0, this.switchU = !1, this.switchV = !1, this.switchN = !1, this.pos = 0, this.lastIntValue = 0, this.lastStringValue = "", this.lastAssertionIsQuantifiable = !1, this.numCapturingParens = 0, this.maxBackReference = 0, this.groupNames = /* @__PURE__ */ Object.create(null), this.backReferenceNames = [], this.branchID = null;
+  this.parser = n, this.validFlags = "gim" + (n.options.ecmaVersion >= 6 ? "uy" : "") + (n.options.ecmaVersion >= 9 ? "s" : "") + (n.options.ecmaVersion >= 13 ? "d" : "") + (n.options.ecmaVersion >= 15 ? "v" : ""), this.unicodeProperties = Ko[n.options.ecmaVersion >= 14 ? 14 : n.options.ecmaVersion], this.source = "", this.flags = "", this.start = 0, this.switchU = !1, this.switchV = !1, this.switchN = !1, this.pos = 0, this.lastIntValue = 0, this.lastStringValue = "", this.lastAssertionIsQuantifiable = !1, this.numCapturingParens = 0, this.maxBackReference = 0, this.groupNames = /* @__PURE__ */ Object.create(null), this.backReferenceNames = [], this.branchID = null;
 };
 u1.prototype.reset = function(n, t, i) {
   var r = i.indexOf("v") !== -1, s = i.indexOf("u") !== -1;
@@ -17606,13 +17606,13 @@ Ue.regexp_eatInvalidBracedQuantifier = function(e) {
 };
 Ue.regexp_eatSyntaxCharacter = function(e) {
   var n = e.current();
-  return K6(n) ? (e.lastIntValue = n, e.advance(), !0) : !1;
+  return Io(n) ? (e.lastIntValue = n, e.advance(), !0) : !1;
 };
-function K6(e) {
+function Io(e) {
   return e === 36 || e >= 40 && e <= 43 || e === 46 || e === 63 || e >= 91 && e <= 94 || e >= 123 && e <= 125;
 }
 Ue.regexp_eatPatternCharacters = function(e) {
-  for (var n = e.pos, t = 0; (t = e.current()) !== -1 && !K6(t); )
+  for (var n = e.pos, t = 0; (t = e.current()) !== -1 && !Io(t); )
     e.advance();
   return e.pos !== n;
 };
@@ -17724,9 +17724,9 @@ Ue.regexp_eatControlEscape = function(e) {
 };
 Ue.regexp_eatControlLetter = function(e) {
   var n = e.current();
-  return I6(n) ? (e.lastIntValue = n % 32, e.advance(), !0) : !1;
+  return Ro(n) ? (e.lastIntValue = n % 32, e.advance(), !0) : !1;
 };
-function I6(e) {
+function Ro(e) {
   return e >= 65 && e <= 90 || e >= 97 && e <= 122;
 }
 Ue.regexp_eatRegExpUnicodeEscapeSequence = function(e, n) {
@@ -17790,7 +17790,7 @@ Ue.regexp_eatDecimalEscape = function(e) {
   }
   return !1;
 };
-var R6 = 0, v1 = 1, Lt = 2;
+var No = 0, v1 = 1, Lt = 2;
 Ue.regexp_eatCharacterClassEscape = function(e) {
   var n = e.current();
   if (df(n))
@@ -17809,7 +17809,7 @@ Ue.regexp_eatCharacterClassEscape = function(e) {
       return t && i === Lt && e.raise("Invalid property name"), i;
     e.raise("Invalid property name");
   }
-  return R6;
+  return No;
 };
 function df(e) {
   return e === 100 || e === 68 || e === 115 || e === 83 || e === 119 || e === 87;
@@ -17830,7 +17830,7 @@ Ue.regexp_eatUnicodePropertyValueExpression = function(e) {
     var r = e.lastStringValue;
     return this.regexp_validateUnicodePropertyNameOrValue(e, r);
   }
-  return R6;
+  return No;
 };
 Ue.regexp_validateUnicodePropertyNameAndValue = function(e, n, t) {
   sr(e.unicodeProperties.nonBinary, n) || e.raise("Invalid property name"), e.unicodeProperties.nonBinary[n].test(t) || e.raise("Invalid property value");
@@ -17844,12 +17844,12 @@ Ue.regexp_validateUnicodePropertyNameOrValue = function(e, n) {
 };
 Ue.regexp_eatUnicodePropertyName = function(e) {
   var n = 0;
-  for (e.lastStringValue = ""; N6(n = e.current()); )
+  for (e.lastStringValue = ""; Lo(n = e.current()); )
     e.lastStringValue += y1(n), e.advance();
   return e.lastStringValue !== "";
 };
-function N6(e) {
-  return I6(e) || e === 95;
+function Lo(e) {
+  return Ro(e) || e === 95;
 }
 Ue.regexp_eatUnicodePropertyValue = function(e) {
   var n = 0;
@@ -17858,7 +17858,7 @@ Ue.regexp_eatUnicodePropertyValue = function(e) {
   return e.lastStringValue !== "";
 };
 function qf(e) {
-  return N6(e) || Ms(e);
+  return Lo(e) || Ms(e);
 }
 Ue.regexp_eatLoneUnicodePropertyNameOrValue = function(e) {
   return this.regexp_eatUnicodePropertyValue(e);
@@ -17904,7 +17904,7 @@ Ue.regexp_eatClassAtom = function(e) {
       return !0;
     if (e.switchU) {
       var t = e.current();
-      (t === 99 || O6(t)) && e.raise("Invalid class escape"), e.raise("Invalid escape");
+      (t === 99 || jo(t)) && e.raise("Invalid class escape"), e.raise("Invalid escape");
     }
     e.pos = n;
   }
@@ -18099,14 +18099,14 @@ function Ms(e) {
 }
 Ue.regexp_eatHexDigits = function(e) {
   var n = e.pos, t = 0;
-  for (e.lastIntValue = 0; L6(t = e.current()); )
-    e.lastIntValue = 16 * e.lastIntValue + V6(t), e.advance();
+  for (e.lastIntValue = 0; Vo(t = e.current()); )
+    e.lastIntValue = 16 * e.lastIntValue + Oo(t), e.advance();
   return e.pos !== n;
 };
-function L6(e) {
+function Vo(e) {
   return e >= 48 && e <= 57 || e >= 65 && e <= 70 || e >= 97 && e <= 102;
 }
-function V6(e) {
+function Oo(e) {
   return e >= 65 && e <= 70 ? 10 + (e - 65) : e >= 97 && e <= 102 ? 10 + (e - 97) : e - 48;
 }
 Ue.regexp_eatLegacyOctalEscapeSequence = function(e) {
@@ -18123,9 +18123,9 @@ Ue.regexp_eatLegacyOctalEscapeSequence = function(e) {
 };
 Ue.regexp_eatOctalDigit = function(e) {
   var n = e.current();
-  return O6(n) ? (e.lastIntValue = n - 48, e.advance(), !0) : (e.lastIntValue = 0, !1);
+  return jo(n) ? (e.lastIntValue = n - 48, e.advance(), !0) : (e.lastIntValue = 0, !1);
 };
-function O6(e) {
+function jo(e) {
   return e >= 48 && e <= 55;
 }
 Ue.regexp_eatFixedHexDigits = function(e, n) {
@@ -18133,9 +18133,9 @@ Ue.regexp_eatFixedHexDigits = function(e, n) {
   e.lastIntValue = 0;
   for (var i = 0; i < n; ++i) {
     var r = e.current();
-    if (!L6(r))
+    if (!Vo(r))
       return e.pos = t, !1;
-    e.lastIntValue = 16 * e.lastIntValue + V6(r), e.advance();
+    e.lastIntValue = 16 * e.lastIntValue + Oo(r), e.advance();
   }
   return !0;
 };
@@ -18184,7 +18184,7 @@ xn.fullCharCodeAtPos = function() {
 xn.skipBlockComment = function() {
   var e = this.options.onComment && this.curPosition(), n = this.pos, t = this.input.indexOf("*/", this.pos += 2);
   if (t === -1 && this.raise(this.pos - 2, "Unterminated comment"), this.pos = t + 2, this.options.locations)
-    for (var i = void 0, r = n; (i = h6(this.input, r, this.pos)) > -1; )
+    for (var i = void 0, r = n; (i = co(this.input, r, this.pos)) > -1; )
       ++this.curLine, r = this.lineStart = i;
   this.options.onComment && this.options.onComment(
     !0,
@@ -18235,7 +18235,7 @@ xn.skipSpace = function() {
         }
         break;
       default:
-        if (e > 8 && e < 14 || e >= 5760 && c6.test(String.fromCharCode(e)))
+        if (e > 8 && e < 14 || e >= 5760 && uo.test(String.fromCharCode(e)))
           ++this.pos;
         else
           break e;
@@ -18453,14 +18453,14 @@ xn.readInt = function(e, n, t) {
 function mf(e, n) {
   return n ? parseInt(e, 8) : parseFloat(e.replace(/_/g, ""));
 }
-function j6(e) {
+function Go(e) {
   return typeof BigInt != "function" ? null : BigInt(e.replace(/_/g, ""));
 }
 xn.readRadixNumber = function(e) {
   var n = this.pos;
   this.pos += 2;
   var t = this.readInt(e);
-  return t == null && this.raise(this.start + 2, "Expected number in radix " + e), this.options.ecmaVersion >= 11 && this.input.charCodeAt(this.pos) === 110 ? (t = j6(this.input.slice(n, this.pos)), ++this.pos) : c1(this.fullCharCodeAtPos()) && this.raise(this.pos, "Identifier directly after number"), this.finishToken(C.num, t);
+  return t == null && this.raise(this.start + 2, "Expected number in radix " + e), this.options.ecmaVersion >= 11 && this.input.charCodeAt(this.pos) === 110 ? (t = Go(this.input.slice(n, this.pos)), ++this.pos) : c1(this.fullCharCodeAtPos()) && this.raise(this.pos, "Identifier directly after number"), this.finishToken(C.num, t);
 };
 xn.readNumber = function(e) {
   var n = this.pos;
@@ -18469,7 +18469,7 @@ xn.readNumber = function(e) {
   t && this.strict && this.raise(n, "Invalid number");
   var i = this.input.charCodeAt(this.pos);
   if (!t && !e && this.options.ecmaVersion >= 11 && i === 110) {
-    var r = j6(this.input.slice(n, this.pos));
+    var r = Go(this.input.slice(n, this.pos));
     return ++this.pos, c1(this.fullCharCodeAtPos()) && this.raise(this.pos, "Identifier directly after number"), this.finishToken(C.num, r);
   }
   t && /[89]/.test(this.input.slice(n, this.pos)) && (t = !1), i === 46 && !t && (++this.pos, this.readInt(10), i = this.input.charCodeAt(this.pos)), (i === 69 || i === 101) && !t && (i = this.input.charCodeAt(++this.pos), (i === 43 || i === 45) && ++this.pos, this.readInt(10) === null && this.raise(n, "Invalid number")), c1(this.fullCharCodeAtPos()) && this.raise(this.pos, "Identifier directly after number");
@@ -18496,13 +18496,13 @@ xn.readString = function(e) {
   }
   return n += this.input.slice(t, this.pos++), this.finishToken(C.string, n);
 };
-var G6 = {};
+var Uo = {};
 xn.tryReadTemplateToken = function() {
   this.inTemplateElement = !0;
   try {
     this.readTmplToken();
   } catch (e) {
-    if (e === G6)
+    if (e === Uo)
       this.readInvalidTemplateToken();
     else
       throw e;
@@ -18511,7 +18511,7 @@ xn.tryReadTemplateToken = function() {
 };
 xn.invalidStringToken = function(e, n) {
   if (this.inTemplateElement && this.options.ecmaVersion >= 9)
-    throw G6;
+    throw Uo;
   this.raise(e, n);
 };
 xn.readTmplToken = function() {
@@ -18653,7 +18653,7 @@ nt.acorn = {
   defaultOptions: Ha,
   Position: Ur,
   SourceLocation: zs,
-  getLineInfo: m6,
+  getLineInfo: fo,
   Node: Es,
   TokenType: _n,
   tokTypes: C,
@@ -18666,7 +18666,7 @@ nt.acorn = {
   isNewLine: rr,
   lineBreak: vt,
   lineBreakG: Km,
-  nonASCIIwhitespace: c6
+  nonASCIIwhitespace: uo
 };
 function pf(e, n) {
   return nt.parse(e, n);
@@ -18684,7 +18684,7 @@ class qt {
     this.id = n;
   }
 }
-const U6 = { width: ["size", "0"], depth: ["size", "1"], height: ["height"], radius: ["radius"], positionX: ["transform", "position", "0"], positionY: ["transform", "position", "1"], positionZ: ["transform", "position", "2"], rotationX: ["transform", "rotation", "0"], rotationY: ["transform", "rotation", "1"], rotationZ: ["transform", "rotation", "2"], scaleX: ["transform", "scale", "0"], scaleY: ["transform", "scale", "1"], scaleZ: ["transform", "scale", "2"] }, W6 = (e, n) => e.kind === "box" && n === "height" ? ["size", "2"] : U6[n], G2 = (e) => JSON.parse(JSON.stringify(e)), Z6 = (e, n) => {
+const Wo = { width: ["size", "0"], depth: ["size", "1"], height: ["height"], radius: ["radius"], positionX: ["transform", "position", "0"], positionY: ["transform", "position", "1"], positionZ: ["transform", "position", "2"], rotationX: ["transform", "rotation", "0"], rotationY: ["transform", "rotation", "1"], rotationZ: ["transform", "rotation", "2"], scaleX: ["transform", "scale", "0"], scaleY: ["transform", "scale", "1"], scaleZ: ["transform", "scale", "2"] }, Zo = (e, n) => e.kind === "box" && n === "height" ? ["size", "2"] : Wo[n], G2 = (e) => JSON.parse(JSON.stringify(e)), Xo = (e, n) => {
   if (e === n)
     return !0;
   if (e instanceof Mn || n instanceof Mn)
@@ -18694,9 +18694,9 @@ const U6 = { width: ["size", "0"], depth: ["size", "1"], height: ["height"], rad
   if (!e || !n || typeof e != "object" || typeof n != "object" || Array.isArray(e) !== Array.isArray(n))
     return !1;
   const t = Object.keys(e).filter((r) => e[r] !== void 0), i = Object.keys(n).filter((r) => n[r] !== void 0);
-  return t.length === i.length && t.every((r) => Object.hasOwn(n, r) && Z6(e[r], n[r]));
+  return t.length === i.length && t.every((r) => Object.hasOwn(n, r) && Xo(e[r], n[r]));
 };
-function X6(e, n, t) {
+function $o(e, n, t) {
   let i = e;
   for (const r of n.slice(0, -1))
     i = i[r];
@@ -18710,7 +18710,7 @@ function gf(e, n) {
   }
   return e;
 }
-const bf = (e) => e.kind === "boolean" ? "combine" : e.kind === "exact-feature" ? "exactFeature" : e.kind === "exact-body" ? "exactBody" : e.kind, $6 = ["size", "radius", "height", "segments", "operation", "inputs", "positions", "indices", "program", "sketchId", "featureVersion", "distance", "symmetric", "angle", "axisOffset", "source", "plane", "offset", "pattern", "splitVersion", "normal", "side", "edges", "openFaces", "display", "instanceVersion"];
+const bf = (e) => e.kind === "boolean" ? "combine" : e.kind === "exact-feature" ? "exactFeature" : e.kind === "exact-body" ? "exactBody" : e.kind, Yo = ["size", "radius", "height", "segments", "operation", "inputs", "positions", "indices", "program", "sketchId", "featureVersion", "distance", "symmetric", "angle", "axisOffset", "source", "plane", "offset", "pattern", "splitVersion", "normal", "side", "edges", "openFaces", "display", "instanceVersion"];
 function xf(e) {
   const n = /* @__PURE__ */ new Map();
   for (const t of Object.values(e.nodes)) {
@@ -18752,12 +18752,12 @@ function wf(e) {
     for (const l of n.parametric?.bindings ?? [])
       if (l.nodeId === a) {
         const h = pl(l.property);
-        h === void 0 ? X6(q, W6(o, l.property), new Mn(l.expression)) : (q.drives ?? (q.drives = {}))[h] = new Mn(l.expression);
+        h === void 0 ? $o(q, Zo(o, l.property), new Mn(l.expression)) : (q.drives ?? (q.drives = {}))[h] = new Mn(l.expression);
       }
     if (o.kind === "extrusion" && typeof o.distance == "string" && (q.distance = new Mn(o.distance)), o.kind === "pattern" && (q.pattern = Ju(o.pattern, (l) => typeof l == "string" ? new Mn(l) : l)), o.kind === "rib")
       for (const l of ["thickness", "draft"])
         typeof o[l] == "string" && (q[l] = new Mn(o[l]));
-    if (o.kind === "loft" && (q = s6(q, (l) => typeof l == "string" ? new Mn(l) : l)), (o.kind === "mirror" || o.kind === "split") && typeof o.offset == "string" && (q.offset = new Mn(o.offset)), o.kind === "exact-feature")
+    if (o.kind === "loft" && (q = so(q, (l) => typeof l == "string" ? new Mn(l) : l)), (o.kind === "mirror" || o.kind === "split") && typeof o.offset == "string" && (q.offset = new Mn(o.offset)), o.kind === "exact-feature")
       for (const l of ["size", "endSize", "distance2", "angle"])
         typeof o[l] == "string" && (q[l] = new Mn(o[l]));
     if (o.kind === "revolution")
@@ -18766,7 +18766,7 @@ function wf(e) {
         typeof h == "string" && (q[l] = new Mn(h));
       }
     if (i.has(a)) {
-      for (const l of [...$6, "generator"])
+      for (const l of [...Yo, "generator"])
         delete q[l];
       s.push({ key: `node:${a}`, kind: "generated", args: [a, q, o.generator] });
       continue;
@@ -18872,7 +18872,7 @@ function yf(e, n, t = {}) {
     (Object.hasOwn(b, "id") || Object.hasOwn(b, "kind")) && r(u("Identity and kind belong to the design call"), c);
     let g;
     if (m === "generated") {
-      (f.length !== 3 || "generator" in b || $6.some((T) => Object.hasOwn(b, T))) && r(u("Generator recipes belong to the generated call"), c);
+      (f.length !== 3 || "generator" in b || Yo.some((T) => Object.hasOwn(b, T))) && r(u("Generator recipes belong to the generated call"), c);
       const p = f[2] === null ? void 0 : Al(f[2]);
       let w = Object.hasOwn(n.nodes, f[0]) ? n.nodes[f[0]] : void 0, x = n;
       w || ((!p || !t.regenerate) && r(u("Generator source edits need the shape reconstruction callback"), c), x = Cs(t.regenerate(p, b.name ?? p.preset)), (x.roots.length !== 1 || x.joints?.length || x.parametric || x.sketches || x.provenance) && r(u("Expected one generated body"), c), w = x.nodes[x.roots[0]]);
@@ -18914,7 +18914,7 @@ function yf(e, n, t = {}) {
     } else if (m === "loft") {
       (f.length > 3 || "display" in b || f.length === 3 && !(f[2] instanceof qt)) && r(u("Exact feature calls may only reference their display mesh as a project asset"), c);
       const p = f.length === 3 && Object.hasOwn(n.nodes, f[2].id) ? n.nodes[f[2].id] : void 0;
-      p?.kind === "loft" && p.display && (g.display = p.display), Array.isArray(g.sections) && g.sections.every((w) => w && typeof w == "object") && Object.assign(g, s6(g, (w) => w instanceof Mn ? w.expression : w));
+      p?.kind === "loft" && p.display && (g.display = p.display), Array.isArray(g.sections) && g.sections.every((w) => w && typeof w == "object") && Object.assign(g, so(g, (w) => w instanceof Mn ? w.expression : w));
     } else if (m === "exactBody") {
       const p = ["brep", "display", "measures", "origin", "bodyVersion"];
       (f.length !== 3 || !(f[2] instanceof qt) || p.some((x) => x in b)) && r(u("Exact body calls require their imported B-rep as a project asset reference"), c);
@@ -18932,9 +18932,9 @@ function yf(e, n, t = {}) {
       }
       delete g.drives;
     }
-    for (const [p, w] of Object.entries(U6)) {
-      const x = W6(g, p), S = gf(g, x);
-      S instanceof Mn && (q.push({ nodeId: g.id, property: p, expression: S.expression }), X6(g, x, (p.startsWith("scale"), 1)), l = !0);
+    for (const [p, w] of Object.entries(Wo)) {
+      const x = Zo(g, p), S = gf(g, x);
+      S instanceof Mn && (q.push({ nodeId: g.id, property: p, expression: S.expression }), $o(g, x, (p.startsWith("scale"), 1)), l = !0);
     }
     if (g.kind === "extrusion" && g.distance instanceof Mn && (g.distance = g.distance.expression), g.kind === "pattern" && g.pattern && typeof g.pattern == "object") {
       const p = (x) => x instanceof Mn ? x.expression : x, w = g.pattern;
@@ -18970,7 +18970,7 @@ function vf(e) {
   if (!n || typeof n != "object" || n.version !== 1 || n.language !== "brickwright-design" || typeof n.source != "string")
     throw new Error(u("Unsupported model source format"));
   const t = yf(n.source, e), i = (r) => Object.fromEntries(wf(r).map((s) => [s.key, { kind: s.kind, args: s.args }]));
-  if (!Z6(i(t), i(e)))
+  if (!Xo(i(t), i(e)))
     throw new Error(u("Model source is stale relative to the design"));
 }
 const Sf = [];
@@ -18991,7 +18991,7 @@ function _f() {
   const n = Array.from(e, (t) => t.toString(16).padStart(2, "0")).join("");
   return `${n.slice(0, 8)}-${n.slice(8, 12)}-${n.slice(12, 16)}-${n.slice(16, 20)}-${n.slice(20)}`;
 }
-const Y6 = new Float64Array(1), D2 = new Uint32Array(Y6.buffer), y4 = /* @__PURE__ */ new WeakMap();
+const Ho = new Float64Array(1), D2 = new Uint32Array(Ho.buffer), y4 = /* @__PURE__ */ new WeakMap();
 function A2(e) {
   const n = Object.isFrozen(e);
   if (n) {
@@ -19002,12 +19002,12 @@ function A2(e) {
   let t = 2166136261 ^ e.length, i = 16777619 ^ e.length >>> 0;
   for (let s = 0; s < e.length; s++) {
     const a = e[s];
-    Y6[0] = a === 0 ? 0 : a, t = Math.imul(t ^ D2[0], 16777619), i = Math.imul(i ^ D2[1], 2246822507), t = Math.imul(t ^ D2[1], 16777619), i = Math.imul(i ^ D2[0], 3266489909);
+    Ho[0] = a === 0 ? 0 : a, t = Math.imul(t ^ D2[0], 16777619), i = Math.imul(i ^ D2[1], 2246822507), t = Math.imul(t ^ D2[1], 16777619), i = Math.imul(i ^ D2[0], 3266489909);
   }
   const r = `#${e.length}:${(t >>> 0).toString(16)}:${(i >>> 0).toString(16)}`;
   return n && y4.set(e, r), r;
 }
-function H6(e, n) {
+function Jo(e, n) {
   n.kind === "mesh" ? (e.positions = A2(n.positions), e.indices = A2(n.indices)) : n.kind === "exact-body" && n.display && (e.display = { ...n.display, positions: A2(n.display.positions), indices: A2(n.display.indices) });
 }
 function Df(e, n, t) {
@@ -19017,8 +19017,8 @@ function Df(e, n, t) {
       return;
     i.add(o);
     const { name: d, color: l, finish: h, looks: c, physics: m, provenance: f, generator: b, transform: g, ...p } = q;
-    (q.kind === "exact-feature" || q.kind === "surface" || q.kind === "loft" || q.kind === "code") && q.display ? p.display = q.display.sourceKey : H6(p, q), r.push([p, o === n ? null : g]);
-    for (const w of i6(q)) {
+    (q.kind === "exact-feature" || q.kind === "surface" || q.kind === "loft" || q.kind === "code") && q.display ? p.display = q.display.sourceKey : Jo(p, q), r.push([p, o === n ? null : g]);
+    for (const w of io(q)) {
       const x = e.sketches?.[w];
       x && s.push(x.plane, x.profile, vi(x.plane) ? e.datumPlanes?.[x.plane.datum] : null);
     }
@@ -19027,7 +19027,7 @@ function Df(e, n, t) {
   };
   return a(n), T8(JSON.stringify([r, s, s.length ? e.parametric : null]));
 }
-function J6(e, n) {
+function Qo(e, n) {
   return Df(e, n);
 }
 const v4 = /* @__PURE__ */ new WeakMap();
@@ -19040,7 +19040,7 @@ function Jr(e) {
   }
   const t = [e.id, e.roots, e.sketches, e.parametric, Object.entries(e.nodes).map(([s, a]) => {
     const { physics: o, ...q } = a;
-    return e.version >= 5 && delete q.provenance, H6(q, a), [s, q];
+    return e.version >= 5 && delete q.provenance, Jo(q, a), [s, q];
   })];
   e.datumPlanes && Object.keys(e.datumPlanes).length && t.push({ datumPlanes: e.datumPlanes }), e.assembly?.suppressed?.length && t.push({ suppressed: e.assembly.suppressed });
   const i = JSON.stringify(t), r = z1(i);
@@ -19051,7 +19051,7 @@ function rn(e) {
   throw new Error(u`Invalid CAD project: ${e}`);
 }
 const p1 = (e) => !!e && typeof e == "object" && !Array.isArray(e), hi = (e, n = -1e6, t = 1e6) => typeof e == "number" && Number.isFinite(e) && e >= n && e <= t, _4 = (e, n = 160) => typeof e == "string" && e.trim().length > 0 && e.length <= n && !/[\u0000-\u001f]/.test(e), ft = (e) => typeof e == "string" && /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,95}$/.test(e) && !["constructor", "prototype", "__proto__"].includes(e), kr = (e, n = -1e6, t = 1e6) => Array.isArray(e) && e.length === 3 && e.every((i) => hi(i, n, t));
-function Q6(e) {
+function e6(e) {
   (!p1(e) || e.format !== "brickwright-cad" || !q0(e.version) || e.units !== "mm") && rn(u("unsupported format, version or units")), (!ft(e.id) || !_4(e.title) || !p1(e.nodes) || !Array.isArray(e.roots)) && rn(u("missing document identity, nodes or roots"));
   const n = e.nodes, t = Object.entries(n);
   (t.length > 2e3 || e.roots.length > 2e3) && rn(u("too many objects (maximum 2000)"));
@@ -19076,7 +19076,7 @@ function Q6(e) {
         e.version < 4 && rn(u("code objects require version 4")), l.sweep !== void 0 && (e.version < d0 || !$h(l.sweep, (c) => ft(c) && p1(e.sketches) && Object.hasOwn(e.sketches, c))) && rn(u`bad sweep on ${d} (requires document version 98, an existing path and its sizes)`), l.program?.version === 2 && e.version < 42 && rn(u("CAD Script revision 2 (ruled lofts) requires document version 42"));
         {
           const c = er(l.program);
-          c.usesSmoothLoft && e.version < 43 && rn(u("CAD Script smoothLoft requires document version 43")), c.usesLoftPairing && e.version < 46 && rn(u("CAD Script loft pairing requires document version 46")), c.usesSweep && e.version < R8 && rn(u("CAD Script sweep requires document version 88")), c.usesRib && e.version < l0 && rn(u("CAD Script rib requires document version 91")), c.usesHelix && e.version < L8 && rn(u("CAD Script thread and coil require document version 90")), c.usesPath && e.version < N8 && rn(u("CAD Script path2d requires document version 89")), Object.keys(c.fits).length && e.version < E5 && rn(u("A CAD Script parameter that names a printer fit requires document version 69")), (c.usesExactPostOp || l.display !== void 0) && e.version < m5 && rn(u("CAD Script exact post-operations (fillet, chamfer, shell) require document version 83")), l.display !== void 0 && !n6(l.display) && rn(u`bad exact display mesh on ${d}`);
+          c.usesSmoothLoft && e.version < 43 && rn(u("CAD Script smoothLoft requires document version 43")), c.usesLoftPairing && e.version < 46 && rn(u("CAD Script loft pairing requires document version 46")), c.usesSweep && e.version < R8 && rn(u("CAD Script sweep requires document version 88")), c.usesRib && e.version < l0 && rn(u("CAD Script rib requires document version 91")), c.usesHelix && e.version < L8 && rn(u("CAD Script thread and coil require document version 90")), c.usesPath && e.version < N8 && rn(u("CAD Script path2d requires document version 89")), Object.keys(c.fits).length && e.version < E5 && rn(u("A CAD Script parameter that names a printer fit requires document version 69")), (c.usesExactPostOp || l.display !== void 0) && e.version < m5 && rn(u("CAD Script exact post-operations (fillet, chamfer, shell) require document version 83")), l.display !== void 0 && !no(l.display) && rn(u`bad exact display mesh on ${d}`);
         }
         break;
       case "extrusion":
@@ -19158,19 +19158,19 @@ function Q6(e) {
   };
   e.roots.forEach(q), o.size !== t.length && rn(u("orphaned nodes")), kc(e), Jd(e), hc(e), Nd(e), Zh(e), nm(e);
   for (const d of Object.values(n))
-    d.kind === "split" ? El(d, e) : d.kind === "rib" ? w5(d, e) : d.kind === "loft" && a6(d, e);
+    d.kind === "split" ? El(d, e) : d.kind === "rib" ? w5(d, e) : d.kind === "loft" && ao(d, e);
   return Pd(e), e.version < y9 && D9(e) && rn("this kind of face name requires document version 59"), e.version < Xl && A9(e) && rn("a face made by an exact feature can be named since document version 60"), Fc(e), $c(e), Vc(e), Ku(e), vf(e), e;
 }
 function Cs(e) {
-  return structuredClone(Q6(e));
+  return structuredClone(e6(e));
 }
 const Mr = 2048;
-class eo extends Error {
+class n6 extends Error {
 }
 const oa = (e) => {
   throw new Error(e);
 }, r1 = (e, n) => [e[0] - n[0], e[1] - n[1], e[2] - n[2]], E2 = (e, n) => [e[1] * n[2] - e[2] * n[1], e[2] * n[0] - e[0] * n[2], e[0] * n[1] - e[1] * n[0]], M2 = (e, n) => e[0] * n[0] + e[1] * n[1] + e[2] * n[2];
-function no(e, n, t = Mr) {
+function t6(e, n, t = Mr) {
   let i = 0;
   for (let L = 0; L < e.length; L++)
     i = Math.max(i, Math.abs(e[L]));
@@ -19180,8 +19180,8 @@ function no(e, n, t = Mr) {
     let oe = -1;
     for (let ne = -1; ne < 2 && oe < 0; ne++)
       for (let P = -1; P < 2 && oe < 0; P++)
-        for (let O = -1; O < 2 && oe < 0; O++)
-          for (const V of o.get(`${X[0] + ne},${X[1] + P},${X[2] + O}`) ?? [])
+        for (let j = -1; j < 2 && oe < 0; j++)
+          for (const V of o.get(`${X[0] + ne},${X[1] + P},${X[2] + j}`) ?? [])
             if (Math.hypot(...r1(a[V], J)) <= r) {
               oe = V;
               break;
@@ -19226,13 +19226,13 @@ function no(e, n, t = Mr) {
     const X = m[L].map((P) => P / f[L]), oe = a[d[L][0]], ne = [L];
     for (; ne.length; ) {
       const P = ne.pop();
-      for (let O = 0; O < 3; O++) {
-        const V = Math.floor(c[3 * P + O] / 3);
+      for (let j = 0; j < 3; j++) {
+        const V = Math.floor(c[3 * P + j] / 3);
         g[V] >= 0 || d[V].some((B) => Math.abs(M2(X, r1(a[B], oe))) > s) || f[V] > s * s * 100 && M2(X, m[V]) < 0.9999 * f[V] || (g[V] = J, ne.push(V));
       }
     }
     if (p > t)
-      throw new eo(u`This mesh has more than ${t} flat faces; that is too many for exact edges.`);
+      throw new n6(u`This mesh has more than ${t} flat faces; that is too many for exact edges.`);
   }
   const w = (L) => g[Math.floor(L / 3)] !== g[Math.floor(c[L] / 3)], x = (L) => L % 3 === 2 ? L - 2 : L + 1, S = (L) => d[Math.floor(L / 3)][L % 3], k = Array.from({ length: p }, () => []), A = new Uint8Array(d.length * 3);
   for (let L = 0; L < A.length; L++) {
@@ -19253,22 +19253,22 @@ function no(e, n, t = Mr) {
   const I = /* @__PURE__ */ new Set();
   for (const L of k.flat())
     L.forEach((J, X) => {
-      const oe = a[L[(X + L.length - 1) % L.length]], ne = a[L[(X + 1) % L.length]], P = r1(ne, oe), O = Math.hypot(...P);
-      (T.get(J) > 2 || !(O > 0) || Math.hypot(...E2(P, r1(a[J], oe))) / O > r * 2 || M2(r1(a[J], oe), r1(ne, a[J])) <= 0) && I.add(J);
+      const oe = a[L[(X + L.length - 1) % L.length]], ne = a[L[(X + 1) % L.length]], P = r1(ne, oe), j = Math.hypot(...P);
+      (T.get(J) > 2 || !(j > 0) || Math.hypot(...E2(P, r1(a[J], oe))) / j > r * 2 || M2(r1(a[J], oe), r1(ne, a[J])) <= 0) && I.add(J);
     });
-  const z = [];
+  const _ = [];
   k.forEach((L) => {
     const J = L.map((ne) => ne.filter((P) => I.has(P))).filter((ne) => ne.length >= 3);
     if (!J.length)
       return;
-    const X = J.map((ne) => Math.hypot(...ne.reduce((P, O, V) => {
-      const B = E2(r1(a[O], a[ne[0]]), r1(a[ne[(V + 1) % ne.length]], a[ne[0]]));
+    const X = J.map((ne) => Math.hypot(...ne.reduce((P, j, V) => {
+      const B = E2(r1(a[j], a[ne[0]]), r1(a[ne[(V + 1) % ne.length]], a[ne[0]]));
       return [P[0] + B[0], P[1] + B[1], P[2] + B[2]];
     }, [0, 0, 0]))), oe = X.indexOf(Math.max(...X));
-    z.push({ outer: J[oe], holes: J.filter((ne, P) => P !== oe) });
+    _.push({ outer: J[oe], holes: J.filter((ne, P) => P !== oe) });
   });
-  const E = [...new Set(z.flatMap((L) => [L.outer, ...L.holes].flat()))], G = new Map(E.map((L, J) => [L, J])), Z = (L) => L.map((J) => G.get(J));
-  return { points: E.map((L) => a[L]), faces: z.map((L) => ({ outer: Z(L.outer), holes: L.holes.map(Z) })) };
+  const E = [...new Set(_.flatMap((L) => [L.outer, ...L.holes].flat()))], G = new Map(E.map((L, J) => [L, J])), Z = (L) => L.map((J) => G.get(J));
+  return { points: E.map((L) => a[L]), faces: _.map((L) => ({ outer: Z(L.outer), holes: L.holes.map(Z) })) };
 }
 const da = 8, Af = 600, Ef = 8, qa = (e) => e.reduce((n, t, i) => {
   const r = e[(i + 1) % e.length];
@@ -19298,7 +19298,7 @@ function ca(e, n, t) {
     return { radius: a, start: o, base: s, turn: d, climb: l };
   }
 }
-function to(e, n) {
+function i6(e, n) {
   const t = e.length / 3;
   let i = 0;
   for (let l = 0; l < e.length; l++)
@@ -19339,7 +19339,7 @@ function to(e, n) {
         for (let S = 1; S < l; S++)
           S > w + 2 && a(w, S) && (p.push(f.slice(w, S).map((k) => [k.radius, k.base])), w = S + 1, x = w < l);
         if (x && p.push(f.slice(w).map((S) => [S.radius, S.base])), p.every((S) => S.length >= 3)) {
-          const [S, ...k] = p.sort((G, Z) => Math.abs(qa(Z)) - Math.abs(qa(G))), A = Math.abs(ha(S)) - k.reduce((G, Z) => G + Math.abs(ha(Z)), 0), T = Math.abs(ha(S) / qa(S)), I = Math.abs(b.turn), z = { ...b, radius: T, base: 0 }, E = q(z, c, { loops: p }, A * (c - 1) * Math.sin(I));
+          const [S, ...k] = p.sort((G, Z) => Math.abs(qa(Z)) - Math.abs(qa(G))), A = Math.abs(ha(S)) - k.reduce((G, Z) => G + Math.abs(ha(Z)), 0), T = Math.abs(ha(S) / qa(S)), I = Math.abs(b.turn), _ = { ...b, radius: T, base: 0 }, E = q(_, c, { loops: p }, A * (c - 1) * Math.sin(I));
           if (E)
             return { ...E, base: b.climb < -r / c ? b.climb * (c - 1) : 0 };
         }
@@ -19350,8 +19350,8 @@ function to(e, n) {
         const A = [0, 0, 0];
         for (let T = 0; T < f; T++) {
           const I = s(k * l + T);
-          for (let z = 0; z < 3; z++)
-            A[z] += I[z] / f;
+          for (let _ = 0; _ < 3; _++)
+            A[_] += I[_] / f;
         }
         return A;
       }, g = ca(c, b, r);
@@ -19394,17 +19394,17 @@ function Cf(e, n) {
     const T = o(k), I = q(k + 1);
     if (!(Math.abs(I) <= yr && Math.abs(I) > 1e-4))
       return;
-    const z = 8 * n / T;
+    const _ = 8 * n / T;
     let E = k + 1;
-    for (; E < A && Math.abs(o(E) - T) <= 4 * n && Math.abs(q(E) - I) <= z; )
+    for (; E < A && Math.abs(o(E) - T) <= 4 * n && Math.abs(q(E) - I) <= _; )
       E++;
     const G = E - k;
-    if (G < D4 || z > Math.abs(I) / 2)
+    if (G < D4 || _ > Math.abs(I) / 2)
       return;
-    const [Z, L] = i(k), J = i(k + (G >> 1)), X = i(E), oe = J[0] - Z, ne = J[1] - L, P = X[0] - Z, O = X[1] - L, V = 2 * (oe * O - ne * P);
+    const [Z, L] = i(k), J = i(k + (G >> 1)), X = i(E), oe = J[0] - Z, ne = J[1] - L, P = X[0] - Z, j = X[1] - L, V = 2 * (oe * j - ne * P);
     if (!V)
       return;
-    const B = [Z + (O * (oe * oe + ne * ne) - ne * (P * P + O * O)) / V, L + (oe * (P * P + O * O) - P * (oe * oe + ne * ne)) / V], ee = Math.hypot(Z - B[0], L - B[1]);
+    const B = [Z + (j * (oe * oe + ne * ne) - ne * (P * P + j * j)) / V, L + (oe * (P * P + j * j) - P * (oe * oe + ne * ne)) / V], ee = Math.hypot(Z - B[0], L - B[1]);
     for (let K = k; K <= E; K++)
       if (Math.abs(Math.hypot(i(K)[0] - B[0], i(K)[1] - B[1]) - ee) > 2 * n)
         return;
@@ -19437,8 +19437,8 @@ function Cf(e, n) {
   }, S = (k, A) => {
     if (!k.arc)
       return x(r[A === k.from ? A : (k.from + k.sides - 1) % t]);
-    const [T, I] = [i(A)[0] - k.arc.at[0], i(A)[1] - k.arc.at[1]], z = q(k.from + 1) > 0 ? 1 : -1;
-    return x([-I * z, T * z]);
+    const [T, I] = [i(A)[0] - k.arc.at[0], i(A)[1] - k.arc.at[1]], _ = q(k.from + 1) > 0 ? 1 : -1;
+    return x([-I * _, T * _]);
   };
   return g.map((k, A) => {
     if (!k.spline)
@@ -19447,8 +19447,8 @@ function Cf(e, n) {
       const G = x([i(k.from + 1)[0] - i(k.from - 1)[0], i(k.from + 1)[1] - i(k.from - 1)[1]]);
       return { ...k, starts: G, ends: G };
     }
-    const T = g[(A + g.length - 1) % g.length], I = g[(A + 1) % g.length], z = k.from + k.sides, E = (G, Z) => Math.abs(q(G)) <= 0.75 * Math.abs(q(Z));
-    return { ...k, ...!T.spline && E(k.from, k.from + 1) ? { starts: S(T, k.from) } : {}, ...!I.spline && E(z, z - 1) ? { ends: S(I, z % t) } : {} };
+    const T = g[(A + g.length - 1) % g.length], I = g[(A + 1) % g.length], _ = k.from + k.sides, E = (G, Z) => Math.abs(q(G)) <= 0.75 * Math.abs(q(Z));
+    return { ...k, ...!T.spline && E(k.from, k.from + 1) ? { starts: S(T, k.from) } : {}, ...!I.spline && E(_, _ - 1) ? { ends: S(I, _ % t) } : {} };
   });
 }
 function Tf(e, n) {
@@ -19486,13 +19486,13 @@ const Ff = (e, n) => {
   const t = W5(e, n);
   return t ? { circle: t } : { points: e };
 };
-function io(e, n) {
+function r6(e, n) {
   return e.filter((t, i) => {
     const r = e[(i + e.length - 1) % e.length], s = e[(i + 1) % e.length], a = s[0] - r[0], o = s[1] - r[1], q = Math.hypot(a, o);
     return !(q > 0) || Math.abs(a * (t[1] - r[1]) - o * (t[0] - r[0])) / q > n || (t[0] - r[0]) * (s[0] - t[0]) + (t[1] - r[1]) * (s[1] - t[1]) <= 0;
   });
 }
-function ro(e) {
+function s6(e) {
   const n = /* @__PURE__ */ new Map();
   if (e.forEach((r, s) => r.forEach((a) => {
     const o = n.get(a);
@@ -19549,9 +19549,9 @@ function Bf(e, n, t, i) {
   }
   const b = /* @__PURE__ */ new Map(), g = [];
   for (const { outer: x, holes: S } of n) {
-    const k = [...new Set([...x, ...S.flat()].map((z) => l[z]))];
+    const k = [...new Set([...x, ...S.flat()].map((_) => l[_]))];
     if (x.length === m && k.length === 1 + S.length && S.length < 2) {
-      if (new Set(x.map((z) => l[z])).size !== 1)
+      if (new Set(x.map((_) => l[_])).size !== 1)
         return;
       if (S.length) {
         g.push([k[0], k[1]]);
@@ -19575,10 +19575,10 @@ function Bf(e, n, t, i) {
     return;
   for (let x = 0; x < p.length; x += 2)
     g.push([p[x], p[x + 1]]);
-  const w = ro(g)?.map((x) => io(x.map((S) => [d[S].r, d[S].h]), i));
+  const w = s6(g)?.map((x) => r6(x.map((S) => [d[S].r, d[S].h]), i));
   return w?.length && w.every((x) => x.length >= 3) ? { kind: "turned", axis: t, at: o, sides: m, contours: w } : void 0;
 }
-function so(e, n, t, i, r = !1) {
+function a6(e, n, t, i, r = !1) {
   const s = (h) => [e[h][(t + 1) % 3], e[h][(t + 2) % 3]], a = [], o = [];
   for (const h of n) {
     const c = h.outer.map((b) => e[b][t]), m = Math.min(...c), f = Math.max(...c);
@@ -19619,8 +19619,8 @@ function so(e, n, t, i, r = !1) {
         continue;
       if (T.length % 2)
         return;
-      const I = T.reduce((E, G) => Math.hypot(G[0] - T[0][0], G[1] - T[0][1]) > Math.hypot(E[0] - T[0][0], E[1] - T[0][1]) ? G : E), z = [I[0] - T[0][0], I[1] - T[0][1]];
-      T.sort((E, G) => (E[0] - G[0]) * z[0] + (E[1] - G[1]) * z[1]);
+      const I = T.reduce((E, G) => Math.hypot(G[0] - T[0][0], G[1] - T[0][1]) > Math.hypot(E[0] - T[0][0], E[1] - T[0][1]) ? G : E), _ = [I[0] - T[0][0], I[1] - T[0][1]];
+      T.sort((E, G) => (E[0] - G[0]) * _[0] + (E[1] - G[1]) * _[1]);
       for (let E = 0; E < T.length; E += 2) {
         const G = [w(T[E]), w(T[E + 1])];
         if (G[0] === G[1])
@@ -19628,11 +19628,11 @@ function so(e, n, t, i, r = !1) {
         p.push(G);
       }
     }
-    const x = ro(p);
+    const x = s6(p);
     if (!x?.length)
       return;
     const S = x.map((k) => {
-      const A = io(k.map((z) => g[z]), i), T = W5(A, i);
+      const A = r6(k.map((_) => g[_]), i), T = W5(A, i);
       if (T && (d = !0), T)
         return { circle: T };
       const I = r ? Cf(A, i) : void 0;
@@ -19643,29 +19643,29 @@ function so(e, n, t, i, r = !1) {
   return (r ? l : d) ? { kind: "layers", axis: t, layers: q } : void 0;
 }
 const A4 = /* @__PURE__ */ new WeakMap();
-function ao(e, n) {
+function l6(e, n) {
   let t = A4.get(e);
   return t || A4.set(e, t = Kf(e, n)), t;
 }
 function Kf(e, n) {
-  const t = no(e, n, Math.max(Mr, n.length / 3 <= hs ? hs : 0));
+  const t = t6(e, n, Math.max(Mr, n.length / 3 <= hs ? hs : 0));
   let i = 0;
   for (const s of t.points)
     i = Math.max(i, ...s.map(Math.abs));
   const r = Math.max(1e-5, i * 1e-6);
-  for (const s of [Bf, so])
+  for (const s of [Bf, a6])
     for (const a of [2, 0, 1]) {
       const o = s(t.points, t.faces, a, r);
       if (o)
         return o;
     }
   if (t.faces.length > Mr) {
-    const s = to(e, n);
+    const s = i6(e, n);
     if (s)
       return s;
   }
   if (t.faces.length > Mr)
-    throw new eo(u`This mesh has more than ${Mr} flat faces; that is too many for exact edges.`);
+    throw new n6(u`This mesh has more than ${Mr} flat faces; that is too many for exact edges.`);
   return { kind: "faces", ...t };
 }
 const E4 = /* @__PURE__ */ new WeakMap();
@@ -19673,21 +19673,21 @@ function If(e, n) {
   let t = E4.get(e);
   if (!t && (t = {}, E4.set(e, t), n.length / 3 <= hs))
     try {
-      const i = ao(e, n);
+      const i = l6(e, n);
       if (i.kind === "faces" || i.kind === "layers") {
-        const { points: r, faces: s } = i.kind === "faces" ? i : no(e, n, hs);
+        const { points: r, faces: s } = i.kind === "faces" ? i : t6(e, n, hs);
         let a = 0;
         for (const o of r)
           a = Math.max(a, ...o.map(Math.abs));
         for (const o of i.kind === "layers" ? [i.axis] : [2, 0, 1]) {
-          const q = so(r, s, o, Math.max(1e-5, a * 1e-6), !0);
+          const q = a6(r, s, o, Math.max(1e-5, a * 1e-6), !0);
           if (q) {
             t.form = q;
             break;
           }
         }
         if (!t.form && i.kind === "faces") {
-          const o = to(e, n);
+          const o = i6(e, n);
           o && o.steps >= U5 - 1e-6 && (t.form = o);
         }
       }
@@ -20101,10 +20101,10 @@ const Lf = 1, M4 = 200, ie = (e, n, t = {}) => ({ name: e, kind: n, ...t }), Sr 
   mirror: { usage: 'mirror ["name"|id] <yz|xz|xy> [offset]', arguments: [ie("target", "bodies", { optional: !0 }), ie("plane", "keyword", { values: ["yz", "xz", "xy"] }), ie("offset", "number", { optional: !0, min: -1e5, max: 1e5 })] },
   pattern: { usage: 'pattern ["name"|id] linear <x|y|z> <count> <spacing> | pattern ["name"|id] circular <x|y|z> <count> [sweep <deg>] [center <a>,<b>] | pattern ["name"|id] path <"line"> <count> [spacing <mm>] [start <mm>] [reverse] [upright]', arguments: [ie("target", "bodies", { optional: !0 }), ie("mode", "keyword", { values: ["linear", "circular", "path"] }), ie("axis", "keyword", { values: ["x", "y", "z"] }), ie("count", "number", { min: 2, max: 64 }), ie("options", "keyword", { optional: !0, repeated: !0 })] },
   revolve: { usage: 'revolve <sketch ID or "name"> [angle] [axis <offset>]', arguments: [ie("sketch", "sketch"), ie("angle", "number", { optional: !0, min: -360, max: 360 }), ie("axis", "keyword", { optional: !0, values: ["axis"] })] }
-}, Uf = /* @__PURE__ */ new Set(["terminal", "code-workspace", "kcad-workspace", "licences", "connect-agent", "first-steps"]), lo = (e) => {
+}, Uf = /* @__PURE__ */ new Set(["terminal", "code-workspace", "kcad-workspace", "licences", "connect-agent", "first-steps"]), o6 = (e) => {
   Object.freeze(e);
   for (const n of Object.values(e))
-    n && typeof n == "object" && !Object.isFrozen(n) && lo(n);
+    n && typeof n == "object" && !Object.isFrozen(n) && o6(n);
   return e;
 }, F4 = (e) => {
   const n = e5.findIndex((i) => i.command === e);
@@ -20113,7 +20113,7 @@ const Lf = 1, M4 = 200, ie = (e, n, t = {}) => ({ name: e, kind: n, ...t }), Sr 
   const t = e5[n];
   return { label: t.label, order: n, ...t.alias ? { keywords: t.alias } : {}, ...T4[e] ? { otherNames: T4[e] } : {}, ...t.requires ? { requires: t.requires } : {} };
 };
-lo([
+o6([
   ...C4.map(({ headless: e, ...n }) => {
     const t = F4(n.name);
     return { ...n, headless: !!e, terminal: !0, editorBridge: !1, ...t ? { palette: t } : {} };
@@ -20175,7 +20175,7 @@ function Wf(e, n) {
   }
   return t;
 }
-const n5 = () => new Error(u("The sweep would run through itself at a tight bend or corner. Use a smaller profile, a larger radius or longer straight parts.")), oo = () => new Error(u("The sweep would run through itself: its path comes too close to another part of itself."));
+const n5 = () => new Error(u("The sweep would run through itself at a tight bend or corner. Use a smaller profile, a larger radius or longer straight parts.")), d6 = () => new Error(u("The sweep would run through itself: its path comes too close to another part of itself."));
 function Zf({ rings: e, caps: n, rows: t }, i, r, s) {
   const a = t[0].length, o = !s, q = o ? r - i : r - i + 1, d = [], l = [];
   for (let h = 0; h < q; h++)
@@ -20213,24 +20213,24 @@ function $f(e, n, t, i, r) {
     for (const [S, k] of [[f, !1], [b, !0]]) {
       if (!S)
         continue;
-      const A = k ? g[g.length - 1] : g[0], T = iq(S, A.map((z) => qo(z, S.at)));
+      const A = k ? g[g.length - 1] : g[0], T = iq(S, A.map((_) => q6(_, S.at)));
       Yf(S, T, k ? [...g].reverse() : g);
-      const I = (z) => [0, 1, 2].map((E) => z[E] + S.along[E] * T.extra);
+      const I = (_) => [0, 1, 2].map((E) => _[E] + S.along[E] * T.extra);
       k ? (g.push(A.map(I)), p.push(I(S.at))) : (g.unshift(A.map(I)), p.unshift(I(S.at))), w.push(Hf(e, S, T, i));
     }
     const x = B4(e, { rings: a, caps: q, rows: g }, p, !1, i);
     return w.length ? i(e.Manifold.difference([x, ...w])) : x;
   }), h = i(e.Manifold.union(l)), c = l.reduce((m, f) => m + f.volume(), 0);
   if (Math.abs(h.volume() - c) > 1e-5 * c)
-    throw oo();
+    throw d6();
   return h;
 }
-const qo = (e, n) => [e[0] - n[0], e[1] - n[1], e[2] - n[2]], ma = (e, n) => e[0] * n[0] + e[1] * n[1] + e[2] * n[2];
+const q6 = (e, n) => [e[0] - n[0], e[1] - n[1], e[2] - n[2]], ma = (e, n) => e[0] * n[0] + e[1] * n[1] + e[2] * n[2];
 function Yf({ at: e, normal: n }, { x: t, y: i, wide: r, high: s, deep: a }, o) {
   for (let q = 0; q < o[0].length; q++) {
     let d = !1;
     for (const l of o) {
-      const h = qo(l[q], e), c = ma(h, n);
+      const h = q6(l[q], e), c = ma(h, n);
       if (c <= 1e-9 * a) {
         d = !0;
         continue;
@@ -20266,7 +20266,7 @@ function B4(e, n, t, i, r) {
     for (let f = 0; f < l; f++)
       for (let b = f + 2; b < l; b++)
         if (!(i && f === 0 && b === l - 1 || [0, 1, 2].some((g) => c[f].min[g] >= c[b].max[g] || c[b].min[g] >= c[f].max[g])) && r(e.Manifold.intersection([h[f], h[b]])).volume() > m)
-          throw oo();
+          throw d6();
   }
   return d;
 }
@@ -20274,10 +20274,10 @@ function Jf(e, n, t, i) {
   const { stations: r, closed: s, length: a, radius: o, step: q, twistStep: d, breaks: l } = Lr(t), h = new Set(l.map((k) => k.station)), c = e.toPolygons(), m = Math.max(1, t.scale), f = m * c.flat().reduce((k, [A, T]) => Math.max(k, Math.hypot(A, T)), 0), b = q + d, g = r.length > 1 ? Math.abs(t.scale - 1) * f / (r.length - 1) : 0, p = Qf(t), w = p * q * q / 8 + f * b * b / 8 + (b ? g * b / 4 : 0);
   let x = 0, S = 0;
   if (d || g || q) {
-    const k = r.map((T) => c.map((I) => I.map(([z, E]) => B0(T, z, E)))), A = s ? k.length : k.length - 1;
+    const k = r.map((T) => c.map((I) => I.map(([_, E]) => B0(T, _, E)))), A = s ? k.length : k.length - 1;
     for (let T = 0; T < A; T++)
-      h.has((T + 1) % k.length) || k[T].forEach((I, z) => I.forEach((E, G) => {
-        const Z = (G + 1) % I.length, L = k[(T + 1) % k.length][z], J = I[Z], X = L[Z], oe = L[G], ne = J.map((K, U) => K - E[U]), P = X.map((K, U) => K - E[U]), O = oe.map((K, U) => K - E[U]), V = [ne[1] * P[2] - ne[2] * P[1], ne[2] * P[0] - ne[0] * P[2], ne[0] * P[1] - ne[1] * P[0]], B = Math.abs(V[0] * O[0] + V[1] * O[1] + V[2] * O[2]);
+      h.has((T + 1) % k.length) || k[T].forEach((I, _) => I.forEach((E, G) => {
+        const Z = (G + 1) % I.length, L = k[(T + 1) % k.length][_], J = I[Z], X = L[Z], oe = L[G], ne = J.map((K, U) => K - E[U]), P = X.map((K, U) => K - E[U]), j = oe.map((K, U) => K - E[U]), V = [ne[1] * P[2] - ne[2] * P[1], ne[2] * P[0] - ne[0] * P[2], ne[0] * P[1] - ne[1] * P[0]], B = Math.abs(V[0] * j[0] + V[1] * j[1] + V[2] * j[2]);
         S += B / 12;
         const ee = Math.hypot(...V);
         ee > 1e-12 && (x = Math.max(x, B / ee / 4));
@@ -20304,7 +20304,7 @@ function K4(e, n, t, i) {
     throw new Error(Gs.open());
   return q.reduce((d, l) => i(d.add(l)), e);
 }
-function ho(e, n, t) {
+function h6(e, n, t) {
   let i = 0, r = n.path.start;
   for (const s of n.path.segments) {
     if (s.kind === "arc") {
@@ -20315,9 +20315,9 @@ function ho(e, n, t) {
   }
   return { volume: e.volume + e.sag * t + i * t, sag: e.sag + i };
 }
-const co = (e, n, t, i, r, s) => {
+const c6 = (e, n, t, i, r, s) => {
   s ? e.push(n, t, r, t, i, r) : e.push(n, t, i, n, i, r);
-}, uo = (e, n, t, i, r) => {
+}, u6 = (e, n, t, i, r) => {
   const s = i ? n.map(([a, o, q]) => [a, -o, q]) : n;
   if (i)
     for (let a = 0; a < t.length; a += 3)
@@ -20326,30 +20326,30 @@ const co = (e, n, t, i, r, s) => {
 };
 function ep(e, n, t) {
   const { crestRadius: i, rootRadius: r, crest: s, root: a, pitch: o, from: q, to: d, left: l, segments: h } = n, c = (o - s - a) / 2, m = [[i, -s / 2], [i, s / 2], [r, s / 2 + c], [r, s / 2 + c + a]], f = Math.floor(h * (q / o - 2.5)), b = Math.ceil(h * (d / o + 1.5)), g = [], p = [];
-  for (let z = f; z <= b + h; z++)
+  for (let _ = f; _ <= b + h; _++)
     for (const [E, G] of m) {
-      const Z = 2 * Math.PI * ((z % h + h) % h) / h;
-      g.push([E * Math.cos(Z), E * Math.sin(Z), G + o * z / h]);
+      const Z = 2 * Math.PI * ((_ % h + h) % h) / h;
+      g.push([E * Math.cos(Z), E * Math.sin(Z), G + o * _ / h]);
     }
-  const w = (z, E) => E < 4 ? 4 * (z - f) + E : 4 * (z - f + h);
-  for (let z = f; z < b; z++)
+  const w = (_, E) => E < 4 ? 4 * (_ - f) + E : 4 * (_ - f + h);
+  for (let _ = f; _ < b; _++)
     for (let E = 0; E < 4; E++)
-      co(p, w(z, E), w(z + 1, E), w(z + 1, E + 1), w(z, E + 1), ((z + E) % 2 + 2) % 2 === 1);
-  const x = g.push([0, 0, q - 4 * o]) - 1, S = g.push([0, 0, d + 4 * o]) - 1, k = (z) => [...Array.from({ length: h }, (E, G) => w(z + G, 0)), ...[4, 3, 2, 1].map((E) => w(z, E))], A = k(f), T = k(b);
-  A.forEach((z, E) => p.push(x, A[(E + 1) % A.length], z)), T.forEach((z, E) => p.push(S, z, T[(E + 1) % T.length]));
-  const I = uo(e, g, p, l, t);
+      c6(p, w(_, E), w(_ + 1, E), w(_ + 1, E + 1), w(_, E + 1), ((_ + E) % 2 + 2) % 2 === 1);
+  const x = g.push([0, 0, q - 4 * o]) - 1, S = g.push([0, 0, d + 4 * o]) - 1, k = (_) => [...Array.from({ length: h }, (E, G) => w(_ + G, 0)), ...[4, 3, 2, 1].map((E) => w(_, E))], A = k(f), T = k(b);
+  A.forEach((_, E) => p.push(x, A[(E + 1) % A.length], _)), T.forEach((_, E) => p.push(S, _, T[(E + 1) % T.length]));
+  const I = u6(e, g, p, l, t);
   return t(t(I.trimByPlane([0, 0, 1], q)).trimByPlane([0, 0, -1], -d));
 }
 function np(e) {
   const { crestRadius: n, rootRadius: t, crest: i, root: r, pitch: s, from: a, to: o, segments: q } = e, d = 2 * Math.PI / q, l = (s - i - r) / 2, h = 2 * t * n * (1 - Math.cos(d)) * s / q + Math.sin(d) * (n - t) * (n - t) * s / q, c = Math.hypot(n - t, l) * n * d, m = 2 * q * (o - a) / s + 4;
   return { volume: Dh(e) * (1 - Math.sin(d) / d) + m * h / 12, sag: n * (1 - Math.cos(d / 2)) + h / c / 4 };
 }
-const mo = (e, n) => {
+const m6 = (e, n) => {
   const t = Ah(e, n);
   return { angle: 2 * Math.PI * e.turns * n, radius: t, z: e.pitch * e.turns * n, stretch: S5(e, t) };
-}, fo = (e) => Math.max(1, Math.ceil(e.segments * e.turns - 1e-9));
+}, f6 = (e) => Math.max(1, Math.ceil(e.segments * e.turns - 1e-9));
 function tp(e, n, t, i, r) {
-  const s = n.toPolygons(), a = s.reduce((h, c) => h + c.length, 0), o = fo(t);
+  const s = n.toPolygons(), a = s.reduce((h, c) => h + c.length, 0), o = f6(t);
   if (!a)
     return i(e.Manifold.union([]));
   const q = n.bounds();
@@ -20357,7 +20357,7 @@ function tp(e, n, t, i, r) {
     throw r();
   const d = [], l = [];
   for (let h = 0; h <= o; h++) {
-    const { angle: c, radius: m, z: f, stretch: b } = mo(t, h / o), g = Math.cos(c), p = Math.sin(c);
+    const { angle: c, radius: m, z: f, stretch: b } = m6(t, h / o), g = Math.cos(c), p = Math.sin(c);
     for (const w of s)
       for (const [x, S] of w)
         d.push([(m + x) * g, (m + x) * p, f + S * b]);
@@ -20367,25 +20367,25 @@ function tp(e, n, t, i, r) {
     for (const m of s)
       m.forEach((f, b) => {
         const g = h * a + c + b, p = h * a + c + (b + 1) % m.length;
-        co(l, g, g + a, p + a, p, (h + b) % 2 === 1);
+        c6(l, g, g + a, p + a, p, (h + b) % 2 === 1);
       }), c += m.length;
   }
   for (const [h, c, m] of e.triangulate(s))
     l.push(h, c, m, o * a + h, o * a + m, o * a + c);
-  return uo(e, d, l, t.left, i);
+  return u6(e, d, l, t.left, i);
 }
 function ip(e, n, t, i) {
-  const r = e.toPolygons(), s = fo(t), a = 2 * Math.PI * t.turns / s, o = Math.max(t.radius, t.endRadius), q = o + e.bounds().max[0], d = S5(t, Math.min(t.radius, t.endRadius)), l = Math.abs(t.endRadius - t.radius) / s, h = Math.hypot(2 * Math.PI * o, t.pitch) * t.turns + Math.abs(t.endRadius - t.radius), c = q * (1 - Math.cos(a / 2)) + l * a / 4;
+  const r = e.toPolygons(), s = f6(t), a = 2 * Math.PI * t.turns / s, o = Math.max(t.radius, t.endRadius), q = o + e.bounds().max[0], d = S5(t, Math.min(t.radius, t.endRadius)), l = Math.abs(t.endRadius - t.radius) / s, h = Math.hypot(2 * Math.PI * o, t.pitch) * t.turns + Math.abs(t.endRadius - t.radius), c = q * (1 - Math.cos(a / 2)) + l * a / 4;
   let m = 0, f = 0;
   const b = (p) => {
-    const { angle: w, radius: x, z: S, stretch: k } = mo(t, p / s), A = Math.cos(w), T = Math.sin(w);
-    return r.map((I) => I.map(([z, E]) => [(x + z) * A, (x + z) * T, S + E * k]));
+    const { angle: w, radius: x, z: S, stretch: k } = m6(t, p / s), A = Math.cos(w), T = Math.sin(w);
+    return r.map((I) => I.map(([_, E]) => [(x + _) * A, (x + _) * T, S + E * k]));
   };
   let g = b(0);
   for (let p = 1; p <= s; p++) {
     const w = b(p);
     g.forEach((x, S) => x.forEach((k, A) => {
-      const T = (A + 1) % x.length, I = x[T], z = w[S][T], E = w[S][A], G = I.map((ne, P) => ne - k[P]), Z = z.map((ne, P) => ne - k[P]), L = E.map((ne, P) => ne - k[P]), J = [G[1] * Z[2] - G[2] * Z[1], G[2] * Z[0] - G[0] * Z[2], G[0] * Z[1] - G[1] * Z[0]], X = Math.abs(J[0] * L[0] + J[1] * L[1] + J[2] * L[2]), oe = Math.hypot(...J);
+      const T = (A + 1) % x.length, I = x[T], _ = w[S][T], E = w[S][A], G = I.map((ne, P) => ne - k[P]), Z = _.map((ne, P) => ne - k[P]), L = E.map((ne, P) => ne - k[P]), J = [G[1] * Z[2] - G[2] * Z[1], G[2] * Z[0] - G[0] * Z[2], G[0] * Z[1] - G[1] * Z[0]], X = Math.abs(J[0] * L[0] + J[1] * L[1] + J[2] * L[2]), oe = Math.hypot(...J);
       m += X / 12, oe > 1e-12 && (f = Math.max(f, X / oe / 4));
     })), g = w;
   }
@@ -20455,7 +20455,7 @@ var Op = {
   underlineThickness: Vp
 };
 const jp = { sans: pp, serif: Ep, mono: Op };
-function po(e) {
+function p6(e) {
   const n = jp[e.font], t = e.size / n.resolution, i = [], r = [];
   let s = 0;
   for (const h of [...e.text]) {
@@ -20483,11 +20483,11 @@ function po(e) {
         const T = x();
         p.push({ to: T, controls: [] }), S(T);
       } else if (A === "q" || A === "b") {
-        const T = x(), I = x(), z = A === "b" ? x() : void 0, E = w;
-        p.push({ to: T, controls: z ? [I, z] : [I] });
+        const T = x(), I = x(), _ = A === "b" ? x() : void 0, E = w;
+        p.push({ to: T, controls: _ ? [I, _] : [I] });
         for (let G = 1; G <= e.curveSteps; G++) {
           const Z = G / e.curveSteps, L = 1 - Z;
-          S(A === "q" ? [L * L * E[0] + 2 * L * Z * I[0] + Z * Z * T[0], L * L * E[1] + 2 * L * Z * I[1] + Z * Z * T[1]] : [L ** 3 * E[0] + 3 * L * L * Z * I[0] + 3 * L * Z * Z * z[0] + Z ** 3 * T[0], L ** 3 * E[1] + 3 * L * L * Z * I[1] + 3 * L * Z * Z * z[1] + Z ** 3 * T[1]]);
+          S(A === "q" ? [L * L * E[0] + 2 * L * Z * I[0] + Z * Z * T[0], L * L * E[1] + 2 * L * Z * I[1] + Z * Z * T[1]] : [L ** 3 * E[0] + 3 * L * L * Z * I[0] + 3 * L * Z * Z * _[0] + Z ** 3 * T[0], L ** 3 * E[1] + 3 * L * L * Z * I[1] + 3 * L * Z * Z * _[1] + Z ** 3 * T[1]]);
         }
       } else
         throw new Error(u("Unsupported bundled font outline"));
@@ -20499,11 +20499,11 @@ function po(e) {
   const a = [Math.min(...r.map((h) => h[0])), Math.min(...r.map((h) => h[1]))], o = [Math.max(...r.map((h) => h[0])), Math.max(...r.map((h) => h[1]))], q = e.halign === "center" ? -(a[0] + o[0]) / 2 : e.halign === "right" ? -o[0] : -a[0], d = e.valign === "top" ? -o[1] : e.valign === "center" ? -(a[1] + o[1]) / 2 : e.valign === "bottom" ? -a[1] : 0, l = ([h, c]) => [h + q, c + d];
   return i.map((h) => h.map(({ start: c, pieces: m, points: f }) => ({ start: l(c), pieces: m.map((b) => ({ to: l(b.to), controls: b.controls.map(l) })), points: f.map(l) })));
 }
-const Gp = (e) => po(e).map((n) => n.map((t) => t.points));
+const Gp = (e) => p6(e).map((n) => n.map((t) => t.points));
 function Up(e) {
   let n = 0, t = 0;
   const i = e.curveSteps;
-  for (const { start: r, pieces: s } of po(e).flat()) {
+  for (const { start: r, pieces: s } of p6(e).flat()) {
     let a = r;
     for (const { to: o, controls: q } of s) {
       const [d, l] = q, h = (c, m, f) => Math.hypot(c[0] - 2 * m[0] + f[0], c[1] - 2 * m[1] + f[1]);
@@ -20946,10 +20946,10 @@ async function Wp(e = {}) {
     };
   }
   console.log.bind(console);
-  var f = console.error.bind(console), b, g = !1, p = (y) => y.startsWith("file://"), w, x, S, k, A, T, I, z, E, G, Z, L, J = !1;
+  var f = console.error.bind(console), b, g = !1, p = (y) => y.startsWith("file://"), w, x, S, k, A, T, I, _, E, G, Z, L, J = !1;
   function X() {
     var y = o2.buffer;
-    S = new Int8Array(y), A = new Int16Array(y), k = new Uint8Array(y), T = new Uint16Array(y), I = new Int32Array(y), z = new Uint32Array(y), E = new Float32Array(y), G = new Float64Array(y), Z = new BigInt64Array(y), L = new BigUint64Array(y);
+    S = new Int8Array(y), A = new Int16Array(y), k = new Uint8Array(y), T = new Uint16Array(y), I = new Int32Array(y), _ = new Uint32Array(y), E = new Float32Array(y), G = new Float64Array(y), Z = new BigInt64Array(y), L = new BigUint64Array(y);
   }
   function oe() {
     if (t.preRun)
@@ -20966,7 +20966,7 @@ async function Wp(e = {}) {
         Te(t.postRun.shift());
     pe(me);
   }
-  function O(y) {
+  function j(y) {
     t.onAbort?.(y), y = "Aborted(" + y + ")", f(y), g = !0, y += ". Build with -sASSERTIONS for more info.";
     var v = new WebAssembly.RuntimeError(y);
     throw x?.(v), v;
@@ -20996,7 +20996,7 @@ async function Wp(e = {}) {
       var F = await K(y), N = await WebAssembly.instantiate(F, v);
       return N;
     } catch ($) {
-      f(`failed to asynchronously prepare wasm: ${$}`), O($);
+      f(`failed to asynchronously prepare wasm: ${$}`), j($);
     }
   }
   async function re(y, v, F) {
@@ -21052,9 +21052,9 @@ async function Wp(e = {}) {
       case "double":
         return G[y >>> 3 >>> 0];
       case "*":
-        return z[y >>> 2 >>> 0];
+        return _[y >>> 2 >>> 0];
       default:
-        O(`invalid type for getValue: ${v}`);
+        j(`invalid type for getValue: ${v}`);
     }
   }
   function tn(y, v, F = "i8") {
@@ -21081,10 +21081,10 @@ async function Wp(e = {}) {
         G[y >>> 3 >>> 0] = v;
         break;
       case "*":
-        z[y >>> 2 >>> 0] = v;
+        _[y >>> 2 >>> 0] = v;
         break;
       default:
-        O(`invalid type for setValue: ${F}`);
+        j(`invalid type for setValue: ${F}`);
     }
   }
   class bn {
@@ -21092,16 +21092,16 @@ async function Wp(e = {}) {
       this.excPtr = v, this.ptr = v - 24;
     }
     set_type(v) {
-      z[this.ptr + 4 >>> 2 >>> 0] = v;
+      _[this.ptr + 4 >>> 2 >>> 0] = v;
     }
     get_type() {
-      return z[this.ptr + 4 >>> 2 >>> 0];
+      return _[this.ptr + 4 >>> 2 >>> 0];
     }
     set_destructor(v) {
-      z[this.ptr + 8 >>> 2 >>> 0] = v;
+      _[this.ptr + 8 >>> 2 >>> 0] = v;
     }
     get_destructor() {
-      return z[this.ptr + 8 >>> 2 >>> 0];
+      return _[this.ptr + 8 >>> 2 >>> 0];
     }
     set_caught(v) {
       v = v ? 1 : 0, S[this.ptr + 12 >>> 0] = v;
@@ -21119,10 +21119,10 @@ async function Wp(e = {}) {
       this.set_adjusted_ptr(0), this.set_type(v), this.set_destructor(F);
     }
     set_adjusted_ptr(v) {
-      z[this.ptr + 16 >>> 2 >>> 0] = v;
+      _[this.ptr + 16 >>> 2 >>> 0] = v;
     }
     get_adjusted_ptr() {
-      return z[this.ptr + 16 >>> 2 >>> 0];
+      return _[this.ptr + 16 >>> 2 >>> 0];
     }
   }
   var He = 0;
@@ -21131,14 +21131,14 @@ async function Wp(e = {}) {
     var N = new bn(y);
     throw N.init(v, F), He = y, He;
   }
-  var Je = () => O(""), sn = {}, D = (y) => {
+  var Je = () => j(""), sn = {}, D = (y) => {
     for (; y.length; ) {
       var v = y.pop(), F = y.pop();
       F(v);
     }
   };
   function we(y) {
-    return this.fromWireType(z[y >>> 2 >>> 0]);
+    return this.fromWireType(_[y >>> 2 >>> 0]);
   }
   var H = {}, fe = {}, Fe = {}, Ye = class extends Error {
     constructor(v) {
@@ -21225,7 +21225,7 @@ async function Wp(e = {}) {
       case 2:
         return F ? (N) => A[N >>> 1 >>> 0] : (N) => T[N >>> 1 >>> 0];
       case 4:
-        return F ? (N) => I[N >>> 2 >>> 0] : (N) => z[N >>> 2 >>> 0];
+        return F ? (N) => I[N >>> 2 >>> 0] : (N) => _[N >>> 2 >>> 0];
       case 8:
         return F ? (N) => Z[N >>> 3 >>> 0] : (N) => L[N >>> 3 >>> 0];
       default:
@@ -21482,7 +21482,7 @@ async function Wp(e = {}) {
   }
   var Mi = (y, v) => {
     for (var F = [], N = 0; N < y; N++)
-      F.push(z[v + N * 4 >>> 2 >>> 0]);
+      F.push(_[v + N * 4 >>> 2 >>> 0]);
     return F;
   };
   function Ci(y) {
@@ -21659,7 +21659,7 @@ async function Wp(e = {}) {
     var ln = Fs(v, ce, Ae, le), mn = Ps[ln](...Ve);
     return e1(y, mn);
   }
-  var _ = function(y, v, F, N, $, le) {
+  var z = function(y, v, F, N, $, le) {
     y >>>= 0, F >>>= 0, N >>>= 0, $ >>>= 0, le >>>= 0;
     var qe = Mi(v, F);
     $ = zt(N, $), Tn([], [y], (ce) => {
@@ -21675,7 +21675,7 @@ async function Wp(e = {}) {
     y = y.trim();
     const v = y.indexOf("(");
     return v === -1 ? y : y.slice(0, v);
-  }, j = function(y, v, F, N, $, le, qe, ce, ye, Ae) {
+  }, O = function(y, v, F, N, $, le, qe, ce, ye, Ae) {
     y >>>= 0, v >>>= 0, N >>>= 0, $ >>>= 0, le >>>= 0, qe >>>= 0;
     var Ee = Mi(F, N);
     v = de(v), v = R(v), le = zt($, le, ye), Tn([], [y], (Ke) => {
@@ -21735,7 +21735,7 @@ async function Wp(e = {}) {
         return F ? function(N) {
           return this.fromWireType(I[N >>> 2 >>> 0]);
         } : function(N) {
-          return this.fromWireType(z[N >>> 2 >>> 0]);
+          return this.fromWireType(_[N >>> 2 >>> 0]);
         };
       default:
         throw new TypeError(`invalid integer width (${v}): ${y}`);
@@ -21857,7 +21857,7 @@ async function Wp(e = {}) {
     y >>>= 0, F >>>= 0;
     var N = [Int8Array, Uint8Array, Int16Array, Uint16Array, Int32Array, Uint32Array, Float32Array, Float64Array, BigInt64Array, BigUint64Array], $ = N[v];
     function le(qe) {
-      var ce = z[qe >>> 2 >>> 0], ye = z[qe + 4 >>> 2 >>> 0];
+      var ce = _[qe >>> 2 >>> 0], ye = _[qe + 4 >>> 2 >>> 0];
       return new $(S.buffer, ye, ce);
     }
     F = de(F), Ge(y, { name: F, fromWireType: le, readValueFromPointer: le }, { ignoreDuplicateRegistrations: !0 });
@@ -21924,19 +21924,19 @@ async function Wp(e = {}) {
   }, Wt = (y, v, F) => (y >>>= 0, y ? Ut(k, y, v, F) : "");
   function M1(y, v) {
     y >>>= 0, v >>>= 0, v = de(v), Ge(y, { name: v, fromWireType(F) {
-      var N = z[F >>> 2 >>> 0], $ = F + 4, le;
+      var N = _[F >>> 2 >>> 0], $ = F + 4, le;
       return le = Wt($, N, !0), C1(F), le;
     }, toWireType(F, N) {
       N instanceof ArrayBuffer && (N = new Uint8Array(N));
       var $, le = typeof N == "string";
       le || ArrayBuffer.isView(N) && N.BYTES_PER_ELEMENT == 1 || _e("Cannot pass non-string to std::string"), le ? $ = Jn(N) : $ = N.length;
       var qe = Rs(4 + $ + 1), ce = qe + 4;
-      return z[qe >>> 2 >>> 0] = $, le ? Fn(N, ce, $ + 1) : k.set(N, ce >>> 0), F !== null && F.push(C1, qe), qe;
+      return _[qe >>> 2 >>> 0] = $, le ? Fn(N, ce, $ + 1) : k.set(N, ce >>> 0), F !== null && F.push(C1, qe), qe;
     }, readValueFromPointer: we, destructorFunction(F) {
       C1(F);
     } });
   }
-  var Y5 = globalThis.TextDecoder ? new TextDecoder("utf-16le") : void 0, Do = (y, v, F) => {
+  var Y5 = globalThis.TextDecoder ? new TextDecoder("utf-16le") : void 0, D6 = (y, v, F) => {
     var N = y >>> 1, $ = Dt(T, N, v / 2, F);
     if ($ - N > 16 && Y5) return Y5.decode(T.subarray(N >>> 0, $ >>> 0));
     for (var le = "", qe = N; qe < $; ++qe) {
@@ -21944,7 +21944,7 @@ async function Wp(e = {}) {
       le += String.fromCharCode(ce);
     }
     return le;
-  }, Ao = (y, v, F) => {
+  }, A6 = (y, v, F) => {
     if (F ?? (F = 2147483647), F < 2) return 0;
     F -= 2;
     for (var N = v, $ = F < y.length * 2 ? F / 2 : y.length, le = 0; le < $; ++le) {
@@ -21952,71 +21952,71 @@ async function Wp(e = {}) {
       A[v >>> 1 >>> 0] = qe, v += 2;
     }
     return A[v >>> 1 >>> 0] = 0, v - N;
-  }, Eo = (y) => y.length * 2, Mo = (y, v, F) => {
+  }, E6 = (y) => y.length * 2, M6 = (y, v, F) => {
     for (var N = "", $ = y >>> 2, le = 0; !(le >= v / 4); le++) {
-      var qe = z[$ + le >>> 0];
+      var qe = _[$ + le >>> 0];
       if (!qe && !F) break;
       N += String.fromCodePoint(qe);
     }
     return N;
-  }, Co = (y, v, F) => {
+  }, C6 = (y, v, F) => {
     if (v >>>= 0, F ?? (F = 2147483647), F < 4) return 0;
     for (var N = v, $ = N + F - 4, le = 0; le < y.length; ++le) {
       var qe = y.codePointAt(le);
       if (qe > 65535 && le++, I[v >>> 2 >>> 0] = qe, v += 4, v + 4 > $) break;
     }
     return I[v >>> 2 >>> 0] = 0, v - N;
-  }, To = (y) => {
+  }, T6 = (y) => {
     for (var v = 0, F = 0; F < y.length; ++F) {
       var N = y.codePointAt(F);
       N > 65535 && F++, v += 4;
     }
     return v;
   };
-  function Po(y, v, F) {
+  function P6(y, v, F) {
     y >>>= 0, v >>>= 0, F >>>= 0, F = de(F);
     var N, $, le;
-    v === 2 ? (N = Do, $ = Ao, le = Eo) : (N = Mo, $ = Co, le = To), Ge(y, { name: F, fromWireType: (qe) => {
-      var ce = z[qe >>> 2 >>> 0], ye = N(qe + 4, ce * v, !0);
+    v === 2 ? (N = D6, $ = A6, le = E6) : (N = M6, $ = C6, le = T6), Ge(y, { name: F, fromWireType: (qe) => {
+      var ce = _[qe >>> 2 >>> 0], ye = N(qe + 4, ce * v, !0);
       return C1(qe), ye;
     }, toWireType: (qe, ce) => {
       typeof ce != "string" && _e(`Cannot pass non-string to C++ string type ${F}`);
       var ye = le(ce), Ae = Rs(4 + ye + v);
-      return z[Ae >>> 2 >>> 0] = ye / v, $(ce, Ae + 4, ye + v), qe !== null && qe.push(C1, Ae), Ae;
+      return _[Ae >>> 2 >>> 0] = ye / v, $(ce, Ae + 4, ye + v), qe !== null && qe.push(C1, Ae), Ae;
     }, readValueFromPointer: we, destructorFunction(qe) {
       C1(qe);
     } });
   }
-  function Fo(y, v, F, N, $, le) {
+  function F6(y, v, F, N, $, le) {
     y >>>= 0, v >>>= 0, F >>>= 0, N >>>= 0, $ >>>= 0, le >>>= 0, sn[y] = { name: de(v), rawConstructor: zt(F, N), rawDestructor: zt($, le), fields: [] };
   }
-  function Bo(y, v, F, N, $, le, qe, ce, ye, Ae) {
+  function B6(y, v, F, N, $, le, qe, ce, ye, Ae) {
     y >>>= 0, v >>>= 0, F >>>= 0, N >>>= 0, $ >>>= 0, le >>>= 0, qe >>>= 0, ce >>>= 0, ye >>>= 0, Ae >>>= 0, sn[y].fields.push({ fieldName: de(v), getterReturnType: F, getter: zt(N, $), getterContext: le, setterArgumentType: qe, setter: zt(ce, ye), setterContext: Ae });
   }
-  var Ko = function(y, v) {
+  var K6 = function(y, v) {
     y >>>= 0, v >>>= 0, v = de(v), Ge(y, { isVoid: !0, name: v, fromWireType: () => {
     }, toWireType: (F, N) => {
     } });
   };
-  function Io(y, v) {
+  function I6(y, v) {
     y >>>= 0, v >>>= 0, y = se.toValue(y), v = se.toValue(v), y.set(v);
   }
-  var Bs = [], Ro = (y) => {
+  var Bs = [], R6 = (y) => {
     var v = Bs.length;
     return Bs.push(y), v;
-  }, No = (y, v) => {
+  }, N6 = (y, v) => {
     for (var F = new Array(y), N = 0; N < y; ++N)
-      F[N] = Me(z[v + N * 4 >>> 2 >>> 0], `parameter ${N}`);
+      F[N] = Me(_[v + N * 4 >>> 2 >>> 0], `parameter ${N}`);
     return F;
-  }, Lo = (y, v, F) => {
+  }, L6 = (y, v, F) => {
     var N = [], $ = y(N, F);
-    return N.length && (z[v >>> 2 >>> 0] = se.toHandle(N)), $;
-  }, Vo = {}, H5 = (y) => {
-    var v = Vo[y];
+    return N.length && (_[v >>> 2 >>> 0] = se.toHandle(N)), $;
+  }, V6 = {}, H5 = (y) => {
+    var v = V6[y];
     return v === void 0 ? de(y) : v;
-  }, Oo = function(y, v, F) {
+  }, O6 = function(y, v, F) {
     v >>>= 0;
-    var N = 8, [$, ...le] = No(y, v), qe = $.toWireType.bind($), ce = le.map((Ke) => Ke.readValueFromPointer.bind(Ke));
+    var N = 8, [$, ...le] = N6(y, v), qe = $.toWireType.bind($), ce = le.map((Ke) => Ke.readValueFromPointer.bind(Ke));
     y--;
     var ye = new Array(y), Ae = (Ke, Ve, Xe, en) => {
       for (var ln = 0, mn = 0; mn < y; ++mn)
@@ -22036,37 +22036,37 @@ async function Wp(e = {}) {
           W = se.toValue(Ke)[H5(Ve)](...ye);
           break;
       }
-      return Lo(qe, Xe, W);
+      return L6(qe, Xe, W);
     }, Ee = `methodCaller<(${le.map((Ke) => Ke.name)}) => ${$.name}>`;
-    return Ro(e1(Ee, Ae));
+    return R6(e1(Ee, Ae));
   };
-  function jo(y, v) {
+  function j6(y, v) {
     return y >>>= 0, v >>>= 0, y = se.toValue(y), v = se.toValue(v), y == v;
   }
-  function Go(y, v) {
+  function G6(y, v) {
     return y >>>= 0, v >>>= 0, y = se.toValue(y), v = se.toValue(v), se.toHandle(y[v]);
   }
-  function Uo(y) {
+  function U6(y) {
     y >>>= 0, y > 9 && (te[y + 1] += 1);
   }
-  function Wo(y, v, F, N, $) {
+  function W6(y, v, F, N, $) {
     return y >>>= 0, v >>>= 0, F >>>= 0, N >>>= 0, $ >>>= 0, Bs[y](v, F, N, $);
   }
-  function Zo(y) {
+  function Z6(y) {
     return y >>>= 0, se.toHandle(H5(y));
   }
-  function Xo() {
+  function X6() {
     return se.toHandle({});
   }
-  function $o(y) {
+  function $6(y) {
     y >>>= 0;
     var v = se.toValue(y);
     D(v), he(y);
   }
-  function Yo(y, v, F) {
+  function Y6(y, v, F) {
     y >>>= 0, v >>>= 0, F >>>= 0, y = se.toValue(y), v = se.toValue(v), F = se.toValue(F), y[v] = F;
   }
-  var Ho = () => 4294901760, Jo = (y, v) => Math.ceil(y / v) * v, Qo = (y) => {
+  var H6 = () => 4294901760, J6 = (y, v) => Math.ceil(y / v) * v, Q6 = (y) => {
     var v = o2.buffer.byteLength, F = (y - v + 65535) / 65536 | 0;
     try {
       return o2.grow(F), X(), 1;
@@ -22075,13 +22075,13 @@ async function Wp(e = {}) {
   };
   function e8(y) {
     y >>>= 0;
-    var v = k.length, F = Ho();
+    var v = k.length, F = H6();
     if (y > F)
       return !1;
     for (var N = 1; N <= 4; N *= 2) {
       var $ = v * (1 + 0.2 / N);
       $ = Math.min($, y + 100663296);
-      var le = Math.min(F, Jo(Math.max(y, $), 65536)), qe = Qo(le);
+      var le = Math.min(F, J6(Math.max(y, $), 65536)), qe = Q6(le);
       if (qe)
         return !0;
     }
@@ -22127,7 +22127,7 @@ async function Wp(e = {}) {
   function a8(y) {
     e3 = y.K, Rs = y.M, C1 = y.N, o2 = y.I, mr = y.L;
   }
-  var l8 = { l: Pe, C: Je, q: In, z: gn, G: pn, j: ur, i: _, a: j, E: Se, x: ke, d: Ce, y: on, c: an, p: Be, m: Ze, h: qn, n: zn, F: M1, w: Po, r: Fo, k: Bo, H: Ko, u: Io, g: Oo, b: he, o: jo, B: Go, t: Uo, f: Wo, s: Zo, A: Xo, e: $o, v: Yo, D: e8 };
+  var l8 = { l: Pe, C: Je, q: In, z: gn, G: pn, j: ur, i: z, a: O, E: Se, x: ke, d: Ce, y: on, c: an, p: Be, m: Ze, h: qn, n: zn, F: M1, w: P6, r: F6, k: B6, H: K6, u: I6, g: O6, b: he, o: j6, B: G6, t: U6, f: W6, s: Z6, A: X6, e: $6, v: Y6, D: e8 };
   function o8(y) {
     y = Object.assign({}, y);
     var v = (N) => ($) => N($) >>> 0, F = (N) => () => N() >>> 0;
@@ -22179,28 +22179,28 @@ function t5(e, n, t, i = 2048, r = 64, s = !1) {
       const g = q(f.hull()), p = Math.max(0, g.volume() - b);
       if (p <= Math.max(1e-7, b * 1e-3) && g.numVert() <= r) {
         const I = g.getMesh();
-        c.push({ positions: new Float64Array(Array.from({ length: I.numVert * 3 }, (z, E) => I.vertProperties[Math.floor(E / 3) * I.numProp + E % 3])), indices: new Uint32Array(I.triVerts) });
+        c.push({ positions: new Float64Array(Array.from({ length: I.numVert * 3 }, (_, E) => I.vertProperties[Math.floor(E / 3) * I.numProp + E % 3])), indices: new Uint32Array(I.triVerts) });
         continue;
       }
-      const w = f.getMesh(), x = Array.from({ length: w.numVert }, (I, z) => [w.vertProperties[z * w.numProp], w.vertProperties[z * w.numProp + 1], w.vertProperties[z * w.numProp + 2]]);
+      const w = f.getMesh(), x = Array.from({ length: w.numVert }, (I, _) => [w.vertProperties[_ * w.numProp], w.vertProperties[_ * w.numProp + 1], w.vertProperties[_ * w.numProp + 2]]);
       let S, k = -1 / 0;
       if (p > Math.max(1e-7, b * 1e-3)) {
-        const I = /* @__PURE__ */ new Map(), z = (E) => E.map((G) => Math.round(G * 1e5)).join(",");
+        const I = /* @__PURE__ */ new Map(), _ = (E) => E.map((G) => Math.round(G * 1e5)).join(",");
         for (let E = 0; E < w.numTri; E++) {
           const G = [0, 1, 2].map((V) => x[w.triVerts[E * 3 + V]]), [Z, L, J] = G, X = L.map((V, B) => V - Z[B]), oe = J.map((V, B) => V - Z[B]), ne = [X[1] * oe[2] - X[2] * oe[1], X[2] * oe[0] - X[0] * oe[2], X[0] * oe[1] - X[1] * oe[0]], P = Math.hypot(...ne);
           if (P < 1e-12)
             continue;
-          const O = ne.map((V) => V / P);
+          const j = ne.map((V) => V / P);
           for (let V = 0; V < 3; V++) {
-            const B = G[V], ee = G[(V + 1) % 3], K = G[(V + 2) % 3], U = [z(B), z(ee)].sort(), re = U.join("|"), Y = I.get(re);
+            const B = G[V], ee = G[(V + 1) % 3], K = G[(V + 2) % 3], U = [_(B), _(ee)].sort(), re = U.join("|"), Y = I.get(re);
             if (!Y) {
-              I.set(re, { a: B, b: ee, normal: O, third: K });
+              I.set(re, { a: B, b: ee, normal: j, third: K });
               continue;
             }
-            if (O.reduce((He, Pe, Je) => He + Pe * (Y.third[Je] - B[Je]), 0) <= 1e-5)
+            if (j.reduce((He, Pe, Je) => He + Pe * (Y.third[Je] - B[Je]), 0) <= 1e-5)
               continue;
             if (a)
-              for (const He of [O, Y.normal]) {
+              for (const He of [j, Y.normal]) {
                 const Pe = He.findIndex((fe) => Math.abs(fe) > 0.9999999999);
                 if (Pe < 0)
                   continue;
@@ -22216,7 +22216,7 @@ function t5(e, n, t, i = 2048, r = 64, s = !1) {
                   fe[Pe] = -Math.sign(He[Pe]), k = H, S = { normal: fe, offset: Je * fe[Pe] };
                 }
               }
-            const be = ee.map((He, Pe) => He - B[Pe]), pe = O.map((He, Pe) => He + Y.normal[Pe]), me = [be[1] * pe[2] - be[2] * pe[1], be[2] * pe[0] - be[0] * pe[2], be[0] * pe[1] - be[1] * pe[0]], Te = Math.hypot(...me);
+            const be = ee.map((He, Pe) => He - B[Pe]), pe = j.map((He, Pe) => He + Y.normal[Pe]), me = [be[1] * pe[2] - be[2] * pe[1], be[2] * pe[0] - be[0] * pe[2], be[0] * pe[1] - be[1] * pe[0]], Te = Math.hypot(...me);
             if (Te < 1e-10)
               continue;
             const Oe = me.map((He) => He / Te), We = Oe.reduce((He, Pe, Je) => He + Pe * B[Je], 0);
@@ -22231,12 +22231,12 @@ function t5(e, n, t, i = 2048, r = 64, s = !1) {
         }
       }
       if (!S) {
-        const I = f.boundingBox(), z = I.max.map((Z, L) => Z - I.min[L]), E = z.indexOf(Math.max(...z)), G = [0, 0, 0];
+        const I = f.boundingBox(), _ = I.max.map((Z, L) => Z - I.min[L]), E = _.indexOf(Math.max(..._)), G = [0, 0, 0];
         G[E] = 1, S = { normal: G, offset: (I.max[E] + I.min[E]) / 2 };
       }
       let [A, T] = f.splitByPlane(S.normal, S.offset).map(q);
       if (A.isEmpty() || T.isEmpty() || Math.max(A.volume(), T.volume()) > b * (1 - 1e-9)) {
-        const I = f.boundingBox(), z = I.max.map((Z, L) => Z - I.min[L]), E = z.indexOf(Math.max(...z)), G = [0, 0, 0];
+        const I = f.boundingBox(), _ = I.max.map((Z, L) => Z - I.min[L]), E = _.indexOf(Math.max(..._)), G = [0, 0, 0];
         G[E] = 1, [A, T] = f.splitByPlane(G, (I.max[E] + I.min[E]) / 2).map(q);
       }
       if (A.isEmpty() || T.isEmpty() || Math.max(A.volume(), T.volume()) > b * (1 - 1e-9))
@@ -22425,13 +22425,13 @@ function $p(e, n) {
 function Yp(e) {
   let n;
   try {
-    n = If(e.positions, e.indices) ?? ao(e.positions, e.indices);
+    n = If(e.positions, e.indices) ?? l6(e.positions, e.indices);
   } catch {
     return w1;
   }
   if (n.kind === "turned") {
     const { sides: t, contours: i } = n;
-    return { volume: i.reduce((r, s) => r + go([s]), 0) * 2 * Nt(t), sag: Jt(t) * i5(i) };
+    return { volume: i.reduce((r, s) => r + g6([s]), 0) * 2 * Nt(t), sag: Jt(t) * i5(i) };
   }
   if (n.kind === "wound") {
     const { section: t, radius: i, turns: r, steps: s } = n, a = 2 * Math.PI * i * r;
@@ -22451,7 +22451,7 @@ function Yp(e) {
   }
   return n.kind === "layers" ? cs(n.layers.flatMap(({ from: t, to: i, loops: r }) => r.flatMap((s) => "circle" in s ? [{ volume: Nt(s.circle.sides) * s.circle.radius ** 2 * (i - t), sag: Jt(s.circle.sides) * s.circle.radius }] : s.curves ? [(({ area: a, sag: o }) => ({ volume: a * (i - t), sag: o }))(Tf(s.points, s.curves))] : []))) : w1;
 }
-const go = (e) => Math.abs(e.reduce((n, t) => n + t.reduce((i, r, s) => {
+const g6 = (e) => Math.abs(e.reduce((n, t) => n + t.reduce((i, r, s) => {
   const a = t[(s + 1) % t.length];
   return i + (r[0] * r[0] + r[0] * a[0] + a[0] * a[0]) * (a[1] - r[1]);
 }, 0), 0) / 6), i5 = (e) => e.reduce((n, t) => t.reduce((i, r) => Math.max(i, Math.abs(r[0])), n), 0);
@@ -22468,9 +22468,9 @@ function Hp(e, n) {
       continue;
     const w = g.map((x) => x / p);
     for (let x = 0; x < 3; x++) {
-      const S = l[x], k = l[(x + 1) % 3], A = q(S), T = q(k), I = p / (Math.hypot(T[0] - A[0], T[1] - A[1], T[2] - A[2]) || 1), z = S < k ? `${S},${k}` : `${k},${S}`, E = r.get(z);
+      const S = l[x], k = l[(x + 1) % 3], A = q(S), T = q(k), I = p / (Math.hypot(T[0] - A[0], T[1] - A[1], T[2] - A[2]) || 1), _ = S < k ? `${S},${k}` : `${k},${S}`, E = r.get(_);
       if (!E) {
-        r.set(z, { normal: w, height: I, triangle: d / 3 });
+        r.set(_, { normal: w, height: I, triangle: d / 3 });
         continue;
       }
       const G = Math.acos(Math.max(-1, Math.min(1, E.normal.reduce((Z, L, J) => Z + L * w[J], 0))));
@@ -22480,7 +22480,7 @@ function Hp(e, n) {
   return { sag: o, area: [...s].reduce((d, l) => d + a[l], 0) };
 }
 const R4 = /* @__PURE__ */ new Map();
-function bo(e, n) {
+function b6(e, n) {
   const t = R4.get(n);
   if (t)
     return t;
@@ -22548,20 +22548,20 @@ function Yt(e, n) {
 }
 function r5(e, n, t, i) {
   const r = Math.min(360, Math.abs(t)), s = Math.max(1, Math.ceil(i * r / 360)), a = r * Math.PI / 180, o = a / s, q = i5(e);
-  return { volume: go(e) * a * (1 - Math.sin(o) / o) + n.area * q * a, sag: q * (1 - Math.cos(o / 2)) + n.sag };
+  return { volume: g6(e) * a * (1 - Math.sin(o) / o) + n.area * q * a, sag: q * (1 - Math.cos(o / 2)) + n.sag };
 }
-function xo(e, n, t = /* @__PURE__ */ new Map()) {
+function x6(e, n, t = /* @__PURE__ */ new Map()) {
   const i = t.get(e);
   if (i)
     return i;
-  const r = (a) => xo(a, n, t), s = (() => {
+  const r = (a) => x6(a, n, t), s = (() => {
     switch (e.kind) {
       case "cylinder":
         return { volume: Nt(e.segments) * e.radius ** 2 * e.height, sag: Jt(e.segments) * e.radius };
       case "frustum":
         return { volume: Nt(e.segments) * e.height / 3 * (e.bottom ** 2 + e.bottom * e.top + e.top ** 2), sag: Jt(e.segments) * Math.max(e.bottom, e.top) };
       case "sphere":
-        return mi(bo(n.module, e.segments), [e.radius, e.radius, e.radius]);
+        return mi(b6(n.module, e.segments), [e.radius, e.radius, e.radius]);
       case "profile-extrude": {
         const a = Yt(e.profile, n), o = Math.max(1, ...e.scaleTop);
         return { volume: a.area * e.height * Math.max(1, e.scaleTop[0] * e.scaleTop[1]), sag: a.sag * o };
@@ -22584,10 +22584,10 @@ function xo(e, n, t = /* @__PURE__ */ new Map()) {
             const w = (p + 1) % o, [x, S, k, A] = [l[g - 1][p], l[g - 1][w], l[g][w], l[g][p]];
             if (!x || !S || !k || !A)
               continue;
-            const T = k.map((Z, L) => Z - x[L]), I = A.map((Z, L) => Z - S[L]), z = [T[1] * I[2] - T[2] * I[1], T[2] * I[0] - T[0] * I[2], T[0] * I[1] - T[1] * I[0]], E = Math.hypot(...z);
+            const T = k.map((Z, L) => Z - x[L]), I = A.map((Z, L) => Z - S[L]), _ = [T[1] * I[2] - T[2] * I[1], T[2] * I[0] - T[0] * I[2], T[0] * I[1] - T[1] * I[0]], E = Math.hypot(..._);
             if (!(E > 1e-12))
               continue;
-            const G = Math.abs(z.reduce((Z, L, J) => Z + L * (x[J] - S[J] + k[J] - A[J]), 0)) / E / 16;
+            const G = Math.abs(_.reduce((Z, L, J) => Z + L * (x[J] - S[J] + k[J] - A[J]), 0)) / E / 16;
             h = Math.max(h, G), c += G / 3 * E / 2;
           }
         const m = (g) => Math.hypot(...[0, 1].map((p) => Math.max(...g.map((w) => w[p])) - Math.min(...g.map((w) => w[p])))), f = e.smooth ? hl * Math.min(...e.smooth.map(m)) : 0;
@@ -22599,7 +22599,7 @@ function xo(e, n, t = /* @__PURE__ */ new Map()) {
       case "axisRotate":
         return r(e.shape);
       case "rib":
-        return ho(r(e.shape), e.rib, n.solid(e).surfaceArea());
+        return h6(r(e.shape), e.rib, n.solid(e).surfaceArea());
       case "scale":
         return mi(r(e.shape), e.vector);
       case "affine": {
@@ -22672,22 +22672,22 @@ function N4(e, n) {
       return x1;
   }
 }
-function wo(e, n, t, i = /* @__PURE__ */ new Map()) {
+function w6(e, n, t, i = /* @__PURE__ */ new Map()) {
   const r = i.get(n);
   if (r)
     return r;
-  const s = e.nodes[n], a = (d) => wo(e, d, t, i), o = (() => {
+  const s = e.nodes[n], a = (d) => w6(e, d, t, i), o = (() => {
     switch (s.kind) {
       case "mesh":
         return s.surface ? w1 : Yp(s);
       case "cylinder":
         return { volume: Nt(s.segments) * s.radius ** 2 * s.height, sag: Jt(s.segments) * s.radius };
       case "sphere":
-        return mi(bo(t.module, s.segments), [s.radius, s.radius, s.radius]);
+        return mi(b6(t.module, s.segments), [s.radius, s.radius, s.radius]);
       case "hole":
         return r5([Il(s)], x1, 360, s.segments);
       case "code":
-        return xo(t.script(s), t);
+        return x6(t.script(s), t);
       case "extrusion": {
         const d = N4(e.sketches[s.sketchId].profile, e);
         return { volume: d.area * C5(s, e).distance, sag: d.sag };
@@ -22700,7 +22700,7 @@ function wo(e, n, t, i = /* @__PURE__ */ new Map()) {
       case "split":
         return a(s.source);
       case "rib":
-        return ho(a(s.source), w5(s, e), t.local(n).surfaceArea());
+        return h6(a(s.source), w5(s, e), t.local(n).surfaceArea());
       case "pattern": {
         const d = a(s.source);
         return { volume: d.volume * M5(s, e).count, sag: d.sag };
@@ -22981,31 +22981,31 @@ function hg(e, n, t = {}) {
       }
       k.push(be ?? new e.CrossSection([]));
     }
-    const I = Math.PI * (i.filamentDiameterMm / 2) ** 2, z = dg(i), E = [];
+    const I = Math.PI * (i.filamentDiameterMm / 2) ** 2, _ = dg(i), E = [];
     let G = 0, Z = 0, L = Math.max(2, i.firstLayerHeightMm + i.zHopMm), J = !1, X = 0, oe = !1, ne = 90;
-    const P = Math.round(i.travelSpeedMmS * 60), O = Math.round(i.retractSpeedMmS * 60);
+    const P = Math.round(i.travelSpeedMmS * 60), j = Math.round(i.retractSpeedMmS * 60);
     for (let ee = 0; ee < x; ee++) {
       const K = k[ee];
       if (K.isEmpty())
         continue;
       const U = A[ee], re = T[ee], Y = ee === 0 ? i.firstLayerSpeedMmS : i.printSpeedMmS, be = Math.round(Y * 60), pe = i.lineWidthMm * re / I;
-      z.push(`;LAYER:${ee}`), ee === 1 && z.push("M106 S255 ; fan on after first layer"), z.push(`G0 Z${Yn(U, 3)} F${P}`), L = U;
+      _.push(`;LAYER:${ee}`), ee === 1 && _.push("M106 S255 ; fan on after first layer"), _.push(`G0 Z${Yn(U, 3)} F${P}`), L = U;
       const me = [], Te = [], Oe = (Pe, Je) => {
         const sn = Math.hypot(Pe - G, Je - Z);
         if (sn < 1e-4)
           return;
         const D = i.retractMm > 0 && sn > 2 && !J;
-        D && (z.push(`G1 E-${Yn(i.retractMm, 3)} F${O}`), J = !0, ne += i.retractMm / i.retractSpeedMmS, i.zHopMm > 0 && z.push(`G0 Z${Yn(L + i.zHopMm, 3)} F${P}`)), z.push(`G0 X${Yn(Pe, 3)} Y${Yn(Je, 3)} F${P}`), ne += sn / i.travelSpeedMmS, D && (i.zHopMm > 0 && z.push(`G0 Z${Yn(L, 3)} F${P}`), z.push(`G1 E${Yn(i.retractMm, 3)} F${O}`), J = !1, ne += i.retractMm / i.retractSpeedMmS), G = Pe, Z = Je;
+        D && (_.push(`G1 E-${Yn(i.retractMm, 3)} F${j}`), J = !0, ne += i.retractMm / i.retractSpeedMmS, i.zHopMm > 0 && _.push(`G0 Z${Yn(L + i.zHopMm, 3)} F${P}`)), _.push(`G0 X${Yn(Pe, 3)} Y${Yn(Je, 3)} F${P}`), ne += sn / i.travelSpeedMmS, D && (i.zHopMm > 0 && _.push(`G0 Z${Yn(L, 3)} F${P}`), _.push(`G1 E${Yn(i.retractMm, 3)} F${j}`), J = !1, ne += i.retractMm / i.retractSpeedMmS), G = Pe, Z = Je;
       }, We = (Pe, Je, sn) => {
         const D = Math.hypot(Pe - G, Je - Z);
         if (D < 1e-4)
           return;
         const we = D * pe;
-        z.push(`G1 X${Yn(Pe, 3)} Y${Yn(Je, 3)} E${Yn(we, 5)} F${be}`), X += we, sn !== pa && we >= 5e-6 && (oe = !0), ne += D / Y, me.push(G - f, Z - b, U - g, Pe - f, Je - b, U - g), Te.push(sn), G = Pe, Z = Je;
+        _.push(`G1 X${Yn(Pe, 3)} Y${Yn(Je, 3)} E${Yn(we, 5)} F${be}`), X += we, sn !== pa && we >= 5e-6 && (oe = !0), ne += D / Y, me.push(G - f, Z - b, U - g, Pe - f, Je - b, U - g), Te.push(sn), G = Pe, Z = Je;
       }, Re = (Pe, Je, sn) => {
         const D = og(Pe, G, Z);
         if (D.length) {
-          z.push(`;TYPE:${Je}`);
+          _.push(`;TYPE:${Je}`);
           for (const we of D) {
             Oe(we[0][0], we[0][1]);
             for (let H = 1; H < we.length; H++)
@@ -23015,7 +23015,7 @@ function hg(e, n, t = {}) {
         }
       }, tn = (Pe, Je, sn) => {
         if (Pe.length) {
-          z.push(`;TYPE:${Je}`);
+          _.push(`;TYPE:${Je}`);
           for (const [D, we, H, fe] of Pe)
             Oe(D, we), We(H, fe, sn);
         }
@@ -23095,10 +23095,10 @@ function hg(e, n, t = {}) {
     }
     if (!oe)
       throw new tg(E.length, i.lineWidthMm);
-    z.push(...qg(i, m));
+    _.push(...qg(i, m));
     const B = X * I / 1e3 * i.densityGcm3;
     return {
-      gcode: z.join(`
+      gcode: _.join(`
 `) + `
 `,
       settings: i,
@@ -23166,17 +23166,17 @@ function mg(e, n, t) {
         const Z = k[G], L = k[G + 1], J = k[G + 2], X = Z * s[0] + L * s[1] + J * s[2];
         A[G] = Z * i[0] + L * i[1] + J * i[2], A[G + 1] = Z * r[0] + L * r[1] + J * r[2], A[G + 2] = X, X < T && (T = X), X > I && (I = X);
       }
-      const z = new e.Mesh({ numProp: 3, vertProperties: A, triVerts: new Uint32Array(S.indices) });
-      z.merge();
-      const E = new e.Manifold(z);
+      const _ = new e.Mesh({ numProp: 3, vertProperties: A, triVerts: new Uint32Array(S.indices) });
+      _.merge();
+      const E = new e.Manifold(_);
       if (d.push({ body: S, solid: E, min: T, max: I }), E.status() !== "NoError")
         throw new Error(u`Cannot section the evaluated body “${S.name}”.`);
       l = Math.min(l, T), h = Math.max(h, I);
     }
     const c = (S) => {
       const k = [];
-      for (const { body: A, solid: T, min: I, max: z } of d) {
-        if (S <= I || S >= z) {
+      for (const { body: A, solid: T, min: I, max: _ } of d) {
+        if (S <= I || S >= _) {
           k.push({ body: A, measure: C2() });
           continue;
         }
@@ -23376,7 +23376,7 @@ async function yg(e = {}) {
       const h = a5(t, a, !0, d, void 0, s, q), c = l.bodies.map((f, b) => {
         if (!d.ids.has(f.id))
           return f;
-        const g = X4(f) > 0 && X4(h.bodies[b]) === 0, p = g ? h.bodies[b] : $4(f), w = J6(a, f.id), x = d.entries.get(g ? `repaired:${f.id}` : f.id);
+        const g = X4(f) > 0 && X4(h.bodies[b]) === 0, p = g ? h.bodies[b] : $4(f), w = Qo(a, f.id), x = d.entries.get(g ? `repaired:${f.id}` : f.id);
         if (x)
           if (g)
             s.set(w, x);
@@ -23544,11 +23544,11 @@ async function yg(e = {}) {
           const T = m.subtract(A);
           if (h.push(T), T.status() !== "NoError" || T.isEmpty() || T.volume() < m.volume() / 2)
             return q.push(l.id), l;
-          const I = T.getMesh(), z = new Float32Array(I.numVert * 3);
+          const I = T.getMesh(), _ = new Float32Array(I.numVert * 3);
           for (let E = 0; E < I.numVert; E++)
             for (let G = 0; G < 3; G++)
-              z[E * 3 + G] = I.vertProperties[E * I.numProp + G];
-          return { ...l, positions: z, indices: new Uint32Array(I.triVerts), volume: T.volume() };
+              _[E * 3 + G] = I.vertProperties[E * I.numProp + G];
+          return { ...l, positions: _, indices: new Uint32Array(I.triVerts), volume: T.volume() };
         } catch {
           return q.push(l.id), l;
         } finally {
@@ -23641,13 +23641,13 @@ function vg(e, n) {
   const t = n.kind === "surface" ? lc(e, n.id) : Jl(e, n.id);
   if (!n.display || n.display.sourceKey !== t)
     throw j2(n);
-  const i = ko({ ...n, positions: n.display.positions, indices: n.display.indices }), r = n.transform.position, [s, a, o] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map((d) => bs(d, n.transform).map((l, h) => l - r[h])), q = n.display.openEdges?.map((d) => d.map((l, h) => {
+  const i = k6({ ...n, positions: n.display.positions, indices: n.display.indices }), r = n.transform.position, [s, a, o] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map((d) => bs(d, n.transform).map((l, h) => l - r[h])), q = n.display.openEdges?.map((d) => d.map((l, h) => {
     const c = h % 3, m = h - c;
     return r[c] + d[m] * s[c] + d[m + 1] * a[c] + d[m + 2] * o[c];
   }));
   return { ...i, sheet: !0, ...q?.length ? { openEdges: q } : {}, ...n.kind === "exact-feature" ? { unfinished: !0 } : {} };
 }
-function ko(e) {
+function k6(e) {
   const n = e.transform.position, t = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], [i, r, s] = t.map((d) => bs(d, e.transform).map((l, h) => l - n[h])), a = new Float32Array(e.positions.length), o = [1 / 0, 1 / 0, 1 / 0], q = [-1 / 0, -1 / 0, -1 / 0];
   for (let d = 0; d < a.length; d += 3) {
     const l = e.positions[d], h = e.positions[d + 1], c = e.positions[d + 2];
@@ -23723,13 +23723,13 @@ function H4(e, n) {
   else if (h) {
     const g = { position: t, rotation: i, scale: [1, 1, 1] }, [p, w, x] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map((ee) => bs(ee, g).map((K, U) => K - t[U]));
     f = new Float32Array(s.length);
-    let S = 1 / 0, k = 1 / 0, A = 1 / 0, T = -1 / 0, I = -1 / 0, z = -1 / 0;
-    const E = t[0], G = t[1], Z = t[2], L = p[0] * o, J = p[1] * o, X = p[2] * o, oe = w[0] * q, ne = w[1] * q, P = w[2] * q, O = x[0] * d, V = x[1] * d, B = x[2] * d;
+    let S = 1 / 0, k = 1 / 0, A = 1 / 0, T = -1 / 0, I = -1 / 0, _ = -1 / 0;
+    const E = t[0], G = t[1], Z = t[2], L = p[0] * o, J = p[1] * o, X = p[2] * o, oe = w[0] * q, ne = w[1] * q, P = w[2] * q, j = x[0] * d, V = x[1] * d, B = x[2] * d;
     for (let ee = 0; ee < s.length; ee += 3) {
-      const K = s[ee], U = s[ee + 1], re = s[ee + 2], Y = f[ee] = E + K * L + U * oe + re * O, be = f[ee + 1] = G + K * J + U * ne + re * V, pe = f[ee + 2] = Z + K * X + U * P + re * B;
-      Y < S && (S = Y), Y > T && (T = Y), be < k && (k = be), be > I && (I = be), pe < A && (A = pe), pe > z && (z = pe);
+      const K = s[ee], U = s[ee + 1], re = s[ee + 2], Y = f[ee] = E + K * L + U * oe + re * j, be = f[ee + 1] = G + K * J + U * ne + re * V, pe = f[ee + 2] = Z + K * X + U * P + re * B;
+      Y < S && (S = Y), Y > T && (T = Y), be < k && (k = be), be > I && (I = be), pe < A && (A = pe), pe > _ && (_ = pe);
     }
-    b = s.length ? { min: [S, k, A], max: [T, I, z] } : { min: [0, 0, 0], max: [0, 0, 0] };
+    b = s.length ? { min: [S, k, A], max: [T, I, _] } : { min: [0, 0, 0], max: [0, 0, 0] };
   } else {
     f = new Float32Array(s.length);
     const g = t[0], p = t[1], w = t[2];
@@ -23746,13 +23746,13 @@ function H4(e, n) {
   return { id: n.id, name: n.name, color: n.color, reference: n.reference, ...n.role === "hole" ? { hole: !0 } : {}, positions: f, indices: a, volume: e.volume * m, bounds: b };
 }
 function a5(e, n, t = !1, i, r, s, a) {
-  const o = r ? n : Q6(n), q = /* @__PURE__ */ new Map(), d = /* @__PURE__ */ new Set(), l = (P) => (d.add(P), P), h = /* @__PURE__ */ new Set(), c = /* @__PURE__ */ new WeakMap(), m = (P) => (h.add(P), P), f = (P, O) => {
-    if (!P.numVert() || !O.numVert())
+  const o = r ? n : e6(n), q = /* @__PURE__ */ new Map(), d = /* @__PURE__ */ new Set(), l = (P) => (d.add(P), P), h = /* @__PURE__ */ new Set(), c = /* @__PURE__ */ new WeakMap(), m = (P) => (h.add(P), P), f = (P, j) => {
+    if (!P.numVert() || !j.numVert())
       return m(e.CrossSection.square([0, 0]));
     const V = (re) => {
       const Y = re.toPolygons(), be = Y.flat(), pe = m(e.CrossSection.hull(Y));
       return Math.abs(pe.area() - re.area()) <= Math.max(1e-9, Math.abs(re.area()) * 1e-10) ? [pe.toPolygons().flat()] : e.triangulate(Y).map((me) => me.map((Te) => be[Te]));
-    }, B = V(P), ee = V(O), K = B.reduce((re, Y) => re + Y.length, 0) * ee.reduce((re, Y) => re + Y.length, 0);
+    }, B = V(P), ee = V(j), K = B.reduce((re, Y) => re + Y.length, 0) * ee.reduce((re, Y) => re + Y.length, 0);
     if (B.length * ee.length > 1e4 || K > 25e4)
       throw new kt(u("Planar Minkowski operation exceeds the pair budget"));
     const U = [];
@@ -23762,7 +23762,7 @@ function a5(e, n, t = !1, i, r, s, a) {
         U.push(m(e.CrossSection.hull([be])));
       }
     return m(e.CrossSection.union(U));
-  }, b = (P, O, V, B) => {
+  }, b = (P, j, V, B) => {
     const ee = P.map((U, re) => {
       if (!U)
         return 0;
@@ -23771,11 +23771,11 @@ function a5(e, n, t = !1, i, r, s, a) {
         throw new Error(u("Cannot resize a degenerate solid"));
       return U / Y;
     }), K = Math.max(...ee) || 1;
-    return ee.map((U, re) => P[re] ? U : O?.[re] ? K : 1);
+    return ee.map((U, re) => P[re] ? U : j?.[re] ? K : 1);
   }, g = (P) => {
-    const O = c.get(P);
-    if (O)
-      return O;
+    const j = c.get(P);
+    if (j)
+      return j;
     let V;
     if (P.kind === "text")
       V = m(e.CrossSection.union(Gp(P).map((B) => m(new e.CrossSection(B, "EvenOdd")))));
@@ -23813,42 +23813,42 @@ function a5(e, n, t = !1, i, r, s, a) {
     if (V.numVert() > 16384)
       throw new kt(u("Evaluated profile exceeds 16384 vertices"));
     return c.set(P, V), V;
-  }, p = (P, O, V) => {
+  }, p = (P, j, V) => {
     const B = P.numVert();
     if (2 * B * (V + 1) > 2e5)
       throw new kt(u("Evaluated revolution exceeds 200000 faces"));
     const ee = P.bounds(), K = B > 0 && ee.max[0] <= 0;
     if (B && ee.min[0] < -1e-8 && !K)
       throw new Error(u("Revolved profiles must stay on one side of the radial axis"));
-    const U = K ? m(P.scale([-1, 1])) : P, re = Math.abs(O);
+    const U = K ? m(P.scale([-1, 1])) : P, re = Math.abs(j);
     let Y = l(re ? U.revolve(Math.max(1, Math.ceil(V * re / 360)), re) : e.Manifold.union([]));
-    return O < 0 && (Y = l(Y.mirror([0, 1, 0]))), K && re !== 360 && (Y = l(Y.rotate([0, 0, 180]))), Y;
-  }, w = (P, O) => Math.abs(P.volume() - O.volume()) <= 1e-4 * Math.abs(O.volume()), x = (P) => {
+    return j < 0 && (Y = l(Y.mirror([0, 1, 0]))), K && re !== 360 && (Y = l(Y.rotate([0, 0, 180]))), Y;
+  }, w = (P, j) => Math.abs(P.volume() - j.volume()) <= 1e-4 * Math.abs(j.volume()), x = (P) => {
     if (!t || P.isEmpty())
       return P;
-    const O = P.decompose();
-    if (O.forEach(l), O.length < 2)
+    const j = P.decompose();
+    if (j.forEach(l), j.length < 2)
       return P;
-    const V = O.map((ee) => l(new e.Manifold(ee.getMesh())));
+    const V = j.map((ee) => l(new e.Manifold(ee.getMesh())));
     if (V.some((ee) => ee.status() !== "NoError"))
       return P;
     const B = l(e.Manifold.union(V));
-    return B.status() === "NoError" && w(B, P) && B.decompose().map(l).length < O.length ? B : P;
-  }, S = (P, O = !0) => {
+    return B.status() === "NoError" && w(B, P) && B.decompose().map(l).length < j.length ? B : P;
+  }, S = (P, j = !0) => {
     const V = P.getMesh(), B = new Float32Array(V.numVert * 3);
     for (let K = 0; K < V.numVert; K++)
       for (let U = 0; U < 3; U++)
         B[K * 3 + U] = V.vertProperties[K * V.numProp + U];
     const ee = c5(h5({ positions: B, indices: V.triVerts }));
-    return ee.openEdges + ee.nonManifoldEdges + (O ? ee.degenerateTriangles : 0);
-  }, k = (P, O) => {
+    return ee.openEdges + ee.nonManifoldEdges + (j ? ee.degenerateTriangles : 0);
+  }, k = (P, j) => {
     if (P.isEmpty())
       return P;
-    const { min: V, max: B } = P.boundingBox(), ee = V.map((K, U) => (K + B[U]) / 2 * -O);
-    return l(l(P.scale(1 + O)).translate(ee));
+    const { min: V, max: B } = P.boundingBox(), ee = V.map((K, U) => (K + B[U]) / 2 * -j);
+    return l(l(P.scale(1 + j)).translate(ee));
   }, A = (P) => {
-    const O = P.filter((K) => !K.isEmpty()), V = O.map((K) => k(K, 1e-5)), B = O.map((K) => k(K, 2e-5)), ee = B.map((K) => K.boundingBox());
-    for (let K = 0; K < O.length; K++)
+    const j = P.filter((K) => !K.isEmpty()), V = j.map((K) => k(K, 1e-5)), B = j.map((K) => k(K, 2e-5)), ee = B.map((K) => K.boundingBox());
+    for (let K = 0; K < j.length; K++)
       for (let U = 0; U < K; U++) {
         if ([0, 1, 2].some((Y) => ee[K].min[Y] > ee[U].max[Y] || ee[U].min[Y] > ee[K].max[Y]))
           continue;
@@ -23858,23 +23858,23 @@ function a5(e, n, t = !1, i, r, s, a) {
       }
     return !0;
   }, T = (P) => {
-    const O = l(e.Manifold.union(P)), V = x(O);
+    const j = l(e.Manifold.union(P)), V = x(j);
     if (!t || P.length < 2 || V.isEmpty() || P.length > 256 || V.numTri() > 5e4 || !S(V, !1) || !A(P))
       return V;
     for (const [B, ee] of [[2e-6, 0], [4e-6, 0], [8e-6, 0], [4e-6, 0.5], [8e-6, 0.5], [4e-6, 1.7], [16e-6, 0.5], [16e-6, 1.7], [32e-6, 0.5], [32e-6, 0]]) {
       const K = l(e.Manifold.union(P.map((U, re) => k(U, B * (1 + ee * (re % 3))))));
       for (const U of [K, l(K.simplify(1e-5)), l(K.simplify(5e-5))])
-        if (U.status() === "NoError" && w(U, O) && !S(U))
+        if (U.status() === "NoError" && w(U, j) && !S(U))
           return U;
     }
     return V;
-  }, I = /* @__PURE__ */ new Map(), z = Math.min(2048, 128 * (r?.finer ?? 1)), E = (P) => {
-    let O = I.get(P.id);
-    return O || (O = er(P.program).shape, r && r.finer > 1 && (O = s5(O, r.finer)), I.set(P.id, O)), O;
+  }, I = /* @__PURE__ */ new Map(), _ = Math.min(2048, 128 * (r?.finer ?? 1)), E = (P) => {
+    let j = I.get(P.id);
+    return j || (j = er(P.program).shape, r && r.finer > 1 && (j = s5(j, r.finer)), I.set(P.id, j)), j;
   }, G = /* @__PURE__ */ new WeakMap(), Z = (P) => {
-    const O = G.get(P);
-    if (O)
-      return O;
+    const j = G.get(P);
+    if (j)
+      return j;
     let V;
     if (P.kind === "empty")
       V = l(e.Manifold.union([]));
@@ -23950,44 +23950,44 @@ function a5(e, n, t = !1, i, r, s, a) {
     }
     return G.set(P, V), V;
   }, L = /* @__PURE__ */ new Map(), J = (P) => {
-    const O = L.get(P);
-    if (O)
-      return O;
+    const j = L.get(P);
+    if (j)
+      return j;
     const V = o.nodes[P];
     if (V.kind === "instance")
       throw new Error(u("A linked instance cannot be the source of another instance"));
     const B = X(P, V);
     return L.set(P, B), B;
-  }, X = (P, O) => {
+  }, X = (P, j) => {
     let V;
-    switch (O.kind) {
+    switch (j.kind) {
       // A linked instance (document version 51): its source's construction at the source's scale.
       case "instance": {
-        const B = o.nodes[O.source];
-        V = l(J(O.source).scale(B.transform.scale));
+        const B = o.nodes[j.source];
+        V = l(J(j.source).scale(B.transform.scale));
         break;
       }
       case "box":
-        V = l(e.Manifold.cube(O.size, !0));
+        V = l(e.Manifold.cube(j.size, !0));
         break;
       case "cylinder":
-        V = l(e.Manifold.cylinder(O.height, O.radius, O.radius, O.segments, !0));
+        V = l(e.Manifold.cylinder(j.height, j.radius, j.radius, j.segments, !0));
         break;
       case "sphere":
-        V = l(e.Manifold.sphere(O.radius, O.segments));
+        V = l(e.Manifold.sphere(j.radius, j.segments));
         break;
       // A standard hole: the profile both kernels revolve (fasteners.ts), mouth at z = 0, axis -Z.
       case "hole":
-        V = l(m(new e.CrossSection([Il(O)])).revolve(O.segments, 360));
+        V = l(m(new e.CrossSection([Il(j)])).revolve(j.segments, 360));
         break;
       case "code": {
-        if (er(O.program).usesExactPostOp) {
-          if (!O.display || O.display.sourceKey !== zm(O.program))
-            throw j2(O);
-          const ee = new e.Mesh({ numProp: 3, vertProperties: new Float32Array(O.display.positions), triVerts: new Uint32Array(O.display.indices) });
+        if (er(j.program).usesExactPostOp) {
+          if (!j.display || j.display.sourceKey !== zm(j.program))
+            throw j2(j);
+          const ee = new e.Mesh({ numProp: 3, vertProperties: new Float32Array(j.display.positions), triVerts: new Uint32Array(j.display.indices) });
           ee.merge(), V = l(new e.Manifold(ee));
         } else {
-          if (V = Z(E(O)), V.isEmpty() || V.volume() <= 1e-8)
+          if (V = Z(E(j)), V.isEmpty() || V.volume() <= 1e-8)
             throw new Error(u("Code produces no printable solid"));
           if (V.numTri() > 2e5)
             throw new kt(u("Evaluated solid exceeds 200000 faces"));
@@ -23995,56 +23995,56 @@ function a5(e, n, t = !1, i, r, s, a) {
         break;
       }
       case "extrusion": {
-        const B = C5(O, o);
+        const B = C5(j, o);
         V = l(e.Manifold.extrude([B.contour, ...B.holes ?? [], ...(B.islands ?? []).flatMap((ee) => [ee.contour, ...ee.holes])], B.distance)), B.start && (V = l(V.translate([0, 0, B.start]))), B.plane === "XZ" ? V = l(V.rotate([90, 0, 0])) : B.plane === "YZ" && (V = l(V.rotate([90, 0, 90]))), B.datumTransform && (B.datumTransform.rotation.some((ee) => ee !== 0) && (V = l(V.rotate(B.datumTransform.rotation))), B.datumTransform.position.some((ee) => ee !== 0) && (V = l(V.translate(B.datumTransform.position))));
         break;
       }
       case "revolution": {
-        const { contour: B, holes: ee, islands: K, plane: U, datumTransform: re, angle: Y, axisOffset: be } = T5(O, o), pe = [B, ...ee ?? [], ...(K ?? []).flatMap((me) => [me.contour, ...me.holes])].map((me) => me.map(([Te, Oe]) => {
+        const { contour: B, holes: ee, islands: K, plane: U, datumTransform: re, angle: Y, axisOffset: be } = T5(j, o), pe = [B, ...ee ?? [], ...(K ?? []).flatMap((me) => [me.contour, ...me.holes])].map((me) => me.map(([Te, Oe]) => {
           const We = Te - be;
           return [Math.abs(We) < 1e-8 ? 0 : We, Oe];
         }));
-        if (V = p(m(new e.CrossSection(pe, "EvenOdd")), Y, z), V.isEmpty() || V.volume() <= 1e-8)
+        if (V = p(m(new e.CrossSection(pe, "EvenOdd")), Y, _), V.isEmpty() || V.volume() <= 1e-8)
           throw new Error(u("Revolution produces no printable solid"));
         U === "XY" ? V = l(V.rotate([-90, 0, 0])) : U === "YZ" && (V = l(V.rotate([0, 0, 90]))), be && (V = l(V.translate(U === "YZ" ? [0, be, 0] : [be, 0, 0]))), re && (re.rotation.some((me) => me !== 0) && (V = l(V.rotate(re.rotation))), re.position.some((me) => me !== 0) && (V = l(V.translate(re.position))));
         break;
       }
       case "mirror": {
-        if (O.suppressed) {
-          V = ne(O.source);
+        if (j.suppressed) {
+          V = ne(j.source);
           break;
         }
-        const { axis: B, offset: ee } = Ul(O, o), K = [0, 0, 0];
-        if (K[B] = 1, V = l(ne(O.source).mirror(K)), ee) {
+        const { axis: B, offset: ee } = Ul(j, o), K = [0, 0, 0];
+        if (K[B] = 1, V = l(ne(j.source).mirror(K)), ee) {
           const U = [0, 0, 0];
           U[B] = 2 * ee, V = l(V.translate(U));
         }
         break;
       }
       case "rib": {
-        if (O.suppressed) {
-          V = ne(O.source);
+        if (j.suppressed) {
+          V = ne(j.source);
           break;
         }
-        V = K4(ne(O.source), w5(O, o), Z, l);
+        V = K4(ne(j.source), w5(j, o), Z, l);
         break;
       }
       case "split": {
-        if (O.suppressed) {
-          V = ne(O.source);
+        if (j.suppressed) {
+          V = ne(j.source);
           break;
         }
-        const { normal: B, offset: ee } = El(O, o), K = O.side === "positive" ? 1 : -1;
-        if (V = l(ne(O.source).trimByPlane(B.map((U) => K * U), K * ee)), V.isEmpty() || V.volume() <= 1e-8)
-          throw new Error(O.side === "positive" ? u("Nothing of the body lies on the + side of the split plane") : u("Nothing of the body lies on the − side of the split plane"));
+        const { normal: B, offset: ee } = El(j, o), K = j.side === "positive" ? 1 : -1;
+        if (V = l(ne(j.source).trimByPlane(B.map((U) => K * U), K * ee)), V.isEmpty() || V.volume() <= 1e-8)
+          throw new Error(j.side === "positive" ? u("Nothing of the body lies on the + side of the split plane") : u("Nothing of the body lies on the − side of the split plane"));
         break;
       }
       case "pattern": {
-        if (O.suppressed) {
-          V = ne(O.source);
+        if (j.suppressed) {
+          V = ne(j.source);
           break;
         }
-        const B = M5(O, o), ee = ne(O.source);
+        const B = M5(j, o), ee = ne(j.source);
         if (ee.numTri() * B.count > 5e5)
           throw new kt(u("Pattern exceeds the 500000 input face limit"));
         const K = [ee];
@@ -24069,69 +24069,69 @@ function a5(e, n, t = !1, i, r, s, a) {
         break;
       }
       case "mesh": {
-        if (O.surface)
+        if (j.surface)
           throw new Error(u("Reference helpers cannot be combined into printable solids"));
-        const B = new e.Mesh({ numProp: 3, vertProperties: new Float32Array(O.positions), triVerts: new Uint32Array(O.indices) });
+        const B = new e.Mesh({ numProp: 3, vertProperties: new Float32Array(j.positions), triVerts: new Uint32Array(j.indices) });
         B.merge(), V = l(new e.Manifold(B));
         break;
       }
       case "surface":
-        throw new Error(Ua(O));
+        throw new Error(Ua(j));
       case "loft": {
         const B = r?.displays?.get(P);
-        if (!B && (!O.display || O.display.sourceKey !== l6(o, P)))
-          throw j2(O);
-        const ee = B ?? O.display, K = new e.Mesh({ numProp: 3, vertProperties: new Float32Array(ee.positions), triVerts: new Uint32Array(ee.indices) });
+        if (!B && (!j.display || j.display.sourceKey !== lo(o, P)))
+          throw j2(j);
+        const ee = B ?? j.display, K = new e.Mesh({ numProp: 3, vertProperties: new Float32Array(ee.positions), triVerts: new Uint32Array(ee.indices) });
         K.merge(), V = l(new e.Manifold(K));
         break;
       }
       case "exact-feature": {
-        if (O.suppressed) {
-          V = ne(O.source);
+        if (j.suppressed) {
+          V = ne(j.source);
           break;
         }
-        if (O.display?.sheet)
-          throw new Error(Ua(O));
+        if (j.display?.sheet)
+          throw new Error(Ua(j));
         const B = r?.displays?.get(P);
-        if (!B && (!O.display || O.display.sourceKey !== Jl(o, P)))
-          throw j2(O);
-        const ee = B ?? O.display, K = new e.Mesh({ numProp: 3, vertProperties: new Float32Array(ee.positions), triVerts: new Uint32Array(ee.indices) });
+        if (!B && (!j.display || j.display.sourceKey !== Jl(o, P)))
+          throw j2(j);
+        const ee = B ?? j.display, K = new e.Mesh({ numProp: 3, vertProperties: new Float32Array(ee.positions), triVerts: new Uint32Array(ee.indices) });
         K.merge(), V = l(new e.Manifold(K));
         break;
       }
       case "exact-body": {
-        const B = new e.Mesh({ numProp: 3, vertProperties: new Float32Array(O.display.positions), triVerts: new Uint32Array(O.display.indices) });
+        const B = new e.Mesh({ numProp: 3, vertProperties: new Float32Array(j.display.positions), triVerts: new Uint32Array(j.display.indices) });
         B.merge(), V = l(new e.Manifold(B));
         break;
       }
       case "boolean": {
-        const B = O.inputs.map(ne);
-        if (O.useHoleRoles) {
-          const ee = B.filter((U, re) => o.nodes[O.inputs[re]].role !== "hole"), K = B.filter((U, re) => o.nodes[O.inputs[re]].role === "hole");
+        const B = j.inputs.map(ne);
+        if (j.useHoleRoles) {
+          const ee = B.filter((U, re) => o.nodes[j.inputs[re]].role !== "hole"), K = B.filter((U, re) => o.nodes[j.inputs[re]].role === "hole");
           V = ee.length ? l(e.Manifold.difference([T(ee), ...K])) : T(K);
           break;
         }
-        V = l(O.operation === "union" ? T(B) : O.operation === "subtract" ? e.Manifold.difference(B) : e.Manifold.intersection(B));
+        V = l(j.operation === "union" ? T(B) : j.operation === "subtract" ? e.Manifold.difference(B) : e.Manifold.intersection(B));
         break;
       }
     }
     return V;
   }, oe = (P) => {
-    const O = o.nodes[P];
+    const j = o.nodes[P];
     try {
-      const V = O.kind === "instance" ? X(P, O) : J(P), B = l(V.scale(O.transform.scale)), ee = B.status();
+      const V = j.kind === "instance" ? X(P, j) : J(P), B = l(V.scale(j.transform.scale)), ee = B.status();
       if (ee !== "NoError")
-        throw new Error(u`${O.name}: ${ee}. Import a closed, consistently oriented solid mesh.`);
+        throw new Error(u`${j.name}: ${ee}. Import a closed, consistently oriented solid mesh.`);
       if (B.volume() < -1e-8)
-        throw new Error(u`${O.name}: reversed solid winding produces negative volume. Reorient the mesh faces before importing.`);
+        throw new Error(u`${j.name}: reversed solid winding produces negative volume. Reorient the mesh faces before importing.`);
       return B;
     } catch (V) {
-      throw V instanceof ct ? V : new ct({ source: "feature", id: P, ...V && typeof V == "object" && "code" in V && typeof V.code == "string" ? { code: V.code } : {}, message: `${O.name}: ${V instanceof Error ? V.message : String(V)}` });
+      throw V instanceof ct ? V : new ct({ source: "feature", id: P, ...V && typeof V == "object" && "code" in V && typeof V.code == "string" ? { code: V.code } : {}, message: `${j.name}: ${V instanceof Error ? V.message : String(V)}` });
     }
   }, ne = (P) => {
-    const O = q.get(P);
-    if (O)
-      return O;
+    const j = q.get(P);
+    if (j)
+      return j;
     const V = o.nodes[P];
     try {
       const B = oe(P), ee = l(B.rotate(V.transform.rotation)), K = l(ee.translate(V.transform.position)), U = K.status();
@@ -24146,7 +24146,7 @@ function a5(e, n, t = !1, i, r, s, a) {
   };
   try {
     if (r) {
-      const V = wo(o, r.id, { module: e, script: E, turnSegments: z, profile: g, solid: Z, local: J, displaySag: (re) => r.displays?.get(re.id)?.sag ?? (re.kind === "exact-body" ? _u : am).tolerance });
+      const V = w6(o, r.id, { module: e, script: E, turnSegments: _, profile: g, solid: Z, local: J, displaySag: (re) => r.displays?.get(re.id)?.sag ?? (re.kind === "exact-body" ? _u : am).tolerance });
       if (r.size && V.volume > r.size)
         return { bodies: [], volume: 0, triangles: 0 };
       const B = ne(r.id), ee = B.boundingBox(), K = B.decompose().map(l).filter((re) => re.volume() > 1e-9);
@@ -24160,15 +24160,15 @@ function a5(e, n, t = !1, i, r, s, a) {
       return r.done({ volume: B.volume(), area: B.surfaceArea(), bounds: { min: [...ee.min], max: [...ee.max] }, solids: { most: K.length, least: U }, faceting: V }), { bodies: [], volume: 0, triangles: 0 };
     }
     let P = !1;
-    const O = Kc(o).map((V) => {
+    const j = Kc(o).map((V) => {
       const B = o.nodes[V];
       if (a?.has(V))
         return { id: V, name: B.name, color: B.color, reference: B.reference, ...B.role === "hole" ? { hole: !0 } : {}, reused: !0, positions: wg, indices: kg, volume: 0, bounds: { min: [0, 0, 0], max: [0, 0, 0] } };
       if (B.kind === "mesh" && B.surface)
-        return ko(B);
+        return k6(B);
       if (Sl(o, V))
         return vg(o, B);
-      const ee = B.transform.scale[0] > 0 && B.transform.scale[1] > 0 && B.transform.scale[2] > 0, K = s && ee ? J6(o, V) : void 0;
+      const ee = B.transform.scale[0] > 0 && B.transform.scale[1] > 0 && B.transform.scale[2] > 0, K = s && ee ? Qo(o, V) : void 0;
       if (K && (!t || !i?.ids?.has(V))) {
         const me = s.get(K);
         if (me)
@@ -24189,7 +24189,7 @@ function a5(e, n, t = !1, i, r, s, a) {
       const be = U.boundingBox(), pe = { id: V, name: B.name, color: B.color, reference: B.reference, ...B.role === "hole" ? { hole: !0 } : {}, positions: Y, indices: new Uint32Array(re.triVerts), volume: U.volume(), bounds: be };
       return i && !P && !B.reference && Z4(pe) && (P = !0, i.ids?.add(V)), pe;
     });
-    return i && !t && (i.value = P), { sourceKey: Jr(o), bodies: O, volume: O.filter((V) => !V.reference && !V.hole).reduce((V, B) => V + B.volume, 0), triangles: O.filter((V) => !V.reference && !V.hole).reduce((V, B) => V + B.indices.length / 3, 0) };
+    return i && !t && (i.value = P), { sourceKey: Jr(o), bodies: j, volume: j.filter((V) => !V.reference && !V.hole).reduce((V, B) => V + B.volume, 0), triangles: j.filter((V) => !V.reference && !V.hole).reduce((V, B) => V + B.indices.length / 3, 0) };
   } finally {
     for (const P of [...d].reverse())
       P.delete();
@@ -24311,7 +24311,7 @@ function Mg(e, n, t) {
     s = e.inertiaKgM2.map((a) => [...a]);
   return { massKg: i, volumeM3: e.volumeM3, centerM: r, inertiaKgM2: s };
 }
-const yo = /* @__PURE__ */ new WeakMap();
+const y6 = /* @__PURE__ */ new WeakMap();
 async function l5(e) {
   const n = new Uint8Array(4 + e.reduce((r, s) => r + 8 + s.positions.byteLength + s.indices.byteLength, 0)), t = new DataView(n.buffer);
   t.setUint32(0, e.length, !0);
@@ -24321,7 +24321,7 @@ async function l5(e) {
   return r0(n);
 }
 async function Cg(e) {
-  const n = yo.get(e);
+  const n = y6.get(e);
   return n !== void 0 && n === await l5(e.hulls);
 }
 async function o5(e) {
@@ -24356,7 +24356,7 @@ async function ba(e, n, t = {}) {
   Object.freeze(r), Object.freeze(p.certificate);
   for (const w of a)
     Object.freeze(w);
-  return Object.freeze(a), Object.freeze(p), yo.set(p, l ?? await l5(a)), p;
+  return Object.freeze(a), Object.freeze(p), y6.set(p, l ?? await l5(a)), p;
 }
 function Tg(e, n, t) {
   const i = t.inertiaKgM2, r = Math.max(i[0][0], i[1][1], i[2][2]), s = 2 ** Math.max(0, -Math.floor(Math.log2(r))), a = Math.fround(t.massKg * s);
@@ -24463,8 +24463,8 @@ function Ig(e, n, t, i, r, s = 0.25, a = 2e6) {
     if (k)
       return k;
     let A = 1 / 0, T = -1 / 0;
-    for (let z = 0; z < S.positions.length; z += 3) {
-      const E = g(S.positions, z, d);
+    for (let _ = 0; _ < S.positions.length; _ += 3) {
+      const E = g(S.positions, _, d);
       A = Math.min(A, E), T = Math.max(T, E);
     }
     const I = { hull: S, min: A, end: T + s };
@@ -24479,25 +24479,25 @@ function Ig(e, n, t, i, r, s = 0.25, a = 2e6) {
       k = Math.max(k, Math.hypot(...J)), T.push(J);
     }
     T.sort((L, J) => L[0] - J[0] || L[1] - J[1]);
-    const I = T.filter((L, J) => !J || L[0] !== T[J - 1][0] || L[1] !== T[J - 1][1]), z = [], E = [];
+    const I = T.filter((L, J) => !J || L[0] !== T[J - 1][0] || L[1] !== T[J - 1][1]), _ = [], E = [];
     for (const L of I) {
-      for (; z.length >= 2 && xa(z.at(-2), z.at(-1), L) <= 0; )
-        z.pop();
-      z.push(L);
+      for (; _.length >= 2 && xa(_.at(-2), _.at(-1), L) <= 0; )
+        _.pop();
+      _.push(L);
     }
     for (const L of [...I].reverse()) {
       for (; E.length >= 2 && xa(E.at(-2), E.at(-1), L) <= 0; )
         E.pop();
       E.push(L);
     }
-    const G = I.length === 1 ? I : [...z.slice(0, -1), ...E.slice(0, -1)];
+    const G = I.length === 1 ? I : [..._.slice(0, -1), ...E.slice(0, -1)];
     let Z = 1 / 0;
     if (G.length >= 3 && G.every((L, J) => xa(L, G[(J + 1) % G.length], [0, 0]) >= -1e-10))
       Z = 0;
     else
       for (let L = 0; L < G.length; L++) {
-        const J = G[L], X = G[(L + 1) % G.length], oe = X[0] - J[0], ne = X[1] - J[1], P = oe * oe + ne * ne, O = P ? Math.max(0, Math.min(1, -(J[0] * oe + J[1] * ne) / P)) : 0;
-        Z = Math.min(Z, Math.hypot(J[0] + O * oe, J[1] + O * ne));
+        const J = G[L], X = G[(L + 1) % G.length], oe = X[0] - J[0], ne = X[1] - J[1], P = oe * oe + ne * ne, j = P ? Math.max(0, Math.min(1, -(J[0] * oe + J[1] * ne) / P)) : 0;
+        Z = Math.min(Z, Math.hypot(J[0] + j * oe, J[1] + j * ne));
       }
     return S.radial = { min: Z, max: k };
   }, x = /* @__PURE__ */ new Map();
@@ -24507,17 +24507,17 @@ function Ig(e, n, t, i, r, s = 0.25, a = 2e6) {
         continue;
       let A = x.get(k);
       if (!A) {
-        const z = k.hulls.map(p);
-        if (z.some((Z) => !Number.isFinite(Z.min) || !Number.isFinite(Z.end)))
+        const _ = k.hulls.map(p);
+        if (_.some((Z) => !Number.isFinite(Z.min) || !Number.isFinite(Z.end)))
           return !1;
-        z.sort((Z, L) => Z.min - L.min);
+        _.sort((Z, L) => Z.min - L.min);
         let E = -1 / 0;
-        const G = z.map((Z) => E = Math.max(E, Z.end));
-        A = { sweeps: z, prefixEnd: G }, x.set(k, A);
+        const G = _.map((Z) => E = Math.max(E, Z.end));
+        A = { sweeps: _, prefixEnd: G }, x.set(k, A);
       }
       const { sweeps: T, prefixEnd: I } = A;
-      for (const z of S.hulls) {
-        const E = p(z);
+      for (const _ of S.hulls) {
+        const E = p(_);
         if (!Number.isFinite(E.min) || !Number.isFinite(E.end))
           return !1;
         let G = 0, Z = T.length;
@@ -24543,19 +24543,19 @@ function J4(e) {
   return e.map((n) => Math.max(2e-3, n));
 }
 let Q4, wa;
-const ka = () => Q4 ?? (Q4 = import("./jolt-physics.wasm-compat-CmEKfIQv.js").then((e) => e.default()));
-function vo(e) {
+const ka = () => Q4 ?? (Q4 = import("./jolt-physics.wasm-compat-Dra8YPif.js").then((e) => e.default()));
+function v6(e) {
   if (!e)
     return ka();
   if (wa)
     return wa;
   const n = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 4, 1, 96, 0, 0, 3, 2, 1, 0, 10, 9, 1, 7, 0, 65, 0, 253, 15, 26, 11]);
-  return wa = WebAssembly.validate(n) ? import("./jolt-physics.simd.wasm-compat-WdjgFrSj.js").then((t) => t.default()).catch(ka) : ka();
+  return wa = WebAssembly.validate(n) ? import("./jolt-physics.simd.wasm-compat-DErme9Vt.js").then((t) => t.default()).catch(ka) : ka();
 }
-const So = /* @__PURE__ */ new WeakMap(), zo = /* @__PURE__ */ new WeakMap();
+const S6 = /* @__PURE__ */ new WeakMap(), z6 = /* @__PURE__ */ new WeakMap();
 function Rg(e) {
   const n = Cs(e), t = Object.freeze({});
-  return zo.set(t, { document: n, geometryKey: Jr(n) }), t;
+  return z6.set(t, { document: n, geometryKey: Jr(n) }), t;
 }
 function Ng() {
   const e = /* @__PURE__ */ new Map(), n = {
@@ -24565,7 +24565,7 @@ function Ng() {
       e.clear();
     }
   };
-  return So.set(n, e), n;
+  return S6.set(n, e), n;
 }
 const At = (e, n) => {
   let [t, i, r] = e;
@@ -24586,7 +24586,7 @@ async function Vg(e, n, t, i = {}) {
     throw new RangeError(u`Invalid ${"jointIterations"}`);
   if (r !== void 0 && (!Number.isInteger(r) || r < 1 || r > 255))
     throw new RangeError(u`Invalid ${"gearIterations"}`);
-  const q = zo.get(e), d = q?.document ?? Cs(e), l = Rd(d);
+  const q = z6.get(e), d = q?.document ?? Cs(e), l = Rd(d);
   if (n.sourceKey !== (q?.geometryKey ?? Jr(d)))
     throw new Error(u("Geometry is stale for this document"));
   const h = n.bodies.filter((M) => !M.reference && !M.hole);
@@ -24596,35 +24596,35 @@ async function Vg(e, n, t, i = {}) {
     throw new Error(u("Simulation budget is 256 bodies"));
   const c = i.fixBase ? d.roots.find((M) => !d.nodes[M].reference && d.nodes[M].role !== "hole") : void 0, m = [];
   for (const M of h) {
-    const _ = t.get(M.id);
-    if (!_ || !await Cg(_) || _.certificate.sourceSHA256 !== await o5(M) || _.certificate.relativeError > _.certificate.tolerance.volumeFraction || _.certificate.boundsErrorMm > _.certificate.tolerance.boundsMm || !_.hulls.length || _.hulls.length > 2048)
+    const z = t.get(M.id);
+    if (!z || !await Cg(z) || z.certificate.sourceSHA256 !== await o5(M) || z.certificate.relativeError > z.certificate.tolerance.volumeFraction || z.certificate.boundsErrorMm > z.certificate.tolerance.boundsMm || !z.hulls.length || z.hulls.length > 2048)
       throw new Error(u`${M.name}: qualified collision geometry is missing or stale`);
-    q && m.push(_.certificate.sourceSHA256);
+    q && m.push(z.certificate.sourceSHA256);
   }
-  const f = (M, _) => {
-    const R = [_.bodyA, _.bodyB];
+  const f = (M, z) => {
+    const R = [z.bodyA, z.bodyB];
     return R.includes(M.bodyB) && !R.includes(M.bodyA) ? M.bodyA : M.bodyB;
-  }, b = (M, _) => _.bodyA === M.bodyB ? { carrier: M, inner: _, k: M.gearMesh.ratio } : M.bodyA === _.bodyB ? { carrier: _, inner: M, k: 1 / M.gearMesh.ratio } : void 0, g = /* @__PURE__ */ new Set();
+  }, b = (M, z) => z.bodyA === M.bodyB ? { carrier: M, inner: z, k: M.gearMesh.ratio } : M.bodyA === z.bodyB ? { carrier: z, inner: M, k: 1 / M.gearMesh.ratio } : void 0, g = /* @__PURE__ */ new Set();
   for (const M of d.joints ?? []) {
-    const _ = M.gearMesh && d.joints.find((j) => j.id === M.gearMesh.joint);
-    if (!_)
+    const z = M.gearMesh && d.joints.find((O) => O.id === M.gearMesh.joint);
+    if (!z)
       continue;
-    const R = b(M, _);
+    const R = b(M, z);
     if (R) {
       g.add(R.inner.bodyB);
       continue;
     }
-    g.add(f(M, _)), g.add(f(_, M));
+    g.add(f(M, z)), g.add(f(z, M));
   }
   if (i.mode !== "rigid-preview")
     for (const M of h) {
-      const _ = d.nodes[M.id]?.physics?.intent ?? "rigid";
-      if (_ !== "rigid" && !(_ === "hinge" && d.joints?.some((R) => R.bodyA === M.id || R.bodyB === M.id)) && !(_ === "gear" && g.has(M.id)))
-        throw new Error(u`${M.name}: ${_} needs a qualified mechanical model and mates. Choose rigid-preview explicitly to simulate only its rigid geometry.`);
+      const z = d.nodes[M.id]?.physics?.intent ?? "rigid";
+      if (z !== "rigid" && !(z === "hinge" && d.joints?.some((R) => R.bodyA === M.id || R.bodyB === M.id)) && !(z === "gear" && g.has(M.id)))
+        throw new Error(u`${M.name}: ${z} needs a qualified mechanical model and mates. Choose rigid-preview explicitly to simulate only its rigid geometry.`);
     }
-  if ([...t.values()].reduce((M, _) => M + _.hulls.length, 0) > 4096)
+  if ([...t.values()].reduce((M, z) => M + z.hulls.length, 0) > 4096)
     throw new Error(u("Simulation scene exceeds the 4096-convex-piece budget"));
-  const p = i.J ?? await vo(i.preferSimd ?? !1), w = new p.JoltSettings();
+  const p = i.J ?? await v6(i.preferSimd ?? !1), w = new p.JoltSettings();
   w.mMaxBodies = 512, w.mMaxBodyPairs = Math.max(1024, h.length * h.length), w.mMaxContactConstraints = 8192;
   const x = new p.ObjectLayerPairFilterTable(2);
   x.EnableCollision(0, 1), x.EnableCollision(1, 1);
@@ -24632,66 +24632,70 @@ async function Vg(e, n, t, i = {}) {
   S.MapObjectToBroadPhaseLayer(0, k), S.MapObjectToBroadPhaseLayer(1, A), p.destroy(k), p.destroy(A), w.mObjectLayerPairFilter = x, w.mBroadPhaseLayerInterface = S, w.mObjectVsBroadPhaseLayerFilter = new p.ObjectVsBroadPhaseLayerFilterTable(S, 2, x, 2);
   const T = new p.JoltInterface(w);
   p.destroy(w);
-  const I = T.GetPhysicsSystem(), z = I.GetBodyInterface();
+  const I = T.GetPhysicsSystem(), _ = I.GetBodyInterface();
   let E = 1;
   function G(M) {
-    const _ = new p.Vec3(...l.gravity.map((R) => R * M));
-    I.SetGravity(_), p.destroy(_), E = M;
+    const z = new p.Vec3(...l.gravity.map((R) => R * M));
+    I.SetGravity(z), p.destroy(z), E = M;
   }
   G(1);
   const Z = new p.PhysicsSettings();
-  Z.mDeterministicSimulation = !0, Z.mUseBodyPairContactCache = !1, Z.mAllowSleeping = !1, Z.mManifoldTolerance = 1e-5, Z.mContactPointPreserveLambdaMaxDistSq = 1e-8, Z.mPenetrationSlop = 2e-5, Z.mSpeculativeContactDistance = 1e-4, Z.mMinVelocityForRestitution = 0.1, Z.mNumVelocitySteps = 20, Z.mNumPositionSteps = 8, I.SetPhysicsSettings(Z), p.destroy(Z);
+  if (Z.mDeterministicSimulation = !0, Z.mUseBodyPairContactCache = !1, Z.mAllowSleeping = !1, Z.mManifoldTolerance = 1e-5, Z.mContactPointPreserveLambdaMaxDistSq = 1e-8, Z.mPenetrationSlop = 2e-5, Z.mSpeculativeContactDistance = 1e-4, l.selfCollisions === !1 && d.joints && d.joints.filter((z) => z.kind === "slider").length >= 2) {
+    const z = new Set(d.joints.flatMap((O) => [O.bodyA, O.bodyB]));
+    h.some(({ id: O }) => !z.has(O) && O !== c && d.nodes[O].physics?.motion !== "static" && d.nodes[O].physics?.collisionMode !== "none") && (Z.mSpeculativeContactDistance = 2e-3);
+  }
+  Z.mMinVelocityForRestitution = 0.1, Z.mNumVelocitySteps = 20, Z.mNumPositionSteps = 8, I.SetPhysicsSettings(Z), p.destroy(Z);
   const L = /* @__PURE__ */ new Map();
   let J;
-  const X = (M, _) => {
-    const [R, j, Q, te] = _, [he, se, ge] = M, Se = 2 * (j * ge - Q * se), ue = 2 * (Q * he - R * ge), ve = 2 * (R * se - j * he);
-    return [he + te * Se + j * ve - Q * ue, se + te * ue + Q * Se - R * ve, ge + te * ve + R * ue - j * Se];
+  const X = (M, z) => {
+    const [R, O, Q, te] = z, [he, se, ge] = M, Se = 2 * (O * ge - Q * se), ue = 2 * (Q * he - R * ge), ve = 2 * (R * se - O * he);
+    return [he + te * Se + O * ve - Q * ue, se + te * ue + Q * Se - R * ve, ge + te * ve + R * ue - O * Se];
   }, oe = [], ne = /* @__PURE__ */ new Map(), P = /* @__PURE__ */ new Map();
-  let O = !1, V = 0, B, ee;
+  let j = !1, V = 0, B, ee;
   const K = /* @__PURE__ */ new Map(), U = /* @__PURE__ */ new Set();
   let re;
   const Y = /* @__PURE__ */ new Map(), be = /* @__PURE__ */ new Map();
   let pe = 0;
   function me(M) {
-    let _ = Y.get(M);
-    return _ || (_ = { positionRevision: -1, rotationRevision: -1, positionM: [0, 0, 0], rotation: [0, 0, 0, 1] }, Y.set(M, _)), _;
+    let z = Y.get(M);
+    return z || (z = { positionRevision: -1, rotationRevision: -1, positionM: [0, 0, 0], rotation: [0, 0, 0, 1] }, Y.set(M, z)), z;
   }
-  function Te(M, _) {
-    const { positionM: R } = _;
-    if (_.positionRevision !== pe) {
-      const j = M.GetPosition();
-      R[0] = j.GetX(), R[1] = j.GetY(), R[2] = j.GetZ(), _.positionRevision = pe;
+  function Te(M, z) {
+    const { positionM: R } = z;
+    if (z.positionRevision !== pe) {
+      const O = M.GetPosition();
+      R[0] = O.GetX(), R[1] = O.GetY(), R[2] = O.GetZ(), z.positionRevision = pe;
     }
     return R;
   }
-  function Oe(M, _) {
-    const { rotation: R } = _;
-    if (_.rotationRevision !== pe) {
-      const j = M.GetRotation();
-      R[0] = j.GetX(), R[1] = j.GetY(), R[2] = j.GetZ(), R[3] = j.GetW(), _.rotationRevision = pe;
+  function Oe(M, z) {
+    const { rotation: R } = z;
+    if (z.rotationRevision !== pe) {
+      const O = M.GetRotation();
+      R[0] = O.GetX(), R[1] = O.GetY(), R[2] = O.GetZ(), R[3] = O.GetW(), z.rotationRevision = pe;
     }
     return R;
   }
   const We = i.smallRotations ? /* @__PURE__ */ new Map() : void 0;
   let Re = 0;
-  function tn(M, _) {
-    const R = _.preciseRotation;
-    if (_.preciseRotation = void 0, !M.IsActive())
+  function tn(M, z) {
+    const R = z.preciseRotation;
+    if (z.preciseRotation = void 0, !M.IsActive())
       return;
-    const j = M.GetAngularVelocity(), Q = j.GetX() * o, te = j.GetY() * o, he = j.GetZ() * o, se = Q * Q + te * te + he * he;
+    const O = M.GetAngularVelocity(), Q = O.GetX() * o, te = O.GetY() * o, he = O.GetZ() * o, se = Q * Q + te * te + he * he;
     if (se <= 1e-24 || se > 1e-12)
       return;
-    const ge = _.rotation, Se = M.GetRotation();
+    const ge = z.rotation, Se = M.GetRotation();
     if (Se.GetX() !== ge[0] || Se.GetY() !== ge[1] || Se.GetZ() !== ge[2] || Se.GetW() !== ge[3])
       return;
     const [ue, ve, ke, Me] = R && R.every((Fn, Jn) => Math.fround(Fn) === ge[Jn]) ? R : ge, Ce = ue + (Q * Me + te * ke - he * ve) / 2, Ie = ve + (te * Me + he * ue - Q * ke) / 2, on = ke + (he * Me + Q * ve - te * ue) / 2, an = Me - (Q * ue + te * ve + he * ke) / 2, Be = Math.hypot(Ce, Ie, on, an);
-    _.preciseRotation = [Ce, Ie, on, an].map((Fn) => Fn / Be);
-    const un = _.preciseRotation.map(Math.fround);
-    if (un.every((Fn, Jn) => Fn === _.rotation[Jn]))
+    z.preciseRotation = [Ce, Ie, on, an].map((Fn) => Fn / Be);
+    const un = z.preciseRotation.map(Math.fround);
+    if (un.every((Fn, Jn) => Fn === z.rotation[Jn]))
       return;
     const Ze = M.GetShape().GetCenterOfMass(), qn = X([Ze.GetX(), Ze.GetY(), Ze.GetZ()], un), fn = M.GetCenterOfMassPosition(), zn = new p.RVec3(fn.GetX() - qn[0], fn.GetY() - qn[1], fn.GetZ() - qn[2]), $n = new p.Quat(...un);
     try {
-      z.SetPositionAndRotation(M.GetID(), zn, $n, p.EActivation_DontActivate), Re++;
+      _.SetPositionAndRotation(M.GetID(), zn, $n, p.EActivation_DontActivate), Re++;
     } finally {
       p.destroy(zn), p.destroy($n);
     }
@@ -24702,135 +24706,135 @@ async function Vg(e, n, t, i = {}) {
   const He = /* @__PURE__ */ new Map();
   let Pe, Je;
   function sn(M) {
-    const _ = He.get(M);
-    if (_)
-      return _;
+    const z = He.get(M);
+    if (z)
+      return z;
     const R = K.get(M);
     if (!R)
       throw new Error(u("Choose a hinge or slider actuator"));
-    const { joint: j } = R, Q = _t(j.bodyA), te = _t(j.bodyB);
+    const { joint: O } = R, Q = _t(O.bodyA), te = _t(O.bodyB);
     if (Q === te)
       throw new Error(u("Actuator bodies belong to the same rigid assembly"));
-    const he = d.nodes[j.bodyA].transform, se = At(j.axisA, he.rotation), ge = At(j.anchorA.map((ve, ke) => ve * he.scale[ke]), he.rotation).map((ve, ke) => (ve + he.position[ke]) * 1e-3), Se = [[Q, -1], [te, 1]].filter(([ve]) => !ve.IsStatic()), ue = { binding: R, source: Q, reactions: Se, axis: se, anchorM: ge, impulseConfigured: !1 };
+    const he = d.nodes[O.bodyA].transform, se = At(O.axisA, he.rotation), ge = At(O.anchorA.map((ve, ke) => ve * he.scale[ke]), he.rotation).map((ve, ke) => (ve + he.position[ke]) * 1e-3), Se = [[Q, -1], [te, 1]].filter(([ve]) => !ve.IsStatic()), ue = { binding: R, source: Q, reactions: Se, axis: se, anchorM: ge, impulseConfigured: !1 };
     return He.set(M, ue), ue;
   }
   const D = (M) => {
     if (M.velocityMode)
       return;
     M.motor.SetMotorState(p.EMotorState_Velocity), M.velocityMode = !0;
-    const _ = He.get(M.joint.id);
-    _ && (_.impulseConfigured = !1);
+    const z = He.get(M.joint.id);
+    z && (z.impulseConfigured = !1);
   }, we = /* @__PURE__ */ new Map(), H = (M) => {
-    const _ = M.joint.id, R = we.get(_);
-    R && U.has(_) ? R() : M.motor.SetMotorState(p.EMotorState_Off), M.velocityMode = !1;
+    const z = M.joint.id, R = we.get(z);
+    R && U.has(z) ? R() : M.motor.SetMotorState(p.EMotorState_Off), M.velocityMode = !1;
   };
-  function fe(M, _) {
-    if (M.torqueNm === _)
+  function fe(M, z) {
+    if (M.torqueNm === z)
       return;
     const R = M.motor.GetMotorSettings();
-    R.mMinTorqueLimit = -_, R.mMaxTorqueLimit = _, M.torqueNm = _;
+    R.mMinTorqueLimit = -z, R.mMaxTorqueLimit = z, M.torqueNm = z;
   }
   const Fe = new Map(h.map((M) => [M.id, M.id])), Ye = (M) => {
-    const _ = Fe.get(M);
-    if (_ === M)
+    const z = Fe.get(M);
+    if (z === M)
       return M;
-    const R = Ye(_);
+    const R = Ye(z);
     return Fe.set(M, R), R;
   };
   for (const M of d.joints ?? [])
     M.kind === "fixed" && Fe.set(Ye(M.bodyB), Ye(M.bodyA));
   const Le = /* @__PURE__ */ new Map();
   for (const M of h) {
-    const _ = Ye(M.id);
-    Le.has(_) || Le.set(_, []), Le.get(_).push(M);
+    const z = Ye(M.id);
+    Le.has(z) || Le.set(z, []), Le.get(z).push(M);
   }
-  const Tn = [...Le.values()].some((M) => M.every((_) => d.nodes[_.id].physics?.collisionMode === "none")), In = new p.GroupFilterTable(Math.max(1, Le.size + (Tn ? 1 : 0))), de = /* @__PURE__ */ new Map(), De = new Map(h.map((M, _) => [M.id, _]));
-  [...Le.values()].forEach((M, _) => M.forEach((R) => de.set(R.id, _)));
+  const Tn = [...Le.values()].some((M) => M.every((z) => d.nodes[z.id].physics?.collisionMode === "none")), In = new p.GroupFilterTable(Math.max(1, Le.size + (Tn ? 1 : 0))), de = /* @__PURE__ */ new Map(), De = new Map(h.map((M, z) => [M.id, z]));
+  [...Le.values()].forEach((M, z) => M.forEach((R) => de.set(R.id, z)));
   const _e = Le.size;
   Tn && de.set("ground", _e);
-  const Ne = q ? h.map((M, _) => ({
+  const Ne = q ? h.map((M, z) => ({
     id: M.id,
-    sourceSHA256: m[_],
+    sourceSHA256: m[z],
     positionsLength: M.positions.length,
     indicesLength: M.indices.length,
     bounds: [...M.bounds.min, ...M.bounds.max]
-  })) : void 0, Ge = q?.mass, dn = Ge && Ne && Ge.inputs.length === Ne.length && Ne.every(({ id: M, sourceSHA256: _, positionsLength: R, indicesLength: j, bounds: Q }, te) => {
+  })) : void 0, Ge = q?.mass, dn = Ge && Ne && Ge.inputs.length === Ne.length && Ne.every(({ id: M, sourceSHA256: z, positionsLength: R, indicesLength: O, bounds: Q }, te) => {
     const he = Ge.inputs[te];
-    return he.id === M && he.sourceSHA256 === _ && he.positionsLength === R && he.indicesLength === j && he.bounds.length === Q.length && Q.every((se, ge) => Object.is(se, he.bounds[ge]));
+    return he.id === M && he.sourceSHA256 === z && he.positionsLength === R && he.indicesLength === O && he.bounds.length === Q.length && Q.every((se, ge) => Object.is(se, he.bounds[ge]));
   }), gn = dn ? Ge.massById : new Map(h.map((M) => {
-    const _ = d.nodes[M.id], R = _.physics ?? x2();
-    return [M.id, Mg(Eg(M, R.densityKgM3), R.massOverride, _.transform)];
-  })), pn = dn ? Ge.assemblyMass : new Map([...Le].map(([M, _]) => [
+    const z = d.nodes[M.id], R = z.physics ?? x2();
+    return [M.id, Mg(Eg(M, R.densityKgM3), R.massOverride, z.transform)];
+  })), pn = dn ? Ge.assemblyMass : new Map([...Le].map(([M, z]) => [
     M,
-    Ag(_.map((R) => gn.get(R.id)))
+    Ag(z.map((R) => gn.get(R.id)))
   ]));
   q && Ne && !dn && (q.mass = { inputs: Ne, massById: gn, assemblyMass: pn });
-  const Pn = (M, _) => M < _ ? M + "\0" + _ : _ + "\0" + M;
+  const Pn = (M, z) => M < z ? M + "\0" + z : z + "\0" + M;
   for (const M of d.joints ?? []) {
-    const _ = M.gearMesh && d.joints.find((R) => R.id === M.gearMesh.joint);
-    _ && !b(M, _) && In.DisableCollision(de.get(f(M, _)), de.get(f(_, M)));
+    const z = M.gearMesh && d.joints.find((R) => R.id === M.gearMesh.joint);
+    z && !b(M, z) && In.DisableCollision(de.get(f(M, z)), de.get(f(z, M)));
   }
   for (const M of d.joints ?? [])
     (l.ignoreJointedCollisions === !0 ? M.collideConnected !== !0 : l.ignoreJointedCollisions === !1 ? M.collideConnected === !1 : M.collideConnected === !1 || Le.get(Ye(M.bodyA)).length === 1 && Le.get(Ye(M.bodyB)).length === 1) && In.DisableCollision(de.get(M.bodyA), de.get(M.bodyB));
-  for (const [M, _] of l.collisionExclusions ?? []) {
-    const R = de.get(M), j = de.get(_);
-    R !== void 0 && j !== void 0 && R !== j && In.DisableCollision(R, j);
+  for (const [M, z] of l.collisionExclusions ?? []) {
+    const R = de.get(M), O = de.get(z);
+    R !== void 0 && O !== void 0 && R !== O && In.DisableCollision(R, O);
   }
   for (const M of Le.values())
-    if (M.every((_) => d.nodes[_.id].physics?.collisionMode === "none")) {
-      const _ = de.get(M[0].id);
+    if (M.every((z) => d.nodes[z.id].physics?.collisionMode === "none")) {
+      const z = de.get(M[0].id);
       for (let R = 0; R <= _e; R++)
-        R !== _ && In.DisableCollision(_, R);
+        R !== z && In.DisableCollision(z, R);
     }
   if (l.selfCollisions === !1) {
-    const M = new Map(h.map((j) => [j.id, j.id])), _ = (j) => {
-      const Q = M.get(j);
-      if (Q === j)
-        return j;
-      const te = _(Q);
-      return M.set(j, te), te;
+    const M = new Map(h.map((O) => [O.id, O.id])), z = (O) => {
+      const Q = M.get(O);
+      if (Q === O)
+        return O;
+      const te = z(Q);
+      return M.set(O, te), te;
     };
-    for (const j of d.joints ?? [])
-      M.set(_(j.bodyB), _(j.bodyA));
+    for (const O of d.joints ?? [])
+      M.set(z(O.bodyB), z(O.bodyA));
     const R = [...Le.keys()];
-    for (let j = 0; j < R.length; j++)
-      for (let Q = j + 1; Q < R.length; Q++)
-        _(R[j]) === _(R[Q]) && In.DisableCollision(de.get(R[j]), de.get(R[Q]));
+    for (let O = 0; O < R.length; O++)
+      for (let Q = O + 1; Q < R.length; Q++)
+        z(R[O]) === z(R[Q]) && In.DisableCollision(de.get(R[O]), de.get(R[Q]));
   }
   const Rn = new Map([...Le.keys()].map((M) => [M, M])), tt = (M) => {
-    const _ = Rn.get(M);
-    if (_ === M)
+    const z = Rn.get(M);
+    if (z === M)
       return M;
-    const R = tt(_);
+    const R = tt(z);
     return Rn.set(M, R), R;
   }, jt = (M) => tt(Ye(M));
   for (const M of d.joints ?? [])
     Rn.set(jt(M.bodyB), jt(M.bodyA));
-  const lr = (d.joints ?? []).filter((M) => M.kind === "hinge" && M.limits), Qr = new Set(lr.filter((M) => lr.some((_) => M.id !== _.id && Ye(M.bodyB) === Ye(_.bodyA))).map((M) => jt(M.bodyA))), A1 = /* @__PURE__ */ new Set(), Ts = (M) => {
-    const _ = jt(M);
-    if (!Qr.has(_) || A1.has(_))
+  const lr = (d.joints ?? []).filter((M) => M.kind === "hinge" && M.limits), Qr = new Set(lr.filter((M) => lr.some((z) => M.id !== z.id && Ye(M.bodyB) === Ye(z.bodyA))).map((M) => jt(M.bodyA))), A1 = /* @__PURE__ */ new Set(), Ts = (M) => {
+    const z = jt(M);
+    if (!Qr.has(z) || A1.has(z))
       return;
-    A1.add(_);
-    const R = lr.filter((Q) => jt(Q.bodyA) === _).length, j = s ?? Math.min(255, 80 * R);
+    A1.add(z);
+    const R = lr.filter((Q) => jt(Q.bodyA) === z).length, O = s ?? Math.min(255, 80 * R);
     for (const Q of d.joints ?? [])
-      if (jt(Q.bodyA) === _) {
-        P.get(Q.id)?.SetNumVelocityStepsOverride(j);
+      if (jt(Q.bodyA) === z) {
+        P.get(Q.id)?.SetNumVelocityStepsOverride(O);
         const te = He.get(Q.id);
         te && (te.impulseConfigured = !1);
       }
   };
   function _i() {
-    const M = new Set((d.joints ?? []).map((j) => Pn(j.bodyA, j.bodyB))), _ = /* @__PURE__ */ new Map(), R = (j) => Le.get(j).map((Q) => ({ id: Q.id, hulls: t.get(Q.id).hulls }));
-    for (const j of d.joints ?? []) {
-      if (j.kind !== "hinge" || j.collideConnected === !1)
+    const M = new Set((d.joints ?? []).map((O) => Pn(O.bodyA, O.bodyB))), z = /* @__PURE__ */ new Map(), R = (O) => Le.get(O).map((Q) => ({ id: Q.id, hulls: t.get(Q.id).hulls }));
+    for (const O of d.joints ?? []) {
+      if (O.kind !== "hinge" || O.collideConnected === !1)
         continue;
-      const Q = Ye(j.bodyA), te = Ye(j.bodyB), he = Pn(Q, te);
-      if (Q === te || _.has(he))
+      const Q = Ye(O.bodyA), te = Ye(O.bodyB), he = Pn(Q, te);
+      if (Q === te || z.has(he))
         continue;
       const se = R(Q), ge = R(te);
       if (se.length === 1 && ge.length === 1)
         continue;
-      const Se = d.nodes[j.bodyA].transform, ue = d.nodes[j.bodyB].transform, ve = At(j.anchorA.map((an, Be) => an * Se.scale[Be]), Se.rotation).map((an, Be) => an + Se.position[Be]), ke = At(j.axisA, Se.rotation), Me = At(j.anchorB.map((an, Be) => an * ue.scale[Be]), ue.rotation).map((an, Be) => an + ue.position[Be]), Ce = At(j.axisB, ue.rotation), Ie = Kg([...se, ...ge].flatMap((an) => an.hulls), ve, ke, Me, Ce);
+      const Se = d.nodes[O.bodyA].transform, ue = d.nodes[O.bodyB].transform, ve = At(O.anchorA.map((an, Be) => an * Se.scale[Be]), Se.rotation).map((an, Be) => an + Se.position[Be]), ke = At(O.axisA, Se.rotation), Me = At(O.anchorB.map((an, Be) => an * ue.scale[Be]), ue.rotation).map((an, Be) => an + ue.position[Be]), Ce = At(O.axisB, ue.rotation), Ie = Kg([...se, ...ge].flatMap((an) => an.hulls), ve, ke, Me, Ce);
       if (Ie === void 0 || !Ig(se, ge, ve, ke, (an, Be) => M.has(Pn(an, Be)), Ie))
         continue;
       let on = 0;
@@ -24838,11 +24842,11 @@ async function Vg(e, n, t, i = {}) {
         for (const Be of an.hulls)
           for (let un = 0; un < Be.positions.length; un += 3)
             on = Math.max(on, Math.hypot(Me[0] - Be.positions[un], Me[1] - Be.positions[un + 1], Me[2] - Be.positions[un + 2]));
-      _.set(he, { bodyA: Q, bodyB: te, anchorA: ve, anchorB: Me, axisA: ke, axisB: Ce, radiusB: on });
+      z.set(he, { bodyA: Q, bodyB: te, anchorA: ve, anchorB: Me, axisA: ke, axisB: Ce, radiusB: on });
     }
-    return _;
+    return z;
   }
-  const e1 = q?.hingeClearance, or = e1 && e1.inputs.length === h.length && h.every((M, _) => e1.inputs[_][0] === M.id && e1.inputs[_][1] === t.get(M.id)), m1 = or ? e1.frames : _i();
+  const e1 = q?.hingeClearance, or = e1 && e1.inputs.length === h.length && h.every((M, z) => e1.inputs[z][0] === M.id && e1.inputs[z][1] === t.get(M.id)), m1 = or ? e1.frames : _i();
   q && !or && (q.hingeClearance = { inputs: h.map((M) => [M.id, t.get(M.id)]), frames: m1 });
   const Gt = new Set(m1.keys());
   for (const M of m1.values())
@@ -24850,14 +24854,14 @@ async function Vg(e, n, t, i = {}) {
   const e2 = (M) => {
     if (!Gt.delete(M))
       return;
-    const _ = m1.get(M);
-    l.selfCollisions !== !1 && In.EnableCollision(de.get(_.bodyA), de.get(_.bodyB));
+    const z = m1.get(M);
+    l.selfCollisions !== !1 && In.EnableCollision(de.get(z.bodyA), de.get(z.bodyB));
   }, Y1 = (M) => {
-    const _ = ne.get(M);
-    for (const [R, j] of m1)
-      (ne.get(j.bodyA) === _ || ne.get(j.bodyB) === _) && e2(R);
-  }, n2 = (M, _, R) => {
-    const j = _t(M), Q = me(j), te = Te(j, Q), he = Oe(j, Q), se = X(_, he);
+    const z = ne.get(M);
+    for (const [R, O] of m1)
+      (ne.get(O.bodyA) === z || ne.get(O.bodyB) === z) && e2(R);
+  }, n2 = (M, z, R) => {
+    const O = _t(M), Q = me(O), te = Te(O, Q), he = Oe(O, Q), se = X(z, he);
     return {
       anchor: [
         se[0] + 1e3 * te[0],
@@ -24869,28 +24873,28 @@ async function Vg(e, n, t, i = {}) {
   }, t2 = () => {
     if (Gt.size)
       for (const M of Gt) {
-        const _ = m1.get(M), R = n2(_.bodyA, _.anchorA, _.axisA), j = n2(_.bodyB, _.anchorB, _.axisB);
-        Bg(R.anchor, R.axis, j.anchor, j.axis, _.radiusB) >= 0.249 && e2(M);
+        const z = m1.get(M), R = n2(z.bodyA, z.anchorA, z.axisA), O = n2(z.bodyB, z.anchorB, z.axisB);
+        Bg(R.anchor, R.axis, O.anchor, O.axis, z.radiusB) >= 0.249 && e2(M);
       }
-  }, H1 = Le.size < h.length, dr = H1 ? h.map((M) => d.nodes[M.id].physics ?? x2()) : [], i2 = /* @__PURE__ */ new Map(), r2 = [], qr = (M, _, R, j, Q) => {
+  }, H1 = Le.size < h.length, dr = H1 ? h.map((M) => d.nodes[M.id].physics ?? x2()) : [], i2 = /* @__PURE__ */ new Map(), r2 = [], qr = (M, z, R, O, Q) => {
     const te = new p.RVec3(0, 0, 0), he = new p.Quat(0, 0, 0, 1), se = new p.BodyCreationSettings(M, te, he, R === "static" ? p.EMotionType_Static : p.EMotionType_Dynamic, R === "static" ? 0 : 1);
-    if (p.destroy(te), p.destroy(he), se.mFriction = j.friction, se.mRestitution = j.restitution, se.mLinearDamping = 0, se.mAngularDamping = 0, de.has(_)) {
-      const ge = new p.CollisionGroup(In, 0, de.get(_));
+    if (p.destroy(te), p.destroy(he), se.mFriction = O.friction, se.mRestitution = O.restitution, se.mLinearDamping = 0, se.mAngularDamping = 0, de.has(z)) {
+      const ge = new p.CollisionGroup(In, 0, de.get(z));
       se.mCollisionGroup = ge, p.destroy(ge);
     }
     try {
       const ge = R === "dynamic";
       ge && (se.mMotionQuality = p.EMotionQuality_LinearCast);
-      const Se = Q && ge ? Tg(p, se, Q) : 1, ue = z.CreateBody(se);
+      const Se = Q && ge ? Tg(p, se, Q) : 1, ue = _.CreateBody(se);
       if (!ue)
         throw new Error(u("Jolt body allocation failed"));
       try {
-        Q && ge && r2.push(Pg(ue.GetMotionProperties(), Q, Se, _));
+        Q && ge && r2.push(Pg(ue.GetMotionProperties(), Q, Se, z));
       } catch (ve) {
-        throw z.DestroyBody(ue.GetID()), ve;
+        throw _.DestroyBody(ue.GetID()), ve;
       }
-      z.AddBody(ue.GetID(), ge ? p.EActivation_Activate : p.EActivation_DontActivate), oe.push(ue), ne.set(_, ue), We && !ue.IsStatic() && We.set(ue, me(ue)), Q && L.set(_, Q.massKg), H1 && i2.set(p.getPointer(ue), {
-        compound: De.has(_) ? ue.GetShape() : void 0,
+      _.AddBody(ue.GetID(), ge ? p.EActivation_Activate : p.EActivation_DontActivate), oe.push(ue), ne.set(z, ue), We && !ue.IsStatic() && We.set(ue, me(ue)), Q && L.set(z, Q.massKg), H1 && i2.set(p.getPointer(ue), {
+        compound: De.has(z) ? ue.GetShape() : void 0,
         friction: ue.GetFriction(),
         restitution: ue.GetRestitution()
       });
@@ -24899,18 +24903,18 @@ async function Vg(e, n, t, i = {}) {
     }
   };
   function hr() {
-    if (!O) {
-      O = !0, re?.dispose(), re = void 0, Y.clear(), We?.clear(), be.clear(), K.clear();
+    if (!j) {
+      j = !0, re?.dispose(), re = void 0, Y.clear(), We?.clear(), be.clear(), K.clear();
       for (const M of P.values())
         I.RemoveConstraint(M), M.Release();
       for (const M of oe)
-        z.RemoveBody(M.GetID()), z.DestroyBody(M.GetID());
+        _.RemoveBody(M.GetID()), _.DestroyBody(M.GetID());
       p.destroy(T), Pe && p.destroy(Pe), Je && p.destroy(Je), B && p.destroy(B), ee && p.destroy(ee);
     }
   }
   let Xn, it, St;
   function Di(M) {
-    const _ = new p.StaticCompoundShapeSettings();
+    const z = new p.StaticCompoundShapeSettings();
     try {
       let R = !1;
       for (const Q of M) {
@@ -24926,7 +24930,7 @@ async function Vg(e, n, t, i = {}) {
             const Ce = Math.SQRT1_2, Ie = ge === 1 ? void 0 : ge === 0 ? new p.Quat(0, 0, -Ce, Ce) : new p.Quat(Ce, 0, 0, Ce);
             it.Set(ve[0] * 1e-3, ve[1] * 1e-3, ve[2] * 1e-3);
             try {
-              _.AddShape(it, Ie ?? St, Me, he);
+              z.AddShape(it, Ie ?? St, Me, he);
             } finally {
               Ie && p.destroy(Ie);
             }
@@ -24938,7 +24942,7 @@ async function Vg(e, n, t, i = {}) {
           const se = Q.bounds.min, ge = Q.bounds.max, Se = se.map((ke, Me) => (ke + ge[Me]) / 2), ue = ge.map((ke, Me) => Math.max(1e-4, (ke - se[Me]) * 5e-4));
           Xn.Set(ue[0], ue[1], ue[2]);
           const ve = new p.BoxShapeSettings(Xn, Math.min(5e-4, Math.min(...ue) * 0.1));
-          ve.mUserData = he, it.Set(Se[0] * 1e-3, Se[1] * 1e-3, Se[2] * 1e-3), _.AddShape(it, St, ve, he), R = !0;
+          ve.mUserData = he, it.Set(Se[0] * 1e-3, Se[1] * 1e-3, Se[2] * 1e-3), z.AddShape(it, St, ve, he), R = !0;
           continue;
         }
         if (te === "convex-hull") {
@@ -24957,7 +24961,7 @@ async function Vg(e, n, t, i = {}) {
           }
           Xn.Set(Ce[0] * 1e-3, Ce[1] * 1e-3, Ce[2] * 1e-3);
           const un = new p.ScaledShapeSettings(Ie, Xn);
-          it.Set(ve[0] * 1e-3, ve[1] * 1e-3, ve[2] * 1e-3), _.AddShape(it, St, un, he), R = !0;
+          it.Set(ve[0] * 1e-3, ve[1] * 1e-3, ve[2] * 1e-3), z.AddShape(it, St, un, he), R = !0;
           continue;
         }
         for (const se of t.get(Q.id).hulls) {
@@ -24978,55 +24982,55 @@ async function Vg(e, n, t, i = {}) {
             Xn.Set((ge[Be] - ve[0]) / Ce[0], (ge[Be + 1] - ve[1]) / Ce[1], (ge[Be + 2] - ve[2]) / Ce[2]), on.push_back(Xn);
           Xn.Set(Ce[0] * 1e-3, Ce[1] * 1e-3, Ce[2] * 1e-3);
           const an = new p.ScaledShapeSettings(Ie, Xn);
-          it.Set(ve[0] * 1e-3, ve[1] * 1e-3, ve[2] * 1e-3), _.AddShape(it, St, an, he), R = !0;
+          it.Set(ve[0] * 1e-3, ve[1] * 1e-3, ve[2] * 1e-3), z.AddShape(it, St, an, he), R = !0;
         }
       }
       if (!R) {
         Xn ?? (Xn = new p.Vec3(0, 0, 0)), it ?? (it = new p.Vec3(0, 0, 0)), St ?? (St = new p.Quat(0, 0, 0, 1)), Xn.Set(1e-3, 1e-3, 1e-3);
         const Q = new p.BoxShapeSettings(Xn, 1e-4);
-        it.Set(0, 0, 0), _.AddShape(it, St, Q, 0);
+        it.Set(0, 0, 0), z.AddShape(it, St, Q, 0);
       }
-      const j = _.Create();
+      const O = z.Create();
       try {
-        if (j.HasError())
-          throw new Error(j.GetError().c_str());
-        const Q = j.Get();
+        if (O.HasError())
+          throw new Error(O.GetError().c_str());
+        const Q = O.Get();
         return Q.AddRef(), Q;
       } finally {
-        j.Clear();
+        O.Clear();
       }
     } finally {
-      p.destroy(_);
+      p.destroy(z);
     }
   }
-  const Ai = i.shapeCache && So.get(i.shapeCache);
+  const Ai = i.shapeCache && S6.get(i.shapeCache);
   try {
-    let M = function(_, R, j, Q, te, he) {
+    let M = function(z, R, O, Q, te, he) {
       const se = new p.GearConstraintSettings(), ge = new p.Vec3(...Q), Se = new p.Vec3(...te);
       try {
         se.mSpace = p.EConstraintSpace_WorldSpace, se.mHingeAxis1 = ge, se.mHingeAxis2 = Se, se.mRatio = he, r !== void 0 && (se.mNumVelocityStepsOverride = r);
-        const ue = se.Create(R, j);
-        ue.AddRef(), I.AddConstraint(ue), P.set(`gear-mesh:${_}`, ue);
+        const ue = se.Create(R, O);
+        ue.AddRef(), I.AddConstraint(ue), P.set(`gear-mesh:${z}`, ue);
       } finally {
         p.destroy(ge), p.destroy(Se), p.destroy(se);
       }
     };
     if (i.ground ?? l.ground) {
-      const _ = new p.Vec3(2, 2, 5e-3), R = new p.BoxShape(_, 1e-4);
-      p.destroy(_), qr(R, "ground", "static", { friction: l.groundFriction, restitution: l.groundRestitution });
-      const j = new p.RVec3(0, 0, -5e-3);
-      z.SetPosition(ne.get("ground").GetID(), j, p.EActivation_DontActivate), p.destroy(j);
+      const z = new p.Vec3(2, 2, 5e-3), R = new p.BoxShape(z, 1e-4);
+      p.destroy(z), qr(R, "ground", "static", { friction: l.groundFriction, restitution: l.groundRestitution });
+      const O = new p.RVec3(0, 0, -5e-3);
+      _.SetPosition(ne.get("ground").GetID(), O, p.EActivation_DontActivate), p.destroy(O);
     }
-    for (const [_, R] of Le) {
-      const j = d.nodes[R[0].id].physics ?? x2(), Q = R.some((ke) => ke.id === c || d.nodes[ke.id].physics?.motion === "static") ? "static" : "dynamic", te = pn.get(_), he = (i.analytic ? "analytic:" : "") + R.map((ke) => `${De.get(ke.id) + 1}:${d.nodes[ke.id].physics?.collisionMode ?? "compound"}`).join(","), se = R.map((ke) => t.get(ke.id)), ge = Ai?.get(_), Se = ge && ge.engine === p && ge.tokens === he && ge.inputs.length === se.length && ge.inputs.every((ke, Me) => ke === se[Me]), ue = Se ? ge.shape : Di(R);
-      Ai && !Se && (ge?.shape.Release(), Ai.set(_, { engine: p, tokens: he, inputs: se, shape: ue }));
+    for (const [z, R] of Le) {
+      const O = d.nodes[R[0].id].physics ?? x2(), Q = R.some((ke) => ke.id === c || d.nodes[ke.id].physics?.motion === "static") ? "static" : "dynamic", te = pn.get(z), he = (i.analytic ? "analytic:" : "") + R.map((ke) => `${De.get(ke.id) + 1}:${d.nodes[ke.id].physics?.collisionMode ?? "compound"}`).join(","), se = R.map((ke) => t.get(ke.id)), ge = Ai?.get(z), Se = ge && ge.engine === p && ge.tokens === he && ge.inputs.length === se.length && ge.inputs.every((ke, Me) => ke === se[Me]), ue = Se ? ge.shape : Di(R);
+      Ai && !Se && (ge?.shape.Release(), Ai.set(z, { engine: p, tokens: he, inputs: se, shape: ue }));
       try {
         const ke = ue.GetCenterOfMass(), Me = new p.Vec3(te.centerM[0] - ke.GetX(), te.centerM[1] - ke.GetY(), te.centerM[2] - ke.GetZ()), Ce = new p.OffsetCenterOfMassShape(ue, Me);
-        p.destroy(Me), qr(Ce, _, Q, j, te);
+        p.destroy(Me), qr(Ce, z, Q, O, te);
       } finally {
         Ai || ue.Release();
       }
-      const ve = ne.get(_);
+      const ve = ne.get(z);
       new Set(R.map((ke) => {
         const Me = d.nodes[ke.id].physics ?? x2();
         return Me.friction + ":" + Me.restitution;
@@ -25040,13 +25044,13 @@ async function Vg(e, n, t, i = {}) {
         const te = De.get(Q.id) + 1;
         ee.SetColliderPart(ne.get(Q.id).GetID(), te, te);
       }
-      const _ = /* @__PURE__ */ new Set();
+      const z = /* @__PURE__ */ new Set();
       for (const Q of d.joints ?? []) {
         const te = Ye(Q.bodyA), he = Ye(Q.bodyB);
         if (te === he)
           continue;
         const se = Pn(te, he), ge = ne.get(te).GetID(), Se = ne.get(he).GetID();
-        _.has(se) || (ee.AddBodyPair(ge, Se, !1), _.add(se)), ee.AddPartPair(ge, Se, De.get(Q.bodyA) + 1, De.get(Q.bodyB) + 1);
+        z.has(se) || (ee.AddBodyPair(ge, Se, !1), z.add(se)), ee.AddPartPair(ge, Se, De.get(Q.bodyA) + 1, De.get(Q.bodyB) + 1);
       }
       I.SetSimShapeFilter(ee), B = new p.ContactListenerJS(), B.OnContactValidate = () => p.ValidateResult_AcceptAllContactsForThisBodyPair;
       const R = (Q, te) => {
@@ -25055,28 +25059,28 @@ async function Vg(e, n, t, i = {}) {
           return he;
         const se = he.compound.GetSubShapeUserData(te);
         return dr[se - 1] ?? he;
-      }, j = (Q, te, he, se) => {
+      }, O = (Q, te, he, se) => {
         const ge = p.wrapPointer(he, p.ContactManifold), Se = R(Q, ge.mSubShapeID1), ue = R(te, ge.mSubShapeID2), ve = p.wrapPointer(se, p.ContactSettings);
         ve.mCombinedFriction = Math.sqrt(Se.friction * ue.friction), ve.mCombinedRestitution = Math.max(Se.restitution, ue.restitution);
       };
-      B.OnContactAdded = j, B.OnContactPersisted = j, B.OnContactRemoved = () => {
+      B.OnContactAdded = O, B.OnContactPersisted = O, B.OnContactRemoved = () => {
       }, I.SetContactListener(B);
     }
-    for (const _ of d.joints ?? []) {
-      const R = ne.get(_.bodyA), j = ne.get(_.bodyB);
-      if (!R || !j)
+    for (const z of d.joints ?? []) {
+      const R = ne.get(z.bodyA), O = ne.get(z.bodyB);
+      if (!R || !O)
         throw new Error(u("Joint references a missing body"));
       const Q = (ke, Me, Ce) => {
         const Ie = d.nodes[ke].transform, on = At(Me.map((fn, zn) => fn * Ie.scale[zn]), Ie.rotation).map((fn, zn) => (fn + Ie.position[zn]) * 1e-3), an = At(Ce, Ie.rotation), Be = Math.abs(an[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0], un = an.reduce((fn, zn, $n) => fn + zn * Be[$n], 0), Ze = Be.map((fn, zn) => fn - un * an[zn]), qn = Math.hypot(...Ze);
         return { p: on, z: an, n: Ze.map((fn) => fn / qn) };
-      }, te = Q(_.bodyA, _.anchorA, _.axisA), he = Q(_.bodyB, _.anchorB, _.axisB);
+      }, te = Q(z.bodyA, z.anchorA, z.axisA), he = Q(z.bodyB, z.anchorB, z.axisB);
       if (Math.hypot(...te.p.map((ke, Me) => ke - he.p[Me])) > 1e-4 || Math.abs(te.z.reduce((ke, Me, Ce) => ke + Me * he.z[Ce], 0) - 1) > 1e-4)
         throw new Error(u("Joint frames are misaligned after editing. Repair the assembly before simulating."));
-      if (_.kind === "fixed")
+      if (z.kind === "fixed")
         continue;
-      if (R === j)
+      if (R === O)
         throw new Error(u("A moving joint cannot connect parts in the same rigid assembly"));
-      const se = _.kind === "hinge" ? new p.HingeConstraintSettings() : _.kind === "slider" ? new p.SliderConstraintSettings() : _.kind === "pivot" ? new p.SwingTwistConstraintSettings() : new p.FixedConstraintSettings();
+      const se = z.kind === "hinge" ? new p.HingeConstraintSettings() : z.kind === "slider" ? new p.SliderConstraintSettings() : z.kind === "pivot" ? new p.SwingTwistConstraintSettings() : new p.FixedConstraintSettings();
       se.mSpace = p.EConstraintSpace_WorldSpace;
       const ge = [], Se = (ke) => {
         const Me = new p.RVec3(...ke);
@@ -25085,19 +25089,19 @@ async function Vg(e, n, t, i = {}) {
         const Me = new p.Vec3(...ke);
         return ge.push(Me), Me;
       };
-      _.kind === "pivot" ? (se.mPosition1 = Se(te.p), se.mPosition2 = Se(he.p)) : (se.mPoint1 = Se(te.p), se.mPoint2 = Se(he.p)), _.kind === "hinge" ? (se.mHingeAxis1 = ue(te.z), se.mHingeAxis2 = ue(he.z), se.mNormalAxis1 = ue(te.n), se.mNormalAxis2 = ue(he.n), _.limits && (se.mLimitsMin = _.limits[0], se.mLimitsMax = _.limits[1])) : _.kind === "slider" ? (se.mAutoDetectPoint = !1, se.mSliderAxis1 = ue(te.z), se.mSliderAxis2 = ue(he.z), se.mNormalAxis1 = ue(te.n), se.mNormalAxis2 = ue(he.n), _.limits && (se.mLimitsMin = _.limits[0] * 1e-3, se.mLimitsMax = _.limits[1] * 1e-3)) : _.kind === "pivot" ? (se.mTwistAxis1 = ue(te.z), se.mTwistAxis2 = ue(he.z), se.mPlaneAxis1 = ue(te.n), se.mPlaneAxis2 = ue(he.n), se.mSwingType = p.ESwingType_Cone, se.mNormalHalfConeAngle = _.coneAngle ?? Math.PI, se.mPlaneHalfConeAngle = _.coneAngle ?? Math.PI, se.mTwistMinAngle = -Math.PI, se.mTwistMaxAngle = Math.PI) : (se.mAutoDetectPoint = !1, se.mAxisX1 = ue(te.z), se.mAxisX2 = ue(he.z), se.mAxisY1 = ue(te.n), se.mAxisY2 = ue(he.n)), _.kind === "hinge" && Gt.has(Pn(Ye(_.bodyA), Ye(_.bodyB))) && (se.mNumPositionStepsOverride = 40), s !== void 0 && (se.mNumVelocityStepsOverride = s, se.mNumPositionStepsOverride = Math.max(se.mNumPositionStepsOverride, Math.min(s, 80)));
-      const ve = se.Create(R, j);
-      ve.AddRef(), I.AddConstraint(ve), P.set(_.id, ve), ge.forEach((ke) => p.destroy(ke)), p.destroy(se), _.kind === "hinge" ? K.set(_.id, { kind: "hinge", joint: _, motor: p.castObject(ve, p.HingeConstraint), angleRevision: -1, angleRad: 0 }) : _.kind === "slider" && K.set(_.id, { kind: "slider", joint: _, motor: p.castObject(ve, p.SliderConstraint) });
+      z.kind === "pivot" ? (se.mPosition1 = Se(te.p), se.mPosition2 = Se(he.p)) : (se.mPoint1 = Se(te.p), se.mPoint2 = Se(he.p)), z.kind === "hinge" ? (se.mHingeAxis1 = ue(te.z), se.mHingeAxis2 = ue(he.z), se.mNormalAxis1 = ue(te.n), se.mNormalAxis2 = ue(he.n), z.limits && (se.mLimitsMin = z.limits[0], se.mLimitsMax = z.limits[1])) : z.kind === "slider" ? (se.mAutoDetectPoint = !1, se.mSliderAxis1 = ue(te.z), se.mSliderAxis2 = ue(he.z), se.mNormalAxis1 = ue(te.n), se.mNormalAxis2 = ue(he.n), z.limits && (se.mLimitsMin = z.limits[0] * 1e-3, se.mLimitsMax = z.limits[1] * 1e-3)) : z.kind === "pivot" ? (se.mTwistAxis1 = ue(te.z), se.mTwistAxis2 = ue(he.z), se.mPlaneAxis1 = ue(te.n), se.mPlaneAxis2 = ue(he.n), se.mSwingType = p.ESwingType_Cone, se.mNormalHalfConeAngle = z.coneAngle ?? Math.PI, se.mPlaneHalfConeAngle = z.coneAngle ?? Math.PI, se.mTwistMinAngle = -Math.PI, se.mTwistMaxAngle = Math.PI) : (se.mAutoDetectPoint = !1, se.mAxisX1 = ue(te.z), se.mAxisX2 = ue(he.z), se.mAxisY1 = ue(te.n), se.mAxisY2 = ue(he.n)), z.kind === "hinge" && Gt.has(Pn(Ye(z.bodyA), Ye(z.bodyB))) && (se.mNumPositionStepsOverride = 40), s !== void 0 && (se.mNumVelocityStepsOverride = s, se.mNumPositionStepsOverride = Math.max(se.mNumPositionStepsOverride, Math.min(s, 80)));
+      const ve = se.Create(R, O);
+      ve.AddRef(), I.AddConstraint(ve), P.set(z.id, ve), ge.forEach((ke) => p.destroy(ke)), p.destroy(se), z.kind === "hinge" ? K.set(z.id, { kind: "hinge", joint: z, motor: p.castObject(ve, p.HingeConstraint), angleRevision: -1, angleRad: 0 }) : z.kind === "slider" && K.set(z.id, { kind: "slider", joint: z, motor: p.castObject(ve, p.SliderConstraint) });
     }
-    for (const _ of d.joints ?? []) {
-      if (_.kind !== "hinge" || !_.gearMesh)
+    for (const z of d.joints ?? []) {
+      if (z.kind !== "hinge" || !z.gearMesh)
         continue;
-      const R = d.joints.find((Be) => Be.id === _.gearMesh.joint);
+      const R = d.joints.find((Be) => Be.id === z.gearMesh.joint);
       if (R?.kind !== "hinge")
         throw new Error(u("Invalid gear mesh"));
-      const j = b(_, R);
-      if (j) {
-        const { carrier: Be, inner: un, k: Ze } = j, qn = ne.get(Ye(Be.bodyA)), fn = ne.get(Ye(Be.bodyB)), zn = ne.get(Ye(un.bodyB));
+      const O = b(z, R);
+      if (O) {
+        const { carrier: Be, inner: un, k: Ze } = O, qn = ne.get(Ye(Be.bodyA)), fn = ne.get(Ye(Be.bodyB)), zn = ne.get(Ye(un.bodyB));
         if (!qn.IsStatic())
           throw new Error(u("A gear mesh on a turning carrier can be simulated only when the carrier turns on a fixed body"));
         const $n = (Dt) => {
@@ -25108,41 +25112,41 @@ async function Vg(e, n, t, i = {}) {
           throw new Error(u("A gear mesh on a turning carrier needs hinge axes parallel to the carrier's"));
         if (zn === fn)
           throw new Error(u("Meshing gears must be separate moving bodies"));
-        M(_.id, zn, fn, Jn, Fn, -(Math.sign(Bn) + Ze));
+        M(z.id, zn, fn, Jn, Fn, -(Math.sign(Bn) + Ze));
         continue;
       }
       const Q = (Be, un) => {
         const Ze = f(Be, un), qn = Ze === Be.bodyA && Ze !== Be.bodyB, fn = d.nodes[Ze].transform, zn = qn ? Be.anchorA : Be.anchorB, $n = qn ? Be.axisA : Be.axisB;
         return { body: ne.get(Ye(Ze)), frame: ne.get(qn ? Be.bodyB : Be.bodyA), point: At(zn.map((Fn, Jn) => Fn * fn.scale[Jn]), fn.rotation).map((Fn, Jn) => (Fn + fn.position[Jn]) * 1e-3), axis: At($n, fn.rotation).map((Fn) => qn ? -Fn : Fn) };
-      }, te = Q(_, R), he = Q(R, _);
+      }, te = Q(z, R), he = Q(R, z);
       if (te.body === he.body)
         throw new Error(u("Meshing gears must be separate moving bodies"));
       const se = (Be, un) => Be.reduce((Ze, qn, fn) => Ze + qn * un[fn], 0), ge = se(te.axis, he.axis), Se = 1 - ge * ge, ue = he.point.map((Be, un) => Be - te.point[un]), ve = se(ue, te.axis);
       if (Se < 1e-12 && Math.hypot(...ue.map((Be, un) => Be - ve * te.axis[un])) < 1e-8 && te.frame.IsStatic() && he.frame.IsStatic()) {
-        M(_.id, he.body, te.body, he.axis, te.axis, -_.gearMesh.ratio);
+        M(z.id, he.body, te.body, he.axis, te.axis, -z.gearMesh.ratio);
         continue;
       }
       const ke = new p.GearMeshConstraintSettings(), Me = new p.RVec3(...te.point), Ce = new p.Vec3(...te.axis), Ie = new p.RVec3(...he.point), on = new p.Vec3(...he.axis);
-      if (ke.mSpace = p.EConstraintSpace_WorldSpace, ke.mPoint1 = Me, ke.mHingeAxis1 = Ce, ke.mPoint2 = Ie, ke.mHingeAxis2 = on, ke.mRatio = _.gearMesh.ratio, ke.mNumVelocityStepsOverride = r ?? 30, ke.mNumPositionStepsOverride = 10, Se > 1e-8) {
-        const Be = se(ue, he.axis) / Se, un = te.point.map((Wt, M1) => Wt + Be * (he.axis[M1] - ge * te.axis[M1])), [Ze, qn, fn] = te.axis, [zn, $n, Fn] = he.axis, Jn = [qn * Fn - fn * $n, fn * zn - Ze * Fn, Ze * $n - qn * zn], Bn = Math.abs(_.gearMesh.ratio), Dt = se(ue, Jn) * Bn / (Se * (1 + Bn)), Ut = new p.RVec3(...un.map((Wt, M1) => Wt + Jn[M1] * Dt));
+      if (ke.mSpace = p.EConstraintSpace_WorldSpace, ke.mPoint1 = Me, ke.mHingeAxis1 = Ce, ke.mPoint2 = Ie, ke.mHingeAxis2 = on, ke.mRatio = z.gearMesh.ratio, ke.mNumVelocityStepsOverride = r ?? 30, ke.mNumPositionStepsOverride = 10, Se > 1e-8) {
+        const Be = se(ue, he.axis) / Se, un = te.point.map((Wt, M1) => Wt + Be * (he.axis[M1] - ge * te.axis[M1])), [Ze, qn, fn] = te.axis, [zn, $n, Fn] = he.axis, Jn = [qn * Fn - fn * $n, fn * zn - Ze * Fn, Ze * $n - qn * zn], Bn = Math.abs(z.gearMesh.ratio), Dt = se(ue, Jn) * Bn / (Se * (1 + Bn)), Ut = new p.RVec3(...un.map((Wt, M1) => Wt + Jn[M1] * Dt));
         ke.mContactPoint = Ut, p.destroy(Ut);
       }
       const an = p.castObject(ke.Create(te.body, he.body), p.GearMeshConstraint);
-      [Me, Ce, Ie, on].forEach((Be) => p.destroy(Be)), p.destroy(ke), an.AddRef(), I.AddConstraint(an), an.SetConstraints(P.get(_.id), P.get(R.id)), P.set(`gear-mesh:${_.id}`, an);
+      [Me, Ce, Ie, on].forEach((Be) => p.destroy(Be)), p.destroy(ke), an.AddRef(), I.AddConstraint(an), an.SetConstraints(P.get(z.id), P.get(R.id)), P.set(`gear-mesh:${z.id}`, an);
     }
-    for (const [_, R] of Le) {
-      const j = ne.get(_);
-      if (j.IsStatic())
+    for (const [z, R] of Le) {
+      const O = ne.get(z);
+      if (O.IsStatic())
         continue;
-      R.some((Ze) => [...d.nodes[Ze.id].physics?.initialVelocityMmS ?? [], ...d.nodes[Ze.id].physics?.initialAngularVelocityDps ?? []].some((qn) => qn !== 0)) && Y1(_);
-      const Q = pn.get(_), te = [0, 0, 0], he = [0, 0, 0];
+      R.some((Ze) => [...d.nodes[Ze.id].physics?.initialVelocityMmS ?? [], ...d.nodes[Ze.id].physics?.initialAngularVelocityDps ?? []].some((qn) => qn !== 0)) && Y1(z);
+      const Q = pn.get(z), te = [0, 0, 0], he = [0, 0, 0];
       for (const Ze of R) {
         const qn = d.nodes[Ze.id].physics, fn = gn.get(Ze.id), zn = (qn?.initialVelocityMmS ?? [0, 0, 0]).map((Bn) => Bn * 1e-3), $n = (qn?.initialAngularVelocityDps ?? [0, 0, 0]).map((Bn) => Bn * Math.PI / 180), Fn = fn.centerM.map((Bn, Dt) => Bn - Q.centerM[Dt]), Jn = zn.map((Bn) => Bn * fn.massKg);
         for (let Bn = 0; Bn < 3; Bn++)
           te[Bn] += Jn[Bn], he[Bn] += fn.inertiaKgM2[Bn].reduce((Dt, Ut, Wt) => Dt + Ut * $n[Wt], 0) + Fn[(Bn + 1) % 3] * Jn[(Bn + 2) % 3] - Fn[(Bn + 2) % 3] * Jn[(Bn + 1) % 3];
       }
       const [[se, ge, Se], [ue, ve, ke], [Me, Ce, Ie]] = Q.inertiaKgM2, on = se * (ve * Ie - ke * Ce) - ge * (ue * Ie - ke * Me) + Se * (ue * Ce - ve * Me), an = [[ve * Ie - ke * Ce, Se * Ce - ge * Ie, ge * ke - Se * ve], [ke * Me - ue * Ie, se * Ie - Se * Me, Se * ue - se * ke], [ue * Ce - ve * Me, ge * Me - se * Ce, se * ve - ge * ue]], Be = new p.Vec3(...te.map((Ze) => Ze / Q.massKg)), un = new p.Vec3(...an.map((Ze) => Ze.reduce((qn, fn, zn) => qn + fn * he[zn], 0) / on));
-      z.SetLinearVelocity(j.GetID(), Be), z.SetAngularVelocity(j.GetID(), un), p.destroy(Be), p.destroy(un);
+      _.SetLinearVelocity(O.GetID(), Be), _.SetAngularVelocity(O.GetID(), un), p.destroy(Be), p.destroy(un);
     }
     I.OptimizeBroadPhase();
   } catch (M) {
@@ -25151,118 +25155,118 @@ async function Vg(e, n, t, i = {}) {
     Xn && p.destroy(Xn), it && p.destroy(it), St && p.destroy(St);
   }
   const J1 = (M) => {
-    const _ = ne.get(M), R = gn.get(M);
+    const z = ne.get(M), R = gn.get(M);
     if (!R) {
-      const te = _.GetCenterOfMassPosition();
+      const te = z.GetCenterOfMassPosition();
       return [te.GetX(), te.GetY(), te.GetZ()];
     }
-    const j = _.GetPosition(), Q = _.GetRotation();
-    return X(R.centerM, [Q.GetX(), Q.GetY(), Q.GetZ(), Q.GetW()]).map((te, he) => te + [j.GetX(), j.GetY(), j.GetZ()][he]);
+    const O = z.GetPosition(), Q = z.GetRotation();
+    return X(R.centerM, [Q.GetX(), Q.GetY(), Q.GetZ(), Q.GetW()]).map((te, he) => te + [O.GetX(), O.GetY(), O.GetZ()][he]);
   };
   let E1 = 0;
-  function cr(M, _, R, j, Q) {
-    if (O || ne.has(M) || !/^preview-[a-zA-Z0-9_-]+$/.test(M) || E1 >= 32 || !Number.isFinite(j) || j < 1 || j > 50 || [..._, ...R].length !== 6 || _.some((Ce) => !Number.isFinite(Ce) || Math.abs(Ce) > 1e4) || R.some((Ce) => !Number.isFinite(Ce) || Math.abs(Ce) > 1e4))
+  function cr(M, z, R, O, Q) {
+    if (j || ne.has(M) || !/^preview-[a-zA-Z0-9_-]+$/.test(M) || E1 >= 32 || !Number.isFinite(O) || O < 1 || O > 50 || [...z, ...R].length !== 6 || z.some((Ce) => !Number.isFinite(Ce) || Math.abs(Ce) > 1e4) || R.some((Ce) => !Number.isFinite(Ce) || Math.abs(Ce) > 1e4))
       throw new Error(u("Invalid preview ball or preview budget exceeded"));
-    const te = j * 1e-3, he = Q === "sphere" ? 4 * Math.PI * te ** 3 / 3 : (2 * te) ** 3, se = he * 1050, ge = Q === "sphere" ? 0.4 * se * te ** 2 : se * (2 * te) ** 2 / 6, Se = Q === "box" ? new p.Vec3(te, te, te) : void 0, ue = Se ? new p.BoxShape(Se, Math.min(1e-4, te / 10)) : new p.SphereShape(te);
+    const te = O * 1e-3, he = Q === "sphere" ? 4 * Math.PI * te ** 3 / 3 : (2 * te) ** 3, se = he * 1050, ge = Q === "sphere" ? 0.4 * se * te ** 2 : se * (2 * te) ** 2 / 6, Se = Q === "box" ? new p.Vec3(te, te, te) : void 0, ue = Se ? new p.BoxShape(Se, Math.min(1e-4, te / 10)) : new p.SphereShape(te);
     Se && p.destroy(Se), qr(ue, M, "dynamic", { friction: 0.4, restitution: 0.45 }, { massKg: se, volumeM3: he, centerM: [0, 0, 0], inertiaKgM2: [[ge, 0, 0], [0, ge, 0], [0, 0, ge]] }), E1++;
-    const ve = ne.get(M), ke = new p.RVec3(..._.map((Ce) => Ce * 1e-3)), Me = new p.Vec3(...R.map((Ce) => Ce * 1e-3));
-    z.SetPosition(ve.GetID(), ke, p.EActivation_Activate), z.SetLinearVelocity(ve.GetID(), Me), p.destroy(ke), p.destroy(Me);
+    const ve = ne.get(M), ke = new p.RVec3(...z.map((Ce) => Ce * 1e-3)), Me = new p.Vec3(...R.map((Ce) => Ce * 1e-3));
+    _.SetPosition(ve.GetID(), ke, p.EActivation_Activate), _.SetLinearVelocity(ve.GetID(), Me), p.destroy(ke), p.destroy(Me);
   }
   function Ei() {
-    const M = [], _ = (j) => (M.push(j), j), R = () => {
-      for (let j = M.length - 1; j >= 0; j--)
-        p.destroy(M[j]);
+    const M = [], z = (O) => (M.push(O), O), R = () => {
+      for (let O = M.length - 1; O >= 0; O--)
+        p.destroy(M[O]);
     };
     try {
-      const j = _(new p.RRayCast()), Q = j.mOrigin, te = j.mDirection, he = _(new p.RayCastSettings()), se = _(new p.CastRayClosestHitCollisionCollector()), ge = _(new p.ObjectVsBroadPhaseLayerFilterJS());
+      const O = z(new p.RRayCast()), Q = O.mOrigin, te = O.mDirection, he = z(new p.RayCastSettings()), se = z(new p.CastRayClosestHitCollisionCollector()), ge = z(new p.ObjectVsBroadPhaseLayerFilterJS());
       ge.ShouldCollide = () => !0;
-      const Se = _(new p.DefaultBroadPhaseLayerFilter(ge, 0)), ue = _(new p.ObjectLayerFilterJS());
+      const Se = z(new p.DefaultBroadPhaseLayerFilter(ge, 0)), ue = z(new p.ObjectLayerFilterJS());
       ue.ShouldCollide = () => !0;
-      const ve = _(new p.BodyFilter()), ke = _(new p.IgnoreMultipleBodiesFilter()), Me = _(new p.ShapeFilter()), Ce = I.GetNarrowPhaseQuery();
+      const ve = z(new p.BodyFilter()), ke = z(new p.IgnoreMultipleBodiesFilter()), Me = z(new p.ShapeFilter()), Ce = I.GetNarrowPhaseQuery();
       let Ie;
       return { collector: se, dispose: R, cast(on, an, Be) {
-        Q.Set(on[0] * 1e-3, on[1] * 1e-3, on[2] * 1e-3), te.Set((an[0] - on[0]) * 1e-3, (an[1] - on[1]) * 1e-3, (an[2] - on[2]) * 1e-3), Be && Be !== Ie && (ke.Clear(), ke.IgnoreBody(Be.GetID()), Ie = Be), se.Reset(), Ce.CastRay(j, he, se, Se, ue, Be ? ke : ve, Me);
+        Q.Set(on[0] * 1e-3, on[1] * 1e-3, on[2] * 1e-3), te.Set((an[0] - on[0]) * 1e-3, (an[1] - on[1]) * 1e-3, (an[2] - on[2]) * 1e-3), Be && Be !== Ie && (ke.Clear(), ke.IgnoreBody(Be.GetID()), Ie = Be), se.Reset(), Ce.CastRay(O, he, se, Se, ue, Be ? ke : ve, Me);
       } };
-    } catch (j) {
-      throw R(), j;
+    } catch (O) {
+      throw R(), O;
     }
   }
-  function s2(M, _, R, j = !0) {
-    if (O || ![...M, ..._].every(Number.isFinite))
+  function s2(M, z, R, O = !0) {
+    if (j || ![...M, ...z].every(Number.isFinite))
       throw new Error(u("Invalid physics state or ray"));
     const Q = re ?? (re = Ei());
-    if (Q.cast(M, _, R === void 0 ? void 0 : ne.get(R)), !Q.collector.HadHit())
+    if (Q.cast(M, z, R === void 0 ? void 0 : ne.get(R)), !Q.collector.HadHit())
       return null;
     const te = Q.collector.mHit, he = te.mFraction;
-    if (!j)
+    if (!O)
       return { bodyId: void 0, fraction: he };
     const se = te.mBodyID.GetIndexAndSequenceNumber(), ge = [...ne].find(([, ue]) => ue.GetID().GetIndexAndSequenceNumber() === se);
     return { bodyId: (ge ? h[ge[1].GetShape().GetSubShapeUserData(te.mSubShapeID2) - 1] : void 0)?.id ?? ge?.[0], fraction: he };
   }
-  function a2(M, _) {
-    return M.length === _.length && Object.is(M[0], _[0]) && Object.is(M[1], _[1]) && Object.is(M[2], _[2]);
+  function a2(M, z) {
+    return M.length === z.length && Object.is(M[0], z[0]) && Object.is(M[1], z[1]) && Object.is(M[2], z[2]);
   }
-  function zt(M, _, R, j, Q) {
+  function zt(M, z, R, O, Q) {
     const te = d.nodes[M], he = ne.get(M);
-    if (O || !te || !he)
+    if (j || !te || !he)
       throw new Error(u("Invalid body sensor ray"));
     const se = Q === void 0 ? void 0 : be.get(Q);
-    if (se && se.bodyId === M && se.body === he && se.rangeMm === j && a2(se.originMm, _) && a2(se.direction, R))
+    if (se && se.bodyId === M && se.body === he && se.rangeMm === O && a2(se.originMm, z) && a2(se.direction, R))
       return se;
-    if (![..._, ...R, j].every(Number.isFinite) || j <= 0 || j > 1e5 || Math.hypot(...R) < 1e-9)
+    if (![...z, ...R, O].every(Number.isFinite) || O <= 0 || O > 1e5 || Math.hypot(...R) < 1e-9)
       throw new Error(u("Invalid body sensor ray"));
-    const ge = _.map((ve, ke) => ve * te.transform.scale[ke]), Se = At(ge, te.transform.rotation).map((ve, ke) => ve + te.transform.position[ke]), ue = { bodyId: M, body: he, originMm: _, direction: R, rangeMm: j, source: Se, axis: At(R, te.transform.rotation) };
-    return Q !== void 0 && _.length === 3 && R.length === 3 && (!se && be.size === 32 && be.delete(be.keys().next().value), ue.originMm = [..._], ue.direction = [...R], be.set(Q, ue)), ue;
+    const ge = z.map((ve, ke) => ve * te.transform.scale[ke]), Se = At(ge, te.transform.rotation).map((ve, ke) => ve + te.transform.position[ke]), ue = { bodyId: M, body: he, originMm: z, direction: R, rangeMm: O, source: Se, axis: At(R, te.transform.rotation) };
+    return Q !== void 0 && z.length === 3 && R.length === 3 && (!se && be.size === 32 && be.delete(be.keys().next().value), ue.originMm = [...z], ue.direction = [...R], be.set(Q, ue)), ue;
   }
-  function l2(M, _, R, j, Q) {
-    const te = zt(M, _, R, j, Q);
+  function l2(M, z, R, O, Q) {
+    const te = zt(M, z, R, O, Q);
     if (te.projected?.revision === pe)
       return te.projected;
-    const { body: he } = te, se = me(he), ge = Te(he, se), Se = Oe(he, se), ue = X(te.source, Se).map((Ce, Ie) => Ce + ge[Ie] * 1e3), ve = X(te.axis, Se), ke = Math.hypot(...ve), Me = ue.map((Ce, Ie) => Ce + ve[Ie] / ke * j);
+    const { body: he } = te, se = me(he), ge = Te(he, se), Se = Oe(he, se), ue = X(te.source, Se).map((Ce, Ie) => Ce + ge[Ie] * 1e3), ve = X(te.axis, Se), ke = Math.hypot(...ve), Me = ue.map((Ce, Ie) => Ce + ve[Ie] / ke * O);
     return te.projected = { revision: pe, origin: ue, to: Me };
   }
   function _t(M) {
-    const _ = ne.get(M);
-    if (!_)
+    const z = ne.get(M);
+    if (!z)
       throw new Error(u("Unknown physics body"));
-    return _;
+    return z;
   }
   function Q1(M) {
-    const _ = me(M);
+    const z = me(M);
     return {
-      positionMm: Te(M, _).map((R) => R * 1e3),
-      quaternion: Oe(M, _).slice()
+      positionMm: Te(M, z).map((R) => R * 1e3),
+      quaternion: Oe(M, z).slice()
     };
   }
   const ur = (d.joints ?? []).filter((M) => (M.kind === "hinge" || M.kind === "slider") && M.spring);
   for (const M of ur) {
-    const _ = K.get(M.id), R = M.spring;
-    if (!_ || !R.stiffness)
+    const z = K.get(M.id), R = M.spring;
+    if (!z || !R.stiffness)
       continue;
-    const j = _.motor.GetMotorSettings(), Q = j.mSpringSettings, { mMinForceLimit: te, mMaxForceLimit: he, mMinTorqueLimit: se, mMaxTorqueLimit: ge } = j;
+    const O = z.motor.GetMotorSettings(), Q = O.mSpringSettings, { mMinForceLimit: te, mMaxForceLimit: he, mMinTorqueLimit: se, mMaxTorqueLimit: ge } = O;
     Q.mMode = p.ESpringMode_StiffnessAndDamping, Q.mStiffness = R.stiffness, Q.mDamping = R.damping;
     const Se = R.rest ?? 0;
-    _.kind === "hinge" ? _.motor.SetTargetAngle(Se) : _.motor.SetTargetPosition(Se * 1e-3);
+    z.kind === "hinge" ? z.motor.SetTargetAngle(Se) : z.motor.SetTargetPosition(Se * 1e-3);
     const ue = () => {
-      const ve = _.motor.GetMotorSettings();
-      _.kind === "hinge" ? (ve.mMinTorqueLimit = se, ve.mMaxTorqueLimit = ge, _.torqueNm = void 0) : (ve.mMinForceLimit = te, ve.mMaxForceLimit = he), _.motor.SetMotorState(p.EMotorState_Position);
+      const ve = z.motor.GetMotorSettings();
+      z.kind === "hinge" ? (ve.mMinTorqueLimit = se, ve.mMaxTorqueLimit = ge, z.torqueNm = void 0) : (ve.mMinForceLimit = te, ve.mMaxForceLimit = he), z.motor.SetMotorState(p.EMotorState_Position);
     };
     we.set(M.id, ue), M.drive || ue();
   }
   const Mi = (d.joints ?? []).filter((M) => (M.kind === "hinge" || M.kind === "slider") && M.drive);
-  function Ci(M, _) {
-    if (!_)
+  function Ci(M, z) {
+    if (!z)
       return;
-    const R = sn(M), { binding: j, source: Q, reactions: te, axis: he, anchorM: se } = R, { joint: ge } = j, Se = me(Q), ue = Oe(Q, Se), [ve, ke, Me] = X(he, ue).map((Ce) => Ce * _);
+    const R = sn(M), { binding: O, source: Q, reactions: te, axis: he, anchorM: se } = R, { joint: ge } = O, Se = me(Q), ue = Oe(Q, Se), [ve, ke, Me] = X(he, ue).map((Ce) => Ce * z);
     if (Pe ?? (Pe = new p.Vec3(0, 0, 0)), ge.kind === "slider") {
       const Ce = Te(Q, Se), Ie = X(se, ue);
       Je ?? (Je = new p.RVec3(0, 0, 0)), Je.Set(Ie[0] + Ce[0], Ie[1] + Ce[1], Ie[2] + Ce[2]);
     }
     for (const [Ce, Ie] of te)
-      Pe.Set(ve * Ie, ke * Ie, Me * Ie), ge.kind === "hinge" ? Ce.AddAngularImpulse(Pe) : Ce.AddImpulse(Pe, Je), z.ActivateBody(Ce.GetID());
+      Pe.Set(ve * Ie, ke * Ie, Me * Ie), ge.kind === "hinge" ? Ce.AddAngularImpulse(Pe) : Ce.AddImpulse(Pe, Je), _.ActivateBody(Ce.GetID());
   }
-  function Ps(M, _, R) {
-    let j = 0;
+  function Ps(M, z, R) {
+    let O = 0;
     for (const Q of [M.bodyA, M.bodyB]) {
       const te = _t(Q);
       if (te.IsStatic())
@@ -25270,105 +25274,105 @@ async function Vg(e, n, t, i = {}) {
       const se = te.GetMotionProperties().GetInverseMass();
       if (se > 0)
         if (M.kind === "slider")
-          j += se;
+          O += se;
         else {
           const ge = te.GetInverseInertia();
           let Se = 0;
           for (let ve = 0; ve < 3; ve++) {
             const ke = ge.GetColumn3(ve);
-            Se += _[ve] * (ke.GetX() * _[0] + ke.GetY() * _[1] + ke.GetZ() * _[2]);
+            Se += z[ve] * (ke.GetX() * z[0] + ke.GetY() * z[1] + ke.GetZ() * z[2]);
           }
           let ue = Se > 1e-12 ? 1 / Se : 1;
           if (R) {
-            const ve = te.GetCenterOfMassPosition(), ke = ve.GetX() - R[0], Me = ve.GetY() - R[1], Ce = ve.GetZ() - R[2], Ie = Me * _[2] - Ce * _[1], on = Ce * _[0] - ke * _[2], an = ke * _[1] - Me * _[0];
+            const ve = te.GetCenterOfMassPosition(), ke = ve.GetX() - R[0], Me = ve.GetY() - R[1], Ce = ve.GetZ() - R[2], Ie = Me * z[2] - Ce * z[1], on = Ce * z[0] - ke * z[2], an = ke * z[1] - Me * z[0];
             ue += 1 / se * (Ie * Ie + on * on + an * an);
           }
-          j += 1 / Math.max(1e-9, ue);
+          O += 1 / Math.max(1e-9, ue);
         }
     }
-    return j > 0 ? 1 / j : 1;
+    return O > 0 ? 1 / O : 1;
   }
   function Fs(M) {
-    for (const _ of ur) {
-      const R = K.get(_.id), j = _.spring;
-      if (!R || !j || j.stiffness && !R.velocityMode && (!_.drive || U.has(_.id)))
+    for (const z of ur) {
+      const R = K.get(z.id), O = z.spring;
+      if (!R || !O || O.stiffness && !R.velocityMode && (!z.drive || U.has(z.id)))
         continue;
-      const Q = sn(_.id), te = me(Q.source), he = Oe(Q.source, te), se = X(Q.axis, he), ge = _t(_.bodyA), Se = _t(_.bodyB), ue = Te(Q.source, te), ve = Q.anchorM ? X(Q.anchorM, he).map((Ce, Ie) => Ce + ue[Ie]) : void 0, ke = Ps(_, se, ve), Me = 1 + (j.damping * M + j.stiffness * M * M) / ke;
+      const Q = sn(z.id), te = me(Q.source), he = Oe(Q.source, te), se = X(Q.axis, he), ge = _t(z.bodyA), Se = _t(z.bodyB), ue = Te(Q.source, te), ve = Q.anchorM ? X(Q.anchorM, he).map((Ce, Ie) => Ce + ue[Ie]) : void 0, ke = Ps(z, se, ve), Me = 1 + (O.damping * M + O.stiffness * M * M) / ke;
       if (R.kind === "hinge") {
-        const Ce = bn(R), Ie = j.rest ?? 0, on = ge.GetAngularVelocity(), an = on.GetX(), Be = on.GetY(), un = on.GetZ(), Ze = Se.GetAngularVelocity(), qn = Ze.GetX(), fn = Ze.GetY(), zn = Ze.GetZ(), $n = (qn - an) * se[0] + (fn - Be) * se[1] + (zn - un) * se[2], Fn = -j.stiffness * (Ce - Ie) - j.damping * $n;
-        Ci(_.id, Math.max(-10, Math.min(10, Fn * M / Me)));
+        const Ce = bn(R), Ie = O.rest ?? 0, on = ge.GetAngularVelocity(), an = on.GetX(), Be = on.GetY(), un = on.GetZ(), Ze = Se.GetAngularVelocity(), qn = Ze.GetX(), fn = Ze.GetY(), zn = Ze.GetZ(), $n = (qn - an) * se[0] + (fn - Be) * se[1] + (zn - un) * se[2], Fn = -O.stiffness * (Ce - Ie) - O.damping * $n;
+        Ci(z.id, Math.max(-10, Math.min(10, Fn * M / Me)));
       } else {
-        const Ce = R.motor.GetCurrentPosition(), Ie = (j.rest ?? 0) * 1e-3, on = ge.GetLinearVelocity(), an = on.GetX(), Be = on.GetY(), un = on.GetZ(), Ze = Se.GetLinearVelocity(), qn = Ze.GetX(), fn = Ze.GetY(), zn = Ze.GetZ(), $n = (qn - an) * se[0] + (fn - Be) * se[1] + (zn - un) * se[2], Fn = -j.stiffness * (Ce - Ie) - j.damping * $n;
-        Ci(_.id, Math.max(-50, Math.min(50, Fn * M / Me)));
+        const Ce = R.motor.GetCurrentPosition(), Ie = (O.rest ?? 0) * 1e-3, on = ge.GetLinearVelocity(), an = on.GetX(), Be = on.GetY(), un = on.GetZ(), Ze = Se.GetLinearVelocity(), qn = Ze.GetX(), fn = Ze.GetY(), zn = Ze.GetZ(), $n = (qn - an) * se[0] + (fn - Be) * se[1] + (zn - un) * se[2], Fn = -O.stiffness * (Ce - Ie) - O.damping * $n;
+        Ci(z.id, Math.max(-50, Math.min(50, Fn * M / Me)));
       }
     }
-    for (const _ of Mi) {
-      if (U.has(_.id))
+    for (const z of Mi) {
+      if (U.has(z.id))
         continue;
-      const R = K.get(_.id), j = _.drive;
-      if (!R || !j)
+      const R = K.get(z.id), O = z.drive;
+      if (!R || !O)
         continue;
-      const Q = qc(j.profile, V);
+      const Q = qc(O.profile, V);
       if (R.kind === "hinge")
-        if (j.mode === "velocity")
-          fe(R, j.maxEffort), R.motor.SetTargetAngularVelocity(Math.max(-20, Math.min(20, Q))), D(R);
-        else if (j.mode === "position") {
+        if (O.mode === "velocity")
+          fe(R, O.maxEffort), R.motor.SetTargetAngularVelocity(Math.max(-20, Math.min(20, Q))), D(R);
+        else if (O.mode === "position") {
           const te = Q - bn(R);
-          fe(R, j.maxEffort), R.motor.SetTargetAngularVelocity(Math.max(-Math.PI * 5 / 3, Math.min(Math.PI * 5 / 3, te * 12))), D(R);
+          fe(R, O.maxEffort), R.motor.SetTargetAngularVelocity(Math.max(-Math.PI * 5 / 3, Math.min(Math.PI * 5 / 3, te * 12))), D(R);
         } else
-          H(R), Ci(_.id, Math.max(-j.maxEffort, Math.min(j.maxEffort, Q)) * M);
-      else if (j.mode === "velocity") {
+          H(R), Ci(z.id, Math.max(-O.maxEffort, Math.min(O.maxEffort, Q)) * M);
+      else if (O.mode === "velocity") {
         const te = R.motor.GetMotorSettings();
-        te.mMinForceLimit = -j.maxEffort, te.mMaxForceLimit = j.maxEffort, R.motor.SetTargetVelocity(Math.max(-1, Math.min(1, Q * 1e-3))), D(R);
-      } else if (j.mode === "position") {
+        te.mMinForceLimit = -O.maxEffort, te.mMaxForceLimit = O.maxEffort, R.motor.SetTargetVelocity(Math.max(-1, Math.min(1, Q * 1e-3))), D(R);
+      } else if (O.mode === "position") {
         const te = Q * 1e-3 - R.motor.GetCurrentPosition(), he = R.motor.GetMotorSettings();
-        he.mMinForceLimit = -j.maxEffort, he.mMaxForceLimit = j.maxEffort, R.motor.SetTargetVelocity(Math.max(-1, Math.min(1, te * 12))), D(R);
+        he.mMinForceLimit = -O.maxEffort, he.mMaxForceLimit = O.maxEffort, R.motor.SetTargetVelocity(Math.max(-1, Math.min(1, te * 12))), D(R);
       } else
-        H(R), Ci(_.id, Math.max(-j.maxEffort, Math.min(j.maxEffort, Q)) * M);
+        H(R), Ci(z.id, Math.max(-O.maxEffort, Math.min(O.maxEffort, Q)) * M);
     }
   }
   return {
-    grabBody(M, _, R) {
-      const j = ne.get(M);
-      if (O || !j || j.IsStatic())
+    grabBody(M, z, R) {
+      const O = ne.get(M);
+      if (j || !O || O.IsStatic())
         throw new Error(u("Choose a dynamic body to drag"));
-      if ([..._, ...R].length !== 6 || [..._, ...R].some((he) => !Number.isFinite(he) || Math.abs(he) > 1e4))
+      if ([...z, ...R].length !== 6 || [...z, ...R].some((he) => !Number.isFinite(he) || Math.abs(he) > 1e4))
         throw new Error(u("Invalid drag point"));
       if (Y1(M), J?.id === M) {
         J.target = [...R];
         return;
       }
-      const Q = j.GetPosition(), te = j.GetRotation();
-      J = { id: M, local: X(_.map((he, se) => he * 1e-3 - [Q.GetX(), Q.GetY(), Q.GetZ()][se]), [-te.GetX(), -te.GetY(), -te.GetZ(), te.GetW()]), target: [...R] };
+      const Q = O.GetPosition(), te = O.GetRotation();
+      J = { id: M, local: X(z.map((he, se) => he * 1e-3 - [Q.GetX(), Q.GetY(), Q.GetZ()][se]), [-te.GetX(), -te.GetY(), -te.GetZ(), te.GetW()]), target: [...R] };
     },
     releaseGrab() {
       J = void 0;
     },
-    spawnSphere(M, _, R, j = 6) {
-      cr(M, _, R, j, "sphere");
+    spawnSphere(M, z, R, O = 6) {
+      cr(M, z, R, O, "sphere");
     },
-    spawnBox(M, _, R, j = 6) {
-      cr(M, _, R, j, "box");
+    spawnBox(M, z, R, O = 6) {
+      cr(M, z, R, O, "box");
     },
     solverHz: a,
     step(M = o) {
-      if (O)
+      if (j)
         throw new Error(u("Physics world was disposed"));
-      const _ = Math.round(M * a);
-      if (!Number.isFinite(M) || _ < 1 || M > 0.1 || Math.abs(M * a - _) > 1e-8)
+      const z = Math.round(M * a);
+      if (!Number.isFinite(M) || z < 1 || M > 0.1 || Math.abs(M * a - z) > 1e-8)
         throw new Error(u`Step must be a positive multiple of 1/${a} s, at most 0.1 s`);
-      _ > 0 && V === 0 && t2();
-      for (let R = 0; R < _; R++) {
+      z > 0 && V === 0 && t2();
+      for (let R = 0; R < z; R++) {
         if (J) {
-          const j = ne.get(J.id), Q = j.GetPosition(), te = j.GetRotation(), he = X(J.local, [te.GetX(), te.GetY(), te.GetZ(), te.GetW()]).map((Me, Ce) => Me + [Q.GetX(), Q.GetY(), Q.GetZ()][Ce]), se = new p.RVec3(...he), ge = z.GetPointVelocity(j.GetID(), se), Se = [ge.GetX(), ge.GetY(), ge.GetZ()], ue = he.map((Me, Ce) => 400 * (J.target[Ce] * 1e-3 - Me) - 40 * Se[Ce]), ve = Math.hypot(...ue), ke = new p.Vec3(...ue.map((Me) => Me * Math.min(1, 100 / Math.max(1e-9, ve)) * L.get(J.id)));
-          j.AddForce(ke, se), z.ActivateBody(j.GetID()), p.destroy(ke), p.destroy(se);
+          const O = ne.get(J.id), Q = O.GetPosition(), te = O.GetRotation(), he = X(J.local, [te.GetX(), te.GetY(), te.GetZ(), te.GetW()]).map((Me, Ce) => Me + [Q.GetX(), Q.GetY(), Q.GetZ()][Ce]), se = new p.RVec3(...he), ge = _.GetPointVelocity(O.GetID(), se), Se = [ge.GetX(), ge.GetY(), ge.GetZ()], ue = he.map((Me, Ce) => 400 * (J.target[Ce] * 1e-3 - Me) - 40 * Se[Ce]), ve = Math.hypot(...ue), ke = new p.Vec3(...ue.map((Me) => Me * Math.min(1, 100 / Math.max(1e-9, ve)) * L.get(J.id)));
+          O.AddForce(ke, se), _.ActivateBody(O.GetID()), p.destroy(ke), p.destroy(se);
         }
         if ((ur.length || Mi.length) && Fs(o), We)
-          for (const [j, Q] of We)
-            Oe(j, Q);
+          for (const [O, Q] of We)
+            Oe(O, Q);
         if (pe++, T.Step(o, 1), We)
-          for (const [j, Q] of We)
-            tn(j, Q);
+          for (const [O, Q] of We)
+            tn(O, Q);
         V += o, t2();
       }
     },
@@ -25388,27 +25392,27 @@ async function Vg(e, n, t, i = {}) {
       return Gt.size;
     },
     pose(M) {
-      if (O)
+      if (j)
         throw new Error(u("Physics world was disposed"));
       return Q1(_t(M));
     },
     /** Preserve input order and give every part its own writable pose arrays. */
     poses(M) {
-      if (O)
+      if (j)
         throw new Error(u("Physics world was disposed"));
-      return M.map((_) => ({ id: _, ...Q1(_t(_)) }));
+      return M.map((z) => ({ id: z, ...Q1(_t(z)) }));
     },
     angularVelocity(M) {
-      if (O)
+      if (j)
         throw new Error(u("Physics world was disposed"));
-      const _ = ne.get(M);
-      if (!_)
+      const z = ne.get(M);
+      if (!z)
         throw new Error(u("Unknown physics body"));
-      const R = _.GetAngularVelocity();
+      const R = z.GetAngularVelocity();
       return [R.GetX(), R.GetY(), R.GetZ()];
     },
-    setAngularVelocity(M, _) {
-      if (O || !_.every(Number.isFinite))
+    setAngularVelocity(M, z) {
+      if (j || !z.every(Number.isFinite))
         throw new Error(u("Invalid physics state or velocity"));
       const R = ne.get(M);
       if (!R)
@@ -25416,16 +25420,16 @@ async function Vg(e, n, t, i = {}) {
       if (R.IsStatic())
         throw new Error(u("A fixed body cannot be thrown"));
       Y1(M);
-      const j = new p.RVec3(...J1(M)), Q = z.GetPointVelocity(R.GetID(), j), te = R.GetCenterOfMassPosition(), he = J1(M).map((ue, ve) => ue - [te.GetX(), te.GetY(), te.GetZ()][ve]), se = [Q.GetX(), Q.GetY(), Q.GetZ()], ge = new p.Vec3(...se.map((ue, ve) => ue - _[(ve + 1) % 3] * he[(ve + 2) % 3] + _[(ve + 2) % 3] * he[(ve + 1) % 3])), Se = new p.Vec3(..._);
-      z.SetLinearVelocity(R.GetID(), ge), z.SetAngularVelocity(R.GetID(), Se), z.ActivateBody(R.GetID()), p.destroy(j), p.destroy(ge), p.destroy(Se);
+      const O = new p.RVec3(...J1(M)), Q = _.GetPointVelocity(R.GetID(), O), te = R.GetCenterOfMassPosition(), he = J1(M).map((ue, ve) => ue - [te.GetX(), te.GetY(), te.GetZ()][ve]), se = [Q.GetX(), Q.GetY(), Q.GetZ()], ge = new p.Vec3(...se.map((ue, ve) => ue - z[(ve + 1) % 3] * he[(ve + 2) % 3] + z[(ve + 2) % 3] * he[(ve + 1) % 3])), Se = new p.Vec3(...z);
+      _.SetLinearVelocity(R.GetID(), ge), _.SetAngularVelocity(R.GetID(), Se), _.ActivateBody(R.GetID()), p.destroy(O), p.destroy(ge), p.destroy(Se);
     },
     geometryBoundsMm(M) {
-      if (O)
+      if (j)
         throw new Error(u("Physics world was disposed"));
-      const _ = ne.get(M), R = h.find((ke) => ke.id === M);
-      if (!_ || !R)
+      const z = ne.get(M), R = h.find((ke) => ke.id === M);
+      if (!z || !R)
         throw new Error(u("Unknown physics body"));
-      const j = _.GetPosition(), Q = _.GetRotation(), te = Q.GetX(), he = Q.GetY(), se = Q.GetZ(), ge = Q.GetW(), Se = [j.GetX() * 1e3, j.GetY() * 1e3, j.GetZ() * 1e3], ue = [1 / 0, 1 / 0, 1 / 0], ve = [-1 / 0, -1 / 0, -1 / 0];
+      const O = z.GetPosition(), Q = z.GetRotation(), te = Q.GetX(), he = Q.GetY(), se = Q.GetZ(), ge = Q.GetW(), Se = [O.GetX() * 1e3, O.GetY() * 1e3, O.GetZ() * 1e3], ue = [1 / 0, 1 / 0, 1 / 0], ve = [-1 / 0, -1 / 0, -1 / 0];
       for (let ke = 0; ke < R.positions.length; ke += 3) {
         const Me = R.positions[ke], Ce = R.positions[ke + 1], Ie = R.positions[ke + 2], on = 2 * (he * Ie - se * Ce), an = 2 * (se * Me - te * Ie), Be = 2 * (te * Ce - he * Me), un = [Me + ge * on + he * Be - se * an, Ce + ge * an + se * on - te * Be, Ie + ge * Be + te * an - he * on];
         for (let Ze = 0; Ze < 3; Ze++) {
@@ -25436,14 +25440,14 @@ async function Vg(e, n, t, i = {}) {
       return { min: ue, max: ve };
     },
     boundsMm(M) {
-      if (O)
+      if (j)
         throw new Error(u("Physics world was disposed"));
-      const _ = ne.get(M);
-      if (!_)
+      const z = ne.get(M);
+      if (!z)
         throw new Error(u("Unknown physics body"));
       const R = t.get(M);
       if (R && Le.get(Ye(M)).length > 1) {
-        const Q = _.GetPosition(), te = _.GetRotation(), he = [te.GetX(), te.GetY(), te.GetZ(), te.GetW()], se = [Q.GetX() * 1e3, Q.GetY() * 1e3, Q.GetZ() * 1e3], ge = [1 / 0, 1 / 0, 1 / 0], Se = [-1 / 0, -1 / 0, -1 / 0];
+        const Q = z.GetPosition(), te = z.GetRotation(), he = [te.GetX(), te.GetY(), te.GetZ(), te.GetW()], se = [Q.GetX() * 1e3, Q.GetY() * 1e3, Q.GetZ() * 1e3], ge = [1 / 0, 1 / 0, 1 / 0], Se = [-1 / 0, -1 / 0, -1 / 0];
         for (const ue of R.hulls)
           for (let ve = 0; ve < ue.positions.length; ve += 3) {
             const ke = X(Array.from(ue.positions.subarray(ve, ve + 3)), he);
@@ -25454,34 +25458,34 @@ async function Vg(e, n, t, i = {}) {
           }
         return { min: ge, max: Se };
       }
-      const j = _.GetWorldSpaceBounds();
-      return { min: [j.mMin.GetX() * 1e3, j.mMin.GetY() * 1e3, j.mMin.GetZ() * 1e3], max: [j.mMax.GetX() * 1e3, j.mMax.GetY() * 1e3, j.mMax.GetZ() * 1e3] };
+      const O = z.GetWorldSpaceBounds();
+      return { min: [O.mMin.GetX() * 1e3, O.mMin.GetY() * 1e3, O.mMin.GetZ() * 1e3], max: [O.mMax.GetX() * 1e3, O.mMax.GetY() * 1e3, O.mMax.GetZ() * 1e3] };
     },
-    raycast(M, _) {
-      return s2(M, _);
+    raycast(M, z) {
+      return s2(M, z);
     },
     /** Reject invalid sensor input before a coupled command changes the world. */
-    validateBodyRay(M, _, R, j, Q) {
-      const { origin: te, to: he } = l2(M, _, R, j, Q);
+    validateBodyRay(M, z, R, O, Q) {
+      const { origin: te, to: he } = l2(M, z, R, O, Q);
       if (![...te, ...he].every(Number.isFinite))
         throw new Error(u("Invalid physics state or ray"));
     },
     /** Sample an ideal single ray carried by a body, ignoring its complete rigid assembly. */
-    bodyRay(M, _, R, j, Q) {
-      const { origin: te, to: he } = l2(M, _, R, j, Q), se = s2(te, he, M, !1);
-      return se ? se.fraction * j : null;
+    bodyRay(M, z, R, O, Q) {
+      const { origin: te, to: he } = l2(M, z, R, O, Q), se = s2(te, he, M, !1);
+      return se ? se.fraction * O : null;
     },
     linearVelocityMmS(M) {
-      if (O)
+      if (j)
         throw new Error(u("Physics world was disposed"));
-      const _ = ne.get(M);
-      if (!_)
+      const z = ne.get(M);
+      if (!z)
         throw new Error(u("Unknown physics body"));
-      const R = new p.RVec3(...J1(M)), j = z.GetPointVelocity(_.GetID(), R), Q = [j.GetX() * 1e3, j.GetY() * 1e3, j.GetZ() * 1e3];
+      const R = new p.RVec3(...J1(M)), O = _.GetPointVelocity(z.GetID(), R), Q = [O.GetX() * 1e3, O.GetY() * 1e3, O.GetZ() * 1e3];
       return p.destroy(R), Q;
     },
-    setLinearVelocity(M, _) {
-      if (O || _.length !== 3 || _.some((ge) => !Number.isFinite(ge) || Math.abs(ge) > 1e4))
+    setLinearVelocity(M, z) {
+      if (j || z.length !== 3 || z.some((ge) => !Number.isFinite(ge) || Math.abs(ge) > 1e4))
         throw new Error(u("Invalid initial body velocity"));
       const R = ne.get(M);
       if (!R)
@@ -25489,95 +25493,95 @@ async function Vg(e, n, t, i = {}) {
       if (R.IsStatic())
         throw new Error(u("A fixed body cannot be thrown"));
       Y1(M);
-      const j = R.GetCenterOfMassPosition(), Q = J1(M).map((ge, Se) => ge - [j.GetX(), j.GetY(), j.GetZ()][Se]), te = R.GetAngularVelocity(), he = [te.GetX(), te.GetY(), te.GetZ()], se = new p.Vec3(..._.map((ge, Se) => ge * 1e-3 - he[(Se + 1) % 3] * Q[(Se + 2) % 3] + he[(Se + 2) % 3] * Q[(Se + 1) % 3]));
-      z.SetLinearVelocity(R.GetID(), se), z.ActivateBody(R.GetID()), p.destroy(se);
+      const O = R.GetCenterOfMassPosition(), Q = J1(M).map((ge, Se) => ge - [O.GetX(), O.GetY(), O.GetZ()][Se]), te = R.GetAngularVelocity(), he = [te.GetX(), te.GetY(), te.GetZ()], se = new p.Vec3(...z.map((ge, Se) => ge * 1e-3 - he[(Se + 1) % 3] * Q[(Se + 2) % 3] + he[(Se + 2) % 3] * Q[(Se + 1) % 3]));
+      _.SetLinearVelocity(R.GetID(), se), _.ActivateBody(R.GetID()), p.destroy(se);
     },
     /** Scale the authored gravity for a staged load transfer in this world only. */
     setGravityScale(M) {
-      if (O || !Number.isFinite(M) || M < 0 || M > 1)
+      if (j || !Number.isFinite(M) || M < 0 || M > 1)
         throw new Error(u`Invalid ${"gravityScale"}`);
       M !== E && G(M);
     },
     /** World force at a world point for the next solver step only. */
-    applyForce(M, _, R) {
-      if (O || _.length !== 3 || _.some((Q) => !Number.isFinite(Q) || Math.abs(Q) > 2e4) || R.length !== 3 || R.some((Q) => !Number.isFinite(Q) || Math.abs(Q) > 1e6))
+    applyForce(M, z, R) {
+      if (j || z.length !== 3 || z.some((Q) => !Number.isFinite(Q) || Math.abs(Q) > 2e4) || R.length !== 3 || R.some((Q) => !Number.isFinite(Q) || Math.abs(Q) > 1e6))
         throw new Error(u`Invalid ${"force"}`);
-      const j = _t(M);
-      if (j.IsStatic())
+      const O = _t(M);
+      if (O.IsStatic())
         throw new Error(u`Invalid ${"force.body"}`);
-      Pe ?? (Pe = new p.Vec3(0, 0, 0)), Je ?? (Je = new p.RVec3(0, 0, 0)), Pe.Set(_[0], _[1], _[2]), Je.Set(R[0] * 1e-3, R[1] * 1e-3, R[2] * 1e-3), j.AddForce(Pe, Je), z.ActivateBody(j.GetID());
+      Pe ?? (Pe = new p.Vec3(0, 0, 0)), Je ?? (Je = new p.RVec3(0, 0, 0)), Pe.Set(z[0], z[1], z[2]), Je.Set(R[0] * 1e-3, R[1] * 1e-3, R[2] * 1e-3), O.AddForce(Pe, Je), _.ActivateBody(O.GetID());
     },
     /** Free velocity after the accumulated world forces, before constraint
      * reactions. A ratio above one risks Jolt clipping the applied load. */
     forceStepRatios(M) {
-      if (O)
+      if (j)
         throw new Error(u("Physics world was disposed"));
-      const _ = _t(M);
-      if (_.IsStatic())
+      const z = _t(M);
+      if (z.IsStatic())
         throw new Error(u`Invalid ${"force.body"}`);
-      const R = (ue) => [ue.GetX(), ue.GetY(), ue.GetZ()], j = _.GetMotionProperties(), Q = j.GetInverseMass(), te = R(_.GetAccumulatedForce()), he = R(_.GetAccumulatedTorque()), se = R(_.GetLinearVelocity()), ge = R(_.GetAngularVelocity()), Se = _.GetInverseInertia();
+      const R = (ue) => [ue.GetX(), ue.GetY(), ue.GetZ()], O = z.GetMotionProperties(), Q = O.GetInverseMass(), te = R(z.GetAccumulatedForce()), he = R(z.GetAccumulatedTorque()), se = R(z.GetLinearVelocity()), ge = R(z.GetAngularVelocity()), Se = z.GetInverseInertia();
       for (let ue = 0; ue < 3; ue++) {
         se[ue] += (te[ue] * Q + E * l.gravity[ue]) / a;
         const ve = R(Se.GetColumn3(ue));
         for (let ke = 0; ke < 3; ke++)
           ge[ke] += ve[ke] * he[ue] / a;
       }
-      return { linear: Math.hypot(...se) / j.GetMaxLinearVelocity(), angular: Math.hypot(...ge) / j.GetMaxAngularVelocity() };
+      return { linear: Math.hypot(...se) / O.GetMaxLinearVelocity(), angular: Math.hypot(...ge) / O.GetMaxAngularVelocity() };
     },
-    applyImpulse(M, _, R) {
-      if (O || _.length !== 3 || _.some((he) => !Number.isFinite(he) || Math.abs(he) > 100) || R && (R.length !== 3 || R.some((he) => !Number.isFinite(he) || Math.abs(he) > 1e6)))
+    applyImpulse(M, z, R) {
+      if (j || z.length !== 3 || z.some((he) => !Number.isFinite(he) || Math.abs(he) > 100) || R && (R.length !== 3 || R.some((he) => !Number.isFinite(he) || Math.abs(he) > 1e6)))
         throw new Error(u("Invalid impulse"));
-      const j = ne.get(M);
-      if (!j)
+      const O = ne.get(M);
+      if (!O)
         throw new Error(u("Unknown physics body"));
-      if (j.IsStatic())
+      if (O.IsStatic())
         throw new Error(u("A fixed body cannot be thrown"));
       Y1(M);
-      const Q = new p.Vec3(..._), te = new p.RVec3(...R ? R.map((he) => he * 1e-3) : J1(M));
-      j.AddImpulse(Q, te), p.destroy(te), z.ActivateBody(j.GetID()), p.destroy(Q);
+      const Q = new p.Vec3(...z), te = new p.RVec3(...R ? R.map((he) => he * 1e-3) : J1(M));
+      O.AddImpulse(Q, te), p.destroy(te), _.ActivateBody(O.GetID()), p.destroy(Q);
     },
     sliderPosition(M) {
-      if (O)
+      if (j)
         throw new Error(u("Physics world was disposed"));
-      const _ = K.get(M);
-      if (_?.kind !== "slider")
+      const z = K.get(M);
+      if (z?.kind !== "slider")
         throw new Error(u("Unknown slider connector"));
-      return _.motor.GetCurrentPosition() * 1e3;
+      return z.motor.GetCurrentPosition() * 1e3;
     },
-    setSliderMotor(M, _, R) {
-      if (O || !Number.isFinite(_) || Math.abs(_) > 1e3 || !Number.isFinite(R) || R <= 0 || R > 1e4)
+    setSliderMotor(M, z, R) {
+      if (j || !Number.isFinite(z) || Math.abs(z) > 1e3 || !Number.isFinite(R) || R <= 0 || R > 1e4)
         throw new Error(u("Invalid slider motor command"));
-      const j = K.get(M);
-      if (j?.kind !== "slider")
+      const O = K.get(M);
+      if (O?.kind !== "slider")
         throw new Error(u("Unknown slider connector"));
       U.add(M);
-      const { joint: Q, motor: te } = j, he = te.GetMotorSettings();
-      he.mMinForceLimit = -R, he.mMaxForceLimit = R, te.SetTargetVelocity(_ * 1e-3), D(j);
+      const { joint: Q, motor: te } = O, he = te.GetMotorSettings();
+      he.mMinForceLimit = -R, he.mMaxForceLimit = R, te.SetTargetVelocity(z * 1e-3), D(O);
       for (const se of [Q.bodyA, Q.bodyB])
-        z.ActivateBody(ne.get(se).GetID());
+        _.ActivateBody(ne.get(se).GetID());
     },
-    stopSliderMotor(M, _ = "brake") {
-      if (O)
+    stopSliderMotor(M, z = "brake") {
+      if (j)
         throw new Error(u("Physics world was disposed"));
       const R = K.get(M);
-      if (R?.kind !== "slider" || !["brake", "coast"].includes(_))
+      if (R?.kind !== "slider" || !["brake", "coast"].includes(z))
         throw new Error(u("Unknown slider connector"));
       U.add(M);
-      const { motor: j } = R;
-      if (_ === "coast")
+      const { motor: O } = R;
+      if (z === "coast")
         H(R);
       else {
-        const Q = j.GetMotorSettings();
-        Q.mMaxForceLimit > 1e4 && (Q.mMaxForceLimit = 10, Q.mMinForceLimit = -10), j.SetTargetVelocity(0), D(R);
+        const Q = O.GetMotorSettings();
+        Q.mMaxForceLimit > 1e4 && (Q.mMaxForceLimit = 10, Q.mMinForceLimit = -10), O.SetTargetVelocity(0), D(R);
       }
     },
     /** Internal actuator impulse: equal and opposite reactions, with the axis carried by body A. */
-    applyJointImpulse(M, _) {
-      if (O || !Number.isFinite(_) || Math.abs(_) > 1)
+    applyJointImpulse(M, z) {
+      if (j || !Number.isFinite(z) || Math.abs(z) > 1)
         throw new Error(u("Invalid actuator impulse"));
       U.add(M);
-      const R = sn(M), { binding: j, source: Q, reactions: te, axis: he, anchorM: se } = R, { joint: ge, motor: Se } = j, ue = me(Q), ve = Oe(Q, ue), [ke, Me, Ce] = X(he, ve).map((Ie) => Ie * _);
-      if (Pe ?? (Pe = new p.Vec3(0, 0, 0)), R.impulseConfigured || (H(j), ge.kind === "hinge" && (Se.SetNumVelocityStepsOverride(40), Se.SetNumPositionStepsOverride(80)), R.impulseConfigured = !0), ge.kind === "slider") {
+      const R = sn(M), { binding: O, source: Q, reactions: te, axis: he, anchorM: se } = R, { joint: ge, motor: Se } = O, ue = me(Q), ve = Oe(Q, ue), [ke, Me, Ce] = X(he, ve).map((Ie) => Ie * z);
+      if (Pe ?? (Pe = new p.Vec3(0, 0, 0)), R.impulseConfigured || (H(O), ge.kind === "hinge" && (Se.SetNumVelocityStepsOverride(40), Se.SetNumPositionStepsOverride(80)), R.impulseConfigured = !0), ge.kind === "slider") {
         const Ie = Te(Q, ue), on = X(se, ve);
         Je ?? (Je = new p.RVec3(0, 0, 0)), Je.Set(on[0] + Ie[0], on[1] + Ie[1], on[2] + Ie[2]);
       }
@@ -25585,75 +25589,75 @@ async function Vg(e, n, t, i = {}) {
         Pe.Set(ke * on, Me * on, Ce * on), ge.kind === "hinge" ? Ie.AddAngularImpulse(Pe) : Ie.AddImpulse(Pe, Je);
     },
     motorLimit(M) {
-      if (O)
+      if (j)
         throw new Error(u("Physics world was disposed"));
-      const _ = K.get(M);
-      if (!_)
+      const z = K.get(M);
+      if (!z)
         throw new Error(u("Choose a hinge or slider actuator"));
-      const R = _.motor.GetMotorSettings();
-      return _.kind === "hinge" ? R.mMaxTorqueLimit : R.mMaxForceLimit;
+      const R = z.motor.GetMotorSettings();
+      return z.kind === "hinge" ? R.mMaxTorqueLimit : R.mMaxForceLimit;
     },
     /** Signed mean motor torque (N m) or force (N) for the latest
      * solver step. Constraint reactions and passive springs are separate. */
     motorEffort(M) {
-      if (O)
+      if (j)
         throw new Error(u("Physics world was disposed"));
-      const _ = K.get(M);
-      if (!_)
+      const z = K.get(M);
+      if (!z)
         throw new Error(u("Choose a hinge or slider actuator"));
-      return V && _.velocityMode ? _.motor.GetTotalLambdaMotor() * a : 0;
+      return V && z.velocityMode ? z.motor.GetTotalLambdaMotor() * a : 0;
     },
     /** One feedback update. Call once per substep, optionally supplying an
      * unwrapped measurement in the same angular frame as the target. */
-    setHingeServo(M, _, R, j, Q = 12) {
+    setHingeServo(M, z, R, O, Q = 12) {
       const te = K.get(M);
-      if (O || !Number.isFinite(Q) || Q <= 0 || j !== void 0 && !Number.isFinite(j) || !Number.isFinite(_) || Math.abs(_) > Math.PI * 2 || !Number.isFinite(R) || R <= 0 || R > 100 || te?.kind !== "hinge")
+      if (j || !Number.isFinite(Q) || Q <= 0 || O !== void 0 && !Number.isFinite(O) || !Number.isFinite(z) || Math.abs(z) > Math.PI * 2 || !Number.isFinite(R) || R <= 0 || R > 100 || te?.kind !== "hinge")
         throw new Error(u("Invalid position servo target"));
       U.add(M);
       const { joint: he, motor: se } = te;
       Ts(he.bodyA), fe(te, R);
-      const ge = _ - (j ?? bn(te)), Se = Math.max(-Math.PI * 5 / 3, Math.min(Math.PI * 5 / 3, ge * Q));
+      const ge = z - (O ?? bn(te)), Se = Math.max(-Math.PI * 5 / 3, Math.min(Math.PI * 5 / 3, ge * Q));
       se.SetTargetAngularVelocity(Se), D(te);
     },
-    setHingeMotor(M, _, R) {
-      if (O || !Number.isFinite(_) || Math.abs(_) > 20 || !Number.isFinite(R) || R <= 0 || R > 100)
+    setHingeMotor(M, z, R) {
+      if (j || !Number.isFinite(z) || Math.abs(z) > 20 || !Number.isFinite(R) || R <= 0 || R > 100)
         throw new Error(u("Invalid hinge motor command"));
-      const j = K.get(M);
-      if (j?.kind !== "hinge")
+      const O = K.get(M);
+      if (O?.kind !== "hinge")
         throw new Error(u("Unknown hinge joint"));
       U.add(M);
-      const { joint: Q, motor: te } = j;
-      fe(j, R), te.SetTargetAngularVelocity(_), D(j);
+      const { joint: Q, motor: te } = O;
+      fe(O, R), te.SetTargetAngularVelocity(z), D(O);
       for (const he of [Q.bodyA, Q.bodyB])
-        z.ActivateBody(ne.get(he).GetID());
+        _.ActivateBody(ne.get(he).GetID());
     },
     coastHingeMotor(M) {
-      if (O)
+      if (j)
         throw new Error(u("Physics world was disposed"));
-      const _ = K.get(M);
-      if (_?.kind !== "hinge")
+      const z = K.get(M);
+      if (z?.kind !== "hinge")
         throw new Error(u("Unknown hinge joint"));
-      U.add(M), H(_);
+      U.add(M), H(z);
     },
     stopHingeMotor(M) {
-      if (O)
+      if (j)
         throw new Error(u("Physics world was disposed"));
-      const _ = K.get(M);
-      if (_?.kind !== "hinge")
+      const z = K.get(M);
+      if (z?.kind !== "hinge")
         throw new Error(u("Unknown hinge joint"));
       U.add(M);
-      const { joint: R, motor: j } = _;
-      _.torqueNm === void 0 && j.GetMotorSettings().mMaxTorqueLimit > 100 && fe(_, 0.02), j.SetTargetAngularVelocity(0), D(_);
+      const { joint: R, motor: O } = z;
+      z.torqueNm === void 0 && O.GetMotorSettings().mMaxTorqueLimit > 100 && fe(z, 0.02), O.SetTargetAngularVelocity(0), D(z);
       for (const Q of [R.bodyA, R.bodyB])
-        z.ActivateBody(ne.get(Q).GetID());
+        _.ActivateBody(ne.get(Q).GetID());
     },
     hingeAngle(M) {
-      if (O)
+      if (j)
         throw new Error(u("Physics world was disposed"));
-      const _ = K.get(M);
-      if (_?.kind !== "hinge")
+      const z = K.get(M);
+      if (z?.kind !== "hinge")
         throw new Error(u("Unknown hinge joint"));
-      return bn(_);
+      return bn(z);
     },
     dispose: hr
   };
@@ -25758,16 +25762,16 @@ async function Ug(e, n, t, i) {
         T[E] = G, G.kind === "boolean" && G.inputs.forEach(I), G.kind === "instance" && I(G.source);
       };
       I(p);
-      const z = { ...r, nodes: T, roots: [p], joints: void 0, parametric: r.parametric ? { ...r.parametric, bindings: r.parametric.bindings.filter((E) => Object.hasOwn(T, E.nodeId)) } : void 0 };
-      P0(z), z.version >= 8 && z.tracers && (z.tracers = z.tracers.filter((E) => E.bodyId === p)), x = t.evaluate(z).bodies[0], a.set(p, x);
+      const _ = { ...r, nodes: T, roots: [p], joints: void 0, parametric: r.parametric ? { ...r.parametric, bindings: r.parametric.bindings.filter((E) => Object.hasOwn(T, E.nodeId)) } : void 0 };
+      P0(_), _.version >= 8 && _.tracers && (_.tracers = _.tracers.filter((E) => E.bodyId === p)), x = t.evaluate(_).bodies[0], a.set(p, x);
     }
     if (!w.length)
       return x;
     const S = new Float32Array(x.positions.length), k = [1 / 0, 1 / 0, 1 / 0], A = [-1 / 0, -1 / 0, -1 / 0];
     for (let T = 0; T < S.length; T += 3) {
       const I = q([x.positions[T], x.positions[T + 1], x.positions[T + 2]], w);
-      for (let z = 0; z < 3; z++)
-        S[T + z] = I[z], k[z] = Math.min(k[z], I[z]), A[z] = Math.max(A[z], I[z]);
+      for (let _ = 0; _ < 3; _++)
+        S[T + _] = I[_], k[_] = Math.min(k[_], I[_]), A[_] = Math.max(A[_], I[_]);
     }
     return { ...x, positions: S, bounds: { min: k, max: A } };
   }
@@ -25775,11 +25779,11 @@ async function Ug(e, n, t, i) {
     const S = r.nodes[p], k = S.physics?.collisionHint;
     if (S.physics?.collisionAssembly) {
       const T = [...w, S.transform], I = [0, 0, 0];
-      return S.physics.collisionAssembly.map((z) => {
-        const E = new Float64Array(z.positions.length);
+      return S.physics.collisionAssembly.map((_) => {
+        const E = new Float64Array(_.positions.length);
         for (let G = 0; G < E.length; G += 3)
-          I[0] = z.positions[G], I[1] = z.positions[G + 1], I[2] = z.positions[G + 2], E.set(q(I, T), G);
-        return { positions: E, indices: new Uint32Array(z.indices) };
+          I[0] = _.positions[G], I[1] = _.positions[G + 1], I[2] = _.positions[G + 2], E.set(q(I, T), G);
+        return { positions: E, indices: new Uint32Array(_.indices) };
       });
     }
     if (S.kind === "boolean" && S.operation === "union") {
@@ -25793,7 +25797,7 @@ async function Ug(e, n, t, i) {
       return t.collisionCSG.intersect(l(S.inputs[0], T, x), S.inputs.slice(1).map((I) => d(I, T)));
     }
     if (S.kind === "boolean" && S.operation === "subtract") {
-      const T = [...w, S.transform], I = l(S.inputs[0], T, x), z = S.inputs.slice(1).map((G) => d(G, T)), E = S.physics?.sourcePreset === "nut" ? t.collisionCSG.grid(l(S.inputs[0], [], x)).map((G) => {
+      const T = [...w, S.transform], I = l(S.inputs[0], T, x), _ = S.inputs.slice(1).map((G) => d(G, T)), E = S.physics?.sourcePreset === "nut" ? t.collisionCSG.grid(l(S.inputs[0], [], x)).map((G) => {
         const Z = new Float64Array(G.positions.length);
         for (let L = 0; L < Z.length; L += 3) {
           const J = q([G.positions[L], G.positions[L + 1], G.positions[L + 2]], T);
@@ -25801,14 +25805,14 @@ async function Ug(e, n, t, i) {
         }
         return { ...G, positions: Z };
       }) : I;
-      return t.collisionCSG.subtract(E, z);
+      return t.collisionCSG.subtract(E, _);
     }
     if (S.kind === "mesh" && S.physics?.sourcePreset === "bent-tube" && k?.kind !== "annular-grid") {
-      const T = (z, E, G) => [(20 + G * Math.cos(E)) * Math.cos(z), (20 + G * Math.cos(E)) * Math.sin(z), G * Math.sin(E)], I = [];
-      for (let z = 0; z < 12; z++)
+      const T = (_, E, G) => [(20 + G * Math.cos(E)) * Math.cos(_), (20 + G * Math.cos(E)) * Math.sin(_), G * Math.sin(E)], I = [];
+      for (let _ = 0; _ < 12; _++)
         for (let E = 0; E < 32; E++) {
           const G = [];
-          for (const Z of [z, z + 0.5, z + 1])
+          for (const Z of [_, _ + 0.5, _ + 1])
             for (const L of [E, E + 1])
               for (const J of [3, 5])
                 G.push(q(T(Z / 12 * Math.PI / 2, L / 32 * Math.PI * 2, J), [...w, S.transform]));
@@ -25817,13 +25821,13 @@ async function Ug(e, n, t, i) {
       return I;
     }
     if (k?.kind === "annular-grid" && S.kind === "mesh") {
-      const T = k.sides, I = k.segments, z = (X, oe, ne) => {
+      const T = k.sides, I = k.segments, _ = (X, oe, ne) => {
         const P = (X * 2 + ne) * (T + 1) + (oe + T) % T;
         return [S.positions[P * 3], S.positions[P * 3 + 1], S.positions[P * 3 + 2]];
       }, E = [...w, S.transform], G = [], Z = (X, oe, ne, P) => {
-        const O = z(X, oe, ne), V = z(X, oe + P, ne);
-        return O.map((B, ee) => B + 1e-4 * (V[ee] - B));
-      }, L = Array.from({ length: I + 1 }, (X, oe) => Array.from({ length: T }, (ne, P) => z(oe, P, 1))).flat().every((X) => Math.hypot(X[0], X[1]) < 1e-6), J = Math.min(I, Math.floor((L ? 2047 : 2048) / T));
+        const j = _(X, oe, ne), V = _(X, oe + P, ne);
+        return j.map((B, ee) => B + 1e-4 * (V[ee] - B));
+      }, L = Array.from({ length: I + 1 }, (X, oe) => Array.from({ length: T }, (ne, P) => _(oe, P, 1))).flat().every((X) => Math.hypot(X[0], X[1]) < 1e-6), J = Math.min(I, Math.floor((L ? 2047 : 2048) / T));
       if (x && !L) {
         if (I * T > 2048)
           throw new Error(u("Section collision refinement exceeds its compound budget"));
@@ -25835,14 +25839,14 @@ async function Ug(e, n, t, i) {
               for (const K of [oe, oe + 1])
                 for (const [U, re] of [[0, -1], [1, 1]])
                   P.push(q(Z(K, ne + U, ee, re), E));
-            let O = 0;
+            let j = 0;
             const V = P[0];
             for (let ee = 0; ee < X.length; ee += 3) {
               const [K, U, re] = X.slice(ee, ee + 3).map((Y) => P[Y].map((be, pe) => be - V[pe]));
-              O += K[0] * (U[1] * re[2] - U[2] * re[1]) + K[1] * (U[2] * re[0] - U[0] * re[2]) + K[2] * (U[0] * re[1] - U[1] * re[0]);
+              j += K[0] * (U[1] * re[2] - U[2] * re[1]) + K[1] * (U[2] * re[0] - U[0] * re[2]) + K[2] * (U[0] * re[1] - U[1] * re[0]);
             }
             const B = new Uint32Array(X);
-            if (O < 0)
+            if (j < 0)
               for (let ee = 0; ee < B.length; ee += 3)
                 [B[ee + 1], B[ee + 2]] = [B[ee + 2], B[ee + 1]];
             if (G.push(...t.partitionConvex({ positions: new Float32Array(P.flat()), indices: B }, Math.max(1, 2048 - G.length))), G.length > 2048)
@@ -25854,19 +25858,19 @@ async function Ug(e, n, t, i) {
         for (let oe = 0; oe < T; oe++) {
           const ne = [];
           for (let P = Math.floor(X * I / J); P <= Math.floor((X + 1) * I / J); P++)
-            for (const O of [0, 1])
-              ne.push(q(Z(P, oe, O, -1), E), q(Z(P, oe + 1, O, 1), E));
+            for (const j of [0, 1])
+              ne.push(q(Z(P, oe, j, -1), E), q(Z(P, oe + 1, j, 1), E));
           G.push(t.hullPoints(ne));
         }
       if (L) {
         let X = 1 / 0;
         for (let ne = 0; ne <= I; ne++)
           for (let P = 0; P < T; P++) {
-            const O = z(ne, P, 0);
-            X = Math.min(X, Math.hypot(O[0], O[1]) * 0.5);
+            const j = _(ne, P, 0);
+            X = Math.min(X, Math.hypot(j[0], j[1]) * 0.5);
           }
         const oe = [];
-        for (const ne of [z(0, 0, 1)[2], z(I, 0, 1)[2]])
+        for (const ne of [_(0, 0, 1)[2], _(I, 0, 1)[2]])
           for (let P = 0; P < 32; P++)
             oe.push(q([X * Math.cos(P * Math.PI / 16), X * Math.sin(P * Math.PI / 16), ne], E));
         G.push(t.hullPoints(oe));
@@ -25876,7 +25880,7 @@ async function Ug(e, n, t, i) {
     if (k && S.kind === "mesh") {
       if (k.kind === "tube-grid" && Math.ceil(k.segments / (k.stride ?? 1)) > 2048)
         throw new Error(u("Construction collision exceeds its compound budget"));
-      const T = k.stride ?? 1, I = k.sides + (k.seam === !1 ? 0 : 1), z = (Z, L) => {
+      const T = k.stride ?? 1, I = k.sides + (k.seam === !1 ? 0 : 1), _ = (Z, L) => {
         const J = k.layout === "rows" ? Z * I + L : L * (k.segments + 1) + Z;
         return [S.positions[J * 3], S.positions[J * 3 + 1], S.positions[J * 3 + 2]];
       }, E = [...w, S.transform], G = [];
@@ -25885,38 +25889,38 @@ async function Ug(e, n, t, i) {
           const L = [];
           for (let J = Z; J <= Math.min(k.segments, Z + T); J++)
             for (let X = 0; X < k.sides; X++)
-              L.push(q(z(J, X), E));
+              L.push(q(_(J, X), E));
           G.push(t.hullPoints(L));
         }
       else {
         const Z = Array.from({ length: k.sides + 1 }, (ne, P) => {
-          const O = z(0, P);
-          return [Math.hypot(O[0], O[1]), O[2]];
+          const j = _(0, P);
+          return [Math.hypot(j[0], j[1]), j[2]];
         }), L = Math.max(...Z.map((ne) => ne[0])) + Math.max(...Z.map((ne) => ne[1])) - Math.min(...Z.map((ne) => ne[1])), J = Og(Z, Math.min(0.05, L * 1e-3)), X = Gg(J.map((ne) => Z[ne])).map((ne) => ne.map((P) => J[P])), oe = Math.max(1, Math.ceil(k.segments * X.length / 2048));
         for (let ne = 0; ne < k.segments; ne += oe)
           for (const P of X) {
-            const O = [];
+            const j = [];
             for (const [V, B] of [[ne, -1e-5], [Math.min(k.segments, ne + oe), 1e-5]])
               for (const ee of P) {
-                const K = z(V, ee), U = Math.cos(B), re = Math.sin(B);
-                O.push(q([K[0] * U - K[1] * re, K[0] * re + K[1] * U, K[2]], E));
+                const K = _(V, ee), U = Math.cos(B), re = Math.sin(B);
+                j.push(q([K[0] * U - K[1] * re, K[0] * re + K[1] * U, K[2]], E));
               }
-            G.push(t.hullPoints(O));
+            G.push(t.hullPoints(j));
           }
       }
       if (k.kind === "radial-profile" && S.physics?.sourcePreset === "vase") {
         const Z = Array.from({ length: k.sides + 1 }, (ne, P) => {
-          const O = z(0, P);
-          return [Math.hypot(O[0], O[1]), O[2]];
+          const j = _(0, P);
+          return [Math.hypot(j[0], j[1]), j[2]];
         }), L = Z[0][1], J = Z.at(-1)[1], X = Math.max(...Z.map((ne) => ne[1])), oe = Z.findIndex((ne) => ne[1] === X);
         if (Z[0][0] < 1e-6 && Z.at(-1)[0] < 1e-6 && J > L) {
-          const ne = Z.slice(1, oe + 1).filter((O) => O[1] <= J), P = Math.min(...ne.map((O) => O[0])) * Math.cos(Math.PI / k.segments);
+          const ne = Z.slice(1, oe + 1).filter((j) => j[1] <= J), P = Math.min(...ne.map((j) => j[0])) * Math.cos(Math.PI / k.segments);
           if (P > 0 && Number.isFinite(P)) {
-            const O = [];
+            const j = [];
             for (const V of [L, J])
               for (let B = 0; B < 32; B++)
-                O.push(q([P * Math.cos(B * Math.PI / 16), P * Math.sin(B * Math.PI / 16), V], E));
-            G.push(t.hullPoints(O));
+                j.push(q([P * Math.cos(B * Math.PI / 16), P * Math.sin(B * Math.PI / 16), V], E));
+            G.push(t.hullPoints(j));
           }
         }
       }
@@ -26078,11 +26082,11 @@ const t0 = (e) => {
   for (const t of e)
     n[t.id] = Dn.bodyRay(t.bodyId, t.originMm, t.direction, t.rangeMm, t.id);
   $5 = n;
-}, _o = () => ({ time: Dn.time, angles: ms, speeds: Z5, linearPositions: Rr, linearSpeeds: X5, distances: $5 }), Yg = () => {
+}, _6 = () => ({ time: Dn.time, angles: ms, speeds: Z5, linearPositions: Rr, linearSpeeds: X5, distances: $5 }), Yg = () => {
   const e = Dn.poses(wi.visibleRoots);
   for (const [n, t] of d5)
     e.push({ id: n, ...Dn.pose(n), ...t });
-  return { ..._o(), poses: e };
+  return { ..._6(), poses: e };
 };
 self.onmessage = async (e) => {
   const n = e.data;
@@ -26096,7 +26100,7 @@ self.onmessage = async (e) => {
       const t = n.document, i = n0;
       if (!t && !i)
         throw new Error(u("Start simulation first"));
-      t?.roots.length && vo(!0).catch(() => {
+      t?.roots.length && v6(!0).catch(() => {
       });
       let r = i?.construction;
       if (t) {
@@ -26187,7 +26191,7 @@ self.onmessage = async (e) => {
         n.action === "coast" && Zt.clear();
       }
     }
-    self.postMessage({ request: n.request, frame: n.op === "actuator-step" && n.telemetryOnly === !0 ? _o() : Yg() });
+    self.postMessage({ request: n.request, frame: n.op === "actuator-step" && n.telemetryOnly === !0 ? _6() : Yg() });
   } catch (t) {
     self.postMessage({ request: n.request, error: t instanceof Error ? t.message : String(t) });
   }
