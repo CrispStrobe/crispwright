@@ -170,11 +170,9 @@ test('a tiny turn of a long arm cannot give a false endpoint-only contact time',
         // The opposite quaternion sign represents exactly the same motion.
         if (first === 'b') poses[1].snapshot.bodies.set([0,0,8e-9,-1],3);
         const r = finish(reviewTravel(m,poses,first,second));
-        // Three quarters of the way through is already a witnessed hit.
-        // The 1 nm early-stop rule may leave the exact onset uncertain.
-        assert.ok(r.hit && r.hit.time >= crossing && r.hit.time <= 75, JSON.stringify(r));
-        if (r.unresolved) assert.equal(r.hit.earliestPossibleTime, undefined);
-        else assert.ok(r.hit.earliestPossibleTime <= crossing, JSON.stringify(r));
+        assert.equal(r.unresolved,0);
+        assert.ok(r.hit.earliestPossibleTime <= crossing && crossing <= r.hit.time, JSON.stringify(r));
+        assert.ok(r.hit.time-r.hit.earliestPossibleTime <= 100/1024);
     }
 });
 
@@ -185,12 +183,14 @@ test('a fixed face can rule out a shallow graze but a closer approach still bloc
         poses[1].snapshot.bodies[0] = -0.0038 + depth;
         return review(rig,poses);
     };
-    // Both endpoints are inside the overlap test's 1 nm cushion.
-    // The fixed-face bound keeps half that margin for numerical error.
-    const shallow = graze(0.4e-9);
-    assert.equal(shallow.unresolved,0);
-    assert.ok(shallow.hit.earliestPossibleTime >= 35);
-    const result = graze(0.8e-9);
+    // Both approaches stay short of the overlap test's 1 nm cutoff.
+    for (const depth of [0.4e-9,0.8e-9]) {
+        const shallow = graze(depth);
+        assert.equal(shallow.unresolved,0);
+        assert.ok(shallow.hit.earliestPossibleTime >= 35);
+    }
+    // Ten femtometres below the cutoff is inside the roundoff guard.
+    const result = graze(1e-9 - 1e-14);
     assert.ok(result.unresolved > 0 && result.hit.time > 35);
     assert.equal(Object.hasOwn(result.hit,'earliestPossibleTime'),false);
 });
@@ -283,4 +283,58 @@ test('an unwrapped turn between equal quaternions prevents a false clearance res
     assert.equal(finish(reviewRobotTravel(m,poses)).findings[0].ambiguous,1);
     poses[1].joints[0] = NaN;
     assert.throws(() => review(m,poses),/Invalid replay joint/);
+});
+
+const armAndFloor = {bodies:[
+    {id:'a',colliders:[{...box('arm'),position:[1,0,0]}]},
+    {id:'b',colliders:[{shape:'box',position:[0,-0.01,0],halfExtents:[3,0.01,3]}]}
+]};
+
+// The lowest corner reaches the floor after the 0.2 mm allowance and 1 nm cushion.
+const armHeight = (angle,fraction,drift) => 1.002*Math.sin(angle*fraction) +
+    0.004*Math.cos(angle*fraction) + drift*fraction - 0.000200001;
+
+test('a rotating box brackets the analytic onset against a fixed floor', () => {
+    const duration = 100;
+    for (const angle of [16e-9,30e-9,4e-7,1e-6,5e-6,1e-5,1e-4,0.03,0.6]) {
+        for (const drift of [0,angle/4,2*angle]) for (let k=1; k<50; k++) {
+            const crossing = duration*k/50;
+            const y = armHeight(angle,k/50,drift);
+            for (const sign of [-1,1]) {
+                const poses = [0,1].map(t => ({
+                    t:duration*t,snapshot:{bodyIds:['a','b'],bodies:Float64Array.of(
+                        0,y-drift*t,0,0,0,-sign*Math.sin(angle*t/2),t ? sign*Math.cos(angle*t/2) : 1,
+                        0,0,0,0,0,0,1
+                    )}
+                }));
+                for (const [first,second] of [['a','b'],['b','a']]) {
+                    const r = finish(reviewTravel(armAndFloor,poses,first,second));
+                    const details = JSON.stringify({angle,crossing,drift,sign,first,r});
+                    assert.ok(r.hit && !r.exhausted && !r.unresolved,details);
+                    const {earliestPossibleTime,time} = r.hit;
+                    assert.ok(earliestPossibleTime <= crossing+1e-6 && crossing <= time+1e-6,details);
+                    assert.ok(time >= earliestPossibleTime && time-earliestPossibleTime <= duration/1024,details);
+                }
+            }
+        }
+    }
+});
+
+test('a translating inclined floor retains a bound until coordinate precision matters', () => {
+    const tilt = 0.9, angle = 16e-9, crossing = 0.49;
+    const height = armHeight(angle,crossing,0);
+    const run = origin => review(armAndFloor,[0,1].map(t => {
+        // Both move together. In the floor's frame only the arm rotates.
+        const x = origin+0.2*t, y = -origin+0.6*t, turn = tilt-angle*t;
+        return {t:100*t,snapshot:{bodyIds:['a','b'],bodies:Float64Array.of(
+            x-height*Math.sin(tilt),y+height*Math.cos(tilt),0,0,0,Math.sin(turn/2),Math.cos(turn/2),
+            x,y,0,0,0,Math.sin(tilt/2),Math.cos(tilt/2)
+        )}};
+    }));
+    const near = run(100);
+    assert.equal(near.unresolved,0);
+    assert.ok(near.hit.earliestPossibleTime <= 49 && near.hit.time >= 49);
+    const far = run(10000);
+    assert.ok(far.hit && far.unresolved > 0 && !far.exhausted);
+    assert.equal(Object.hasOwn(far.hit,'earliestPossibleTime'),false);
 });

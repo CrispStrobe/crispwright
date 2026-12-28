@@ -102,8 +102,10 @@ and crossing time across 2,352 cases.
 
 For two boxes, the normal of a nonturning face remains a separating
 axis candidate throughout the interval. The checker bounds translation
-and rotation along that axis and reserves half of the overlap test's
-1 nm numerical margin. With a round part this shortcut applies only
+and rotation along that axis against the same 1 nm cutoff used in Build.
+It allows for rounding separately on the body positions and on the
+local geometry rotated around each pivot. This keeps the check useful
+when the entire model is translated. With a round part the shortcut applies only
 to a constant projection during a parallel slide. In the sliding test a
 sphere, box and cylinder each reach the later impact in 28 probes.
 Previously all three exhausted the 200-probe budget. A separate
@@ -113,7 +115,10 @@ The angle comes from the distance between the two unit quaternions,
 choosing their nearer signs. For a 16 nanoradian rotation their dot
 product rounded to one even though a corner 1.002 m from the pivot
 moved 16 nm. The old search reported an exact endpoint hit at 100 ms.
-The new one finds overlap by 75 ms and flags uncertainty about its onset.
+The checker now brackets the crossing at 74.829–74.854 ms, rounded
+outwards. The travel test varies the angle, approach speed, quaternion
+sign, body order and crossing time. All 5,292 ranges contain the
+calculated onset. The widest spans 0.0367 ms or less over a 100 ms step.
 
 The search used to stop below 0.01 mm of remaining travel. Two crane
 feet crossed the threshold within that distance. The last part tested
@@ -122,9 +127,11 @@ now splits candidate intervals down to 1/4096 of a sample interval.
 The earliest span still capable of contact across all candidate parts
 sets the lower bound. If a probe witnesses overlap within 1/1024 of
 the sample interval from that bound, the range covers the remaining
-uncertainty. A wider gap still produces a warning. A probe that misses
-by an inconclusive amount with at most 1 nm of travel left can stop
-early and contributes to that same uncertainty.
+uncertainty. A wider gap still produces a warning. For two boxes with
+at least one fixed orientation, an inconclusive miss can stop early
+when remaining motion falls within the rounding allowance. Other pairs
+keep the 1 nm stopping distance. An inconclusive miss still contributes
+to the uncertainty in either case.
 
 Per pair, the default search allows 50,000 candidate checks and 50,000
 narrow probes. The full scan admits up to a million collider samples and
@@ -220,8 +227,8 @@ the bounds. Both found the same four possible overlaps with the floor.
 That run left three checks near the onset of those contacts uncertain.
 
 With the current checker, both recordings cover all 598 pairs, including
-87 exclusions, with no unresolved checks. The short run uses 39,143
-narrow probes. The long run uses 221,880. Compared with `462d9b4bd0`,
+87 exclusions, with no unresolved checks. The short run uses 39,141
+narrow probes. The long run uses 221,878. Compared with `1a74a89917`,
 each run saves two probes on the crane. The findings and time ranges
 for all five examples are unchanged.
 
@@ -260,11 +267,11 @@ The motor and rope readings agree exactly at every shared sample.
 
 | Sampling | Poses | Surrounding poses (ms) | First overlap bounds (ms, rounded outwards) |
 | --- | ---: | ---: | ---: |
-| Default, every 35 ms | 194 | 315–350 | 343.480–343.494 |
+| Default, every 35 ms | 194 | 315–350 | 343.488–343.494 |
 | 30 Hz | 202 | 330–365 | 341.689–341.694 |
-| 60 Hz | 403 | 330–350 | 341.850–341.858 |
-| 100 Hz | 671 | 340–350 | 341.926–341.930 |
-| 200 Hz | 1,341 | 340–345 | 341.967–341.973 |
+| 60 Hz | 403 | 330–350 | 341.855–341.858 |
+| 100 Hz | 671 | 340–350 | 341.928–341.930 |
+| 200 Hz | 1,341 | 340–345 | 341.971–341.973 |
 
 Each range describes the path interpolated between its own two poses.
 The default estimate differs from the every-step estimate by about

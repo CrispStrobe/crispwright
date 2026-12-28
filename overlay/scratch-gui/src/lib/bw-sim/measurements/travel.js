@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Review the saved poses only. All lengths in this module are in metres.
 // Between samples the origin moves linearly and orientation follows the short arc.
-import {collidersOf, primitivesOverlap, projectionRadius, roundSeparation} from '../editor/overlap.js';
+import {BOX_OVERLAP_EPSILON, collidersOf, primitivesOverlap, projectionRadius, roundSeparation} from '../editor/overlap.js';
 import {vecSub, vecDot, vecLen, vecCross, vecScale, quatNormalize} from '../mech/vec.js';
 
 export const rotationMatrix = ([x,y,z,w]) => [
@@ -25,6 +25,7 @@ const path = (a,b) => {
     const theta = 2*Math.asin(Math.sqrt(chord2)/2);
     return {
         angle:2*theta, travel:vecSub(b.position,a.position),
+        positionScale:() => Math.max(vecLen(a.position),vecLen(b.position)),
         at: t => {
             const blend = u => theta < 1e-8 ? u : Math.sin(theta*u)/Math.sin(theta);
             const left = blend(1-t), right = sign*blend(t);
@@ -57,7 +58,7 @@ const reach = c => vecLen(c.position || [0,0,0]) +
 const axes = c => c.axes || (c.axis ? [c.axis] : []);
 // Any separating direction proves a lower bound. Missing a direction causes
 // subdivision or uncertainty, never a clearance certificate.
-const separated = (a,b,translation,half,angular,tolerance,turnA,turnB) => {
+const separated = (a,b,translation,half,angular,tolerance,turnA,turnB,roundoff) => {
     const delta = vecSub(a.centre,b.centre), x = axes(a), y = axes(b);
     // Perpendicular shafts lose half the allowance from each radius,
     // never from their flat ends. Account for a turn into that case.
@@ -72,13 +73,14 @@ const separated = (a,b,translation,half,angular,tolerance,turnA,turnB) => {
         const motion = half*(Math.abs(vecDot(translation,n))+angular);
         const allowance = crossed ? tolerance*(disk(a.axis,n)+disk(b.axis,n))/2 : tolerance;
         const gap = Math.abs(vecDot(delta,n))-projectionRadius(a,n)-projectionRadius(b,n);
-        // A nonturning box face remains an axis of the box overlap test
-        // throughout the span. Bound the other box's rotation in motion
-        // and keep half the test's 1 nm margin. For round parts only use
-        // that margin on the constant projection of a parallel slide.
-        const fixedFace = (a.axes?.includes(direction) && (motion === 0 || (turnA === 0 && b.shape === 'box'))) ||
-            (b.axes?.includes(direction) && (motion === 0 || (turnB === 0 && a.shape === 'box')));
-        return gap+allowance > motion+(fixedFace ? -0.5e-9 : 1e-9);
+        // A nonturning face remains an axis of the box overlap test over
+        // the entire span. Compare against that test's actual threshold,
+        // leaving room for the other box's motion and floating-point error.
+        if (roundoff && ((turnA === 0 && x.includes(direction)) || (turnB === 0 && y.includes(direction)))) {
+            return gap+tolerance+BOX_OVERLAP_EPSILON > motion+roundoff;
+        }
+        const slide = motion === 0 && (a.axes?.includes(direction) || b.axes?.includes(direction));
+        return gap+allowance > motion+(slide ? -0.5e-9 : 1e-9);
     };
     return test(delta) || x.some(test) || y.some(test) || x.some(u => y.some(v => test(vecCross(u,v)))) ||
         roundSeparation(a,b,test);
@@ -232,6 +234,11 @@ export function* reviewRobotTravel (mechanism,frames,{maxPairs=4096,...options}=
 // Refine in time. Keep a conservative lower bound across *all* colliders.
 const LEAF = 1/4096;
 const MAX_BRACKET = 4*LEAF;
+// World coordinates enter only through two linear interpolations, the
+// addition of local offsets and the centre difference. Allow 16 epsilons
+// on those inputs. The longer chain of quaternion, matrix and projection
+// operations acts on local geometry, independent of the world origin.
+const boxRoundoff = (scale,r,s) => Number.EPSILON*(16*scale+256*(1+r+s));
 function* checkPair (mechanism,frames,first,second,cache,{budget=50000,tolerance=0.0002}={}) {
     const [a,b] = [first,second].map(id => mechanism.bodies.find(body => body.id === id));
     if (!a || !b || a === b || !frames.length || !Number.isInteger(budget) || budget <= 0 ||
@@ -245,7 +252,8 @@ function* checkPair (mechanism,frames,first,second,cache,{budget=50000,tolerance
         // At a crossed shaft's cap, only the other shaft's radius shrinks.
         // Swept boxes cover many orientations, including perpendicular axes.
         const sweepTolerance = x.shape === 'cylinder' && y.shape === 'cylinder' ? tolerance/2 : tolerance;
-        if (permit(x.part,y.part)) pairs.push({i,j,r:reach(x),s:reach(y),sweepTolerance,parts:[x.part,y.part].filter(Boolean)});
+        const boxes = x.shape === 'box' && y.shape === 'box';
+        if (permit(x.part,y.part)) pairs.push({i,j,r:reach(x),s:reach(y),boxes,sweepTolerance,parts:[x.part,y.part].filter(Boolean)});
     }
     if (!pairs.length) return {excluded:true,probes,unresolved};
     if ((a.colliders.length+b.colliders.length)*frames.length > MAX_SAMPLES) {
@@ -273,6 +281,8 @@ function* checkPair (mechanism,frames,first,second,cache,{budget=50000,tolerance
             const route = id => path(pose(start.snapshot,id),pose(end.snapshot,id));
             const l = route(first), r = route(second);
             const translation = vecSub(l.travel,r.travel), relative = vecLen(translation);
+            const fixedFace = l.angle === 0 || r.angle === 0;
+            const scale = fixedFace ? Math.max(l.positionScale(),r.positionScale()) : 0;
             // Depth-first in time. Keep a witnessed overlap as the upper bound
             // while checking the earlier half for another part or earlier contact.
             let hit, earliest = Infinity, uncertain = 0;
@@ -287,7 +297,8 @@ function* checkPair (mechanism,frames,first,second,cache,{budget=50000,tolerance
                     const x = left(pair.i), y = right(pair.j);
                     const angular = l.angle*pair.r+r.angle*pair.s;
                     const travel = half*(relative+angular);
-                    if (separated(x,y,translation,half,angular,tolerance,l.angle,r.angle)) continue;
+                    const roundoff = pair.boxes && fixedFace ? boxRoundoff(scale,pair.r,pair.s) : 0;
+                    if (separated(x,y,translation,half,angular,tolerance,l.angle,r.angle,roundoff)) continue;
                     const overlap = primitivesOverlap(x,y,tolerance);
                     if (overlap && (!hit || t < hit.fraction)) {
                         hit = {index:Math.max(0,k-1),fraction:t,
@@ -295,7 +306,7 @@ function* checkPair (mechanism,frames,first,second,cache,{budget=50000,tolerance
                     }
                     if (!half || travel === 0) {
                         if (overlap) earliest = Math.min(earliest,lo);
-                    } else if (hi-lo > LEAF && (overlap || travel > 1e-9)) {
+                    } else if (hi-lo > LEAF && (overlap || travel > (roundoff || 1e-9))) {
                         split.push(pair);
                     } else {
                         earliest = Math.min(earliest,lo);

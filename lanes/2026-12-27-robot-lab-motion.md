@@ -205,3 +205,22 @@ body orders and 49 crossing times. It found all 5,292 overlaps. The
 3,408 reported time ranges contained the calculated crossing. The
 remaining 1,884 cases flagged uncertain onset. Small motions near the
 numerical margin still limit the precision of the search.
+
+### Slow crossings against a fixed box face
+
+The replay checker now uses Build's box overlap cutoff and keeps separate
+rounding allowances for world positions and local geometry. The travel
+suite repeats all 5,292 arm crossings above. Every range contained the
+calculated time, including the 1,884 previously unresolved cases.
+
+A translating inclined floor added 1,728 crossings at each of five
+offsets. All ranges through 100 m contained the expected crossing. At
+10 km the checker found all contacts and withheld 380 lower bounds.
+The short and long stock runs retained the same findings and ranges
+with 39,141 and 221,878 probes. The scripted crane's 200 Hz range
+narrowed from 4.88 to 0.61 microseconds with two extra probes.
+
+All 82 focused editor, replay and travel tests, four worker checks and
+the dependency scope check passed. The isolated Chromium touch checks
+at 35 ms and 30 Hz agreed with the CLI on the crane foot and preview
+time. The integrated build above predates this numerical change.

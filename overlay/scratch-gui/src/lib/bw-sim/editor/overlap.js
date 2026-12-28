@@ -75,6 +75,9 @@ const boxProjection = (box, axis) => {
     return p;
 };
 
+// Replay uses this same cutoff on face normals that stay fixed during a sweep.
+export const BOX_OVERLAP_EPSILON = 1e-9;
+
 // Box-box SAT with 15 axes
 const boxBoxOverlap = (a, b, tolerance) => {
     const axes = [];
@@ -94,7 +97,7 @@ const boxBoxOverlap = (a, b, tolerance) => {
         const bProj = boxProjection(b, axis);
         const dProj = Math.abs(vecDot(delta, axis));
         const penetration = aProj + bProj - dProj;
-        if (penetration <= tolerance + 1e-9) return false;
+        if (penetration <= tolerance + BOX_OVERLAP_EPSILON) return false;
     }
     return true;
 };
