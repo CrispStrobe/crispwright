@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {collidersOf, primitivesOverlap, partOverlaps} from '../overlay/scratch-gui/src/lib/bw-sim/editor/overlap.js';
+import {collidersOf, primitivesOverlap, partOverlaps, projectionRadius} from '../overlay/scratch-gui/src/lib/bw-sim/editor/overlap.js';
 import {snapCandidates} from '../overlay/scratch-gui/src/lib/bw-sim/editor/snap.js';
 import {compile} from '../overlay/scratch-gui/src/lib/bw-sim/mech/compile.js';
 import {buildGraph} from '../overlay/scratch-gui/src/lib/bw-sim/mech/graph.js';
@@ -157,6 +157,16 @@ test('6. S1 driving base: no part overlaps any part it is not connected to', () 
         if (overlaps.length) overlapsFound.push({part: part.id, overlaps});
     }
     assert.equal(overlapsFound.length, 0, `driving base should have no non-connected overlaps, found ${overlapsFound.length}: ${JSON.stringify(overlapsFound)}`);
+});
+
+test('a slight tilt still projects the rim when the axial dot product rounds to one', () => {
+    const theta = 8e-9;
+    const wheel = {axis:[Math.sin(theta),Math.cos(theta),0],radius:28,halfHeight:7};
+    assert.equal(wheel.axis[1],1);
+    const reach = 7*Math.cos(theta)+28*Math.sin(theta);
+    for (const sign of [-1,1]) {
+        assert.ok(Math.abs(projectionRadius(wheel,[0,sign,0])-reach) < 1e-12);
+    }
 });
 
 test('flat caps, rims and containment agree in LDraw and metre coordinates', () => {

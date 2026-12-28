@@ -100,16 +100,23 @@ half of the interval and reported 50 ms. The revised bounds enclose
 30 ms. The test varies the approach direction, body order, allowance
 and crossing time across 2,352 cases.
 
-For two boxes, the normal of a nonturning face remains a separating
-axis candidate throughout the interval. The checker bounds translation
-and rotation along that axis against the same 1 nm cutoff used in Build.
+The normal of a box face that does not turn remains a separating axis
+candidate throughout the interval. The other part may be a box, a
+sphere or a cylinder. Both Build and replay project the actual disk
+onto the face normal. The cross product of the cylinder axis and the
+normal retains small tilts even if their dot product rounds to one.
+The checker bounds translation and rotation along the face normal
+against the same 1 nm cutoff used in Build.
 It allows for rounding separately on the body positions and on the
 local geometry rotated around each pivot. This keeps the check useful
-when the entire model is translated. With a round part the shortcut applies only
-to a constant projection during a parallel slide. In the sliding test a
-sphere, box and cylinder each reach the later impact in 28 probes.
-Previously all three exhausted the 200-probe budget. A separate
-4 nm inward movement still registers.
+when the entire model is translated.
+
+A separation proof covers both endpoints. The search tests the
+initial pose explicitly and rechecks the final pose only for parts
+still capable of contact there. A hit beginning after the last
+subdivision midpoint is still visible. In the sliding test a sphere,
+box and cylinder each reach the later impact within the 200-probe
+budget. A separate 4 nm inward movement still registers.
 
 The angle comes from the distance between the two unit quaternions,
 choosing their nearer signs. For a 16 nanoradian rotation their dot
@@ -127,8 +134,8 @@ now splits candidate intervals down to 1/4096 of a sample interval.
 The earliest span still capable of contact across all candidate parts
 sets the lower bound. If a probe witnesses overlap within 1/1024 of
 the sample interval from that bound, the range covers the remaining
-uncertainty. A wider gap still produces a warning. For two boxes with
-at least one fixed orientation, an inconclusive miss can stop early
+uncertainty. A wider gap still produces a warning. For pairs containing
+a box with fixed orientation, an inconclusive miss can stop early
 when remaining motion falls within the rounding allowance. Other pairs
 keep the 1 nm stopping distance. An inconclusive miss still contributes
 to the uncertainty in either case.
@@ -230,10 +237,17 @@ the bounds. Both found the same four possible overlaps with the floor.
 That run left three checks near the onset of those contacts uncertain.
 
 With the current checker, both recordings cover all 598 pairs, including
-87 exclusions, with no unresolved checks. The short run uses 39,141
-narrow probes. The long run uses 221,878. Compared with `1a74a89917`,
-each run saves two probes on the crane. The findings and time ranges
-for all five examples are unchanged.
+87 exclusions, with no unresolved checks. The short run uses 19,662
+narrow probes and the long run uses 111,039. Before reusing the interval
+proof at its endpoint, the counts were 39,141 and 221,878. The same
+parts are first observed at the same times. The lower bounds are tighter
+for both excavator wheels and the rear ball.
+
+The long excavator run has 3,998 poses at 200 Hz. Two actuator pairs
+previously exhausted their 50,000 probes apiece. Three ground contacts
+also lacked a lower time bound. Reusing the separation proof and
+refining against the fixed floor reduced the total from 358,556 probes
+to 184,873. All 325 pairs finished and all four contacts have bounds.
 
 At 12.8625 s the differential car's front left tyre bounding box appeared
 to intersect the steering tie rod. Projecting the cylinder and rod along

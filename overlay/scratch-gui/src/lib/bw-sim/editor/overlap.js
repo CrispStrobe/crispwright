@@ -112,7 +112,7 @@ const sphereBoxOverlap = (sphere, box, tolerance) => {
     const delta = vecSub(sphere.centre, box.centre);
     const gaps = box.axes.map((axis,i) => Math.abs(vecDot(delta, axis)) - box.halfExtents[i]);
     const d = Math.hypot(...gaps.map(v => Math.max(0, v))) + Math.min(0, Math.max(...gaps));
-    return d < sphere.radius - tolerance - 1e-9;
+    return d < sphere.radius - tolerance - BOX_OVERLAP_EPSILON;
 };
 
 const sphereCylinderOverlap = (sphere, cyl, tolerance) => {
@@ -148,7 +148,8 @@ export const projectionRadius = (c, n) => {
     if (c.axes) return boxProjection(c, n);
     if (!c.axis) return c.radius;
     const axial = Math.min(1, Math.abs(vecDot(c.axis, n)));
-    return c.halfHeight * axial + c.radius * Math.sqrt(1 - axial * axial);
+    // The cross product retains a small tilt even if the dot rounds to 1.
+    return c.halfHeight * axial + c.radius * vecLen(vecCross(c.axis, n));
 };
 
 const closestPoint = (c, point) => {
@@ -190,17 +191,21 @@ const obliqueOverlap = (a, b, tolerance) => {
 };
 
 const cylinderBoxOverlap = (cyl, box, tolerance) => {
+    // A tilted tyre's square proxy can cross a face before the disk does.
+    // Test the actual support on each face, as the replay sweep does.
+    const offset = vecSub(cyl.centre, box.centre);
+    if (box.axes.some((axis, i) => Math.abs(vecDot(offset, axis)) >=
+        box.halfExtents[i] + projectionRadius(cyl, axis) - tolerance - BOX_OVERLAP_EPSILON)) return false;
     // A beam end is a disk extruded through its thickness. When its axis is a
     // box face normal, closest-point distance in that face is exact. Bounding
     // its disk by a square falsely rejects adjacent angled Technic beams.
     const normal = box.axes.findIndex(ax => Math.abs(vecDot(ax, cyl.axis)) > 1 - 1e-9);
     if (normal >= 0) {
-        const delta = vecSub(cyl.centre, box.centre);
-        if (Math.abs(vecDot(delta, cyl.axis)) >= cyl.halfHeight + box.halfExtents[normal] - tolerance - 1e-9) return false;
+        if (Math.abs(vecDot(offset, cyl.axis)) >= cyl.halfHeight + box.halfExtents[normal] - tolerance - 1e-9) return false;
         let distance2 = 0, inside = -Infinity;
         for (let i = 0; i < 3; i++) {
             if (i === normal) continue;
-            const gap = Math.abs(vecDot(delta, box.axes[i])) - box.halfExtents[i];
+            const gap = Math.abs(vecDot(offset, box.axes[i])) - box.halfExtents[i];
             inside = Math.max(inside, gap);
             distance2 += Math.max(0, gap) ** 2;
         }

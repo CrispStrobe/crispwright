@@ -123,6 +123,44 @@ test('crossed shafts use the radial allowance both in the sweep and in the time 
     }
 });
 
+test('a certified interval saves its endpoint probe but a last-instant hit is still witnessed', () => {
+    const m = structuredClone(rig);
+    for (const body of m.bodies) body.colliders = [{shape:'sphere',radius:0.002}];
+    // Overlapping bounds, but the diagonal centre distance separates the spheres.
+    const poses = Array.from({length:20},(_,i) => frame(5*i,0.003,0.003));
+    const clear = review(m,poses,{budget:30});
+    assert.ok(!clear.exhausted && !clear.unresolved && !clear.hit,JSON.stringify(clear));
+    assert.equal(clear.probes,poses.length);
+
+    // The overlap starts after the last subdivision midpoint.
+    const last = review(rig,[frame(0,0.1),frame(100,0.003799998)]);
+    assert.equal(last.unresolved,0);
+    assert.equal(last.hit.fraction,1);
+    assert.ok(last.hit.earliestPossibleTime < 100);
+});
+
+test('a slowly descending ball or tilted wheel has a bounded crossing of a fixed face', () => {
+    const angle = 0.57, radius = 0.028, halfHeight = 0.007;
+    for (const shape of ['sphere','cylinder']) {
+        const m = structuredClone(rig);
+        m.bodies[0].colliders = [{shape,radius,halfHeight,rotation:[0,0,Math.sin(angle/2),Math.cos(angle/2)]}];
+        m.bodies[1].colliders = [{shape:'box',halfExtents:[10,0.01,10]}];
+        const support = shape === 'sphere' ? radius : radius*Math.sin(angle)+halfHeight*Math.cos(angle);
+        const threshold = 0.01+support-0.000200001;
+        const poses = [0,1].map(t => {
+            const f = frame(t*5,0);
+            f.snapshot.bodies = Float64Array.from(f.snapshot.bodies);
+            f.snapshot.bodies[1] = threshold+(0.73-t)*6e-7;
+            return f;
+        });
+        for (const [first,second] of [['a','b'],['b','a']]) {
+            const r = finish(reviewTravel(m,poses,first,second));
+            assert.equal(r.unresolved,0,JSON.stringify(r));
+            assert.ok(r.hit.earliestPossibleTime <= 3.65 && r.hit.time >= 3.65,JSON.stringify(r));
+        }
+    }
+});
+
 test('a slow slide along a face leaves enough budget to find a later impact', () => {
     const m = {bodies:[
         {id:'a',colliders:[{shape:'sphere',radius:0.125,part:'slider'}]},

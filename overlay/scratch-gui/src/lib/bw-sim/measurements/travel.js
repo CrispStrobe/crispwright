@@ -73,10 +73,10 @@ const separated = (a,b,translation,half,angular,tolerance,turnA,turnB,roundoff) 
         const motion = half*(Math.abs(vecDot(translation,n))+angular);
         const allowance = crossed ? tolerance*(disk(a.axis,n)+disk(b.axis,n))/2 : tolerance;
         const gap = Math.abs(vecDot(delta,n))-projectionRadius(a,n)-projectionRadius(b,n);
-        // A nonturning face remains an axis of the box overlap test over
+        // A nonturning box face remains an axis of the overlap test over
         // the entire span. Compare against that test's actual threshold,
         // leaving room for the other box's motion and floating-point error.
-        if (roundoff && ((turnA === 0 && x.includes(direction)) || (turnB === 0 && y.includes(direction)))) {
+        if (roundoff && ((turnA === 0 && a.axes?.includes(direction)) || (turnB === 0 && b.axes?.includes(direction)))) {
             return gap+tolerance+BOX_OVERLAP_EPSILON > motion+roundoff;
         }
         const slide = motion === 0 && (a.axes?.includes(direction) || b.axes?.includes(direction));
@@ -260,8 +260,7 @@ function* checkPair (mechanism,frames,first,second,cache,{budget=50000,tolerance
         // At a crossed shaft's cap, only the other shaft's radius shrinks.
         // Swept boxes cover many orientations, including perpendicular axes.
         const sweepTolerance = x.shape === 'cylinder' && y.shape === 'cylinder' ? tolerance/2 : tolerance;
-        const boxes = x.shape === 'box' && y.shape === 'box';
-        if (permit(x.part,y.part)) pairs.push({i,j,r:reach(x),s:reach(y),boxes,sweepTolerance,parts:[x.part,y.part].filter(Boolean)});
+        if (permit(x.part,y.part)) pairs.push({i,j,r:reach(x),s:reach(y),sweepTolerance,parts:[x.part,y.part].filter(Boolean)});
     }
     if (!pairs.length) return {excluded:true,probes,unresolved};
     if ((a.colliders.length+b.colliders.length)*frames.length > MAX_SAMPLES) {
@@ -294,10 +293,14 @@ function* checkPair (mechanism,frames,first,second,cache,{budget=50000,tolerance
             // Depth-first in time. Keep a witnessed overlap as the upper bound
             // while checking the earlier half for another part or earlier contact.
             let hit, earliest = Infinity, uncertain = 0;
-            const stack = k ? [[1,1,nearby],[0,1,nearby]] : [[0,0,nearby]];
+            // A separation certificate covers the closed interval, including
+            // its endpoint. Only an inconclusive span reaching t=1 needs an
+            // extra probe of the saved pose. Keep the initial pose explicit.
+            const endpoints = [];
+            const stack = k ? [[1,1,endpoints],[0,1,nearby]] : [[0,0,nearby]];
             while (stack.length) {
                 const [lo,hi,active] = stack.pop(), t = (lo+hi)/2, half = (hi-lo)/2;
-                if (hit && lo >= hit.fraction) continue;
+                if (!active.length || (hit && lo >= hit.fraction)) continue;
                 const left = placed(l,t,a), right = placed(r,t,b), split = [];
                 for (const pair of active) {
                     if (probes >= budget) return {probes,unresolved:unresolved+uncertain+1,exhausted:true,hit};
@@ -305,7 +308,8 @@ function* checkPair (mechanism,frames,first,second,cache,{budget=50000,tolerance
                     const x = left(pair.i), y = right(pair.j);
                     const angular = l.angle*pair.r+r.angle*pair.s;
                     const travel = half*(relative+angular);
-                    const roundoff = pair.boxes && fixedFace ? boxRoundoff(scale,pair.r,pair.s) : 0;
+                    const hasFace = (l.angle === 0 && x.axes) || (r.angle === 0 && y.axes);
+                    const roundoff = hasFace ? boxRoundoff(scale,pair.r,pair.s) : 0;
                     if (separated(x,y,translation,half,angular,tolerance,l.angle,r.angle,roundoff)) continue;
                     const overlap = primitivesOverlap(x,y,tolerance);
                     if (overlap && (!hit || t < hit.fraction)) {
@@ -318,7 +322,10 @@ function* checkPair (mechanism,frames,first,second,cache,{budget=50000,tolerance
                         split.push(pair);
                     } else {
                         earliest = Math.min(earliest,lo);
-                        if (!overlap) uncertain++;
+                        if (!overlap) {
+                            uncertain++;
+                            if (hi === 1) endpoints.push(pair);
+                        }
                     }
                 }
                 if (split.length) stack.push([t,hi,split],[lo,t,split]);
