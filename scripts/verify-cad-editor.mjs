@@ -5,6 +5,7 @@ import {resolve,dirname,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
+import JSZip from 'jszip';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const sdkOnly=process.argv.includes('--sdk-only');
 const expectAbsent=process.argv.includes('--expect-absent');
@@ -133,13 +134,14 @@ try{
   // The File menu lists the CAD editor's own menu (CrispCAD editor-menu.ts via editor.menuItems()):
   // STEP as exact bodies and STEP export at the top, exact modeling and drawings as submenus.
   // With the compact chrome ("..." toggle) the File menu moves into the CAD tab's bar.
+  const activate=locator=>ipad?locator.tap():locator.click();
+  const fileMenu=()=>activate(page.getByTestId('bw-file-menu-trigger').filter({visible:true}).first());
+  const item=name=>page.getByRole('menuitem',{name,exact:true}).filter({visible:true}).first();
   {
-   const fileMenu=async()=>{await page.getByTestId('bw-file-menu-trigger').filter({visible:true}).first().click();};
-   const item=name=>page.getByRole('menuitem',{name,exact:true}).filter({visible:true}).first();
    const checkMenu=async where=>{
     await fileMenu();
     for(const name of ['New CAD design…','Import STEP as exact bodies…','Export STEP (exact B-rep)…','STEP evidence…','Check printability…'])await item(name).waitFor();
-    for(const [submenu,entries] of [['Exact modeling (B-rep)',['Round edges','Bevel edges','Tilt faces','Hollow','Measure exactly','Recompute exact features','Inspect surface blends…']],['Sheets and surfaces',['Sheet','Flange','Bend','Flat pattern','Surface','Extend sheet']],['Holes and fasteners',['Standard hole','Fasten holes','Standard parts']],['Assemblies',['Groups and suppression…','Exploded view','Configurations…','Check mechanism…','Insert planetary gear set']],['Drawings and checks',['Assembly drawing…','Assembly drawing from exact edges…','Export drawing (PDF, SVG, DXF or DWG)…','Check for manufacturing…','Materials and mass…']]]){
+    for(const [submenu,entries] of [['Exact modeling (B-rep)',['Round edges','Bevel edges','Tilt faces','Hollow','Measure exactly','Recompute exact features','Inspect surface blends…']],['Sheets and surfaces',['Sheet','Flange','Bend','Flat pattern','Surface','Extend sheet']],['Holes and fasteners',['Standard hole','Fasten holes','Standard parts']],['Assemblies',['Groups and suppression…','Exploded view','Configurations…','Check mechanism…','Insert planetary gear set']],['Drawings and checks',['Assembly drawing…','Assembly drawing from exact edges…','Export drawing (PDF, SVG, DXF or DWG)…','Check for manufacturing…','Materials and mass…','Arrange on build plate…']]]){
      await item(submenu).click();
      for(const name of entries){const entry=item(name);await entry.waitFor();const view=page.viewportSize();
       // The submenu is fitted into the window on the next animation frame (menu.jsx); one with more
@@ -199,6 +201,24 @@ try{
   assert.equal(await page.evaluate(()=>window.__bwCad.editor.session.state.document.roots.length),1);
   const text=await page.evaluate(()=>localStorage.getItem('bw-cad-document'));
   assert.ok(JSON.parse(text).roots.length===1);
+  // Export the preview without applying the layout. The global Undo below must still remove the box.
+  await fileMenu();
+  await activate(item('Drawings and checks'));
+  await activate(item('Arrange on build plate…'));
+  const arrangement=cad.getByRole('region',{name:'Arrange on build plate',exact:true});
+  const exportPlate=arrangement.getByRole('button',{name:'Export plate 1 (.3mf)',exact:true});
+  await exportPlate.waitFor();
+  assert.ok((await exportPlate.boundingBox()).height>=44,'plate export touch target');
+  const [download]=await Promise.all([page.waitForEvent('download'),activate(exportPlate)]);
+  assert.match(download.suggestedFilename(),/-plate-1\.3mf$/);
+  const plate=await JSZip.loadAsync(await readFile(await download.path()),{checkCRC32:true});
+  const model=await plate.file('3D/3dmodel.model').async('string');
+  assert.equal(model.match(/<item\b/g)?.length,1,'one printed box');
+  assert.match(model,/<triangle\b/);
+  await activate(arrangement.getByRole('button',{name:'Cancel',exact:true}));
+  await arrangement.waitFor({state:'hidden'});
+  assert.equal(await page.evaluate(()=>localStorage.getItem('bw-cad-document')),text);
+  console.log('PASS File > Drawings and checks exports a single printable 3MF without changing the saved design');
   // In shipping builds both optional editors are present. Adding/removing FPGA
   // must preserve the selected CAD surface as its numerical tab index shifts.
   await page.getByTestId('bw-settings-menu-trigger').click();

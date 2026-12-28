@@ -162,6 +162,25 @@ runtime pin after this signing step and rebuild with that pin. The receipt's
 runtime-pin check covers the package before Apple's TestFlight re-signing;
 launching the installed TestFlight simulator was not tested in this delivery.
 
+## Documents 111–113 and build plates (29 December 2026)
+
+The CAD tab uses [CrispCAD 6ffc8892](https://github.com/CrispStrobe/CrispCAD/commit/6ffc88929117eb5f13748aaa529df78fdbaf50d7).
+It can open printable threads (111), CAD Script profiles with local
+bindings or teardrops (112), and patterns, pipes and sweeps along face
+sketches (113). Opening an older project keeps its original revision.
+
+Use **File → Drawings and checks → Arrange on build plate…** to pack
+printable bodies and export an individual plate as 3MF. **Cancel** after
+export leaves the design in place. **Apply** moves the bodies in the design.
+The host check opens the downloaded archive, checks the box mesh and
+confirms that Undo still removes the original box.
+
+On each SDK sync update `cadSdk.commit` in
+`test/fixtures/cad/browser/provenance.json`, even when the DWG worker
+is unchanged. When the worker changes, update the generator and worker
+record too. Check the carrier pins and fixture bytes together with
+`node --test test/cad-sdk-fetch-pins.test.mjs test/cad-browser-fixtures.test.mjs`.
+
 ## Document 110 and the rebuilt robot projects (28 December 2026)
 
 The CAD tab uses [CrispCAD 5205377e](https://github.com/CrispStrobe/CrispCAD/commit/5205377e77278ba00f76131d4c0c13e3eaff83bc).
