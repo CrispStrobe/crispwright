@@ -68,25 +68,40 @@ async function example (name, check) {
     }
 }
 
+async function startCircuitFromFlag (page) {
+    await page.getByRole('tab', {name: 'Circuit', exact: true}).click();
+    await page.getByTitle('Go', {exact: true}).click();
+    await page.getByRole('radio', {name: 'Sim mode', exact: true}).filter({visible: true}).first().click();
+}
+
 async function checkServo (page, part, checkMotion) {
-    await runCode(page).click();
     const start = await waitForDevice(page, part, sample => sample.signal === 'pulse', 'The board did not drive a servo pulse.');
     await waitForDevice(page, part, sample => checkMotion ?
         Math.abs(sample.angle - start.angle) > 15 : sample.angle >= 175, 'The servo did not reach the expected position.');
-    assert.equal(await page.getByText('Circuit power changed; BASIC stopped', {exact: true}).count(), 0);
+    assert.equal(await page.getByText(
+        /Circuit power changed; BASIC stopped|Stop the circuit-CAD simulation before starting the debugger/
+    ).count(), 0);
 }
 
 try {
-    await example('Pico Servo sweep loads its program and the horn moves', async page => {
-        await loadFromCode(page, {name: 'Servo sweep 0°–180°', machine: 'pico', language: 'Pseudocode', source: /DEVICE PICO/});
-        await checkServo(page, 'SERVO_servo', true);
-    });
-
-    await example('Uno CrispBASIC servo loads source and runs to its second position', async page => {
-        await loadFromCode(page, {name: 'CrispLib RC servo', machine: 'arduino-uno', language: 'simulated board',
-            source: /REM RC servo/});
-        await checkServo(page, 'servo', false);
-    });
+    const servoCases = [
+        {name: 'Servo sweep 0°–180°', machine: 'pico', language: 'Pseudocode', source: /DEVICE PICO/,
+            part: 'SERVO_servo', checkMotion: true},
+        {name: 'CrispLib RC servo', machine: 'arduino-uno', language: 'simulated board', source: /REM RC servo/,
+            part: 'servo', checkMotion: false}
+    ];
+    for (const servo of servoCases) {
+        await example(servo.name + ' runs from Code', async page => {
+            await loadFromCode(page, servo);
+            await runCode(page).click();
+            await checkServo(page, servo.part, servo.checkMotion);
+        });
+        await example(servo.name + ' runs from Circuit after the green flag', async page => {
+            await loadFromCode(page, servo);
+            await startCircuitFromFlag(page);
+            await checkServo(page, servo.part, servo.checkMotion);
+        });
+    }
 
     await example('Pocket Calculator displays 12, clears, and keeps AC round', async page => {
         await loadFromCode(page, {name: 'Pocket Calculator', machine: 'pico', language: 'Pseudocode', source: /The REAL calculator/});
