@@ -72,6 +72,28 @@ The build editor uses the same disk projections and measures distances to
 a cylinder's flat caps and rim. Tolerances are lengths in the caller's
 units, LDraw units during building and metres during replay.
 
+For perpendicular shafts the overlap test reduces each radius by half
+the allowance and keeps the flat ends in place. Along a shaft axis only
+the other radius contributes. Across both shafts the two reductions add
+up. The swept boxes allow for the smaller reduction. When the shafts can
+turn through a right angle, the narrow check projects the two disks onto
+the direction being tested. This keeps the search consistent with the
+overlap test at a shaft end.
+
+The regression moves a shaft from 110.02 to 109.62 mm in 100 ms.
+With a 100 mm half-length, 10 mm radius and 0.2 mm allowance, the
+threshold is near 109.90 mm. The previous search discarded the first
+half of the interval and reported 50 ms. The revised bounds enclose
+30 ms. The test varies the approach direction, body order, allowance
+and crossing time across 2,352 cases.
+
+When motion is exactly parallel to a fixed box face, subdividing
+cannot improve that projection. The checker uses half the overlap
+test's 1 nm numerical margin on that face. In the sliding test a
+sphere, box and cylinder each reach the later impact in 28 probes.
+Previously all three exhausted the 200-probe budget. A separate
+4 nm inward movement still registers.
+
 The search used to stop below 0.01 mm of remaining travel. Two crane
 feet crossed the threshold within that distance. The last part tested
 at 350 ms could win even though the other foot crossed first. The search
@@ -160,6 +182,12 @@ Before the hoist change below, the short recordings reached the old checker’s 
 Narrow probes fell from 4,173,103 to 39,044, excluding work to prepare
 the bounds. Both found the same four possible overlaps with the floor.
 That run left three checks near the onset of those contacts uncertain.
+
+With the current checker, both recordings cover all 598 pairs, including
+87 exclusions, with no unresolved checks. The short run uses 39,145
+narrow probes. The long run uses 221,882. Compared with `6b4c448833`,
+the long run costs 80 extra probes. The findings and time ranges for
+all five examples are unchanged.
 
 At 12.8625 s the differential car's front left tyre bounding box appeared
 to intersect the steering tie rod. Projecting the cylinder and rod along

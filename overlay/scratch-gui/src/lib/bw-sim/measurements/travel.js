@@ -53,15 +53,25 @@ const reach = c => vecLen(c.position || [0,0,0]) +
 const axes = c => c.axes || (c.axis ? [c.axis] : []);
 // Any separating direction proves a lower bound. Missing a direction causes
 // subdivision or uncertainty, never a clearance certificate.
-const separated = (a,b,translation,half,angular,tolerance) => {
+const separated = (a,b,translation,half,angular,tolerance,turn) => {
     const delta = vecSub(a.centre,b.centre), x = axes(a), y = axes(b);
+    // Perpendicular shafts lose half the allowance from each radius,
+    // never from their flat ends. Account for a turn into that case.
+    // The projected reduction cannot exceed the ordinary full allowance.
+    const crossed = a.axis && b.axis && Math.abs(vecDot(a.axis,b.axis)) <= 1e-9 + half*turn;
+    const disk = (axis,n) => Math.sqrt(Math.max(0,1-vecDot(axis,n)**2));
     const test = direction => {
         const size = vecLen(direction);
         if (size < 1e-12) return false;
         const n = vecScale(direction,1/size);
         // Motion parallel to a separating plane cannot close the gap.
-        const margin = half*(Math.abs(vecDot(translation,n))+angular) - tolerance;
-        return Math.abs(vecDot(delta,n))-projectionRadius(a,n)-projectionRadius(b,n) > margin+1e-9;
+        const motion = half*(Math.abs(vecDot(translation,n))+angular);
+        const allowance = crossed ? tolerance*(disk(a.axis,n)+disk(b.axis,n))/2 : tolerance;
+        const gap = Math.abs(vecDot(delta,n))-projectionRadius(a,n)-projectionRadius(b,n);
+        // A fixed box face gives the same projection at every subdivision
+        // during a parallel slide. Keep half the overlap test's 1 nm cushion.
+        const fixedFace = motion === 0 && (a.axes?.includes(direction) || b.axes?.includes(direction));
+        return gap+allowance > motion+(fixedFace ? -0.5e-9 : 1e-9);
     };
     return test(delta) || x.some(test) || y.some(test) || x.some(u => y.some(v => test(vecCross(u,v)))) ||
         roundSeparation(a,b,test);
@@ -127,11 +137,11 @@ function* sweepBounds (body,frames,cache) {
     cache.set(body,result);
     return result;
 }
-const boxesMeet = (a,b,node,pair,tolerance) => {
+const boxesMeet = (a,b,node,pair) => {
     const x = node*a.stride + 6*pair.i, y = node*b.stride + 6*pair.j;
     for (let i=0; i<6; i+=2) {
-        if (a.bounds[x+i]+b.bounds[y+i+1] > -tolerance ||
-            b.bounds[y+i]+a.bounds[x+i+1] > -tolerance) return false;
+        if (a.bounds[x+i]+b.bounds[y+i+1] > -pair.sweepTolerance ||
+            b.bounds[y+i]+a.bounds[x+i+1] > -pair.sweepTolerance) return false;
     }
     return true;
 };
@@ -225,7 +235,10 @@ function* checkPair (mechanism,frames,first,second,cache,{budget=50000,tolerance
     for (const [i,x] of a.colliders.entries()) for (const [j,y] of b.colliders.entries()) {
         if (++work > budget) return {probes,unresolved:1,exhausted:true};
         if (!(work % 512)) yield;
-        if (permit(x.part,y.part)) pairs.push({i,j,r:reach(x),s:reach(y),parts:[x.part,y.part].filter(Boolean)});
+        // At a crossed shaft's cap, only the other shaft's radius shrinks.
+        // Swept boxes cover many orientations, including perpendicular axes.
+        const sweepTolerance = x.shape === 'cylinder' && y.shape === 'cylinder' ? tolerance/2 : tolerance;
+        if (permit(x.part,y.part)) pairs.push({i,j,r:reach(x),s:reach(y),sweepTolerance,parts:[x.part,y.part].filter(Boolean)});
     }
     if (!pairs.length) return {excluded:true,probes,unresolved};
     if ((a.colliders.length+b.colliders.length)*frames.length > MAX_SAMPLES) {
@@ -240,7 +253,7 @@ function* checkPair (mechanism,frames,first,second,cache,{budget=50000,tolerance
         for (const pair of candidates) {
             if (++work > budget) return {probes,unresolved:unresolved+1,exhausted:true};
             if (!(work % 512)) yield;
-            if (boxesMeet(leftBounds,rightBounds,node,pair,tolerance)) nearby.push(pair);
+            if (boxesMeet(leftBounds,rightBounds,node,pair)) nearby.push(pair);
         }
         if (!nearby.length) continue;
         if (node < leftBounds.leaves) {
@@ -267,7 +280,7 @@ function* checkPair (mechanism,frames,first,second,cache,{budget=50000,tolerance
                     const x = left(pair.i), y = right(pair.j);
                     const angular = l.angle*pair.r+r.angle*pair.s;
                     const travel = half*(relative+angular);
-                    if (separated(x,y,translation,half,angular,tolerance)) continue;
+                    if (separated(x,y,translation,half,angular,tolerance,l.angle+r.angle)) continue;
                     const overlap = primitivesOverlap(x,y,tolerance);
                     if (overlap && (!hit || t < hit.fraction)) {
                         hit = {index:Math.max(0,k-1),fraction:t,

@@ -83,10 +83,81 @@ test('a sub-10-micrometre sweep brackets the earlier part in either collider ord
     }
 });
 
+test('crossed shafts use the radial allowance both in the sweep and in the time search', () => {
+    const shaft = {shape:'cylinder',radius:0.01,halfHeight:0.1};
+    const m = {bodies:[
+        {id:'a',motion:'dynamic',colliders:[{...shaft,part:'upright'}]},
+        {id:'b',motion:'static',colliders:[{...shaft,part:'crossbar',
+            rotation:[0,0,Math.SQRT1_2,Math.SQRT1_2]}]}
+    ]};
+    // At a shaft end only the other cylinder's radius contributes the
+    // half allowance. The cap itself stays at 100 mm.
+    const poses = [frame(0,0,0.11002),frame(100,0,0.10962)];
+    assert.equal(review(m,[frame(0,0,0.10991)]).hit,undefined);
+    assert.ok(review(m,[frame(0,0,0.10989)]).hit);
+    const {hit} = review(m,poses);
+    assert.deepEqual(finish(reviewRobotTravel(m,poses)).findings[0].hit,hit);
+    // Along x or y one radius reaches the opposite cap. Along z two
+    // radii meet. Vary where in a frame the threshold is crossed.
+    for (const axis of [0,1,2]) for (const sign of [-1,1]) {
+        const at = (t,distance) => {
+            const f = frame(t,0);
+            f.snapshot.bodies[axis] = sign*distance;
+            return f;
+        };
+        for (const tolerance of [0,0.0001,0.0002,0.0005]) {
+            const limit = (axis === 2 ? 0.02-tolerance : 0.11-tolerance/2)-1e-9;
+            for (let i=1; i<50; i++) {
+                const sweep = [at(0,limit+i*1e-5),at(100,limit-(50-i)*1e-5)];
+                const [start,end] = sweep.map(f => Math.abs(f.snapshot.bodies[axis]));
+                const crossing = 100*(start-limit)/(start-end);
+                for (const [a,b] of [['a','b'],['b','a']]) {
+                    const r = finish(reviewTravel(m,sweep,a,b,{tolerance}));
+                    assert.equal(r.unresolved,0);
+                    assert.ok(r.hit.earliestPossibleTime <= crossing && crossing <= r.hit.time &&
+                        r.hit.time-r.hit.earliestPossibleTime <= 0.1,
+                    JSON.stringify({axis,sign,tolerance,crossing,a,b,hit:r.hit}));
+                }
+            }
+        }
+    }
+});
+
+test('a slow slide along a face leaves enough budget to find a later impact', () => {
+    const m = {bodies:[
+        {id:'a',colliders:[{shape:'sphere',radius:0.125,part:'slider'}]},
+        {id:'b',colliders:[{shape:'box',halfExtents:[0.125,0.1252,0.125],part:'floor'}]}
+    ]};
+    const poses = Array.from({length:8},(_,i) => frame(i*35,(i%2)*0.00001,0.25));
+    poses.push(frame(280,0,0.24));
+    const r = review(m,poses,{budget:200});
+    assert.ok(!r.exhausted && r.probes < 200,JSON.stringify(r));
+    assert.equal(r.unresolved,0);
+    assert.ok(r.hit.time > 245 && r.hit.time < 246,JSON.stringify(r));
+    assert.deepEqual(r.hit.parts,['slider','floor']);
+    // Keep an inward motion of only a few nanometres distinguishable
+    // from a stationary gap on a much longer sideways slide.
+    const inward = frame(35,0.001,0.25);
+    inward.snapshot.bodies = Float64Array.from(inward.snapshot.bodies);
+    inward.snapshot.bodies[1] -= 4e-9;
+    const touch = review(m,[poses[0],inward]);
+    assert.ok(touch.hit.time > 8 && touch.hit.time < 9,JSON.stringify(touch));
+    for (const shape of [
+        {shape:'box',halfExtents:[0.02,0.125,0.02]},
+        {shape:'cylinder',radius:0.02,halfHeight:0.125}
+    ]) {
+        m.bodies[0].colliders = [{...shape,part:'slider'}];
+        const reversed = finish(reviewTravel(m,poses,'b','a',{budget:200}));
+        assert.ok(!reversed.exhausted && !reversed.unresolved,JSON.stringify(reversed));
+        assert.deepEqual(reversed.hit.parts,['floor','slider']);
+        assert.equal(reversed.hit.time,r.hit.time);
+    }
+});
+
 test('a prior grazing interval or exhausted work cannot certify a later hit', () => {
-    // The 0.2 mm allowance is met to within a nanometre while sliding.
+    // Move slightly towards the face within the 1 nm uncertainty band.
     // No earlier probe witnesses contact or proves the required separation.
-    const poses = [frame(0,-0.0038),frame(35,-0.0038,0.0000001),frame(70,0)];
+    const poses = [frame(0,-0.0038),frame(35,-0.0037999996,0.0000001),frame(70,0)];
     const result = review(rig,poses);
     assert.ok(result.unresolved > 0 && result.hit.time > 35);
     assert.equal(Object.hasOwn(result.hit,'earliestPossibleTime'),false);
