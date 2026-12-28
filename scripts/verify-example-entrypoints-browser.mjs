@@ -83,6 +83,43 @@ async function checkServo (page, part, checkMotion) {
     ).count(), 0);
 }
 
+async function checkSumoMotion (page, lab, button) {
+    await button.click();
+    await lab.and(page.locator('[data-status="running"]')).waitFor();
+    // Take the baseline after startup so loading or resetting the model cannot count as travel.
+    const read = () => page.evaluate(() => {
+        const pane = window.__bwSimLab._pane;
+        const session = pane.session;
+        const {bodyIds, bodies} = session.snapshot();
+        const index = bodyIds.indexOf(session.bridge.hubBody);
+        if (index < 0) throw new Error('Sumo Ring has no simulated hub body.');
+        const [left, right] = pane.hub.data.motors;
+        return {x: bodies[index * 7], z: bodies[index * 7 + 2], left: left.position, right: right.position,
+            time: session.time, model: pane.state.shipped, mat: session.mat, message: pane.state.message};
+    });
+    const first = await read();
+    assert.equal(first.model, 'sumo');
+    assert.equal(first.mat, 'sumo');
+    const deadline = Date.now() + timeout;
+    let last = first;
+    while (Date.now() < deadline) {
+        await delay(120);
+        last = await read();
+        const travel = Math.hypot(last.x - first.x, last.z - first.z);
+        if (travel > 0.02 && Math.abs(last.left - first.left) > 15 && Math.abs(last.right - first.right) > 15) return;
+    }
+    assert.fail('Sumo Ring failed to drive both wheels and travel 2 cm. ' + JSON.stringify({first, last}));
+}
+
+async function checkGalleryScroll (list, cards) {
+    await cards.first().waitFor();
+    const first = await cards.first().innerText();
+    const count = await cards.count();
+    await list.evaluate(area => { area.scrollTop = area.scrollHeight; });
+    await cards.nth(count).waitFor();
+    assert.equal(await cards.first().innerText(), first, 'Scrolling should retain the first example.');
+}
+
 try {
     const servoCases = [
         {name: 'Servo sweep 0°–180°', machine: 'pico', language: 'Pseudocode', source: /DEVICE PICO/,
@@ -124,28 +161,92 @@ try {
         await press('key1');
         await press('key2');
         assert.deepEqual((await sample()).frame, result, '7 + 5 should display exactly the same frame as entering 12.');
-        const ac = await key('keyAC').boundingBox();
-        assert.ok(ac && Math.abs(ac.width - ac.height) < 1, 'The AC button should render round.');
+        const buttons = page.locator('[data-testid^="bw-ctl-button-key"]');
+        const faces = await buttons.evaluateAll(keys => keys.map(button => {
+            const {left, top, right, bottom, width, height} = button.getBoundingClientRect();
+            return {left, top, right, bottom, width, height, name: button.dataset.testid};
+        }));
+        assert.equal(faces.length, 17);
+        for (const [index, face] of faces.entries()) {
+            assert.ok(face.width > 0 && Math.abs(face.width - face.height) < 1, face.name + ' should render round.');
+            for (const other of faces.slice(index + 1)) {
+                assert.ok(face.right <= other.left || other.right <= face.left ||
+                    face.bottom <= other.top || other.bottom <= face.top, face.name + ' overlaps ' + other.name);
+            }
+        }
+        const target = page.getByTestId('bw-ctl-binding-keyAC');
+        assert.equal(await target.count(), 0, 'Calculator should open with binding targets hidden.');
         await page.getByTestId('bw-ctl-mode-edit').click();
         const toggle = page.getByTestId('bw-ctl-hide-bindings');
-        const hidden = await toggle.getAttribute('aria-pressed');
         await toggle.click();
-        assert.notEqual(await toggle.getAttribute('aria-pressed'), hidden);
+        await target.waitFor({state: 'visible'});
+        assert.equal(await toggle.getAttribute('aria-pressed'), 'false');
         await toggle.click();
-        assert.equal(await toggle.getAttribute('aria-pressed'), hidden);
+        await target.waitFor({state: 'hidden'});
+        assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
     });
 
-    await example('Sumo Ring opens alongside Code and starts from Code and Robots', async page => {
+    await example('Sumo Ring drives from Code and resumes from Robots', async page => {
         await loadFromCode(page, {name: 'Sumo ring — colour-guided pushing'});
-        const lab = page.getByTestId('bw-sim-lab').filter({visible: true});
+        const lab = page.locator('[data-bw-stage-dock=robots]').getByTestId('bw-sim-lab');
         await lab.waitFor();
         await page.getByTestId('bw-code-editor').waitFor();
-        const waitForRunning = () => lab.and(page.locator('[data-status="running"]')).waitFor();
-        await runCode(page).click();
-        await waitForRunning();
+        await page.locator('.cm-content').filter({hasText: 'wait until spike color C is black'}).waitFor();
+        await checkSumoMotion(page, lab, runCode(page));
         await lab.getByTestId('bw-sim-lab-pause').click();
-        await lab.getByTestId('bw-sim-lab-run').click();
-        await waitForRunning();
+        await lab.and(page.locator('[data-status="paused"]')).waitFor();
+        await checkSumoMotion(page, lab, lab.getByTestId('bw-sim-lab-run'));
+    });
+
+    await example('Alarm Sounder switches both breadboard layouts and renders the timer circuit', async page => {
+        await page.goto(url, {waitUntil: 'domcontentloaded'});
+        await page.getByRole('tab', {name: 'Circuit', exact: true}).click();
+        const expand = page.getByRole('button', {name: 'Expand Examples', exact: true});
+        const search = page.getByPlaceholder(/Search \d+ examples/).filter({visible: true});
+        await expand.or(search).first().waitFor();
+        if (await expand.isVisible()) await expand.click();
+        await search.fill('Alarm Sounder');
+        await page.getByRole('button', {name: 'Alarm Sounder: Button Activates Siren', exact: true}).click();
+        await page.getByRole('dialog').getByRole('button', {name: 'OK', exact: true}).click();
+        const timer = page.locator('[data-part-id="timer_555_3"]');
+        await timer.waitFor();
+        const menu = page.getByRole('button', {name: 'More circuit controls'});
+        const board = page.locator('[data-breadboard]').first();
+        await menu.click();
+        await page.getByText('Seat on breadboards', {exact: true}).click();
+        await board.waitFor();
+        await timer.waitFor();
+        await menu.click();
+        await page.getByText('Lay out without breadboards', {exact: true}).click();
+        await board.waitFor({state: 'detached'});
+        await timer.waitFor();
+        await page.getByLabel('Schematic view', {exact: true}).filter({visible: true}).first().click();
+        const drawing = page.locator('[data-schematic]').filter({visible: true}).first();
+        await drawing.waitFor();
+        const labels = await drawing.locator('text').allTextContents();
+        for (const label of ['555', '1kΩ', '10kΩ', '100nF', '10nF']) {
+            assert.ok(labels.includes(label), 'Missing schematic label ' + label);
+        }
+        assert.ok(labels.some(label => /^(LS1|buzzer_8)$/.test(label)), 'Missing alarm buzzer');
+    });
+
+    await example('Robot Lab loads cover images and appends examples on scroll', async page => {
+        await page.goto(url, {waitUntil: 'domcontentloaded'});
+        await page.getByRole('tab', {name: 'Robots', exact: true}).click();
+        await page.getByTestId('bw-sim-lab-examples').click();
+        const list = page.getByTestId('bw-sim-example-scroll');
+        await page.waitForFunction(() => Array.from(document.querySelectorAll('[data-testid="bw-sim-example-scroll"] img'))
+            .some(img => img.complete && img.naturalWidth > 0));
+        await checkGalleryScroll(list, list.locator('article'));
+    });
+
+    await example('CAD Model Library appends models on scroll', async page => {
+        await page.addInitScript(() => localStorage.setItem('bw-cad-enabled', '1'));
+        await page.goto(url, {waitUntil: 'domcontentloaded'});
+        await page.getByRole('tab', {name: 'CAD', exact: true}).click();
+        await page.getByRole('button', {name: 'Model library', exact: true}).click();
+        const list = page.locator('.model-library-list');
+        await checkGalleryScroll(list, list.locator('.model-library-card'));
     });
 } finally {
     await browser.close();
