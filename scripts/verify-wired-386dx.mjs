@@ -32,6 +32,25 @@ const {createDisketteBox} = await import('cw-circuit-ui/model/diskette-box.js');
 const {createPCKeyboard} = await import('cw-circuit-ui/model/pc-keyboard.js');
 const {wired386DXProfile, hasWired386DXNetwork} = await import('cw-circuit-ui/model/i80386dx-wired-lesson.js');
 const engine = await loadWired386DXBoardModule();
+// Fail before a guest boot if the packaged engine lost the cheap scheduler
+// reads or can no longer distinguish a clean IDE drive from a missing one.
+function checkBoardPolling (engine) {
+    const image = new Uint8Array(512);
+    image[511] = 0xa5;
+    const pc = engine.createI80386DXMemoryBoard({
+        enabled: true, pic: true, interrupts: true, atPIC: true, com1: true,
+        hardDisk: {image, cylinders: 1, heads: 1, sectors: 1}
+    });
+    assert.equal(pc.phases, 0);
+    assert.equal(pc.serialPending, false);
+    assert.equal(pc.hardDiskRevision(), 0);
+    assert.equal(pc.hardDiskRevision(1), null);
+    pc.stepPhase({reset: true});
+    assert.equal(pc.phases, pc.snapshot().phases);
+    assert.equal(pc.hardDiskRevision(), 0);
+    assert.deepEqual(pc.exportHardDiskImage(), image);
+}
+checkBoardPolling(engine);
 const lessons = [WIRED_386DX_LESSON, WIRED_386DX_IRQ_LESSON, WIRED_386DX_COM1_LESSON,
     WIRED_386DX_CGA_LESSON, WIRED_386DX_PC_LESSON, WIRED_386DX_VGA_LESSON];
 if (hasWired386DXNetwork && engine.createI80386DXMemoryBoard({enabled: true, network: true}).networkCard) {
