@@ -198,9 +198,12 @@ Rounding them to six changed which crane foot reached the floor first.
   later samples. For example, the 5,200 ms reversal falls between
   5,180 and 5,215 ms on the default schedule. The same poses go
   through the collision check even when `--trace` is absent.
+* Add `--compare-steps` to [check the effect of sampling](#how-sampling-affects-the-time-estimate)
+  against every 5 ms pose in the same run. This works with or without
+  `--trace`. The top-level findings and trace keep the requested schedule.
 
 An input or simulation error exits with status 1. Incomplete collision
-coverage gives status 2. A missed range gives status 3 after all phases
+coverage in either scan gives status 2. A missed range gives status 3 after all phases
 finish. If both happen, status 2 takes precedence and `failures` still
 lists the missed ranges. Check `findings` and `unresolved` even on
 success. A contact can be part of the design, such as a wheel on the floor.
@@ -260,6 +263,35 @@ pose and 85.11 mm reading.
 
 ### How sampling affects the time estimate
 
+Run one simulation and check two recordings of it.
+
+```sh
+node --import ./scripts/lib/register-gui-scope.mjs scripts/review-robot-replay.mjs \
+  --scenario test/fixtures/bw-sim/crane-reverse.json --compare-steps
+```
+
+`stepReview` includes the initial pose and every completed physics step.
+It has its own counts and findings. An index in these findings addresses
+the 5 ms recording. The controller and solver run only once. The two
+recordings share poses at common times. When all poses already appear
+in the requested recording, the CLI reuses its scan.
+
+`stepReview.comparisons` matches findings by body pair, even when
+their order changes. `recorded` and `everyStep` each report a `hit`,
+an `unresolved` check without a hit, or `clear` for a pair absent
+from a completed scan. An absent pair in an incomplete scan is
+`unknown`. If a recording exceeds the collider sample limit the CLI
+discards its poses, counts the remaining frames and marks that scan
+incomplete. The other recording can still finish.
+
+For two hits, `sameParts` compares the parts at the first observed
+overlap. `observedDeltaMs` subtracts the every-step hit time from
+the recorded hit time. A positive value means the recorded path
+showed the overlap later. `rangesOverlap` compares the two time
+ranges and is omitted if either lower bound is unknown. A hit can
+still have earlier unresolved checks. Inspect both findings before
+interpreting the time difference.
+
 Run the same script with the indicated `sampleHz` values. At 200 Hz
 there are no skipped physics steps. All five runs selected the right
 front foot, checked all 91 pairs and left zero unresolved checks.
@@ -275,8 +307,10 @@ The motor and rope readings agree exactly at every shared sample.
 
 Each range describes the path interpolated between its own two poses.
 The default estimate differs from the every-step estimate by about
-1.52 ms, much more than either range spans. Increase `sampleHz` to
-check whether a finding depends on the spacing of the recorded poses.
+1.52 ms, much more than either range spans. At 1 Hz the nine saved
+poses put the same foot at 930.18 ms, about 588 ms late. The sparse
+recording flags 288 unresolved checks, while its 1,341-pose comparison
+flags none. Even the every-step result interpolates between poses.
 
 ### How the stop works
 

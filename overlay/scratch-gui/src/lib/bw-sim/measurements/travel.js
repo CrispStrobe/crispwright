@@ -193,21 +193,29 @@ const withSamplingWarning = (pair,a,b,intervals) => {
 
 const MAX_SAMPLES = 1000000;
 
+// Recorders can discard poses as soon as a scan would exceed the same
+// collider budget. Keep counting frames and reporting incomplete coverage.
+export function robotTravelBudget (mechanism) {
+    const bodies = mechanism.bodies;
+    const moving = bodies.filter(b => b.motion === 'dynamic').length;
+    const total = moving*(bodies.length-moving) + moving*(moving-1)/2;
+    const colliders = bodies.reduce((n,b) => n+b.colliders.length,0);
+    return {total, maxFrames:Math.floor(MAX_SAMPLES/colliders),
+        incomplete:() => ({total,checked:0,excluded:0,probes:0,unresolved:total,exhausted:true,findings:[]})};
+}
+
 // Each run owns its cache. A new recording, even with the same bodies,
 // cannot reuse an old bound. Only static/static pairs are omitted.
 export function* reviewRobotTravel (mechanism,frames,{maxPairs=4096,...options}={}) {
     if (!frames.length || !Number.isInteger(maxPairs) || maxPairs < 1) throw new Error('Invalid robot review');
     const bodies = mechanism.bodies, cache = new Map(), findings = [];
-    const moving = bodies.filter(b => b.motion === 'dynamic').length;
-    const total = moving*(bodies.length-moving) + moving*(moving-1)/2;
+    const {total,maxFrames,incomplete} = robotTravelBudget(mechanism);
+    if (frames.length > maxFrames) return incomplete();
     let checked = 0, excluded = 0, probes = 0, unresolved = 0, exhausted = false;
     const result = () => {
         findings.sort((x,y) => (x.hit?.time ?? Infinity) - (y.hit?.time ?? Infinity));
         return {total,checked,excluded,probes,unresolved,exhausted,findings};
     };
-    if (bodies.reduce((n,b) => n+b.colliders.length,0)*frames.length > MAX_SAMPLES) {
-        return {...result(),exhausted:true,unresolved:total};
-    }
     const intervals = turns(mechanism,frames);
     for (let i=0; i<bodies.length; i++) for (let j=0; j<i; j++) {
         const a = bodies[i], b = bodies[j];
