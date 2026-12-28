@@ -813,7 +813,7 @@ jobs:
           BW_COWGOL_APPLICATION_ENDPOINT: ${{ vars.BW_COWGOL_APPLICATION_ENDPOINT }}
         run: bash scripts/vercel-build.sh || (echo "retrying web build" && bash scripts/vercel-build.sh)
       - name: Verify the shipped Code example entry points
-        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && matrix.channel == 'direct'
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
         timeout-minutes: 10
         run: |
           set -euo pipefail
