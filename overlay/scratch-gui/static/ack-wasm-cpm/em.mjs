@@ -203,7 +203,8 @@ function deadline(value) {
   return value;
 }
 
-function normalize(request) {
+/** Validate and snapshot the same full EM request for worker and native adapters. */
+export function normalizeEmRequest(request) {
   if (!request || typeof request !== 'object' || Array.isArray(request)) {
     throw failure('TypeError', 'INVALID_REQUEST', 'Supply an EM run request');
   }
@@ -238,9 +239,6 @@ function normalize(request) {
       `EM load image is ${word}/${pointer}; this runner supports EM22 (2/2) and EM44 (4/4)`);
   }
   const lineStop = lineStopOptions(request.lineStop);
-  if (lineStop?.arguments && word !== 4) {
-    throw failure('RangeError', 'UNSUPPORTED_OPTION', 'Argument inspection requires an EM44 image');
-  }
   // rd_header() reads eight 16-bit fields and eight pointer-sized fields.
   if (artifact.length < 16 + 8 * pointer) {
     throw failure('TypeError', 'INVALID_REQUEST', 'EM load image header is truncated');
@@ -315,7 +313,7 @@ export function createEmRunner({
     async run(request, options = {}) {
       if (disposed) throw failure('Error', 'DISPOSED', 'EM runner has been disposed');
       if (active) throw failure('Error', 'BUSY', 'This runner already has an active job');
-      const normalized = normalize(request);
+      const normalized = normalizeEmRequest(request);
       const timeout = deadline(options.timeoutMs ?? timeoutMs);
       const onStdout = options.onStdout;
       if (onStdout != null && typeof onStdout !== 'function') {

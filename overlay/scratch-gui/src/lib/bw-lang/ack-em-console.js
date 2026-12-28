@@ -66,7 +66,7 @@ export async function createAckEmDebugSession (artifact, {file, source, onChange
     const runner = createEmRunner({timeoutMs: 15000});
     try {
         let run = request => runner.run(request);
-        let values;
+        let values, replay;
         if (pascalDebug) {
             const {makePascalDebugMap, openPascalDebugReplay} = await import(/* webpackIgnore: true */
                 new URL('static/ack-wasm-cpm/pascal-debug-map.mjs',
@@ -74,7 +74,7 @@ export async function createAckEmDebugSession (artifact, {file, source, onChange
             const {request, debugSymbols} = pascalDebug;
             // Breakpoints come from the editor, so the map only binds the source and image.
             const map = await makePascalDebugMap(request, artifact, {});
-            const replay = await openPascalDebugReplay({runner, request, artifact, map, debugSymbols});
+            replay = await openPascalDebugReplay({runner, request, artifact, map, debugSymbols});
             run = ({lineStop}) => replay.run(lineStop);
             values = {
                 readLocal: replay.readLocal,
@@ -89,6 +89,7 @@ export async function createAckEmDebugSession (artifact, {file, source, onChange
             ...(isAuthored && {isAuthored})});
         return {session, release () {
             session.dispose();
+            replay?.cancel?.();
             runner.dispose();
         }};
     } catch (error) {

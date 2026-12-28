@@ -4760,15 +4760,19 @@ ${pseudo}`;
                 try {
                     const standalonePascal = lang === 'pascal' &&
                         (!pascalProvider || pascalProvider === 'standalone-pascal');
-                    if (ackWasmHasPascalDebug && standalonePascal && route.platform === 'em44') {
-                        const compiled = await compileAckPascalDebug(source, compilerOptions);
-                        bytes = compiled.artifact;
-                        if (compiled.pascalDebug.debugSymbols.procedures.every(procedure => Array.isArray(procedure.locals))) {
-                            pascalDebug = compiled.pascalDebug;
+                    if (ackWasmHasPascalDebug && standalonePascal && ['em22', 'em44'].includes(route.platform)) {
+                        try {
+                            const compiled = await compileAckPascalDebug(source, {...compilerOptions, platform: route.platform});
+                            bytes = compiled.artifact;
+                            if (compiled.pascalDebug.debugSymbols.procedures.every(procedure => Array.isArray(procedure.locals))) {
+                                pascalDebug = compiled.pascalDebug;
+                            }
+                        } catch (error) {
+                            if (error?.code !== 'UNSUPPORTED_OPTION') throw error;
                         }
-                    } else {
-                        bytes = await compile(true);
                     }
+                    if (!current()) return;
+                    if (!bytes) bytes = await compile(true);
                     lined = true;
                 } catch (error) {
                     if (error?.code !== 'UNSUPPORTED_OPTION') throw error;

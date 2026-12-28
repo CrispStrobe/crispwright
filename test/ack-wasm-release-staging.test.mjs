@@ -102,6 +102,24 @@ test('release staging verifies the optional Pascal receipts without installing t
     assert.deepEqual((await readdir(bundle)).sort(), ['manifest.json', 'worker.mjs']);
 });
 
+test('release staging binds a replay receipt to the manifest and helper', async t => {
+    const {release, bundle, payload, stage} = await releaseFixture(t, {pascalDebug: true});
+    const manifestSha256 = digest(await readFile(join(release, 'manifest.json')));
+    const replay = {manifestSha256, helper: 'package', helperSha256: digest(payload), models: {em22: {}, em44: {}}};
+    const name = 'pascal-replay-browser.json';
+    const sums = join(release, 'SHA256SUMS');
+    const original = await readFile(sums, 'utf8');
+    for (const [result, ok] of [[{...replay, manifestSha256: '0'.repeat(64)}, false], [replay, true]]) {
+        const content = JSON.stringify(result);
+        await writeFile(join(release, name), content);
+        await writeFile(sums, original + `${digest(content)}  ${name}\n`);
+        const staged = stage();
+        assert.equal(staged.status === 0, ok, staged.stderr);
+        if (!ok) assert.deepEqual(await readdir(bundle), ['previous.txt']);
+    }
+    assert.ok(!(await readdir(bundle)).includes(name));
+});
+
 test('release staging publishes the EM22 Code route from its per-model target declaration', async t => {
     const {profile, stage} = await releaseFixture(t, {
         externalEm: {models: {em22: {word: 2, pointer: 2, targets: ['em22', 'cpm', 'msdos86']}},
