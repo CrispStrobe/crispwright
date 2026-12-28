@@ -8,7 +8,7 @@ import {
     loadWired386DXBoardModule, loadWired386DXLessons, openWired386DXBench, withWired386DXTypingDisk,
     wired386DXCircuitBoard, wired386DXEchoROM, wired386DXInterruptROM, wired386DXCGAROM,
     WIRED_386DX_LESSON, WIRED_386DX_IRQ_LESSON, WIRED_386DX_COM1_LESSON,
-    WIRED_386DX_CGA_LESSON, WIRED_386DX_PC_LESSON, WIRED_386DX_VGA_LESSON
+    WIRED_386DX_CGA_LESSON, WIRED_386DX_PC_LESSON, WIRED_386DX_VGA_LESSON, WIRED_386DX_NETWORK_LESSON
 } from '../overlay/scratch-gui/src/lib/bw-machines/wired-386dx.js';
 import {startI80386DXLessonExecution} from 'cw-circuit-ui/model/i80386dx-lesson-execution.js';
 
@@ -30,10 +30,13 @@ const {Circuit} = await import('cw-circuit-ui/model/circuit.js');
 const {createWired386DXSession} = await import('cw-circuit-ui/model/i80386dx-session.js');
 const {createDisketteBox} = await import('cw-circuit-ui/model/diskette-box.js');
 const {createPCKeyboard} = await import('cw-circuit-ui/model/pc-keyboard.js');
-const {wired386DXProfile} = await import('cw-circuit-ui/model/i80386dx-wired-lesson.js');
+const {wired386DXProfile, hasWired386DXNetwork} = await import('cw-circuit-ui/model/i80386dx-wired-lesson.js');
 const engine = await loadWired386DXBoardModule();
 const lessons = [WIRED_386DX_LESSON, WIRED_386DX_IRQ_LESSON, WIRED_386DX_COM1_LESSON,
     WIRED_386DX_CGA_LESSON, WIRED_386DX_PC_LESSON, WIRED_386DX_VGA_LESSON];
+if (hasWired386DXNetwork && engine.createI80386DXMemoryBoard({enabled: true, network: true}).networkCard) {
+    lessons.push(WIRED_386DX_NETWORK_LESSON);
+}
 assert.deepEqual(new Set(await loadWired386DXLessons()), new Set(lessons.slice(1)));
 
 async function open (lesson) {
@@ -151,7 +154,36 @@ function checkPC (doc, vga) {
     }
 }
 
+function checkNetwork (doc) {
+    assert.ok(hasWired386DXNetwork(doc.parts));
+    assert.ok(doc.wires.some(({from, to}) => from.part === 'lan' && from.terminal === 'lan_irq' &&
+        to.part === 'pic' && to.terminal === 'ir3'), 'Ethernet IRQ3 was lost on reload');
+    const disks = createDisketteBox();
+    const session = createWired386DXSession(wired386DXProfile(doc.parts), disks, null, false, true);
+    const display = withWired386DXTypingDisk(session.display, 'en');
+    assert.ok(display.insertNetworkDemo());
+    assert.equal(disks.inserted, 'NE2000.img');
+    let network;
+    const detach = display.onNetwork(snapshot => { network = snapshot; });
+    try {
+        const run = start(doc, {diskette: disks.image, onNetwork: session.publishNetwork});
+        session.stop = run.stop;
+        const state = run.until();
+        assert.equal(state.status, 'halted', state.error);
+        assert.equal(state.postByte, 0x6e);
+        assert.deepEqual([network.sent, network.received, network.active], [1, 1, false]);
+        assert.deepEqual(network.packets.map(({direction, type}) => [direction, type]),
+            [['tx', '88b5'], ['rx', '88b5']]);
+        assert.equal(display.sendNetworkTestFrame(), false);
+        return state;
+    } finally {
+        detach();
+        session.stop?.();
+    }
+}
+
 function checkLesson (doc, lesson) {
+    if (lesson === WIRED_386DX_NETWORK_LESSON) return checkNetwork(doc);
     if (lesson === WIRED_386DX_PC_LESSON || lesson === WIRED_386DX_VGA_LESSON) {
         const vga = lesson === WIRED_386DX_VGA_LESSON;
         if (vga) {
