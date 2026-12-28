@@ -132,6 +132,7 @@ export default function MachineConsole({widget, title, displayAspect, keyIn, ser
     const pointerLeave = e => {
         if (!hasPointerCapture(capture.current)) endPointer(e);
     };
+    const keyEvent = keyboardSet === 'at-set1' && keyIn?.keyEvent;
     const releaseKeys = () => {
         if (keyboardSet === 'spectrum') {
             const pressed = spectrumHeld.current.size;
@@ -142,6 +143,10 @@ export default function MachineConsole({widget, title, displayAspect, keyIn, ser
         const pressed = [...held.current];
         held.current.clear();
         for (const code of pressed) {
+            if (keyEvent) {
+                sendInput(keyEvent, {code, down: false});
+                continue;
+            }
             const bytes = keyboardSet === 'ps2-set2'
                 ? ps2Set2Bytes(code, false)
                 : pcSet1Bytes(code, false, keyboardSet === 'at-set1');
@@ -228,7 +233,10 @@ export default function MachineConsole({widget, title, displayAspect, keyIn, ser
             } else {
                 held.current.delete(code);
             }
-            reportInput(bytes.every(byte => sendInput(keyIn, byte)), 'keyBlocked');
+            const accepted = keyEvent ? sendInput(keyEvent, {code, down}) :
+                bytes.every(byte => sendInput(keyIn, byte));
+            if (keyEvent && down && !accepted) held.current.delete(code);
+            reportInput(accepted, 'keyBlocked');
         };
         const down = e => onKey(e, true);
         const up = e => onKey(e, false);

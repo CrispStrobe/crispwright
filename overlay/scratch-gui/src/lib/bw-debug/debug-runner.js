@@ -4813,6 +4813,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
                 runner.captureFloppy = result.adapter.captureFloppy;
                 runner.replaceFloppy = result.adapter.replaceFloppy;
             }
+            if (runner.keyIn) runner.keyIn.keyEvent = guardGuestInput(result.adapter.keyEvent);
             runner.mouseIn = guardGuestInput(result.adapter.mouseIn);
             setStatus('ready', readyMsg);
             return session;

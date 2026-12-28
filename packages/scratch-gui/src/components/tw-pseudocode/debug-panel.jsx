@@ -764,7 +764,8 @@ class DebugPanel extends React.Component {
                 face: spectrum ? 'zx' : ['i8086', 'i80286', 'i80386'].includes(nextKind) ? 'pc' :
                     machinePreset === 'CPM64K_TMS9918' ? 'tms9918' : undefined,
                 keyInFn: spectrum ? names => runner.setSpectrumKeys(names)
-                    : typeof runner.keyIn === 'function' ? sc => runner.keyIn(sc) : null,
+                    : runner.keyIn?.keyEvent ? runner.keyIn
+                        : typeof runner.keyIn === 'function' ? sc => runner.keyIn(sc) : null,
                 serialInFn: machinePreset === 'CPM64K_TMS9918' || hasBbcKeyboard || io?.dosKeyboard
                     ? byte => runner.sendSerial(byte) : null,
                 mouseInFn: typeof runner.mouseIn === 'function' ? event => runner.mouseIn(event) : null,
@@ -1783,7 +1784,8 @@ class DebugPanel extends React.Component {
             ...(keepCircuitView && {focusController: false}),
             keyboardSet,
             ...(keyboardSet ? {face: 'pc'} : {}),
-            keyInFn: typeof runner.keyIn === 'function' ? byte => runner.keyIn(byte) : null,
+            keyInFn: runner.keyIn?.keyEvent ? runner.keyIn
+                : typeof runner.keyIn === 'function' ? byte => runner.keyIn(byte) : null,
             mouseInFn: typeof runner.mouseIn === 'function' ? event => runner.mouseIn(event) : null,
             ...(selected === PYBADGE_UART_SIM || runner.microbitTft ? {transient: true} : {}),
             ...(selected === 'board:microbit-v2' || selected === PYBADGE_UART_SIM || runner.calliopeGpio ? {focusController: false} : {}), widget: {

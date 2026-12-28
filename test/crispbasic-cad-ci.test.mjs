@@ -92,3 +92,18 @@ test('the routing guard rejects losing either runtime path trigger or the downst
     assert.throws(() => inspect(workflow.replace(production, production.replace('    needs: wasm\n', ''))),
         /production qualification/);
 });
+
+test('WASM and production reuse npm downloads while retaining locked root installs', () => {
+    for (const job of ['wasm', 'production']) {
+        const steps = block(workflow, job).split(/^      - /m);
+        const setup = steps.find(step => step.startsWith('uses: actions/setup-node@'));
+        assert.match(setup, /^          cache: npm$/m);
+        assert.match(setup, /^          cache-dependency-path: package-lock.json$/m);
+        const install = steps.find(step => step.includes('        run: npm ci --ignore-scripts --no-audit --no-fund\n'));
+        assert.ok(install && steps.indexOf(install) > steps.indexOf(setup));
+        if (job === 'wasm') assert.match(install, /^        working-directory: \.$/m);
+        assert.match(install, /^          npm_config_prefer_offline: 'true'$/m);
+        assert.match(install, /^          npm_config_fetch_timeout: '60000'$/m);
+        assert.doesNotMatch(install, /^        (?:if|continue-on-error):/m);
+    }
+});
