@@ -21,6 +21,11 @@ to save a copy before replacing it. Pausing manually while the motor timer
 is active freezes the countdown. Resume and try again. Screen help shows
 the name of the last image inserted in this session.
 
+In worker mode, choosing another floppy while a file is still loading
+cancels the earlier selection. Reset or Stop cancels a pending confirmation.
+Finish or cancel a disk change before stepping. If you release a mouse
+button while paused, the PC receives the release when you resume.
+
 The worker option separates PC execution from the editor. The independent
 **Native blocks** option applies to eligible paged 32-bit code. It does
 nothing for the 16-bit prompt. Measure actual block counters before attributing

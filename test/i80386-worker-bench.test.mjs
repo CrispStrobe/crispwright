@@ -5,7 +5,7 @@ import {createWorkerBench} from '../overlay/scratch-gui/src/lib/bw-debug/i80386-
 import {localFreedosVgaMachine} from '../overlay/scratch-gui/src/lib/bw-machines/local-freedos-vga.js';
 import {runMachineConfig} from '../overlay/scratch-gui/src/lib/bw-machines/run-machine.js';
 
-async function fixture (t, respond = () => undefined) {
+async function fixture (t, respond = () => undefined, signal) {
     const calls = [], errors = [], changes = [];
     let closed = 0, time = 0;
     const worker = new EventTarget();
@@ -26,7 +26,7 @@ async function fixture (t, respond = () => undefined) {
         worker.dispatchEvent(new MessageEvent('message', {data}));
     };
     const bench = await createWorkerBench({profile: 'freedos-vga'}, {
-        worker, onError: error => errors.push(error.message), now: () => (time += 16)
+        worker, signal, onError: error => errors.push(error.message), now: () => (time += 16)
     });
     const session = bench.createDebugSession(bench.target, {onChange: state => changes.push(state)});
     t.after(session.destroy);
@@ -235,7 +235,9 @@ test('a busy mouse packet reserves a slot and cannot absorb new movement while i
     f.session.pump();
     await drain();
     for (let i = 0; i < 31; i++) assert.ok(send(1 - i % 2, 1));
-    assert.equal(send(0, 1), false);
+    assert.equal(send(2, 1), false);
+    assert.ok(send(0, 1));
+    assert.equal(send(1, 1), false);
     reply.resolve('busy');
     await drain();
     f.session.pump();
@@ -312,4 +314,196 @@ test('a paused BIOS with the motor timer active cannot change disks', async t =>
     await assert.rejects(f.adapter.replaceFloppy(image(), current), /busy/);
     assert.equal(f.session.state().intent, 'paused');
     assert.ok(!f.calls.some(c => c.command === 'replaceFloppy'));
+});
+
+test('a saturated pointer queue drains releases in order and cannot grow from new presses', async t => {
+    const f = await fixture(t);
+    f.session.start();
+    const send = buttons => f.adapter.mouseIn({buttons, dx: 0, dy: 0});
+    for (let i = 0; i < 32; i++) assert.ok(send(i % 2 ? 7 : 1));
+    for (const mask of [6, 4, 0]) assert.ok(send(mask));
+    assert.equal(send(7), false);
+    for (let i = 0; i < 36; i++) {
+        f.session.pump();
+        await drain();
+    }
+    const packets = f.calls.filter(c => c.command === 'mouse');
+    assert.equal(packets.length, 35);
+    assert.deepEqual(packets.slice(-4).map(c => c.args.buttons), [7, 6, 4, 0]);
+});
+
+test('release during Pause reaches the guest on Resume, new presses wait', async t => {
+    const f = await fixture(t);
+    f.session.start();
+    const send = buttons => f.adapter.mouseIn({buttons, dx: 0, dy: 0});
+    assert.ok(send(1));
+    f.session.pump();
+    await drain();
+    f.session.pause();
+    assert.equal(send(2), false);
+    assert.ok(send(0));
+    assert.equal(f.session.pump(), 'idle');
+    f.session.resume();
+    f.session.pump();
+    await drain();
+    assert.deepEqual(f.calls.filter(c => c.command === 'mouse').map(c => c.args.buttons), [1, 0]);
+    f.target.reset();
+    f.session.pause();
+    assert.equal(send(0), false);
+});
+
+test('an older drive selection cannot mount while the newer read is pending', async t => {
+    const f = await fixture(t);
+    f.session.start();
+    const a = Promise.withResolvers(), b = Promise.withResolvers();
+    const select = file => f.adapter.replaceFloppy({size: image().size, arrayBuffer: () => file.promise}, current);
+    const first = select(a), last = select(b);
+    a.resolve(await image().arrayBuffer());
+    assert.equal(await first, false);
+    assert.ok(!f.calls.some(c => c.command === 'pause'));
+    const bytes = new Uint8Array(image().size);
+    bytes[0] = 77;
+    b.resolve(bytes.buffer);
+    assert.equal(await last, true);
+    assert.deepEqual(f.calls.filter(c => c.command === 'replaceFloppy').map(c => c.args.bytes[0]), [77]);
+});
+
+test('a superseded file error cannot replace the current drive result', async t => {
+    const f = await fixture(t);
+    f.session.start();
+    const a = Promise.withResolvers();
+    const first = f.adapter.replaceFloppy({size: image().size, arrayBuffer: () => a.promise}, current);
+    assert.ok(await f.adapter.replaceFloppy(image(), current));
+    a.reject(new Error('old volume disappeared'));
+    assert.equal(await first, false);
+    await assert.rejects(f.adapter.replaceFloppy({size: image().size, arrayBuffer: () => a.promise}, current),
+        /volume disappeared/);
+});
+
+test('reset clears the frame count and invalidates a late truncated disk', async t => {
+    const f = await fixture(t);
+    f.session.start();
+    f.session.pump();
+    await drain();
+    assert.equal(f.session.state().pumps, 1);
+    const a = Promise.withResolvers();
+    const pending = f.adapter.replaceFloppy({size: image().size, arrayBuffer: () => a.promise}, current);
+    f.target.reset();
+    assert.equal(f.session.state().pumps, 0);
+    a.resolve(new ArrayBuffer(1));
+    assert.equal(await pending, false);
+});
+
+test('abort during a step releases the preview and leaves the bench stopped', async t => {
+    const ac = new AbortController();
+    const step = Promise.withResolvers();
+    const f = await fixture(t, command => {
+        if (command === 'snapshot') return {frame: {width: 320}, status: 'halted'};
+        if (command === 'stepInstruction') return step.promise;
+    }, ac.signal);
+    f.session.start();
+    f.session.pause();
+    await drain();
+    assert.equal(f.target.video().width, 320);
+    f.session.step('insn');
+    await drain();
+    ac.abort();
+    assert.equal(f.session.state().intent, 'stopped');
+    assert.equal(f.session.state().stepping, false);
+    assert.equal(f.target.video(), null);
+    assert.equal(f.closed(), 1);
+    step.resolve({status: 'halted'});
+    await drain();
+    assert.deepEqual(f.errors, []);
+});
+
+test('a paused disk confirmation explains why stepping is blocked and releases Step on cancel', async t => {
+    const f = await fixture(t, command => {
+        if (command === 'snapshot') return {status: 'halted', floppyWriteRevision: 1};
+    });
+    f.session.start();
+    f.session.pause();
+    await drain();
+    const hold = Promise.withResolvers();
+    const change = f.adapter.replaceFloppy(image(), current, () => hold.promise);
+    await drain();
+    assert.match(f.session.step('insn').unsupported, /floppy/);
+    hold.resolve(false);
+    assert.equal(await change, false);
+    f.session.step('insn');
+    await drain();
+    assert.equal(f.calls.filter(c => c.command === 'stepInstruction').length, 1);
+});
+
+for (const action of ['reset', 'stop']) {
+    test(action + ' invalidates an unanswered disk prompt without unlocking the next change', async t => {
+        const f = await fixture(t, command => {
+            if (command === 'pause') return {status: 'halted', floppyWriteRevision: 1};
+        });
+        f.session.start();
+        const old = Promise.withResolvers(), next = Promise.withResolvers();
+        let prompts = 0;
+        const choose = hold => f.adapter.replaceFloppy(image(), current, () => {
+            prompts++;
+            return hold.promise;
+        });
+        const first = choose(old);
+        await drain();
+        assert.equal(prompts, 1);
+        if (action === 'reset') f.target.reset();
+        else {
+            f.session.stop();
+            f.session.start();
+        }
+        await drain();
+        f.session.pump();
+        await drain();
+        assert.equal(f.session.state().pumps, 1);
+        const second = choose(next);
+        await drain();
+        assert.equal(prompts, 2);
+        old.resolve(true);
+        assert.equal(await first, false);
+        f.session.pump();
+        await drain();
+        assert.equal(f.session.state().pumps, 1);
+        next.resolve(true);
+        assert.equal(await second, true);
+        assert.equal(f.calls.filter(c => c.command === 'replaceFloppy').length, 1);
+        f.session.pump();
+        await drain();
+        assert.equal(f.session.state().pumps, 2);
+    });
+}
+
+test('reset from a serial callback drops the old batch and its breakpoint', async t => {
+    const f = await fixture(t, command => {
+        if (command === 'advance') return {status: 'halted', haltReason: {cause: 'breakpoint'},
+            serial: Uint8Array.of(65, 66), acceptedInputs: 0};
+    });
+    const output = [];
+    f.adapter.onSerial(byte => {
+        output.push(byte);
+        if (byte === 65) f.target.reset();
+    });
+    f.session.start();
+    f.session.pump();
+    await drain();
+    assert.deepEqual(output, [65]);
+    assert.equal(f.session.state().intent, 'running');
+    assert.equal(f.session.state().why, null);
+    assert.deepEqual(f.errors, []);
+});
+
+test('a newly attached serial terminal never receives the tail of the previous batch', async t => {
+    const f = await fixture(t, command => {
+        if (command === 'advance') return {status: 'halted', serial: Uint8Array.of(65, 66), acceptedInputs: 0};
+    });
+    const output = [];
+    f.adapter.onSerial(() => f.adapter.onSerial(byte => output.push(byte)));
+    f.session.start();
+    f.session.pump();
+    await drain();
+    assert.deepEqual(output, []);
+    assert.equal(f.session.state().intent, 'paused');
 });
