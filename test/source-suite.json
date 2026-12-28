@@ -1,5 +1,7 @@
 [
   "ack-source-profile.test.mjs",
+  "arcade-exporters.test.mjs",
+  "arcade-web-app.test.mjs",
   "asm-assemble-route.test.mjs",
   "board-pin-markers.test.mjs",
   "bw-matrix-schema.test.mjs",

@@ -1,15 +1,27 @@
 # MakeCode Arcade as one offline HTML file
 
-This experimental exporter builds one game for a browser. It uses pinned
-PXT, the compiled [Linux Arcade backend](ARCADE-LINUX-AOT-PROBE.md) and
-the Emscripten SDK selected by CrispBASIC. No editor, emulator service,
-CDN, build server, shared memory or cross-origin isolation headers are needed
-at play time.
+[Play Star Ferry](https://crispstrobe.github.io/crisp-arcade/) from the
+[Crisp Arcade repository](https://github.com/CrispStrobe/crisp-arcade).
+The **Start** button unlocks sound. Use the arrows to collect twelve stars.
+Hold Z to boost. On a touch screen use the direction pad and A.
+
+The web and [Android](ARCADE-ANDROID.md) commands use the same
+`crisp-arcade` revision from `vendor-pins.json`. Its compiler and runtime
+come from the [Linux Arcade backend](ARCADE-LINUX-AOT-PROBE.md). The Linux
+qualification probe in this repository still has its own lifecycle.
+The browser host uses the Emscripten SDK selected by CrispBASIC.
+No editor, emulator service, CDN, build server, shared memory or cross-origin
+isolation headers are needed at play time.
 
 ## Build and play
 
-Use the repository's Node 22 environment with the Scratch GUI dependencies
-and pinned Arcade target available. Install Emscripten 3.1.64 as for
+Run `npm ci --ignore-scripts` at the repository root with Node 22.12 or
+newer. The adapter reuses the integrated editor's Arcade SDK. In a checkout
+without that SDK, run `node_modules/.bin/crisp-arcade setup` once. To select
+another verified copy, set `CRISP_ARCADE_SDK` to its directory. The compiler
+verifies the target, worker and license files before compiling offline.
+
+Install Emscripten 3.1.64 as for
 [CrispBASIC SDL](../packages/crisp-basic/SDL-WEB.md). Activate the SDK or
 set `EMCC` to its `emcc` executable. For projects with external extensions,
 prepare the same local hash-checked extension cache as for Linux.
@@ -75,7 +87,7 @@ for that page session. Stop can discard work still in flight.
 ## Reproduce the checks
 
 ```sh
-node --test test/arcade-web-app.test.mjs
+node --test test/arcade-web-app.test.mjs test/arcade-exporters.test.mjs
 node "$web/build.mjs" "$web/check.ts" out/check.html
 node "$web/verify.mjs" out/check.html
 ```
@@ -95,7 +107,6 @@ The fixture covers the browser adapter. Scripted framebuffer comparisons
 using a separate deterministic probe do not qualify every game in this
 interactive host. Browser mouse extensions, text prompts, physical
 gamepads, device sensors and multiplayer input beyond keyboard mappings
-remain unqualified. Mobile browsers need device testing. Android and iOS
-native packages also need platform event loops, app storage and lifecycle
-tests. The Linux process-replacement restart needs a fresh runtime or
-equivalent reset there. This page produces neither an APK nor an IPA.
+remain unqualified. Mobile browsers still need device testing. See the
+[Android exporter](ARCADE-ANDROID.md) for native APKs. iOS Safari and
+native iOS packaging remain unverified.
