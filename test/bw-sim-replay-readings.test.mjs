@@ -109,6 +109,24 @@ test('replay records the initial pose before the first tick and exposes a short 
     assert.deepEqual([...p.replay.frames[0].snapshot.bodies], [0, 0, 0, 0, 0, 0, 1]);
 });
 
+test('30 Hz replay keeps every completed pose and omits unsolved fractions at pause', () => {
+    const {p, snapshotReads} = pane({status: 'running'});
+    const record = (clock, pose, active = true) => {
+        p.session.time = clock;
+        p.session.poseTimeMs = pose;
+        p.record(active);
+    };
+    for (let i = 0; i <= 11; i++) record(i * 1000 / 30, Math.floor(i * 200 / 30) * 5);
+    const expected = [0, 30, 65, 100, 130, 165, 200, 230, 265, 300, 330, 365];
+    assert.deepEqual(times(p), expected);
+    record(369, 365, false);
+    assert.equal(snapshotReads(), expected.length);
+    record(371, 370, false);
+    assert.deepEqual(times(p), [...expected, 370]);
+    record(370, 370);
+    assert.deepEqual(times(p), [370], 'rewinding within one physics step clears the archive');
+});
+
 test('a late paused worker pose is retained without replay ticks creating duplicate frames', () => {
     const {p, snapshotReads} = pane({status: 'running'});
     p.record(true);

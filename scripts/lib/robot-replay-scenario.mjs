@@ -18,9 +18,13 @@ const fields = (object = {}, context, keys) => {
 };
 
 export function validateScenario (input) {
-    fields(input, 'scenario', ['model', 'mat', 'hoistStopsMm', 'phases']);
+    fields(input, 'scenario', ['model', 'mat', 'sampleHz', 'hoistStopsMm', 'phases']);
     if (typeof input.model !== 'string' || !input.model.endsWith('.ldr')) throw new Error('Expected a .ldr model');
     if (input.mat !== undefined && !MATS.some(mat => mat.id === input.mat)) throw new Error('Unknown replay mat');
+    if (input.sampleHz !== undefined &&
+        (!Number.isInteger(input.sampleHz) || input.sampleHz < 1 || input.sampleHz > 1000 / STEP_MS)) {
+        throw new Error('sampleHz must be a whole number from 1 to ' + 1000 / STEP_MS);
+    }
     if (!Array.isArray(input.phases) || !input.phases.length) throw new Error('Expected non-empty phases');
     for (const [id, mm] of fields(input.hoistStopsMm, 'hoistStopsMm')) {
         if (mm !== null && !Number.isFinite(mm)) throw new Error('Invalid stop for ' + id);
@@ -105,6 +109,12 @@ export function playScenario (session, scenario, capture, interval, trace) {
                 freeMm: metric(names, i => states[i]?.free * 1000), tensionN: metric(names, i => states[i]?.tension)};
         };
         const initial = read(), samples = trace ? [initial] : undefined, phases = [], failures = [];
+        // Anchor the grid at zero, even across commands between samples.
+        // At 30 Hz the first three completed poses are at 30, 65 and 100 ms.
+        const {sampleHz} = scenario;
+        const sampleTime = i => sampleHz === undefined ? i * interval :
+            Math.floor(i * (1000 / STEP_MS) / sampleHz) * STEP_MS;
+        let nextSample = 1;
         for (const [i, phase] of scenario.phases.entries()) {
             for (const [key, command] of Object.entries(phase.motors ?? {})) {
                 const motor = motors[keys.indexOf(key)];
@@ -115,11 +125,13 @@ export function playScenario (session, scenario, capture, interval, trace) {
             // Keep the command boundary even between regular samples.
             const end = session.time + phase.ms;
             while (session.time < end) {
-                const dt = Math.min(end - session.time, interval - session.time % interval);
+                const target = sampleTime(nextSample);
+                const dt = Math.min(end, target) - session.time;
                 const before = session.time;
                 session.tick(dt);
                 capture();
                 if (session.time !== before + dt) throw new Error('Unexpected clock advance at ' + before + ' ms');
+                if (session.time === target) nextSample++;
                 if (trace) samples.push(read());
             }
             const final = trace ? samples.at(-1) : read();
@@ -132,6 +144,6 @@ export function playScenario (session, scenario, capture, interval, trace) {
                 }
             }
         }
-        return {hoistStopsMm, initial, phases, samples, failures};
+        return {sampleHz, hoistStopsMm, initial, phases, samples, failures};
     } finally { api.dispose(); }
 }

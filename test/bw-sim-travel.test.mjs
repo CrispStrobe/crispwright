@@ -154,13 +154,48 @@ test('a slow slide along a face leaves enough budget to find a later impact', ()
     }
 });
 
-test('a prior grazing interval or exhausted work cannot certify a later hit', () => {
-    // Move slightly towards the face within the 1 nm uncertainty band.
-    // No earlier probe witnesses contact or proves the required separation.
-    const poses = [frame(0,-0.0038),frame(35,-0.0037999996,0.0000001),frame(70,0)];
-    const result = review(rig,poses);
+test('a tiny turn of a long arm cannot give a false endpoint-only contact time', () => {
+    const m = structuredClone(rig);
+    for (const body of m.bodies) body.colliders[0].position = [1,0,0];
+    const poses = [frame(0,0),frame(100,0)];
+    for (const f of poses) {
+        f.snapshot.bodies = Float64Array.from(f.snapshot.bodies);
+        f.snapshot.bodies[1] = 0.0078 + 11e-9;
+    }
+    // At 16 nrad the normalized quaternion dot product rounds to one.
+    // The outer corner at 1.002 m still moves 16.032 nm towards the post.
+    poses[1].snapshot.bodies[5] = -8e-9;
+    const crossing = 100 * 12 / 16.032;
+    for (const [first,second] of [['a','b'],['b','a']]) {
+        // The opposite quaternion sign represents exactly the same motion.
+        if (first === 'b') poses[1].snapshot.bodies.set([0,0,8e-9,-1],3);
+        const r = finish(reviewTravel(m,poses,first,second));
+        // Three quarters of the way through is already a witnessed hit.
+        // The 1 nm early-stop rule may leave the exact onset uncertain.
+        assert.ok(r.hit && r.hit.time >= crossing && r.hit.time <= 75, JSON.stringify(r));
+        if (r.unresolved) assert.equal(r.hit.earliestPossibleTime, undefined);
+        else assert.ok(r.hit.earliestPossibleTime <= crossing, JSON.stringify(r));
+    }
+});
+
+test('a fixed face can rule out a shallow graze but a closer approach still blocks a later bound', () => {
+    const graze = depth => {
+        const poses = [frame(0,-0.0038),frame(35,-0.0038,0.0000001),frame(70,0)];
+        poses[1].snapshot.bodies = Float64Array.from(poses[1].snapshot.bodies);
+        poses[1].snapshot.bodies[0] = -0.0038 + depth;
+        return review(rig,poses);
+    };
+    // Both endpoints are inside the overlap test's 1 nm cushion.
+    // The fixed-face bound keeps half that margin for numerical error.
+    const shallow = graze(0.4e-9);
+    assert.equal(shallow.unresolved,0);
+    assert.ok(shallow.hit.earliestPossibleTime >= 35);
+    const result = graze(0.8e-9);
     assert.ok(result.unresolved > 0 && result.hit.time > 35);
     assert.equal(Object.hasOwn(result.hit,'earliestPossibleTime'),false);
+});
+
+test('exhausted work cannot certify a witnessed hit', () => {
     const limited = review(rig,frames,{budget:12});
     assert.ok(limited.exhausted && limited.hit);
     assert.equal(Object.hasOwn(limited.hit,'earliestPossibleTime'),false);

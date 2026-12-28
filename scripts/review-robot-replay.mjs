@@ -51,7 +51,7 @@ async function reviewModel ({name, port, speed, control, full, hoist, custom, tr
     const capture = () => {
         if (session.failed) throw new Error(name+' diverged at '+session.time);
         const {bodyIds,bodies,joints} = session.snapshot();
-        frames.push({t:session.time,snapshot:{bodyIds,bodies},joints});
+        frames.push({t:session.poseTimeMs,snapshot:{bodyIds,bodies},joints});
     };
     try {
         capture();

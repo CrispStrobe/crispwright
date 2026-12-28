@@ -2666,17 +2666,18 @@ class SimLabPane extends React.Component {
     record (active) {
         const {session} = this;
         if (this.disposed || !session || session.failed) return;
-        const t = session.time;
-        if (!Number.isFinite(t) || t < 0 || (!active && !this.replay)) return;
+        const clock = session.time;
+        const t = session.poseTimeMs ?? clock;
+        if (!Number.isFinite(clock) || clock < 0 || !Number.isFinite(t) || t < 0 || (!active && !this.replay)) return;
         if (!active && this.replay.session !== session) {
             this.clearReplay();
             return;
         }
-        const reset = this.replay?.session !== session || t < this.replay.t;
+        const reset = this.replay?.session !== session || clock < this.replay.clock || t < this.replay.t;
         if (reset || active) this.motionPreview = null;
         if (reset) {
             this.replay?.unsubscribe?.();
-            const recording = this.replay = {session, frames: [], t, revision: 0};
+            const recording = this.replay = {session, frames: [], t, clock, revision: 0};
             // The VM clock can accept many worker advances between paints.
             // Sample those poses at the same simulated-time cadence. The
             // frame loop still provides the initial and final paused pose.
@@ -2687,15 +2688,19 @@ class SimLabPane extends React.Component {
         }
         const replay = this.replay;
         replay.t = t;
+        replay.clock = clock;
         const {frames} = replay;
         const last = frames.at(-1);
         let removed = 0;
-        const appended = !last || (t > last.t && (!active || t - last.t >= REPLAY_STEP_MS));
+        // Pace sampling on the VM clock. At 30 Hz successive solved poses
+        // can be only 30 ms apart, so gating on pose time would skip them.
+        const appended = !last || (t > last.t && (!active || clock - replay.lastSampleClock >= REPLAY_STEP_MS));
         if (appended) {
             const {bodyIds, bodies, joints} = session.viewSnapshot();
-            if (this.disposed || this.session !== session || this.replay !== replay || replay.t !== t) return;
+            if (this.disposed || this.session !== session || this.replay !== replay || replay.t !== t || replay.clock !== clock) return;
             // The session replaces the read-only pose buffers on each accepted advance.
             const ropes = session.core?.ropeState?.();
+            replay.lastSampleClock = clock;
             frames.push({t, joints, snapshot: {bodyIds, bodies}, ...(ropes?.length && {ropes})});
             this.motionPreview = null;
             while (t - frames[removed].t > REPLAY_MS) removed++;

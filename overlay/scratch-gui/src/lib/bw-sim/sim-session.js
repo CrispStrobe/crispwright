@@ -554,9 +554,12 @@ export class SimSession {
         if (this.bridge) {
             let steps = this._steps;
             if (steps > MAX_BATCH_STEPS) {
-                this.stats.droppedMs += (steps - MAX_BATCH_STEPS) * STEP_MS;
+                // due() already retained the fractional step. Subtract
+                // only the discarded whole steps from the elapsed clock.
+                const dropped = (steps - MAX_BATCH_STEPS) * STEP_MS;
+                this.stats.droppedMs += dropped;
+                ms -= dropped;
                 steps = MAX_BATCH_STEPS;
-                ms = steps * STEP_MS;
             }
             this._steps = 0;
             const hubs = this._exportHubs();
@@ -677,6 +680,13 @@ export class SimSession {
 
     /** The poses now; after a divergence on this thread, those of the last finite step. */
     snapshot () { return this.failed && this._good ? this._good : this.core.snapshot(); }
+
+    /** Timestamp of the last accepted physics pose, in ms. The VM clock
+     * also counts fractions still waiting for the next 5 ms step. */
+    get poseTimeMs () {
+        const seconds = this.failed && this._good ? this._good.t : this.core.time;
+        return Math.round(seconds * 1000);
+    }
 
     /** Read-only view data shared by drawing, display and replay. Each accepted advance replaces the cache. */
     viewSnapshot () {

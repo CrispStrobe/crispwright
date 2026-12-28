@@ -20,6 +20,9 @@ test('replay rejects misspelled commands, invalid limits and partial controller 
     assert.throws(() => validateScenario({...input, hoistStopsMm: {line: '32'}}), /stop/);
     assert.throws(() => validateScenario({...input, phases: []}), /phases/);
     for (const mat of ['Plain','__proto__',null,42]) assert.throws(() => validateScenario({...input, mat}), /mat/);
+    for (const sampleHz of [0, -1, 29.5, '30', null, 201]) {
+        assert.throws(() => validateScenario({...input, sampleHz}), /sampleHz/);
+    }
 });
 
 test('the replay CLI drives the edited crane through both phases and checks the whole recording', async () => {
@@ -47,6 +50,43 @@ test('the replay CLI drives the edited crane through both phases and checks the 
     assert.deepEqual(r.samples[0], r.initial);
     assert.deepEqual(r.samples.filter(s => s.ms >= 5180 && s.ms <= 5215).map(s => s.ms), [5180, 5200, 5215]);
     assert.equal(r.samples.at(-1).ms, 6700);
+});
+
+test('30 Hz replay samples completed controller steps and keeps the grid across phase boundaries', async t => {
+    const folder = mkdtempSync(join(tmpdir(), 'robot-lab-clock-'));
+    t.after(() => rmSync(folder, {recursive: true, force: true}));
+    const file = join(folder, 'replay.json');
+    writeFileSync(file, JSON.stringify({model: 'crane.ldr', mat: 'plain', sampleHz: 30,
+        hoistStopsMm: {hoistCord: 36}, phases: [{ms: 405, motors: {C: -300}}, {ms: 60}, {ms: 40}]}));
+    const {results: [r], exitCode} = await reviewReplay(['--scenario', file, '--trace']);
+    assert.equal(exitCode, 0);
+    assert.equal(r.sampleHz, 30);
+    assert.deepEqual(r.samples.map(s => s.ms),
+        [0, 30, 65, 100, 130, 165, 200, 230, 265, 300, 330, 365, 400, 405, 430, 465, 500, 505]);
+    assert.equal(r.frames, r.samples.length);
+    assert.equal(r.samples[10].freeMm.hoistCord.toFixed(2), '85.41');
+    const {hit} = r.findings.find(f => f.second === 'ground');
+    assert.deepEqual(hit.parts, ['outriggerRF']);
+    assert.equal(hit.index, 10);
+    assert.ok(hit.earliestPossibleTime > 341.65 && hit.time < 341.72, JSON.stringify(hit));
+    assert.equal(r.unresolved, 0);
+    t.diagnostic(JSON.stringify(hit));
+});
+
+test('sampling each 5 ms pose brackets the slow outrigger crossing against the fixed floor', async t => {
+    const folder = mkdtempSync(join(tmpdir(), 'robot-lab-every-step-'));
+    t.after(() => rmSync(folder, {recursive: true, force: true}));
+    const file = join(folder, 'replay.json');
+    writeFileSync(file, JSON.stringify({model: 'crane.ldr', mat: 'plain', sampleHz: 200,
+        hoistStopsMm: {hoistCord: 36}, phases: [{ms: 360, motors: {C: -300}}]}));
+    const {results: [r], exitCode} = await reviewReplay(['--scenario', file]);
+    assert.equal(exitCode, 0);
+    assert.equal(r.frames, 73);
+    assert.equal(r.unresolved, 0);
+    const {hit} = r.findings.find(f => f.second === 'ground');
+    assert.equal(hit.index, 68);
+    assert.deepEqual(hit.parts, ['outriggerRF']);
+    assert.ok(hit.earliestPossibleTime > 341.96 && hit.time < 341.98, JSON.stringify(hit));
 });
 
 test('a local hubless model runs from the script directory and reports failed checks without losing later phases', async t => {

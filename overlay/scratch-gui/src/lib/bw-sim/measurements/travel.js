@@ -18,12 +18,16 @@ const pose = (snapshot, id) => {
 };
 const path = (a,b) => {
     const dot = a.rotation.reduce((s,n,i) => s+n*b.rotation[i],0);
-    const theta = Math.acos(Math.min(1,Math.abs(dot)));
+    // The dot can round to ±1 while an offset part still moves several
+    // nanometres. Measure the chord to the nearer quaternion instead.
+    const sign = dot < 0 ? -1 : 1;
+    const chord2 = a.rotation.reduce((s,n,i) => s+(n-sign*b.rotation[i])**2,0);
+    const theta = 2*Math.asin(Math.sqrt(chord2)/2);
     return {
         angle:2*theta, travel:vecSub(b.position,a.position),
         at: t => {
             const blend = u => theta < 1e-8 ? u : Math.sin(theta*u)/Math.sin(theta);
-            const left = blend(1-t), right = (dot < 0 ? -1 : 1)*blend(t);
+            const left = blend(1-t), right = sign*blend(t);
             return {position:a.position.map((x,i) => x + (b.position[i]-x)*t),
                 rotation:quatNormalize(a.rotation.map((x,i) => left*x + right*b.rotation[i]))};
         }
@@ -53,12 +57,12 @@ const reach = c => vecLen(c.position || [0,0,0]) +
 const axes = c => c.axes || (c.axis ? [c.axis] : []);
 // Any separating direction proves a lower bound. Missing a direction causes
 // subdivision or uncertainty, never a clearance certificate.
-const separated = (a,b,translation,half,angular,tolerance,turn) => {
+const separated = (a,b,translation,half,angular,tolerance,turnA,turnB) => {
     const delta = vecSub(a.centre,b.centre), x = axes(a), y = axes(b);
     // Perpendicular shafts lose half the allowance from each radius,
     // never from their flat ends. Account for a turn into that case.
     // The projected reduction cannot exceed the ordinary full allowance.
-    const crossed = a.axis && b.axis && Math.abs(vecDot(a.axis,b.axis)) <= 1e-9 + half*turn;
+    const crossed = a.axis && b.axis && Math.abs(vecDot(a.axis,b.axis)) <= 1e-9 + half*(turnA+turnB);
     const disk = (axis,n) => Math.sqrt(Math.max(0,1-vecDot(axis,n)**2));
     const test = direction => {
         const size = vecLen(direction);
@@ -68,9 +72,12 @@ const separated = (a,b,translation,half,angular,tolerance,turn) => {
         const motion = half*(Math.abs(vecDot(translation,n))+angular);
         const allowance = crossed ? tolerance*(disk(a.axis,n)+disk(b.axis,n))/2 : tolerance;
         const gap = Math.abs(vecDot(delta,n))-projectionRadius(a,n)-projectionRadius(b,n);
-        // A fixed box face gives the same projection at every subdivision
-        // during a parallel slide. Keep half the overlap test's 1 nm cushion.
-        const fixedFace = motion === 0 && (a.axes?.includes(direction) || b.axes?.includes(direction));
+        // A nonturning box face remains an axis of the box overlap test
+        // throughout the span. Bound the other box's rotation in motion
+        // and keep half the test's 1 nm margin. For round parts only use
+        // that margin on the constant projection of a parallel slide.
+        const fixedFace = (a.axes?.includes(direction) && (motion === 0 || (turnA === 0 && b.shape === 'box'))) ||
+            (b.axes?.includes(direction) && (motion === 0 || (turnB === 0 && a.shape === 'box')));
         return gap+allowance > motion+(fixedFace ? -0.5e-9 : 1e-9);
     };
     return test(delta) || x.some(test) || y.some(test) || x.some(u => y.some(v => test(vecCross(u,v)))) ||
@@ -280,7 +287,7 @@ function* checkPair (mechanism,frames,first,second,cache,{budget=50000,tolerance
                     const x = left(pair.i), y = right(pair.j);
                     const angular = l.angle*pair.r+r.angle*pair.s;
                     const travel = half*(relative+angular);
-                    if (separated(x,y,translation,half,angular,tolerance,l.angle+r.angle)) continue;
+                    if (separated(x,y,translation,half,angular,tolerance,l.angle,r.angle)) continue;
                     const overlap = primitivesOverlap(x,y,tolerance);
                     if (overlap && (!hit || t < hit.fraction)) {
                         hit = {index:Math.max(0,k-1),fraction:t,

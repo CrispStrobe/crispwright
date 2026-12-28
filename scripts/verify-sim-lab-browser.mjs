@@ -1478,14 +1478,17 @@ try {
             const stoppedAt = await page.evaluate(async () => {
                 const {session} = window.__bwSimLab._pane;
                 await session.idle();
-                return session.time;
+                return {clock:session.time, pose:session.poseTimeMs};
             });
-            await page.waitForFunction(t => window.__bwSimLab._pane.replay.frames.at(-1)?.t === t, stoppedAt);
+            await page.waitForFunction(t => window.__bwSimLab._pane.replay.frames.at(-1)?.t === t, stoppedAt.pose);
             const recording = await page.evaluate(() => {
                 const {frames} = window.__bwSimLab._pane.replay;
-                return {count:frames.length, longest:Math.max(...frames.slice(1).map((f,i) => f.t-frames[i].t))};
+                const gaps = frames.slice(1).map((f,i) => f.t-frames[i].t);
+                return {count:frames.length, longest:Math.max(...gaps),
+                    solved:frames.every(f => f.t % 5 === 0) && gaps.every(g => g > 0)};
             });
             console.log('Excavator recording', recording);
+            assert.ok(recording.solved, 'every recorded pose advances by whole physics steps');
             assert.ok(recording.count >= 60 && recording.longest <= 135,
                 'keep accepted advances when the display skips frames');
             await tool(page, 'show-stats', {tap:true});
@@ -1511,7 +1514,7 @@ try {
                 return (time / 1000).toFixed(4) === target &&
                     (!motionPreview || motionPreview.frame === frame && time > frame.t);
             }, seconds);
-            assert.equal(await page.evaluate(() => window.__bwSimLab._pane.session.time), stoppedAt);
+            assert.equal(await page.evaluate(() => window.__bwSimLab._pane.session.time), stoppedAt.clock);
             await page.screenshot({path:resolve(artifacts, 'sim-lab-whole-robot.png')});
             console.log('PASS whole robot: driving base and excavator, all 325 excavator pairs, result selection and preview');
             await page.getByRole('button', {name:'Close statistics'}).tap();
@@ -1567,12 +1570,13 @@ try {
                 const result = await page.evaluate(async () => {
                     const {session} = window.__bwSimLab._pane;
                     await session.idle();
-                    return {worker: window.__bwSimLab.worker, t: session.time, diverged: session.stats.diverged,
+                    return {worker: window.__bwSimLab.worker, t: session.time, pose: session.poseTimeMs, diverged: session.stats.diverged,
                         free: session.core.ropeState()[0].free * 1000};
                 });
                 assert.equal(result.worker, true);
                 assert.equal(result.diverged, 0);
-                await page.waitForFunction(t => window.__bwSimLab._pane.replay.frames.at(-1)?.t === t, result.t);
+                assert.ok(result.pose % 5 === 0 && Math.abs(result.t - result.pose) < 5, JSON.stringify(result));
+                await page.waitForFunction(t => window.__bwSimLab._pane.replay.frames.at(-1)?.t === t, result.pose);
                 return result;
             };
             // Match the CLI's seven physics ticks per sample through the
@@ -1655,6 +1659,14 @@ try {
                     await onset.scrollIntoViewIfNeeded();
                     assert.ok(await onset.isVisible());
                     await page.screenshot({path:resolve(artifacts,'sim-lab-hoist-onset.png')});
+                } else {
+                    assert.equal(review.sample % 5, 0);
+                    assert.equal(review.next % 5, 0);
+                    // Coalesced worker replies can span more than one VM tick.
+                    if (review.sample === 330 && review.next === 365) {
+                        assert.ok(review.preview > 341.65 && review.preview < 341.72, JSON.stringify(review));
+                        assert.ok(options[contact].endsWith('outriggerRF'));
+                    }
                 }
                 assert.equal(review.live, stopped.t);
                 assert.equal(review.rendered, true);
@@ -1696,10 +1708,10 @@ try {
             const payout = await page.evaluate(t => {
                 const frame = window.__bwSimLab._pane.replay.frames.find(f => f.t >= t);
                 return frame && {t:frame.t, free:frame.ropes[0].free * 1000};
-            }, stopped.t + 1500);
-            assert.ok(payout && payout.t <= stopped.t + 1540 && payout.free >= 53 && payout.free <= 58,
+            }, stopped.pose + 1500);
+            assert.ok(payout && payout.t <= stopped.pose + 1540 && payout.free >= 53 && payout.free <= 58,
                 JSON.stringify({stopped, payout, released}));
-            assert.ok(released.t >= payout.t && released.free >= payout.free - .1, JSON.stringify(released));
+            assert.ok(released.pose >= payout.t && released.free >= payout.free - .1, JSON.stringify(released));
             assert.equal(await page.evaluate(() => window.__bwSimLab._pane.state.replayAt), null);
             console.log('PASS hoist stop: invalid edit, disable, 36 mm setting, worker limit, replay and reverse',
                 {stopped, payout, released});

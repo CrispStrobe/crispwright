@@ -132,6 +132,75 @@ test('the driving base drives forward, turns and runs for degrees with identical
     } finally { await p.close(); }
 });
 
+test('30 Hz crane poses use solved time on the main thread and accepted time in the worker', async t => {
+    const p = await pair('crane.ldr', {mat: 'plain'});
+    t.after(() => p.close());
+    const assertPoseTime = (session, expectedMs, label) => {
+        assert.ok(Math.abs(session.poseTimeMs - expectedMs) < 1e-9,
+            `${label}: pose time ${session.poseTimeMs} ms, expected ${expectedMs} ms`);
+    };
+    assertPoseTime(p.here, 0, 'initial main-thread pose');
+    assertPoseTime(p.there, 0, 'initial worker pose');
+    p.both(h => h.motors.runAtSpeed('C', -300));
+
+    await p.tick(2);
+    for (const session of [p.here, p.there]) {
+        assert.equal(session.time, 2);
+        assertPoseTime(session, 0, 'substep tick');
+    }
+
+    p.here.tick(3);
+    p.there.tick(3);
+    assert.equal(p.there.physicsPending, true, 'the first step is in flight');
+    assertPoseTime(p.here, 5, 'completed main-thread step');
+    assertPoseTime(p.there, 0, 'in-flight worker step');
+
+    p.here.tick(2);
+    p.there.tick(2);
+    assert.equal(p.here.time, 7);
+    assertPoseTime(p.here, 5, 'main-thread step with unsolved elapsed time');
+    assertPoseTime(p.there, 0, 'worker step with queued elapsed time');
+    await p.there.idle();
+    assert.equal(p.there.time, 7);
+    assertPoseTime(p.there, 5, 'accepted worker step with unsolved elapsed time');
+    assertSame(p, 'first accepted step');
+
+    const frameMs = 1000 / 30;
+    const poseTimes = [30, 65, 100, 130, 165, 200, 230, 265, 300, 330, 365];
+    for (const [index, poseMs] of poseTimes.entries()) {
+        await p.tick(index === 0 ? frameMs - 7 : frameMs);
+        const label = `30 Hz frame ${index + 1}`;
+        for (const session of [p.here, p.there]) {
+            assert.ok(Math.abs(session.time - (index + 1) * frameMs) < 1e-9, label);
+            assertPoseTime(session, poseMs, label);
+        }
+        assertSame(p, label);
+    }
+});
+
+test('30 Hz worker backlog drops whole steps without discarding fractional clock time', async t => {
+    const p = await pair('driving-base.ldr');
+    t.after(() => p.close());
+    const frame = 1000 / 30;
+    p.both(h => h.motors.runAtSpeed('A', 180));
+    // Queue four frames behind the first request. The worker accepts
+    // 20 of the 27 due steps and carries the remaining fraction forward.
+    for (let i = 0; i < 5; i++) p.there.tick(frame);
+    await p.there.idle();
+    assert.equal(p.there.stats.droppedMs, 35);
+    assert.equal(p.there.poseTimeMs, 130);
+    assert.ok(Math.abs(p.there.time + 35 - 5 * frame) < 1e-9, String(p.there.time));
+    p.here.tick(frame);
+    p.here.tick(4 * frame - 35);
+    assertSame(p, 'accepted backlog');
+    for (const poseMs of [165, 195, 230]) {
+        await p.tick(frame);
+        assertSame(p, 'after backlog at ' + poseMs);
+        assert.equal(p.there.poseTimeMs, poseMs);
+        assert.ok(Math.abs(p.there.time - poseMs) < 5);
+    }
+});
+
 test('the first outrigger contact falls between the same worker and main-thread poses', async t => {
     const file = 'crane.ldr';
     const editor = createEditor({model: parseModel(modelText(file)).model, catalog: CATALOG});

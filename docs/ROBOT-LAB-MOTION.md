@@ -41,14 +41,27 @@ interval, ambiguous rotation or an interrupted search, it has no lower
 bound. The time range applies to the interpolation of the saved poses.
 It cannot establish when a real foot first touched the floor.
 
-The editor samples accepted simulation advances at a target interval of
-33 ms. The VM clock can advance repeatedly between paints. In a touch
+The editor uses elapsed VM time to decide when to sample (at least
+33 ms apart during a run). It timestamps each pose with its last
+completed 5 ms physics step. At 30 Hz the first three clock readings
+are 33.33, 66.67 and 100 ms. The corresponding poses and rope readings
+are from 30, 65 and 100 ms. A partial tick changes the elapsed time
+without producing a second copy of the same pose.
+
+The VM clock can advance repeatedly between paints. In a touch
 browser run with software rendering, sampling only on screen updates
 saved 20 poses across 4.67 s. One gap spanned 822° of hinge travel.
 The recorder now listens for accepted advances and keeps the final
 paused pose. A slow display no longer discards intermediate advances.
 Large individual solver batches and very fast shafts can still leave
 uncertain intervals.
+
+The worker can solve up to 20 steps in one batch. If four 30 Hz
+ticks queue behind the first, the next batch has 27 steps due. It
+drops seven steps (35 ms). After five ticks the elapsed clock reads
+131.67 ms and the pose is at 130 ms. The remainder carries into the
+next step. Previously the clock advanced to 133.33 ms, so the sum of
+elapsed and dropped time exceeded the time requested.
 
 ### How the search stays bounded
 
@@ -87,12 +100,20 @@ half of the interval and reported 50 ms. The revised bounds enclose
 30 ms. The test varies the approach direction, body order, allowance
 and crossing time across 2,352 cases.
 
-When motion is exactly parallel to a fixed box face, subdividing
-cannot improve that projection. The checker uses half the overlap
-test's 1 nm numerical margin on that face. In the sliding test a
+For two boxes, the normal of a nonturning face remains a separating
+axis candidate throughout the interval. The checker bounds translation
+and rotation along that axis and reserves half of the overlap test's
+1 nm numerical margin. With a round part this shortcut applies only
+to a constant projection during a parallel slide. In the sliding test a
 sphere, box and cylinder each reach the later impact in 28 probes.
 Previously all three exhausted the 200-probe budget. A separate
 4 nm inward movement still registers.
+
+The angle comes from the distance between the two unit quaternions,
+choosing their nearer signs. For a 16 nanoradian rotation their dot
+product rounded to one even though a corner 1.002 m from the pivot
+moved 16 nm. The old search reported an exact endpoint hit at 100 ms.
+The new one finds overlap by 75 ms and flags uncertainty about its onset.
 
 The search used to stop below 0.01 mm of remaining travel. Two crane
 feet crossed the threshold within that distance. The last part tested
@@ -158,11 +179,18 @@ Rounding them to six changed which crane foot reached the floor first.
   that phase. Use `angleDeg` or `speedDps` by motor and `freeMm` or
   `tensionN` by rope. Check the names in `initial` when two ropes follow
   the same route.
+* Add `"sampleHz": 30` beside `"mat"` to reproduce a steady 30 Hz
+  VM clock. The CLI accepts whole rates from 1 through 200 Hz.
+  At each scheduled time it takes the last completed physics step.
+  At 200 Hz it tests every step. This changes how many poses the
+  checker inspects. The physics rate stays at 200 Hz.
 * The command prints a JSON array with a single recording. `phases`
   reports cumulative end times, commands and measurements. Add `--trace`
-  for `samples` every 35 ms plus every command boundary. For example, the
-  5,200 ms reversal falls between the 5,180 and 5,215 ms samples.
-  The same poses go through the whole-robot collision check.
+  to include `samples`. Omitting `sampleHz` keeps the 35 ms interval.
+  Each phase boundary adds a sample if needed, without shifting the
+  later samples. For example, the 5,200 ms reversal falls between
+  5,180 and 5,215 ms on the default schedule. The same poses go
+  through the collision check even when `--trace` is absent.
 
 An input or simulation error exits with status 1. Incomplete collision
 coverage gives status 2. A missed range gives status 3 after all phases
@@ -192,10 +220,10 @@ the bounds. Both found the same four possible overlaps with the floor.
 That run left three checks near the onset of those contacts uncertain.
 
 With the current checker, both recordings cover all 598 pairs, including
-87 exclusions, with no unresolved checks. The short run uses 39,145
-narrow probes. The long run uses 221,882. Compared with `6b4c448833`,
-the long run costs 80 extra probes. The findings and time ranges for
-all five examples are unchanged.
+87 exclusions, with no unresolved checks. The short run uses 39,143
+narrow probes. The long run uses 221,880. Compared with `462d9b4bd0`,
+each run saves two probes on the crane. The findings and time ranges
+for all five examples are unchanged.
 
 At 12.8625 s the differential car's front left tyre bounding box appeared
 to intersect the steering tie rod. Projecting the cylinder and rod along
@@ -222,6 +250,28 @@ pairs are accounted for, including 14 exclusions, with zero unresolved
 checks. The preview shows the interpolated pose and labels the 315 ms
 reading of 85.63 mm. Move the slider forward one step for the 350 ms
 pose and 85.11 mm reading.
+
+### How sampling affects the time estimate
+
+Run the same script with the indicated `sampleHz` values. At 200 Hz
+there are no skipped physics steps. All five runs selected the right
+front foot, checked all 91 pairs and left zero unresolved checks.
+The motor and rope readings agree exactly at every shared sample.
+
+| Sampling | Poses | Surrounding poses (ms) | First overlap bounds (ms, rounded outwards) |
+| --- | ---: | ---: | ---: |
+| Default, every 35 ms | 194 | 315–350 | 343.480–343.494 |
+| 30 Hz | 202 | 330–365 | 341.689–341.694 |
+| 60 Hz | 403 | 330–350 | 341.850–341.858 |
+| 100 Hz | 671 | 340–350 | 341.926–341.930 |
+| 200 Hz | 1,341 | 340–345 | 341.967–341.973 |
+
+Each range describes the path interpolated between its own two poses.
+The default estimate differs from the every-step estimate by about
+1.52 ms, much more than either range spans. Increase `sampleHz` to
+check whether a finding depends on the spacing of the recorded poses.
+
+### How the stop works
 
 Free length means line available below the guide. It can exceed the
 actual distance to the tie when there is slack.
@@ -274,8 +324,8 @@ state before and after reverse, with zero controller disagreements.
 | Stopped, just before reverse | 5.2 s | 35.249 mm |
 | After reverse | 6.7 s | 55.611 mm |
 
-Run both worker checks with
-`node --import ./scripts/lib/register-gui-scope.mjs --test --test-name-pattern='first outrigger contact|an edited crane hoist' test/bw-sim-physics-worker-session.test.mjs`.
+Run the four worker checks with
+`node --import ./scripts/lib/register-gui-scope.mjs --test --test-name-pattern='30 Hz|first outrigger contact|an edited crane hoist' test/bw-sim-physics-worker-session.test.mjs`.
 
 Both touch checks use `scripts/verify-sim-lab-browser.mjs --part=ui`.
 They edit the stop, drive motor C, select the outrigger contact with
@@ -288,11 +338,12 @@ program, which holds C while it raises and slews the boom.
   feet in the displayed pose. At 343.493 ms the right overlaps the
   floor by 0.200002 mm and the left by 0.178413 mm. It also checks
   the slider and the next recorded sample.
-- With `--ui-only=motion`, the normal VM clock records at 30 Hz.
-  The same foot crosses first. Interpolating between 333.33 and
-  366.67 ms gives a preview at 344.47 ms with 85.41 mm from the
-  earlier sample. Changing the recording interval changes the path
-  between saved poses. The time bounds apply to that path only.
+- With `--ui-only=motion`, the normal VM clock runs at 30 Hz.
+  With one accepted reply per tick, interpolation between the 330
+  and 365 ms poses gives a preview at 341.69 ms. The panel shows
+  85.41 mm from 330 ms and 84.89 mm at the next sample. Previously,
+  using elapsed time for these poses gave a preview at 344.47 ms.
+  If the worker combines ticks it can return a different set of poses.
 
 The stopped clock stays put during review. A Pause tap can arrive late
 on a slow display, so the test measures payout at the first sample

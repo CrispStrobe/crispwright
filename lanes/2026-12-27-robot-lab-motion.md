@@ -162,3 +162,46 @@ Chromium touch checks passed. In the rendered hoist preview the right
 foot overlapped the floor by 0.200002 mm and the left by 0.178413 mm.
 The browser test checks the displayed time range, the selected part
 and the 315 ms rope reading before advancing the slider to 350 ms.
+
+### Recording completed steps, 28 December
+
+The 30 Hz recorder used the VM clock for both sampling and timestamps.
+At 333.33 ms the core had reached 330 ms. A partial tick could also
+add an identical pose when pausing. The recorder now schedules samples
+by the elapsed clock and dates them by the last accepted physics step.
+When a backlog exceeds 20 steps the worker drops whole steps and keeps
+the fractional remainder on both clocks.
+
+In the 36 mm example, setting `sampleHz` to 30 reproduces the steady VM
+schedule. The right front foot crosses the allowance between 341.689
+and 341.694 ms. Recording all 200 steps per second gives 341.967 to
+341.973 ms. The two ranges apply to different interpolations. Across
+five schedules all motor and rope readings agree at shared steps.
+Omitting the rate reproduces the original 194-sample trace byte for byte.
+
+At 200 Hz the earlier search left four checks unresolved near the floor.
+A fixed box face stays available to the overlap test throughout the
+motion. Using that fact cleared the uncertainty. A separate 16 nanoradian
+turn exposed a dot product rounding to one. The checker now measures
+the distance between quaternion endpoints and flags an uncertain onset
+instead of reporting an exact hit at the end of the interval.
+
+Both lengths on the five standard models covered 598 pairs including
+87 exclusions with no unresolved checks. All findings and time ranges
+matched the previous run. The two checks needed 39,143 and 221,880
+narrow probes respectively.
+
+The production build preserved the 957 SDK assets and 22 projects.
+The startup payload and dependency scope checks passed, along with
+106 focused tests and four worker checks. The backlog test failed on
+the earlier clock at 133.33 ms and passed at 131.67 ms with 35 ms
+dropped. Both integrated Chromium touch runs passed. The excavator
+recording had 293 poses, all on completed steps. The largest gap was
+35 ms. The crane preview at 30 Hz matched the CLI at 341.6937255859375 ms.
+
+A separate check rotated a 1.002 m arm towards a floor by 16 nanoradians
+to 0.6 radians with three translation rates, both quaternion signs, both
+body orders and 49 crossing times. It found all 5,292 overlaps. The
+3,408 reported time ranges contained the calculated crossing. The
+remaining 1,884 cases flagged uncertain onset. Small motions near the
+numerical margin still limit the precision of the search.
