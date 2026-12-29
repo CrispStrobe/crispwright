@@ -27,3 +27,11 @@ The same gallery and supplier pin now include sb3-creator #336 at
 5a6146d0. It restores the program names of 1,032 parts in 348 board-free
 files. The calculator regression compares all 17 key declarations in
 both layouts, including the key used to clear the display.
+
+Adopted sb3-creator #337 at 6eabf342 for both Pocket Calculators.
+Ten retargeted benches and their board-free twins now keep the switch
+input separate from its common pin. The controller, ATtiny88 analog
+supply and display use the switched side. All 24 calculator files keep
+the same 17 program keys. Both SB3 source and gallery sync checks passed.
+The gallery tree matches the remote schematic verification input at
+32edfa73, assembled from the same 20 changed example files.
