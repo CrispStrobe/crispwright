@@ -257,7 +257,7 @@ export async function createCrispBasicCircuitSession ({runtime, eventTarget = gl
                 if (host) throw new Error('A circuit session can create only one BASIC host');
                 creatingHost = true;
                 try {
-                    host = createCrispBasicBoardHost({board, signal: hostSignal, SimulationError, clock: cadClock,
+                    host = createCrispBasicBoardHost({board, signal: hostSignal, SimulationError, clock: cadClock, paceServo: true,
                         onInvalidate: error => invalidate(error.message)});
                     if (!valid()) { host.dispose(); throw stopped(); }
                     return host;

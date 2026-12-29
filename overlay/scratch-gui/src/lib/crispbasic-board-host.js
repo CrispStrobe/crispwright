@@ -6,6 +6,7 @@ import {transferI2c} from './circuit-i2c.js';
 import {transferSpi} from './circuit-spi.js';
 
 const MS_NS = 1000000n;
+const SERVO_FRAME_MS = 20;
 const BUS_TICK_NS = 5000n;
 const BUS_TICKS_PER_TASK = 32;
 const SAFE_NS = BigInt(Number.MAX_SAFE_INTEGER);
@@ -21,7 +22,7 @@ export const resolveCrispBasicPinMap = resolvePortableGpioController;
  * An OLED panel reserves enough steps for a full 1 KiB I²C upload and its
  * framing. Wired programs without one keep the standard solver budget.
  */
-export function createCrispBasicBoardHost({board, signal, SimulationError, clock = null,
+export function createCrispBasicBoardHost({board, signal, SimulationError, clock = null, paceServo = false,
     maxTimeMs = 60000, maxSolverSteps = board?.getParts?.().some(part =>
         part.kind === 'ssd1306' || part.kind === 'sh1106') ? 262144 : 65536,
     maxTraceEvents = 4096,
@@ -58,6 +59,11 @@ export function createCrispBasicBoardHost({board, signal, SimulationError, clock
     const parts = board.parts;
     const nets = board.nets;
     const oldPower = board.powered;
+    // The live servo uses 50 Hz pulses. A fast solver can otherwise finish a
+    // complete sweep between paints. Pace groups of delays, never the pin
+    // edges themselves. The solver and FNmillis keep exact simulated time.
+    const liveServo = paceServo && !clock && parts.some(part => part.kind === 'servo');
+    let frameStarted = null, frameMs = 0;
     const pinStates = new Map(mapping.pinMap.map(({pin, terminal}) => [pin, {terminal, mode: 'input', latch: 0}]));
     const serialPins = new Set();
     const controllerPrefix = `${String(mapping.controller.id).toLowerCase()}.`;
@@ -416,8 +422,21 @@ export function createCrispBasicBoardHost({board, signal, SimulationError, clock
             reserve();
             pending = true;
             try {
+                if (liveServo && milliseconds && frameStarted === null) frameStarted = performance.now();
                 checkInstant();
                 await advance(target);
+                if (liveServo) frameMs += milliseconds;
+                if (frameMs >= SERVO_FRAME_MS) {
+                    // A long PROCdelay costs at most one frame. A busy
+                    // machine that already spent that time never waits.
+                    const remaining = SERVO_FRAME_MS - (performance.now() - frameStarted);
+                    frameStarted = null;
+                    frameMs = 0;
+                    if (remaining > 0) {
+                        await new Promise(resolve => setTimeout(resolve, remaining));
+                        ready();
+                    }
+                }
                 record('delay', {fromMs, milliseconds});
             } catch (error) {
                 // A failed mechanical reply cannot be retried against an already
