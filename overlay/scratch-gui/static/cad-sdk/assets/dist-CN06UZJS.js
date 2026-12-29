@@ -1,33 +1,33 @@
 var ql = Object.defineProperty;
 var Yl = (e, t, n) => t in e ? ql(e, t, { enumerable: !0, configurable: !0, writable: !0, value: n }) : e[t] = n;
 var Fe = (e, t, n) => Yl(e, typeof t != "symbol" ? t + "" : t, n);
-import { l as Pt, t as m, E as Bt, F as vi, P as Si, H as Ei, G as xs, J as Ai, R as vo, K as Ht, N as Wo, L as hn, O as fc, Q as dc, T as ht, U as Ms, V as Xo, x as Bn, W as Hr, X as Jr, Y as hc, Z as Gl, _ as ke, $ as Wl, a0 as Xl, a1 as Ci, a2 as Vs, a3 as Hl, a4 as Ii, a5 as Oi, a6 as Zr, a7 as ji, a8 as Di, a9 as mc, aa as Ni, ab as Js, ac as Ti, ad as Zl, ae as kn, af as _i, ag as So, ah as Ql, ai as $s, aj as pc, ak as Eo, al as eu, am as Pi, an as tu, ao as Ri, ap as nu, aq as Li, ar as gc, as as ru, at as su, au as ou, av as iu, o as mr, aw as Fi, ax as au, ay as Ao, az as Bi, aA as zi, aB as cu, aC as lu, aD as uu, aE as fu, aF as du, aG as hu, aH as mu, aI as bc, aJ as yc, aK as Ln, aL as pu, aM as gu, aN as bu, aO as yu, aP as er, aQ as wu, aR as pr, aS as Ho, aT as Zo, aU as ks, aV as Qo, aW as xu, aX as Mu, aY as $u, aZ as ku, a_ as vu, a$ as wc, b0 as Su, b1 as Eu, b2 as Au, b3 as Cu, b4 as Iu, b5 as Ou, b6 as ju, b7 as Du, b8 as Nu, b9 as Tu, ba as Qr, bb as xc, bc as Mc, bd as _u, be as Ui, bf as Pu, bg as Ru, bh as Vi, bi as $c, bj as an, bk as Ji, bl as Lu, bm as Co, bn as tr, bo as Fu, bp as Bu, bq as zu, br as kc, bs as vc, bt as Sc, bu as Ec, bv as Ac, bw as ct, bx as Ki, by as Uu, bz as es, bA as Vu, bB as qi, bC as Io, bD as Ju, bE as Ks, bF as Yi, bG as Ku, bH as qu, bI as Cc, bJ as Kr, bK as Ic, bL as Yu, bM as Gi, bN as Wi, bO as Xi, bP as Gu, bQ as Hi, bR as hs, bS as Oc, bT as Oo, bU as jc, bV as Dc, bW as Wu, bX as Er, bY as Zi, bZ as Qi, b_ as ea, b$ as ta, c0 as na, c1 as ra, c2 as Nc, c3 as sa, c4 as Xu, c5 as Hu, c6 as Zu, c7 as Qu, c8 as ef, c9 as qs, ca as tf, cb as oa, cc as nf, cd as ia, ce as aa, cf as ca, cg as rf, ch as la, ci as ua, cj as fa, ck as da, cl as sf, cm as of, cn as af, co as cf, cp as ha, cq as lf, cr as ma, cs as pa, ct as ga, cu as uf, cv as ff, cw as df, cx as hf, cy as mf, cz as vs, cA as pf, cB as gf, cC as bf, cD as yf, cE as wf, cF as xf, cG as Mf, cH as $f, cI as kf, cJ as vf, cK as Sf, cL as Ef, cM as Af, cN as Cf, cO as If, cP as Tc, cQ as _c, cR as Of, cS as jf, cT as Df, cU as Nf, cV as Tf, cW as _f, cX as Pf, cY as Rf, cZ as Lf, c_ as Ff, c$ as Bf, d0 as Pc, d1 as Rc, d2 as zf, d3 as Uf, d4 as Vf, d5 as Jf, d6 as Kf, d7 as qf, d8 as Mr, d9 as br, da as ms, db as Lc, dc as ei, dd as Pr, de as ba, df as Yf, dg as Gf, dh as Wf, di as Xf, dj as Hf, dk as Qt, dl as $r, dm as Fc, dn as Zf, dp as Qf, dq as ed, dr as td, ds as Bc, dt as ti, w as nd, k as rd, du as Zt, dv as sd, dw as Kt, dx as od, dy as ya, dz as zc, dA as Uc, dB as _t, dC as id, dD as An, dE as jo, dF as ad, dG as cd, dH as Ys, dI as Fr, dJ as ld, dK as ud, dL as fd, dM as dd, dN as hd, B as wa } from "./geometry.worker-DUt1oncm.js";
-import { dO as i0, dP as a0, dQ as c0, dR as l0, dS as u0, dT as f0, dU as d0, dV as h0, dW as m0, dX as p0, a as g0, d as b0, S as y0, c as w0, e as x0, dY as M0, b as $0, dZ as k0, d_ as v0, d$ as S0, e0 as E0, e1 as A0, e2 as C0, e3 as I0, e4 as O0, n as j0, e5 as D0, e6 as N0, e7 as T0, e8 as _0, e9 as P0, ea as R0, eb as L0, ec as F0, ed as B0, ee as z0, ef as U0 } from "./geometry.worker-DUt1oncm.js";
-import { D as J0, P as K0, T as q0, b as Y0, c as G0 } from "./printability-Ct1LKDq1.js";
-import { t as md, b as Do, a as pd, m as Vc, S as gd, c as bd, w as yd, n as wd } from "./mesh-repair-v82_7vfX.js";
-import { d as X0, r as H0 } from "./mesh-repair-v82_7vfX.js";
-import { inspectBodies as ni, massProperties as ri } from "./inspect-DNEh9uxB.js";
-import { exportMeshIssues as Q0, formatExportMeshIssues as eg, symmetricEigen as tg } from "./inspect-DNEh9uxB.js";
-import { MAX_MANUFACTURING_FINDINGS as rg, checkManufacturing as sg } from "./manufacturing-DcGJzbE4.js";
-import { inspectSurfaceBlends as ig } from "./blends-CadWgDW6.js";
-import { MAX_OVERLAP_BODIES as cg, materialMeasures as lg } from "./materials-CN9CC_pL.js";
-import { checkMechanism as fg, overlapsInPose as dg } from "./mechanism-B_6YlzW6.js";
-import { b as xd } from "./exact/index-OITo5p84.js";
-import { c as mg, i as pg, a as gg, p as bg, r as yg, s as wg, d as xg } from "./exact/index-OITo5p84.js";
-import { measureDesign as $g } from "./design-measure-Iqb5BSku.js";
-import { D as vg, b as Sg, r as Eg } from "./booklet-boFEr3Ft.js";
-const Md = /* @__PURE__ */ new Set(["__proto__", "prototype", "constructor"]), At = (e) => !!e && typeof e == "object" && !Array.isArray(e) && (Object.getPrototypeOf(e) === Object.prototype || Object.getPrototypeOf(e) === null);
+import { l as Pt, t as m, E as Bt, F as vi, P as Si, H as Ei, G as xs, J as Ai, R as vo, K as Ht, N as Wo, L as hn, O as fc, Q as dc, T as ht, U as Ms, V as Xo, x as Bn, W as Hr, X as Jr, Y as hc, Z as Gl, _ as ke, $ as Wl, a0 as Xl, a1 as Ci, a2 as Vs, a3 as Hl, a4 as Ii, a5 as Oi, a6 as Zr, a7 as ji, a8 as Di, a9 as mc, aa as Ni, ab as Js, ac as Ti, ad as Zl, ae as kn, af as _i, ag as So, ah as Ql, ai as $s, aj as pc, ak as Eo, al as eu, am as Pi, an as tu, ao as Ri, ap as nu, aq as Li, ar as gc, as as ru, at as su, au as ou, av as iu, o as mr, aw as Fi, ax as au, ay as Ao, az as Bi, aA as zi, aB as cu, aC as lu, aD as uu, aE as fu, aF as du, aG as hu, aH as mu, aI as bc, aJ as yc, aK as Ln, aL as pu, aM as gu, aN as bu, aO as yu, aP as er, aQ as wu, aR as pr, aS as Ho, aT as Zo, aU as ks, aV as Qo, aW as xu, aX as Mu, aY as $u, aZ as ku, a_ as vu, a$ as wc, b0 as Su, b1 as Eu, b2 as Au, b3 as Cu, b4 as Iu, b5 as Ou, b6 as ju, b7 as Du, b8 as Nu, b9 as Tu, ba as Qr, bb as xc, bc as Mc, bd as _u, be as Ui, bf as Pu, bg as Ru, bh as Vi, bi as $c, bj as an, bk as Ji, bl as Lu, bm as Co, bn as tr, bo as Fu, bp as Bu, bq as zu, br as kc, bs as vc, bt as Sc, bu as Ec, bv as Ac, bw as ct, bx as Ki, by as Uu, bz as es, bA as Vu, bB as qi, bC as Io, bD as Ju, bE as Ks, bF as Yi, bG as Ku, bH as qu, bI as Cc, bJ as Kr, bK as Ic, bL as Yu, bM as Gi, bN as Wi, bO as Xi, bP as Gu, bQ as Hi, bR as hs, bS as Oc, bT as Oo, bU as jc, bV as Dc, bW as Wu, bX as Er, bY as Zi, bZ as Qi, b_ as ea, b$ as ta, c0 as na, c1 as ra, c2 as Nc, c3 as sa, c4 as Xu, c5 as Hu, c6 as Zu, c7 as Qu, c8 as ef, c9 as qs, ca as tf, cb as oa, cc as nf, cd as ia, ce as aa, cf as ca, cg as rf, ch as la, ci as ua, cj as fa, ck as da, cl as sf, cm as of, cn as af, co as cf, cp as ha, cq as lf, cr as ma, cs as pa, ct as ga, cu as uf, cv as ff, cw as df, cx as hf, cy as mf, cz as vs, cA as pf, cB as gf, cC as bf, cD as yf, cE as wf, cF as xf, cG as Mf, cH as $f, cI as kf, cJ as vf, cK as Sf, cL as Ef, cM as Af, cN as Cf, cO as If, cP as Of, cQ as Tc, cR as _c, cS as jf, cT as Df, cU as Nf, cV as Tf, cW as _f, cX as Pf, cY as Rf, cZ as Lf, c_ as Ff, c$ as Bf, d0 as zf, d1 as Uf, d2 as Pc, d3 as Rc, d4 as Vf, d5 as Jf, d6 as Kf, d7 as qf, d8 as Yf, d9 as Gf, da as Mr, db as br, dc as ms, dd as Lc, de as ei, df as Pr, dg as ba, dh as Wf, di as Xf, dj as Hf, dk as Zf, dl as Qf, dm as Qt, dn as $r, dp as Fc, dq as ed, dr as td, ds as nd, dt as rd, du as Bc, dv as ti, w as sd, k as od, dw as Zt, dx as id, dy as Kt, dz as ad, dA as ya, dB as zc, dC as Uc, dD as _t, dE as cd, dF as An, dG as jo, dH as ld, dI as ud, dJ as Ys, dK as Fr, dL as fd, dM as dd, dN as hd, dO as md, dP as pd, B as wa } from "./geometry.worker-CO2F0IWI.js";
+import { dQ as c0, dR as l0, dS as u0, dT as f0, dU as d0, dV as h0, dW as m0, dX as p0, dY as g0, dZ as b0, a as y0, d as w0, S as x0, c as M0, e as $0, d_ as k0, b as v0, d$ as S0, e0 as E0, e1 as A0, e2 as C0, e3 as I0, e4 as O0, e5 as j0, e6 as D0, n as N0, e7 as T0, e8 as _0, e9 as P0, ea as R0, eb as L0, ec as F0, ed as B0, ee as z0, ef as U0, eg as V0, eh as J0 } from "./geometry.worker-CO2F0IWI.js";
+import { D as q0, P as Y0, T as G0, b as W0, c as X0 } from "./printability--YxKwSZ0.js";
+import { t as gd, b as Do, a as bd, m as Vc, S as yd, c as wd, w as xd, n as Md } from "./mesh-repair-2rga3Abp.js";
+import { d as Z0, r as Q0 } from "./mesh-repair-2rga3Abp.js";
+import { inspectBodies as ni, massProperties as ri } from "./inspect-DOcQHbMy.js";
+import { exportMeshIssues as tg, formatExportMeshIssues as ng, symmetricEigen as rg } from "./inspect-DOcQHbMy.js";
+import { MAX_MANUFACTURING_FINDINGS as og, checkManufacturing as ig } from "./manufacturing-DNcR4TeM.js";
+import { inspectSurfaceBlends as cg } from "./blends-DNVzEUbW.js";
+import { MAX_OVERLAP_BODIES as ug, materialMeasures as fg } from "./materials-CN9CC_pL.js";
+import { checkMechanism as hg, overlapsInPose as mg } from "./mechanism-DWbd0kvL.js";
+import { b as $d } from "./exact/index-QltdDGHo.js";
+import { c as gg, i as bg, a as yg, p as wg, r as xg, s as Mg, d as $g } from "./exact/index-QltdDGHo.js";
+import { measureDesign as vg } from "./design-measure-fW1StX2k.js";
+import { D as Eg, b as Ag, r as Cg } from "./booklet-C3WjoONg.js";
+const kd = /* @__PURE__ */ new Set(["__proto__", "prototype", "constructor"]), At = (e) => !!e && typeof e == "object" && !Array.isArray(e) && (Object.getPrototypeOf(e) === Object.prototype || Object.getPrototypeOf(e) === null);
 function Ke(e) {
   throw new Error(`Invalid session command: ${e}`);
 }
-const qn = (e) => typeof e == "string" && /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,95}$/.test(e) && !Md.has(e);
+const qn = (e) => typeof e == "string" && /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,95}$/.test(e) && !kd.has(e);
 function ln(e, t) {
   Object.keys(e).some((n) => !t.includes(n)) && Ke("unsupported property");
 }
 function xa(e) {
   (!Array.isArray(e) || e.length > 2e3 || !Array.from(e).every(qn) || new Set(e).size !== e.length) && Ke("expected distinct object identifiers");
 }
-function $d(e) {
+function vd(e) {
   const t = /* @__PURE__ */ new Set(), n = [];
   function s(r) {
     if (!(r === null || typeof r == "string" || typeof r == "boolean")) {
@@ -50,7 +50,7 @@ function $d(e) {
   }
 }
 function Ma(e) {
-  (!At(e) || typeof e.present != "boolean") && Ke("expected a before/after value"), ln(e, e.present ? ["present", "value"] : ["present"]), e.present && (Object.hasOwn(e, "value") || Ke("missing value"), $d(e.value));
+  (!At(e) || typeof e.present != "boolean") && Ke("expected a before/after value"), ln(e, e.present ? ["present", "value"] : ["present"]), e.present && (Object.hasOwn(e, "value") || Ke("missing value"), vd(e.value));
 }
 const Jc = (e) => typeof e == "string" && /^[a-zA-Z0-9_-]{1,96}$/.test(e);
 function $a(e) {
@@ -59,11 +59,11 @@ function $a(e) {
   for (const n of e)
     At(n) || Ke("expected joint relationship"), ln(n, ["id", "bodyA", "bodyB"]), (!Jc(n.id) || t.has(n.id) || !qn(n.bodyA) || !qn(n.bodyB) || n.bodyA === n.bodyB) && Ke("invalid joint relationship"), t.add(n.id);
 }
-const kd = /^[A-Za-z0-9@][A-Za-z0-9@/._+-]{0,127}$/;
+const Sd = /^[A-Za-z0-9@][A-Za-z0-9@/._+-]{0,127}$/;
 function Kc(e) {
-  At(e) || Ke("expected kernel identity"), ln(e, ["id", "package", "version"]), [e.id, e.package, e.version].every((t) => typeof t == "string" && kd.test(t)) || Ke("invalid kernel identity");
+  At(e) || Ke("expected kernel identity"), ln(e, ["id", "package", "version"]), [e.id, e.package, e.version].every((t) => typeof t == "string" && Sd.test(t)) || Ke("invalid kernel identity");
 }
-function vd(e) {
+function Ed(e) {
   if (At(e) || Ke("expected command context"), ln(e, ["sketchJoints", "bodyOperations", "kernel"]), e.sketchJoints === void 0 && e.bodyOperations === void 0 && e.kernel === void 0 && Ke("expected command read dependencies"), e.kernel !== void 0 && Kc(e.kernel), e.sketchJoints !== void 0) {
     (!Array.isArray(e.sketchJoints) || !e.sketchJoints.length || e.sketchJoints.length > 256) && Ke("expected sketch joint context");
     const t = /* @__PURE__ */ new Set();
@@ -86,7 +86,7 @@ function Ss(e) {
     return ln(e, ["version", "kind"]), { version: 1, kind: e.kind };
   if (e.kind === "select")
     return ln(e, ["version", "kind", "ids"]), xa(e.ids), { version: 1, kind: "select", ids: [...e.ids] };
-  e.kind !== "apply" && Ke("unknown command kind"), ln(e, ["version", "kind", "projectId", "label", "changes", "selection", "context"]), (!qn(e.projectId) || typeof e.label != "string") && Ke("missing project identity or label"), xa(e.selection), e.context !== void 0 && vd(e.context), (!Array.isArray(e.changes) || !e.changes.length) && Ke("expected document changes");
+  e.kind !== "apply" && Ke("unknown command kind"), ln(e, ["version", "kind", "projectId", "label", "changes", "selection", "context"]), (!qn(e.projectId) || typeof e.label != "string") && Ke("missing project identity or label"), xa(e.selection), e.context !== void 0 && Ed(e.context), (!Array.isArray(e.changes) || !e.changes.length) && Ke("expected document changes");
   const t = [];
   for (const r of e.changes) {
     At(r) || Ke("expected a property change"), ln(r, ["path", "before", "after"]);
@@ -101,11 +101,11 @@ function Ss(e) {
       s.has(JSON.stringify(r.slice(0, o))) && Ke("overlapping property paths");
   return structuredClone(e);
 }
-function Sd(e) {
+function Ad(e) {
   const t = Ss(e);
   return t.kind === "undo" || t.kind === "redo" ? t.kind : t.kind === "select" ? `select ${JSON.stringify(t.ids)}` : `apply ${JSON.stringify(t)}`;
 }
-function Ed(e) {
+function Cd(e) {
   const t = /^(\S+)(?:\s+([\s\S]*))?$/.exec(e.trim());
   t || Ke("expected a command");
   const n = t[1].toLowerCase(), s = t[2];
@@ -173,7 +173,7 @@ function va(e) {
   if (e?.kind === "pattern")
     return { kind: e.kind, source: e.source, pattern: e.pattern };
 }
-function Ad(e, t, n, s, r) {
+function Id(e, t, n, s, r) {
   e.id !== t.id && Ke("commands must preserve the project identity");
   const o = [];
   function i(d, w, x) {
@@ -213,7 +213,7 @@ function Sa(e, t) {
     throw new Error(`Recorded command is stale at ${t.join(".")}`);
   return { parent: n, key: t[t.length - 1] };
 }
-function Cd(e, t = {}) {
+function Od(e, t = {}) {
   const n = e.context?.kernel;
   if (!n)
     return;
@@ -223,10 +223,10 @@ function Cd(e, t = {}) {
   if (s.version !== n.version)
     throw new Error(`Recorded command is stale: it was built with ${n.package} ${n.version}, but this host has ${s.version}`);
 }
-function Id(e, t, n = {}) {
+function jd(e, t, n = {}) {
   if (t.projectId !== e.id)
     throw new Error("Recorded command belongs to a different project");
-  Cd(t, n);
+  Od(t, n);
   for (const r of t.context?.sketchJoints ?? [])
     if (!e.sketches || !Object.hasOwn(e.sketches, r.sketchId) || !bn(Yc(e, r.sketchId), r.joints))
       throw new Error(`Recorded command is stale: joint relationships changed for sketch ${r.sketchId}`);
@@ -246,7 +246,7 @@ function Id(e, t, n = {}) {
   return s.id !== e.id && Ke("commands must preserve the project identity"), (!At(s.nodes) || !t.selection.every((r) => Object.hasOwn(s.nodes, r))) && Ke("selection refers to a missing object"), s;
 }
 function Ea(e, t) {
-  const n = Sd(e);
+  const n = Ad(e);
   function s(r) {
     if (!(!r || typeof r != "object" || Object.isFrozen(r))) {
       Object.freeze(r);
@@ -268,7 +268,7 @@ function Ca(e) {
   }
   return 0.5 * t;
 }
-function Od(e, t = 1e-3) {
+function Dd(e, t = 1e-3) {
   const n = e.map(([r, o]) => [Br(r), Br(o)]);
   let s = !0;
   for (; s && n.length > 3; ) {
@@ -287,7 +287,7 @@ function Od(e, t = 1e-3) {
   }
   return n;
 }
-function jd(e, t) {
+function Nd(e, t) {
   if (e.length < 12 || t.length < 12 || t.length % 3 !== 0)
     throw new Error(m("This mesh has too few triangles to convert to a solid."));
   let n = 1 / 0, s = -1 / 0;
@@ -350,7 +350,7 @@ function jd(e, t) {
     }
     if (C.length < 3)
       continue;
-    const B = Od(C.map((A) => i.get(A)));
+    const B = Dd(C.map((A) => i.get(A)));
     B.length >= 3 && E.push(B);
   }
   const h = E.filter((N) => Ca(N) > 1e-6), _ = E.filter((N) => Ca(N) < -1e-6);
@@ -387,7 +387,7 @@ function Hc(e) {
 function Zc(e) {
   return e.version === 1 && Wc(e) === !0;
 }
-function Dd(e, t) {
+function Td(e, t) {
   let n = !1, s = !1, r = !1, o = !1, i = !1, a = !1, c = !1, d = !1, w = !1;
   for (const [x, k] of Object.entries(t.nodes)) {
     if (k.kind !== "code")
@@ -421,7 +421,7 @@ function Es(e, t) {
   }
   return n;
 }
-function Nd(e, t, n, s = 0) {
+function _d(e, t, n, s = 0) {
   const r = structuredClone(e), o = r.nodes[t];
   if (!o)
     throw new Error(m`Step not found: ${t}`);
@@ -460,7 +460,7 @@ function si(e, t) {
     i++;
   return { from: s, first: o, last: i };
 }
-const Td = /* @__PURE__ */ new Set(["positionX", "positionY", "positionZ", "rotationX", "rotationY", "rotationZ", "scaleX", "scaleY", "scaleZ"]), _d = ["transform", "color", "finish", "physics", "role", "reference"];
+const Pd = /* @__PURE__ */ new Set(["positionX", "positionY", "positionZ", "rotationX", "rotationY", "rotationZ", "scaleX", "scaleY", "scaleZ"]), Rd = ["transform", "color", "finish", "physics", "role", "reference"];
 function el(e, t, n) {
   if (!e.nodes[t])
     throw new Error(m`Step not found: ${t}`);
@@ -478,7 +478,7 @@ function el(e, t, n) {
   const i = Math.min(s.from, n), a = Math.max(s.from, n), c = r[a], d = o[a], w = { ...e.nodes }, x = (_) => e.nodes[_];
   for (let _ = i; _ <= a; _++) {
     const N = { ...x(o[_]), source: o[_ - 1] }, C = x(r[_]);
-    for (const P of _d)
+    for (const P of Rd)
       C[P] === void 0 ? delete N[P] : N[P] = structuredClone(C[P]);
     N.kind === "exact-feature" && delete N.display, w[o[_]] = N;
   }
@@ -501,7 +501,7 @@ function el(e, t, n) {
       e[C] && (h[C] = _(e[C]));
   }
   e.parametric && (h.parametric = { ...e.parametric, bindings: e.parametric.bindings.map((_) => {
-    const N = Td.has(_.property) ? r.indexOf(_.nodeId) : -1;
+    const N = Pd.has(_.property) ? r.indexOf(_.nodeId) : -1;
     return N >= i && N <= a ? { ..._, nodeId: o[N] } : _;
   }) });
   for (const _ of [...o.slice(a + 1), ...Es(h, o[o.length - 1])]) {
@@ -513,13 +513,13 @@ function el(e, t, n) {
   }
   return structuredClone(h);
 }
-function Pd(e, t, n) {
+function Ld(e, t, n) {
   const s = si(e, t);
   if (!s)
     throw new Error(m("Only single-input feature steps (mirror, pattern, split, exact feature) can be reordered."));
   return el(e, t, s.from + (n === "earlier" ? -1 : 1));
 }
-const Rd = { stl: "sidecar", "3mf": "embedded", obj: "comments", urdf: "comments", mjcf: "comments", sdf: "comments", step: "comments", ldraw: "comments", dxf: "comments" }, _o = (e, t) => e.roots.includes(t) && !e.nodes[t].reference && e.nodes[t].role !== "hole", tl = (e) => typeof e == "string" && !!e.trim() && e.length <= 4096 && !/[\u0000-\u001f]/.test(e);
+const Fd = { stl: "sidecar", "3mf": "embedded", obj: "comments", urdf: "comments", mjcf: "comments", sdf: "comments", step: "comments", ldraw: "comments", dxf: "comments" }, _o = (e, t) => e.roots.includes(t) && !e.nodes[t].reference && e.nodes[t].role !== "hole", tl = (e) => typeof e == "string" && !!e.trim() && e.length <= 4096 && !/[\u0000-\u001f]/.test(e);
 function nl(e, t, n) {
   const s = hn(e), r = (n?.length ? n : s.roots).filter((x) => _o(s, x)), o = [], i = /* @__PURE__ */ new Set(), a = /* @__PURE__ */ new Set();
   if (s.version >= 5) {
@@ -532,10 +532,10 @@ function nl(e, t, n) {
     };
     r.forEach(x);
   }
-  const c = (s.version >= 5 ? s.provenance?.records ?? [] : []).filter((x) => a.has(x.id)), d = c.length > 0, w = Rd[t];
+  const c = (s.version >= 5 ? s.provenance?.records ?? [] : []).filter((x) => a.has(x.id)), d = c.length > 0, w = Fd[t];
   return { format: t, rootIds: r, attributed: d, records: c, nodes: o, carrier: w, terms: fc(c), notesRequired: d && (w === "sidecar" || w === "embedded") };
 }
-function Ld(e, t, n = {}) {
+function Bd(e, t, n = {}) {
   const s = nl(e, t, n.rootIds);
   if (s.terms.nonCommercial.length && !n.nonCommercial)
     throw new Wo(s.terms.nonCommercial, "export");
@@ -543,14 +543,14 @@ function Ld(e, t, n = {}) {
     throw new Error(m("Describe changes since insertion accurately (modificationNotes), including when unchanged."));
   return s;
 }
-function Fd(e, t) {
+function zd(e, t) {
   const [n, s, r] = e.scale, o = Math.abs(n - s) < 1e-9 && Math.abs(s - r) < 1e-9, i = t.rotation.some((x) => Math.abs(x) > 1e-9);
   if (!o && i)
     throw new Error(m("The feature was stretched after it was made, so it cannot be removed. Reset its scale first."));
   const a = Ms(e.rotation), c = Ms(t.rotation), d = [0, 1, 2].flatMap((x) => [0, 1, 2].map((k) => a[3 * x] * c[k] + a[3 * x + 1] * c[3 + k] + a[3 * x + 2] * c[6 + k])), w = e.rotation.every((x) => x === 0) ? [...t.rotation] : i ? Xo(d) : [...e.rotation];
   return { position: Bn(t.position, e), rotation: w, scale: t.scale.map((x, k) => x * e.scale[k]) };
 }
-function Bd(e, t) {
+function Ud(e, t) {
   const n = e.nodes[t];
   if (n?.kind !== "exact-feature")
     throw new Error(m("Select an exact feature"));
@@ -558,7 +558,7 @@ function Bd(e, t) {
   e.nodes[s.id] = {
     ...c,
     color: n.color,
-    transform: Fd(n.transform, s.transform),
+    transform: zd(n.transform, s.transform),
     ...n.physics ? { physics: n.physics } : {},
     ...n.role ? { role: n.role } : {},
     ...r >= 0 ? { name: ht(s.name, d) } : {}
@@ -650,7 +650,7 @@ const sl = (e) => e === "rib" ? {
   selection: m("Select one top-level body to pattern"),
   joints: m("Detach this body’s joints before patterning"),
   tracers: m("Remove this body’s motion tracers before patterning")
-}, Po = (e, t) => e === "thicken" ? m`Thickened ${t}` : e === "join" ? m`Join of ${t}` : e === "split" ? m`${t}, cut` : e === "sheet-fillet" ? m`Fillet of ${t}` : e === "trim" ? m`${t} trimmed` : e === "extend" ? m`${t} extended` : e === "fillet" ? m`Fillet of ${t}` : e === "chamfer" ? m`Chamfer of ${t}` : e === "shell" ? m`Shell of ${t}` : e === "draft" ? m`Draft of ${t}` : e === "remove-faces" ? m`Defeatured ${t}` : e === "remove-fillets" ? m`Unfilleted ${t}` : e === "offset-faces" ? m`Push-pull on ${t}` : e === "move-faces" ? m`${t}, moved faces` : e === "replace-faces" ? m`${t}, replaced face` : e === "dome-faces" ? m`Dome on ${t}` : e === "split-faces" || e === "mark" ? m`${t}, split face` : e === "sheet" ? m`Sheet of ${t}` : e === "flange" ? m("Flange") : e === "bend" ? m("Bend") : e === "hem" ? m("Hem") : e === "extrude" ? m`Extrusion on ${t}` : e === "cut" ? m`Cut in ${t}` : m("Cut-out"), Ro = (e) => Of(e.operation) ? xf : e.operation === "replace-faces" ? Mf : jf(e) ? $f : Df(e) ? kf : Nf(e) ? vf : Tf(e) ? Sf : jc(e) ? hs : Dc(e) ? Oc : _f(e) ? Ef : Pf(e) ? Af : Rf(e) ? Cf : Lf(e) ? If : Ff(e) ? Oo : Bf(e) ? Eo : Pc(e) ? Tc : Rc(e) ? $s : zf(e.edges) ? _c : 41;
+}, Po = (e, t) => e === "thicken" ? m`Thickened ${t}` : e === "join" ? m`Join of ${t}` : e === "split" ? m`${t}, cut` : e === "sheet-fillet" ? m`Fillet of ${t}` : e === "trim" ? m`${t} trimmed` : e === "extend" ? m`${t} extended` : e === "fillet" ? m`Fillet of ${t}` : e === "chamfer" ? m`Chamfer of ${t}` : e === "shell" ? m`Shell of ${t}` : e === "draft" ? m`Draft of ${t}` : e === "remove-faces" ? m`Defeatured ${t}` : e === "remove-fillets" ? m`Unfilleted ${t}` : e === "offset-faces" ? m`Push-pull on ${t}` : e === "move-faces" ? m`${t}, moved faces` : e === "replace-faces" ? m`${t}, replaced face` : e === "dome-faces" ? m`Dome on ${t}` : e === "split-faces" || e === "mark" ? m`${t}, split face` : e === "sheet" ? m`Sheet of ${t}` : e === "flange" ? m("Flange") : e === "bend" ? m("Bend") : e === "hem" ? m("Hem") : e === "extrude" ? m`Extrusion on ${t}` : e === "cut" ? m`Cut in ${t}` : m("Cut-out"), Ro = (e) => jf(e) ? xf : Df(e.operation) ? Mf : e.operation === "replace-faces" ? $f : Nf(e) ? kf : Tf(e) ? vf : _f(e) ? Sf : Pf(e) ? Ef : jc(e) ? hs : Dc(e) ? Oc : Rf(e) ? Af : Lf(e) ? Cf : Ff(e) ? If : Bf(e) ? Of : zf(e) ? Oo : Uf(e) ? Eo : Pc(e) ? Tc : Rc(e) ? $s : Vf(e.edges) ? _c : 41;
 function nr(e, t, n) {
   const { kind: s, source: r } = n, o = e.nodes[r], i = e.roots.indexOf(r), a = sl(s);
   if (i < 0 || !o || o.reference)
@@ -698,7 +698,7 @@ const ps = (e) => ({
   ...e.kind === "box" ? { size: [...e.size] } : {},
   ...e.kind === "boolean" ? { inputs: [...e.inputs] } : {},
   ...e.kind === "split" ? { normal: [...e.normal] } : {}
-}), zd = (e, t) => e.kind === "mesh" && t.kind === "mesh" ? e.positions !== t.positions && (e.positions.length !== t.positions.length || !e.positions.every((n, s) => n === t.positions[s])) || e.indices !== t.indices && (e.indices.length !== t.indices.length || !e.indices.every((n, s) => n === t.indices[s])) ? !1 : Bt({ ...e, positions: null, indices: null }, { ...t, positions: null, indices: null }) : Bt(e, t);
+}), Vd = (e, t) => e.kind === "mesh" && t.kind === "mesh" ? e.positions !== t.positions && (e.positions.length !== t.positions.length || !e.positions.every((n, s) => n === t.positions[s])) || e.indices !== t.indices && (e.indices.length !== t.indices.length || !e.indices.every((n, s) => n === t.indices[s])) ? !1 : Bt({ ...e, positions: null, indices: null }, { ...t, positions: null, indices: null }) : Bt(e, t);
 function Xs(e, t) {
   for (const n of Object.keys(e))
     delete e[n];
@@ -817,11 +817,11 @@ function Da(e, t, n, s, r = !1) {
   }
   return x;
 }
-function Ud(e, t) {
+function Jd(e, t) {
   const n = Bn(t.position, { ...e, scale: [1, 1, 1] });
-  return t.rotation.every((s) => s === 0) ? { position: n, rotation: [...e.rotation], scale: [...t.scale] } : { position: n, rotation: Xo(Vd(Ms(e.rotation), Ms(t.rotation))), scale: [...t.scale] };
+  return t.rotation.every((s) => s === 0) ? { position: n, rotation: [...e.rotation], scale: [...t.scale] } : { position: n, rotation: Xo(Kd(Ms(e.rotation), Ms(t.rotation))), scale: [...t.scale] };
 }
-const Vd = (e, t) => {
+const Kd = (e, t) => {
   const n = new Array(9).fill(0);
   for (let s = 0; s < 3; s++)
     for (let r = 0; r < 3; r++)
@@ -829,7 +829,7 @@ const Vd = (e, t) => {
         n[s * 3 + r] += e[s * 3 + o] * t[o * 3 + r];
   return n;
 }, on = (e) => e.assembly ?? { version: 1 };
-function Jd(e, t, n) {
+function qd(e, t, n) {
   ze(e, 50);
   const s = on(e), r = t.map(() => ke()), o = t.map((i, a) => {
     if (i.parent !== void 0 && !(i.parent >= 0 && i.parent < a))
@@ -858,7 +858,7 @@ function ol(e, t, n) {
     }
   }
 }
-function Kd(e, t) {
+function Yd(e, t) {
   const n = [...e.roots, ...Object.keys(e.nodes).filter((o) => !e.roots.includes(o))].filter((o) => e.nodes[o]?.kind === "instance");
   if (!n.length)
     return;
@@ -893,15 +893,15 @@ function Rr(e) {
   }
   return ir.size > 64 && ir.delete(ir.keys().next().value), ir.set(e.source, t), t;
 }
-function qd(e, t) {
-  const n = Uf(e), s = n ? Rr(t) : void 0;
+function Gd(e, t) {
+  const n = Jf(e), s = n ? Rr(t) : void 0;
   if (!(!n || !s))
     for (const [r, o] of Object.entries(s)) {
       const i = mc(o);
       if (!i)
         throw new Error(m`There is no fit “${o}”; printer fits lists them.`);
       const a = t.parameters[r];
-      if (a !== void 0 && a.replace(/\s+/g, " ").trim() !== Vf(Jf(n, i).value))
+      if (a !== void 0 && a.replace(/\s+/g, " ").trim() !== Kf(qf(n, i).value))
         throw new Error(m`${r} comes from the printer profile ${n.name} (fit “${i.name}”); change it there.`);
     }
 }
@@ -943,16 +943,16 @@ function Ns(e = Jr(), t = {}) {
   }, B = () => ({ document: o, selection: [...i], label: c });
   function A(l, g, f) {
     const u = { ...o, ...o.version >= 8 && o.tracers ? { tracers: structuredClone(o.tracers) } : {}, roots: [...o.roots], ...o.joints ? { joints: structuredClone(o.joints) } : {}, ...o.parametric ? { parametric: structuredClone(o.parametric) } : {}, ...o.sketches ? { sketches: structuredClone(o.sketches) } : {}, ...o.datumPlanes ? { datumPlanes: structuredClone(o.datumPlanes) } : {}, nodes: Object.fromEntries(Object.entries(o.nodes).map(([V, re]) => [V, ps(re)])) }, y = g(u);
-    Kd(u, o);
+    Yd(u, o);
     const M = Hs(u);
-    Ii(u), Oi(u), (u.printers || Object.values(u.nodes).some((V) => V.kind === "code" && il(V.program) || V.kind === "hole" && !!V.standard.printerFit)) && (u.version < Zr && ze(u, Zr), ji(u, Rr)), u.printers && u.version < Di && u.printers.profiles.some((V) => Object.keys(V.fits).some((re) => mc(re)?.kind === "play")) && ze(u, Di), u.version < Ni && (u.printers?.profiles.some((V) => Object.keys(V.fits).some(Js)) || Object.values(u.nodes).some((V) => V.kind === "hole" && !!V.standard.printerFit && Js(V.standard.printerFit) || V.kind === "code" && Object.values(Rr(V.program) ?? {}).some(Js))) && ze(u, Ni), u.version < xs && (u.printers?.profiles.some((V) => Object.keys(V.fits).some(Ti)) || Object.values(u.nodes).some((V) => V.kind === "code" && Object.values(Rr(V.program) ?? {}).some(Ti))) && ze(u, xs), Dd(o, u), Zl(u), (d || u.version >= 6 && u.modelSource) && (kn(u), u.version = Math.max(6, u.version), u.modelSource = { version: 1, language: "brickwright-design", source: _i(u.modelSource?.source, u) }), u.version < So && Ql(u) && ze(u, So), u.version < $s && pc(u) && ze(u, $s), u.version < Eo && eu(u) && ze(u, Eo), u.version < Pi && tu(u) && ze(u, Pi), u.version < Ri && nu(u) && ze(u, Ri), Vs(u);
+    Ii(u), Oi(u), (u.printers || Object.values(u.nodes).some((V) => V.kind === "code" && il(V.program) || V.kind === "hole" && !!V.standard.printerFit)) && (u.version < Zr && ze(u, Zr), ji(u, Rr)), u.printers && u.version < Di && u.printers.profiles.some((V) => Object.keys(V.fits).some((re) => mc(re)?.kind === "play")) && ze(u, Di), u.version < Ni && (u.printers?.profiles.some((V) => Object.keys(V.fits).some(Js)) || Object.values(u.nodes).some((V) => V.kind === "hole" && !!V.standard.printerFit && Js(V.standard.printerFit) || V.kind === "code" && Object.values(Rr(V.program) ?? {}).some(Js))) && ze(u, Ni), u.version < xs && (u.printers?.profiles.some((V) => Object.keys(V.fits).some(Ti)) || Object.values(u.nodes).some((V) => V.kind === "code" && Object.values(Rr(V.program) ?? {}).some(Ti))) && ze(u, xs), Td(o, u), Zl(u), (d || u.version >= 6 && u.modelSource) && (kn(u), u.version = Math.max(6, u.version), u.modelSource = { version: 1, language: "brickwright-design", source: _i(u.modelSource?.source, u) }), u.version < So && Ql(u) && ze(u, So), u.version < $s && pc(u) && ze(u, $s), u.version < Eo && eu(u) && ze(u, Eo), u.version < Pi && tu(u) && ze(u, Pi), u.version < Ri && nu(u) && ze(u, Ri), Vs(u);
     for (const V of M)
       gs(u, V);
     if (f && !Bt(u, f))
       throw new Error("Recorded command no longer matches the current model rules");
     for (const [V, re] of Object.entries(u.nodes)) {
       const K = o.nodes[V];
-      K && zd(re, K) && (u.nodes[V] = K);
+      K && Vd(re, K) && (u.nodes[V] = K);
     }
     const T = (V) => {
       const { nodes: re, ...K } = V;
@@ -960,7 +960,7 @@ function Ns(e = Jr(), t = {}) {
     };
     if (bn(T(u), T(o)) && Object.keys(u.nodes).length === Object.keys(o.nodes).length && Object.entries(u.nodes).every(([V, re]) => o.nodes[V] === re))
       return;
-    const q = Hr(u), F = y ?? i.filter((V) => !!q.nodes[V]), G = h.size ? Ea(Ad(o, q, l, F, s), l) : void 0;
+    const q = Hr(u), F = y ?? i.filter((V) => !!q.nodes[V]), G = h.size ? Ea(Id(o, q, l, F, s), l) : void 0;
     x.push(B()), x.length > 100 && x.shift(), k.length = 0, o = q, i = F, c = l, a++, G && _(G), P();
   }
   function D(l, g, f = []) {
@@ -1209,7 +1209,7 @@ function Ns(e = Jr(), t = {}) {
     },
     /** Replay data through the same validation and Undo boundary used by the GUI. */
     executeCommand(l) {
-      const g = typeof l == "string" ? Ed(l) : Ss(l), f = a;
+      const g = typeof l == "string" ? Cd(l) : Ss(l), f = a;
       if (g.kind === "undo")
         return ue.undo(), a !== f;
       if (g.kind === "redo")
@@ -1220,7 +1220,7 @@ function Ns(e = Jr(), t = {}) {
         const M = !Bt(i, g.ids);
         return ue.select(g.ids), M;
       }
-      const u = Id(o, g, { kernels: n }), y = () => A(g.label, (M) => (Xs(M, structuredClone(u)), [...g.selection]), u);
+      const u = jd(o, g, { kernels: n }), y = () => A(g.label, (M) => (Xs(M, structuredClone(u)), [...g.selection]), u);
       return g.context?.kernel ? ue.withKernel(g.context.kernel, y) : y(), a !== f;
     },
     select(l) {
@@ -1573,7 +1573,7 @@ function Ns(e = Jr(), t = {}) {
           throw new Error(m("Select one imported triangle mesh body to convert."));
         if (f.joints?.some((G) => G.bodyA === l || G.bodyB === l))
           throw new Error(m("Detach this body’s joints before converting it."));
-        const y = jd(u.positions, u.indices), M = ke(), T = ke();
+        const y = Nd(u.positions, u.indices), M = ke(), T = ke();
         ze(f, y.holes.length ? 32 : 12), f.sketches ?? (f.sketches = {}), f.sketches[M] = {
           version: 1,
           id: M,
@@ -1612,7 +1612,7 @@ function Ns(e = Jr(), t = {}) {
     /** `above`: exact features built on the object, computed again for the new program, in the same Undo step. */
     updateCode(l, g, f = []) {
       A("Edit code object", (u) => {
-        qd(u, g);
+        Gd(u, g);
         const y = u.nodes[l];
         if (y?.kind !== "code")
           throw new Error(m("Select a code object"));
@@ -1725,7 +1725,7 @@ function Ns(e = Jr(), t = {}) {
     },
     reorderFeatureStep(l, g) {
       A(g === "earlier" ? "Move feature step earlier" : "Move feature step later", (f) => {
-        Object.assign(f, Pd(f, l, g));
+        Object.assign(f, Ld(f, l, g));
       });
     },
     /** Move a step to place `to` of its body's steps (0 is the base) in one Undo step; `above` as with setFeatureSuppressed. */
@@ -1986,7 +1986,7 @@ function Ns(e = Jr(), t = {}) {
         if (!T)
           throw new Error(m`Step not found: ${l}`);
         ze(M, Ro(g.settings));
-        const q = Nd(M, l, (G) => {
+        const q = _d(M, l, (G) => {
           const V = M.nodes[G], re = new Set(Object.values(M.nodes).map((K) => K.name));
           return {
             kind: "exact-feature",
@@ -2185,7 +2185,7 @@ function Ns(e = Jr(), t = {}) {
         if (f.nodes[l]?.kind !== "exact-feature")
           throw new Error(m("Select an exact feature"));
         rr(f, l, "exact-feature");
-        const u = f.roots.find((M) => As(f, M, l)), y = Bd(f, l);
+        const u = f.roots.find((M) => As(f, M, l)), y = Ud(f, l);
         for (const { id: M, display: T } of g)
           r(f, M, T);
         return [u === void 0 || u === l ? y : u];
@@ -2228,7 +2228,7 @@ function Ns(e = Jr(), t = {}) {
               transform: { ...ct(), position: q.position ? [...q.position] : [0, 0, 0] }
             };
           y.roots.push(u[F]);
-        }), f.length && Jd(y, f, u), u;
+        }), f.length && qd(y, f, u), u;
       }), u;
     },
     /** Replace an existing exact-body's B-rep, display and saved freeform cage in one Undo step (P12d slice 1). */
@@ -2315,7 +2315,7 @@ function Ns(e = Jr(), t = {}) {
         throw new Error(m("Enable parameter namespace merging when inserting a parametric model"));
       let u = [];
       return A(g, (y) => (u = f.flatMap((M, T) => Da(y, M, (q) => {
-        q.transform = Ud(l[T].transform, q.transform);
+        q.transform = Jd(l[T].transform, q.transform);
       })), u)), u;
     },
     /** Standard holes (`hole` nodes, document version 47) in one Undo step. With `target`, the
@@ -2718,9 +2718,9 @@ function Ns(e = Jr(), t = {}) {
   return ue;
 }
 const yr = { value: -1 / 0, exact: !0 }, Cs = { value: 1 / 0, exact: !1 }, ns = (e, t) => e[0] * t[0] + e[1] * t[1] + e[2] * t[2], oi = (e) => 1e-9 * (1 + Math.abs(e)), Ta = /* @__PURE__ */ new WeakMap();
-function Yd(e) {
+function Wd(e) {
   let t = Ta.get(e);
-  return t || (t = qf(e), Ta.set(e, t)), t;
+  return t || (t = Gf(e), Ta.set(e, t)), t;
 }
 function Lo(e) {
   if (!e.length)
@@ -2733,7 +2733,7 @@ function al(e) {
   return !t || t.value === -1 / 0 ? yr : { value: t.value, exact: t.exact && n.every((s) => s.value < t.value - oi(t.value)) };
 }
 const cl = (e) => ({ value: e.reduce((t, n) => t + n.value, 0), exact: e.every((t) => t.exact) }), ll = (e) => e.length === 1 ? e[0] : { value: Math.min(...e.map((t) => t.value)), exact: !1 };
-function Gd(e) {
+function Xd(e) {
   const t = e * Math.PI / 180;
   return [Math.cos(t), -Math.sin(t), Math.sin(t), Math.cos(t)];
 }
@@ -2765,7 +2765,7 @@ function qt(e, t) {
     case "scale":
       return qt(e.profile, [n * e.vector[0], s * e.vector[1]]);
     case "rotate": {
-      const [r, o, i, a] = Gd(e.angle);
+      const [r, o, i, a] = Xd(e.angle);
       return qt(e.profile, [r * n + i * s, o * n + a * s]);
     }
     case "affine": {
@@ -2804,7 +2804,7 @@ function Ft(e, t) {
       return { value: e.radius * Math.hypot(n, s, r), exact: !0 };
     case "polyhedron": {
       if (e.smooth)
-        return { value: Kf(Yd(e.smooth), t), exact: !0 };
+        return { value: Yf(Wd(e.smooth), t), exact: !0 };
       let i = -1 / 0;
       for (const a of e.points)
         i = Math.max(i, ns(a, t));
@@ -2914,7 +2914,7 @@ async function ul(e, t) {
     ...r.terms.nonCommercial.length ? { nonCommercialUseConfirmed: !0 } : {}
   };
 }
-function Wd(e) {
+function Hd(e) {
   const t = [
     `Credits and licences for: ${e.project.title}`,
     "",
@@ -2960,7 +2960,7 @@ let Un = class {
     Fe(this, "receiver");
     this.path = t, this.receiver = n;
   }
-}, Xd = class {
+}, Zd = class {
   constructor(t) {
     Fe(this, "value");
     this.value = t;
@@ -2977,7 +2977,7 @@ let Un = class {
   }
 };
 const eo = Object.freeze({ steps: 2e4, loopIterations: 64, arrayItems: 256, callDepth: 32, astDepth: 128, astNodes: 8192 });
-function Hd(e, t = {}, n = {}) {
+function Qd(e, t = {}, n = {}) {
   if (typeof e != "string")
     throw new br(m("Expected source text"), 0, "");
   let s = 0, r = 0, o = 0, i = !1, a = !1;
@@ -3197,7 +3197,7 @@ function Hd(e, t = {}, n = {}) {
         f(L.expression, R);
         return;
       case "ReturnStatement":
-        return new Xd(L.argument ? f(L.argument, R) : void 0);
+        return new Zd(L.argument ? f(L.argument, R) : void 0);
       case "BlockStatement":
         return u(L.body, new ss(R));
       case "EmptyStatement":
@@ -3650,7 +3650,7 @@ return ${L.source.replace(/,\s*(?=(?:box|cylinder|sphere|move|rotate|scale|union
   };
   return { program: Ie(H("union", ae)), outputs: ae.map((L) => ({ program: Ie(L), ...L.color ? { color: L.color } : {} })), warnings: pe, notices: ve, parameters: V, evaluatedSnapshot: !0 };
 }
-const zr = 60, Zd = /* @__PURE__ */ new Set([
+const zr = 60, eh = /* @__PURE__ */ new Set([
   "box",
   "cylinder",
   "frustum",
@@ -3679,7 +3679,7 @@ const zr = 60, Zd = /* @__PURE__ */ new Set([
   "affine",
   "repeat"
 ]);
-function Qd(e) {
+function th(e) {
   let t = 0;
   const n = () => {
     for (; /\s/.test(e[t] ?? ""); )
@@ -3745,8 +3745,8 @@ function bs(e) {
   return hr(e.name, t);
 }
 const Ra = (e) => Array.from({ length: Math.ceil(e.length / zr) }, (t, n) => e.slice(n * zr, (n + 1) * zr));
-function eh(e) {
-  const t = bs(Qd(e)), n = /* @__PURE__ */ new Map(), s = (d) => {
+function nh(e) {
+  const t = bs(th(e)), n = /* @__PURE__ */ new Map(), s = (d) => {
     const w = (n.get(d.text) ?? 0) + 1;
     if (n.set(d.text, w), w === 1)
       for (const x of d.args)
@@ -3758,7 +3758,7 @@ function eh(e) {
     if (w)
       return w;
     const x = `${d.name}(${d.args.map((E) => typeof E == "string" ? E : a(E)).join(", ")})`;
-    if (d === t || n.get(d.text) < 2 || !Zd.has(d.name) || x.length < 24 || o.length >= i)
+    if (d === t || n.get(d.text) < 2 || !eh.has(d.name) || x.length < 24 || o.length >= i)
       return x;
     const k = `part${r.size + 1}`;
     return r.set(d.text, k), o.push(`let ${k} = ${x};`), k;
@@ -3766,11 +3766,11 @@ function eh(e) {
   return [...o, `return ${c};`].join(`
 `);
 }
-const Fo = 24, th = 0.01, nh = 64, Ut = (e, t) => [e[0] - t[0], e[1] - t[1]], Wn = (e) => Math.hypot(e[0], e[1]), Cn = (e) => {
+const Fo = 24, rh = 0.01, sh = 64, Ut = (e, t) => [e[0] - t[0], e[1] - t[1]], Wn = (e) => Math.hypot(e[0], e[1]), Cn = (e) => {
   const t = Wn(e);
   return [e[0] / t, e[1] / t];
 };
-function ii(e, t, n = Fo, s = th, r = nh) {
+function ii(e, t, n = Fo, s = rh, r = sh) {
   const o = Math.abs(t), i = Math.ceil(n * o / Math.PI), a = e > s && o > 1e-9 ? Math.ceil(o / (2 * Math.acos(Math.max(-1, 1 - s / e)))) : 2, c = Math.max(2, Math.min(r, Math.max(i, a)));
   return c % 2 === 1 && c < r ? c + 1 : c;
 }
@@ -3785,20 +3785,20 @@ function ai(e, t, n) {
   const i = Math.abs(n), a = (r * r / 4 + i * i) / (2 * i), c = [-o[1], o[0]], d = Math.sign(n), w = [(e[0] + t[0]) / 2, (e[1] + t[1]) / 2], x = [w[0] + c[0] * d * (i - a), w[1] + c[1] * d * (i - a)];
   return fl(e, t, x, -d * 4 * Math.atan(2 * i / r));
 }
-const rh = (e, t, n) => ai(e, t, -n * Wn(Ut(t, e)) / 2);
-function sh(e, t, n) {
+const oh = (e, t, n) => ai(e, t, -n * Wn(Ut(t, e)) / 2);
+function ih(e, t, n) {
   const s = Wn(Ut(t, e)) / 2, r = Math.abs(n);
   if (!(s < 1e-9 || r < s - 1e-9))
     return ai(e, t, Math.sign(n) * (r - Math.sqrt(Math.max(0, r * r - s * s))));
 }
-function oh(e, t, n) {
+function ah(e, t, n) {
   const s = Cn(n), r = Ut(t, e), o = [-s[1], s[0]], i = o[0] * r[0] + o[1] * r[1], a = s[0] * r[0] + s[1] * r[1];
   if (Math.abs(i) < 1e-9 * Math.max(1, Wn(r)) && a > 0)
     return { points: [t], tangent: s };
   const c = (r[0] * r[0] + r[1] * r[1]) / (2 * i), d = [e[0] + o[0] * c, e[1] + o[1] * c];
   return fl(e, t, d, 2 * Math.atan2(i, a));
 }
-function ih(e) {
+function ch(e) {
   const n = Array.from({ length: 32 }, (r, o) => {
     let i = e;
     const a = (o + 1) / 32;
@@ -3812,14 +3812,14 @@ function ih(e) {
     s--;
   return { points: n, tangent: Cn(Ut(e.at(-1), e[s])) };
 }
-function ah(e, t, n, s, r, o) {
+function lh(e, t, n, s, r, o) {
   const i = r * Math.PI / 180, a = Math.cos(i), c = Math.sin(i);
   return Array.from({ length: o }, (d, w) => {
     const x = 2 * Math.PI * w / o, k = n * Math.cos(x), E = s * Math.sin(x);
     return [e + k * a - E * c, t + k * c + E * a];
   });
 }
-function ch(e, t, n, s, r, o, i) {
+function uh(e, t, n, s, r, o, i) {
   const a = r * Math.PI / 180, c = Math.cos(a), d = Math.sin(a), w = (e[0] - t[0]) / 2, x = (e[1] - t[1]) / 2, k = c * w + d * x, E = -d * w + c * x, h = Math.max(1, Math.sqrt(k * k / (n * n) + E * E / (s * s)));
   n *= h, s *= h;
   const _ = Math.sqrt(Math.max(0, (n * n * s * s - n * n * E * E - s * s * k * k) / (n * n * E * E + s * s * k * k))) * (o === !i ? -1 : 1), N = _ * n * E / s, C = -_ * s * k / n, P = [c * N - d * C + (e[0] + t[0]) / 2, d * N + c * C + (e[1] + t[1]) / 2], B = Math.atan2((E - C) / s, (k - N) / n), A = Math.atan2((-E - C) / s, (-k - N) / n);
@@ -3828,7 +3828,7 @@ function ch(e, t, n, s, r, o, i) {
   const Z = (te) => [P[0] + n * Math.cos(te) * c - s * Math.sin(te) * d, P[1] + n * Math.cos(te) * d + s * Math.sin(te) * c], ee = ii(Math.max(n, s), D), H = Math.sign(D), W = -n * Math.sin(A) * H, X = s * Math.cos(A) * H;
   return { points: Array.from({ length: ee }, (te, ie) => ie === ee - 1 ? t : Z(B + D * (ie + 1) / ee)), tangent: Cn([W * c - X * d, W * d + X * c]) };
 }
-function lh(e, t, n, s, r) {
+function fh(e, t, n, s, r) {
   const o = r * Math.PI / 180, i = Math.cos(o), a = Math.sin(o), c = n / 2, d = [];
   for (const [w, x] of [[s / 2, -Math.PI / 2], [-s / 2, Math.PI / 2]])
     for (let k = 0; k <= Fo; k++) {
@@ -3837,12 +3837,12 @@ function lh(e, t, n, s, r) {
     }
   return d;
 }
-const uh = (e) => e.reduce((t, n, s) => {
+const dh = (e) => e.reduce((t, n, s) => {
   const r = e[(s + 1) % e.length];
   return t + n[0] * r[1] - r[0] * n[1];
 }, 0) / 2;
-function fh(e, t) {
-  const n = Math.sign(uh(e)), s = e.length, r = e.map((o, i) => {
+function hh(e, t) {
+  const n = Math.sign(dh(e)), s = e.length, r = e.map((o, i) => {
     const a = Cn(Ut(o, e[(i + s - 1) % s])), c = Cn(Ut(e[(i + 1) % s], o)), d = [-a[1] * n, a[0] * n], w = [-c[1] * n, c[0] * n], x = 1 + d[0] * w[0] + d[1] * w[1];
     return x < 1e-6 ? [NaN, NaN] : [o[0] + t * (d[0] + w[0]) / x, o[1] + t * (d[1] + w[1]) / x];
   });
@@ -3853,7 +3853,7 @@ function fh(e, t) {
   }
   return r;
 }
-function dh(e, t) {
+function mh(e, t) {
   const n = t / 2, s = [], r = [];
   for (let o = 0; o < e.length; o++) {
     const i = o ? Cn(Ut(e[o], e[o - 1])) : void 0, a = o + 1 < e.length ? Cn(Ut(e[o + 1], e[o])) : void 0, c = i ?? a, d = a ?? i, w = 1 + c[0] * d[0] + c[1] * d[1];
@@ -3867,18 +3867,18 @@ function dh(e, t) {
 const Ur = (e, t) => e[0] * t[0] + e[1] * t[1] + e[2] * t[2], dl = (e, t, n = 1) => [e[0] + n * t[0], e[1] + n * t[1], e[2] + n * t[2]], La = (e, t) => [e[1] * t[2] - e[2] * t[1], e[2] * t[0] - e[0] * t[2], e[0] * t[1] - e[1] * t[0]], Bo = (e) => Math.hypot(e[0], e[1], e[2]), hl = (e) => {
   const t = Bo(e);
   return t > 1e-12 ? e.map((n) => n / t) : [0, 0, 0];
-}, hh = (e, t) => e.map((n) => Ur(n, t) + n[3]), mh = (e, t) => e.map((n) => Ur(n, t)), fn = (e) => {
+}, ph = (e, t) => e.map((n) => Ur(n, t) + n[3]), gh = (e, t) => e.map((n) => Ur(n, t)), fn = (e) => {
   const t = Math.abs(e) < 1e-12 ? 0 : Number(e.toFixed(6));
   return String(Object.is(t, -0) ? 0 : t);
 };
-function ph(e, t) {
+function bh(e, t) {
   const n = [0, 1, 2].map((d) => t.map((w) => w[d])), s = Bo(n[0]), r = 1e-9 * Math.max(1, s * s);
   if (n.some((d) => Math.abs(Bo(d) - s) > r) || Math.abs(Ur(n[0], n[1])) + Math.abs(Ur(n[0], n[2])) + Math.abs(Ur(n[1], n[2])) > r)
     return;
-  const o = e.patch, i = (d) => hh(t, d), a = (d) => hl(mh(t, d)), c = o.kind === "segment" ? { kind: o.kind, a: i(o.a), b: i(o.b) } : o.kind === "circle" ? { kind: o.kind, center: i(o.center), axis: a(o.axis), radius: o.radius * s } : o.kind === "disc" ? { kind: o.kind, origin: i(o.origin), normal: a(o.normal), radius: o.radius * s } : o.kind === "plane" ? { kind: o.kind, origin: i(o.origin), normal: a(o.normal) } : o.kind === "prism" ? { ...o, origin: i(o.origin), x: a(o.x), y: a(o.y), axis: a(o.axis), from: o.from * s, to: o.to * s, outlines: o.outlines.map((d) => d.map((w) => w.map((x) => x * s))) } : { ...o, origin: i(o.origin), axis: a(o.axis), radius: o.radius * s, from: o.from * s, to: o.to * s };
+  const o = e.patch, i = (d) => ph(t, d), a = (d) => hl(gh(t, d)), c = o.kind === "segment" ? { kind: o.kind, a: i(o.a), b: i(o.b) } : o.kind === "circle" ? { kind: o.kind, center: i(o.center), axis: a(o.axis), radius: o.radius * s } : o.kind === "disc" ? { kind: o.kind, origin: i(o.origin), normal: a(o.normal), radius: o.radius * s } : o.kind === "plane" ? { kind: o.kind, origin: i(o.origin), normal: a(o.normal) } : o.kind === "prism" ? { ...o, origin: i(o.origin), x: a(o.x), y: a(o.y), axis: a(o.axis), from: o.from * s, to: o.to * s, outlines: o.outlines.map((d) => d.map((w) => w.map((x) => x * s))) } : { ...o, origin: i(o.origin), axis: a(o.axis), radius: o.radius * s, from: o.from * s, to: o.to * s };
   return { ...e, patch: c };
 }
-function gh(e, t, n) {
+function yh(e, t, n) {
   const s = [], r = (a, c, d) => [[e, t][a][0], [e, t][c][1], [e, t][d][2]], o = (a, c, d) => s.push({ owners: [], slot: a, patch: { kind: "segment", a: c, b: d } });
   for (const [a, c] of [[0, 0], [1, 0], [1, 1], [0, 1]])
     o("corner", r(a, c, 0), r(a, c, 1));
@@ -3890,7 +3890,7 @@ function gh(e, t, n) {
   });
   return { origin: n, labels: [...s, ...i] };
 }
-function bh({ diameter: e, counterbore: t, countersink: n, tip: s }, r, o, i) {
+function wh({ diameter: e, counterbore: t, countersink: n, tip: s }, r, o, i) {
   const a = (d, w, x) => `move([0, 0, ${fn((w + x) / 2)}], cylinder(${fn(d)}, ${fn(w - x)}))`, c = [a(e / 2, o, -r - i)];
   if (t && c.push(a(t.diameter / 2, o, -t.depth)), n) {
     const { diameter: w, slope: x } = n, k = (w - e) / 2 / x + 0.01;
@@ -3898,7 +3898,7 @@ function bh({ diameter: e, counterbore: t, countersink: n, tip: s }, r, o, i) {
   }
   return s !== void 0 && c.push(`move([0, 0, ${fn(-r - s / 2)}], frustum(0, ${fn(e / 2)}, ${fn(s)}))`), c;
 }
-function yh(e, t, n, s, r, o) {
+function xh(e, t, n, s, r, o) {
   const i = e.diameter / 2, a = (k) => dl(n, s, k), c = (k, E) => ({ owners: t, slot: k, patch: E }), d = (k, E, h) => c(k, { kind: "circle", center: a(E), axis: s, radius: h }), w = e.countersink?.diameter ?? e.counterbore?.diameter ?? e.diameter, x = [
     // The far part of a through bore has another name in kernelCAD.
     c("wall", { kind: "cylinder", origin: n, axis: s, radius: i, from: 0, to: o ? 0.75 * r : r }),
@@ -3910,11 +3910,11 @@ function yh(e, t, n, s, r, o) {
   }
   return e.countersink && x.push(c("countersink-cone", { kind: "cone", origin: n, axis: s, radius: e.countersink.diameter / 2, from: 0, to: r })), x;
 }
-function wh(e, t, n, s, r, o, i, a) {
+function Mh(e, t, n, s, r, o, i, a) {
   const c = Math.max(0, ...t.flat().map((d) => Math.hypot(d[0], d[1])));
   return [{ owners: e, slot: "wall", patch: { kind: "prism", origin: n, x: s, y: r, axis: o, from: 1e-3, to: i - 1e-3, outlines: t } }, ...a ? [] : [{ owners: e, slot: "floor", patch: { kind: "disc", origin: dl(n, o, i), normal: o, radius: c } }]];
 }
-function xh(e) {
+function $h(e) {
   const t = [0, 1, 2].find((s) => Math.abs(e[s]) > 0.999);
   if (t !== void 0)
     return t === 2 ? { u: [1, 0, 0], v: [0, 1, 0] } : t === 0 ? { u: [0, 1, 0], v: [0, 0, 1] } : { u: [1, 0, 0], v: [0, 0, 1] };
@@ -3930,10 +3930,10 @@ class Ot {
   }
 }
 const Fa = ["face", "edge", "vertex", "connector", "part", "solid"];
-function Mh(e, t) {
+function kh(e, t) {
   return t.length ? new Ot(e, { op: "entityFilter", query: t.length === 1 ? t[0].ast : { op: "intersection", queries: t.map((n) => n.ast) }, kind: e }) : new Ot(e, { op: "everything", kind: e });
 }
-function $h(e) {
+function vh(e) {
   const t = (n) => {
     switch (n.op) {
       case "nothing":
@@ -3983,11 +3983,11 @@ function zo(e, t, n, s = /* @__PURE__ */ new Set()) {
   }
   return !1;
 }
-const kh = [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]], vh = (e, t) => e.map((n) => [0, 1, 2, 3].map((s) => n[0] * t[0][s] + n[1] * t[1][s] + n[2] * t[2][s] + (s === 3 ? n[3] : 0))), ml = (e) => {
+const Sh = [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]], Eh = (e, t) => e.map((n) => [0, 1, 2, 3].map((s) => n[0] * t[0][s] + n[1] * t[1][s] + n[2] * t[2][s] + (s === 3 ? n[3] : 0))), ml = (e) => {
   const t = Math.hypot(...e);
   return t > 1e-12 ? e.map((n) => n / t) : [0, 0, 0];
 };
-function Sh(e) {
+function Ah(e) {
   const t = /^\s*([A-Za-z_]\w*)\s*\(/.exec(e);
   if (!t || !e.trimEnd().endsWith(")"))
     return;
@@ -4001,18 +4001,18 @@ function Sh(e) {
   return n.push(e.slice(r, o)), { name: t[1], args: n.map((i) => i.trim()) };
 }
 const Cr = (e) => JSON.parse(e);
-function Eh(e, t) {
+function Ch(e, t) {
   const [n, s, r] = ml(e), o = t * Math.PI / 180, i = Math.cos(o), a = Math.sin(o), c = 1 - i;
   return [[c * n * n + i, c * n * s - a * r, c * n * r + a * s, 0], [c * n * s + a * r, c * s * s + i, c * s * r - a * n, 0], [c * n * r - a * s, c * s * r + a * n, c * r * r + i, 0]];
 }
-function Ah(e, t) {
+function Ih(e, t) {
   switch (e) {
     case "move": {
       const n = Cr(t[0]);
       return [[1, 0, 0, n[0]], [0, 1, 0, n[1]], [0, 0, 1, n[2]]];
     }
     case "axisRotate":
-      return Eh(Cr(t[0]), Number(t[1]));
+      return Ch(Cr(t[0]), Number(t[1]));
     case "scale": {
       const [n, s, r] = Cr(t[0]);
       return [[n, 0, 0, 0], [0, s, 0, 0], [0, 0, r, 0]];
@@ -4029,7 +4029,7 @@ function Ah(e, t) {
       return;
   }
 }
-function Ch(e, t, n, s) {
+function Oh(e, t, n, s) {
   const r = [], o = /* @__PURE__ */ new Map();
   for (const c of t) {
     const d = o.get(c.origin);
@@ -4037,7 +4037,7 @@ function Ch(e, t, n, s) {
   }
   const i = (c, d, w) => {
     for (const x of c) {
-      const k = ph(x, w);
+      const k = bh(x, w);
       k && r.push({ ...k, origin: d });
     }
   }, a = (c, d, w) => {
@@ -4051,17 +4051,17 @@ function Ch(e, t, n, s) {
       i(s[_] ?? [], x, d), n[_] && a(n[_].source, d, w + 1);
       return;
     }
-    const E = Sh(x);
+    const E = Ah(x);
     if (!E)
       return;
-    const h = Ah(E.name, E.args);
+    const h = Ih(E.name, E.args);
     if (h)
-      a(E.args.at(-1), vh(d, h), w + 1);
+      a(E.args.at(-1), Eh(d, h), w + 1);
     else if (["union", "subtract", "intersect"].includes(E.name))
       for (const _ of E.args)
         a(_, d, w + 1);
   };
-  return a(e, kh, 0), r;
+  return a(e, Sh, 0), r;
 }
 const Rn = (e, t) => Math.hypot(e[0] - t[0], e[1] - t[1]);
 function pl(e, t, n, s) {
@@ -4080,7 +4080,7 @@ function pl(e, t, n, s) {
   }
   return { first: r - t, values: o };
 }
-function Ih(e, t) {
+function jh(e, t) {
   const n = e.length, s = e.map((r, o) => [...r, ...t[o]]);
   for (let r = 0; r < n; r++) {
     let o = r;
@@ -4118,10 +4118,10 @@ function no(e, t, n, s, r) {
     }, x = n[s + 1] / s, k = (1 - n[n.length - s - 2]) / s;
     a.splice(1, 0, w(0, 1)), c.splice(1, 0, r[0].map((E) => E * x)), a.splice(a.length - 1, 0, w(o - 2, o - 1)), c.splice(c.length - 1, 0, r[1].map((E) => E * k));
   }
-  const d = Ih(a, c);
+  const d = jh(a, c);
   return d && { degree: s, knots: n, points: d };
 }
-function Oh(e, t, n) {
+function Dh(e, t, n) {
   const s = e.length, r = e.slice(1).map((d, w) => Rn(d, e[w])), o = r.reduce((d, w) => d + w, 0);
   if (s < 2 || r.some((d) => !(d > 1e-9)))
     return;
@@ -4155,7 +4155,7 @@ function Oh(e, t, n) {
   });
   return no(e, i, a(3, c), 3);
 }
-function jh(e, t = 3, n, s) {
+function Nh(e, t = 3, n, s) {
   const r = e.length;
   if (!Number.isInteger(t) || t < 1 || t > 25 || r < t + 1 || n && (n.length !== r || n.some((i) => !(i > 0))))
     return;
@@ -4163,7 +4163,7 @@ function jh(e, t = 3, n, s) {
   if (!(o.length !== r + t + 1 || o.some((i, a) => !Number.isFinite(i) || a > 0 && i < o[a - 1]) || !(o[r] > o[t])))
     return { degree: t, knots: o, points: e, ...n ? { weights: n } : {} };
 }
-const Dh = (e, t, n, s) => ({ degree: 3, knots: [0, 0, 0, 0, 1, 1, 1, 1], points: [e, t, n, s] });
+const Th = (e, t, n, s) => ({ degree: 3, knots: [0, 0, 0, 0, 1, 1, 1, 1], points: [e, t, n, s] });
 function os({ degree: e, knots: t, points: n, weights: s }, r) {
   const { first: o, values: i } = pl(t, e, n.length, r), a = n[0].map(() => 0);
   let c = 0;
@@ -4174,7 +4174,7 @@ function os({ degree: e, knots: t, points: n, weights: s }, r) {
     });
   }), a.map((d) => d / c);
 }
-function Nh(e, t = 64) {
+function _h(e, t = 64) {
   const { degree: n, knots: s, points: r } = e, o = s[n], i = s[r.length], a = os(e, i), c = os(e, o), d = r.reduce((_, N) => Math.max(_, Math.abs((N[0] - c[0]) * (a[1] - c[1]) - (N[1] - c[1]) * (a[0] - c[0])) / (Rn(c, a) || 1)), 0), w = r.reduce((_, N) => Math.max(_, Rn(N, c)), 0);
   if (n === 1 && r.length === 2 || Rn(c, a) > 1e-9 * w && d < 1e-9 * w)
     return [a];
@@ -4194,7 +4194,7 @@ function Nh(e, t = 64) {
   });
 }
 const Vr = 1e-7, Ba = 0.1, It = (e, t) => [e[0] - t[0], e[1] - t[1], e[2] - t[2]], zt = (e, t) => [e[0] + t[0], e[1] + t[1], e[2] + t[2]], Dt = (e, t) => [e[0] * t, e[1] * t, e[2] * t], Et = (e, t) => e[0] * t[0] + e[1] * t[1] + e[2] * t[2], gl = (e, t) => [e[1] * t[2] - e[2] * t[1], e[2] * t[0] - e[0] * t[2], e[0] * t[1] - e[1] * t[0]], Is = (e) => Math.sqrt(Et(e, e)), cn = (e, t) => Is(It(e, t)), ci = (e) => Dt(e, 1 / Is(e));
-function Th(e, t, n, s) {
+function Ph(e, t, n, s) {
   const r = It(e, t), o = Math.cos(s), i = Math.sin(s);
   return zt(t, zt(zt(Dt(r, o), Dt(gl(n, r), i)), Dt(n, Et(n, r) * (1 - o))));
 }
@@ -4214,9 +4214,9 @@ function za(e, t, n) {
   const a = It(n.pos, t.pos);
   Et(a, r) < -1e-7 && (r = Dt(r, -1)), Et(a, o) < 1e-7 && (o = Dt(o, -1));
   const c = gl(r, o), d = zt(Dt(o, Et(a, r)), Dt(r, -Et(a, o))), w = Et(d, r), x = Et(d, o), k = w * x > 0 && Math.abs(w) > 1e-4 && Math.abs(x) > 1e-4 ? -1 : 1, E = Math.acos(Math.max(-1, Math.min(1, Et(r, o) / (Is(r) * Is(o)))));
-  return s = Th(s, n.pos, ci(c), E * k), s;
+  return s = Ph(s, n.pos, ci(c), E * k), s;
 }
-function _h(e, t, n, s) {
+function Rh(e, t, n, s) {
   const r = It(t, e), o = It(s, n), i = It(e, n), a = Et(r, r), c = Et(r, o), d = Et(o, o), w = Et(r, i), x = Et(o, i), k = a * d - c * c;
   if (!(k <= 1e-24 * a * d))
     return { s: (c * x - d * w) / k, t: (a * x - c * w) / k };
@@ -4225,7 +4225,7 @@ function Ua(e, t, n) {
   const s = It(n, t);
   return Et(It(e, t), s) / Et(s, s);
 }
-function Ph(e, t, n) {
+function Lh(e, t, n) {
   const s = [1 / 0, 1 / 0, 1 / 0], r = [-1 / 0, -1 / 0, -1 / 0];
   for (const { p: x } of e)
     for (let k = 0; k < 3; k++)
@@ -4249,7 +4249,7 @@ function Ph(e, t, n) {
     c(k) && a.push({ vertex: x, p: x.p, d: cn(x.p, zt(t, Dt(It(i, t), k))) });
   }
   for (let x = 0; x < e.length; x++) {
-    const k = e[x].p, E = e[(x + 1) % e.length].p, h = _h(t, i, k, E);
+    const k = e[x].p, E = e[(x + 1) % e.length].p, h = Rh(t, i, k, E);
     if (!h || !c(h.s) || !c(h.t))
       continue;
     const _ = zt(k, Dt(It(E, k), h.t));
@@ -4264,7 +4264,7 @@ function Ph(e, t, n) {
   return w;
 }
 function Va(e, t, n, s, r) {
-  const o = Ph(e, t, n);
+  const o = Lh(e, t, n);
   if (!o)
     return;
   if (o.vertex)
@@ -4378,7 +4378,7 @@ function bl(e) {
 const Ka = (e) => Os(e).pos, li = [1, 0, 0, 0, 1, 0, 0, 0, 1], yl = () => ({ R: li, t: [0, 0, 0] }), Lr = (e) => ({ R: li, t: [e[0], e[1], e[2]] }), Fn = (e) => {
   const t = Math.hypot(e[0], e[1], e[2]);
   return t > 1e-12 ? [e[0] / t, e[1] / t, e[2] / t] : [0, 0, 1];
-}, Rh = (e, t) => [
+}, Fh = (e, t) => [
   e[0] * t[0] + e[1] * t[3] + e[2] * t[6],
   e[0] * t[1] + e[1] * t[4] + e[2] * t[7],
   e[0] * t[2] + e[1] * t[5] + e[2] * t[8],
@@ -4394,7 +4394,7 @@ const Ka = (e) => Os(e).pos, li = [1, 0, 0, 0, 1, 0, 0, 0, 1], yl = () => ({ R: 
   e[6] * t[0] + e[7] * t[1] + e[8] * t[2]
 ], gr = (e, t) => {
   const n = ui(e.R, t.t);
-  return { R: Rh(e.R, t.R), t: [e.t[0] + n[0], e.t[1] + n[1], e.t[2] + n[2]] };
+  return { R: Fh(e.R, t.R), t: [e.t[0] + n[0], e.t[1] + n[1], e.t[2] + n[2]] };
 }, is = (e, t) => {
   const n = ui(e.R, t);
   return [e.t[0] + n[0], e.t[1] + n[1], e.t[2] + n[2]];
@@ -4418,7 +4418,7 @@ function ys(e, t) {
 function qa(e, t, n) {
   return gr(gr(ys([1, 0, 0], e), ys([0, 1, 0], t)), ys([0, 0, 1], n));
 }
-function Lh(e) {
+function Bh(e) {
   let t = 0;
   for (let w = 0; w < 9; w++)
     t = Math.max(t, Math.abs(e[w] - li[w]));
@@ -4439,7 +4439,7 @@ function Lh(e) {
   const d = Math.sqrt(c);
   return { axis: Fn([(e[2] + e[6]) / (4 * d), (e[5] + e[7]) / (4 * d), d]), deg: 180 };
 }
-function Fh(e, t, n, s) {
+function zh(e, t, n, s) {
   const r = s ? -1 : 1;
   switch (e) {
     case "fastened":
@@ -4459,7 +4459,7 @@ function Fh(e, t, n, s) {
     }
   }
 }
-function Bh(e, t) {
+function Uh(e, t) {
   const n = t.length, s = e.map((r, o) => [...r, t[o]]);
   for (let r = 0; r < n; r++) {
     let o = r;
@@ -4482,7 +4482,7 @@ function Bh(e, t) {
   }
   return s.map((r) => r[n]);
 }
-function zh(e, t, n, s) {
+function Vh(e, t, n, s) {
   const r = new Map(e.map((P) => [P.name, P])), o = /* @__PURE__ */ new Map();
   for (const P of e)
     o.set(P.name, []);
@@ -4521,7 +4521,7 @@ function zh(e, t, n, s) {
     for (const A of i)
       B.set(A.name, Lr(A.at));
     for (const A of a) {
-      const D = B.get(A.parent), Z = P.has(A.mate) ? P.get(A.mate) : A.mate.pose, ee = Fh(A.mate.kind, Z, A.parentConn.axis, !A.partIsA), H = gr(gr(gr(D, Lr(A.parentConn.origin)), ee), Lr([-A.childConn.origin[0], -A.childConn.origin[1], -A.childConn.origin[2]]));
+      const D = B.get(A.parent), Z = P.has(A.mate) ? P.get(A.mate) : A.mate.pose, ee = zh(A.mate.kind, Z, A.parentConn.axis, !A.partIsA), H = gr(gr(gr(D, Lr(A.parentConn.origin)), ee), Lr([-A.childConn.origin[0], -A.childConn.origin[1], -A.childConn.origin[2]]));
       B.set(A.child, H);
     }
     return B;
@@ -4576,7 +4576,7 @@ function zh(e, t, n, s) {
             for (let re = 0; re < ue; re++)
               V -= g[re][G] * te.vec[re];
             return V;
-          }), y = Bh(f, u);
+          }), y = Uh(f, u);
           if (!y) {
             le *= 10;
             continue;
@@ -4749,10 +4749,10 @@ function cs(e) {
   } catch (n) {
     if (!(n instanceof br) || n.code !== "resource-limit")
       throw n;
-    return eh(e);
+    return nh(e);
   }
 }
-function Uh(e, t = {}, n = {}) {
+function Jh(e, t = {}, n = {}) {
   if (typeof e != "string")
     throw new br(m("Expected source text"), 0, "");
   let s = 0, r = 0, o = 0, i;
@@ -5419,7 +5419,7 @@ function Uh(e, t = {}, n = {}) {
     for (let S = 0; S + 1 < v.length; S++)
       for (let J = 0; J < $; J++) {
         const Y = (J + 1) % $, Q = Me[S][J], oe = Me[S][Y], ne = Me[S + 1][Y], me = Me[S + 1][J];
-        if (Gf(se[Q], se[oe], se[ne], se[me])) {
+        if (Xf(se[Q], se[oe], se[ne], se[me])) {
           const $e = ye([0, 1, 2].map((we) => (se[Q][we] + se[oe][we] + se[ne][we] + se[me][we]) / 4));
           he.push([Q, oe, $e], [oe, ne, $e], [ne, me, $e], [me, Q, $e]);
         } else
@@ -5551,7 +5551,7 @@ function Uh(e, t = {}, n = {}) {
       } else {
         if (b.expression || b.contours.length !== 1 || b.contours[0].length > 256)
           return h(`${v} taperDeg of a profile with holes`);
-        const S = fh(b.contours[0], j);
+        const S = hh(b.contours[0], j);
         if (!S)
           return E(m("The kernelCAD taper closes the profile"));
         $ = `loft([[${b.contours[0].map((J) => at([J[0], J[1], 0])).join(", ")}], [${S.map((J) => at([J[0], J[1], p])).join(", ")}]])`;
@@ -5720,7 +5720,7 @@ function Uh(e, t = {}, n = {}) {
       if (b === "asLenient")
         return new Ot(O.target, O.ast, !0);
       if (b === "toString")
-        return $h(O);
+        return vh(O);
       if (b === "toJSON")
         return H({ _kind: "kc.query", target: O.target, ast: O.ast, ...O.lenient ? { lenient: !0 } : {} });
       if (b === "nth")
@@ -5729,7 +5729,7 @@ function Uh(e, t = {}, n = {}) {
       return new Ot(O.target, b === "minus" ? { op: "subtraction", a: O.ast, b: ye } : { op: b === "and" ? "intersection" : "union", queries: [O.ast, ye] }, O.lenient);
     }
     if (Fa.some((ye) => ye === b))
-      return Mh(b, p.map(jn));
+      return kh(b, p.map(jn));
     switch (b) {
       case "nothing":
         return se({ op: "nothing" });
@@ -5930,7 +5930,7 @@ function Uh(e, t = {}, n = {}) {
           const [$, I, j] = p.slice(0, 3).map(D);
           ($ === 0 || I === 0 || j === 0) && E(m("Expected nonzero kernelCAD box dimensions"));
           const S = p[4] === void 0 ? void 0 : ce(p[4], ["faceLabels"], "box").faceLabels, J = `box(${Se(Math.abs($))}, ${Se(Math.abs(I))}, ${Se(Math.abs(j))})`, Y = [$, I, j], Q = p[3] === !0 ? { min: Y.map((ne) => -Math.abs(ne) / 2), max: Y.map((ne) => Math.abs(ne) / 2) } : { min: Y.map((ne) => Math.min(0, ne)), max: Y.map((ne) => Math.max(0, ne)) }, oe = ie(p[3] === !0 ? J : `move(${at([$ / 2, I / 2, j / 2])}, ${J})`, void 0, void 0, Q);
-          return d.push(gh(Q.min, Q.max, oe.source)), Mt(oe.source, S), oe;
+          return d.push(yh(Q.min, Q.max, oe.source)), Mt(oe.source, S), oe;
         }
         case "cylinder": {
           const $ = D(p[0]), I = D(p[1]);
@@ -5986,7 +5986,7 @@ function Uh(e, t = {}, n = {}) {
         case "rib": {
           const $ = le(p[0]), I = W(p[1]).map((Y) => X(Y, 2)), j = ce(p[2], ["thickness", "height", "startZ"], "rib"), S = D(j.startZ ?? 0);
           (I.length < 2 || !(D(j.thickness) > 0 && D(j.height) > 0)) && E(m("Invalid kernelCAD rib"));
-          const J = dh(I, D(j.thickness));
+          const J = mh(I, D(j.thickness));
           return J ? wt(new dt("Shape.union", $), [ie(`move(${at([0, 0, S])}, extrudeProfile(${Se(D(j.height))}, ${R(new ft([J]))}))`)]) : h("rib with a bend too sharp to mitre");
         }
         // helix(): the rail points as the source builds them, remembered as a helix for sweep(rail, {spine:'helix'}).
@@ -6059,14 +6059,14 @@ function Uh(e, t = {}, n = {}) {
                 const Te = Math.hypot(Je[0], Je[1]);
                 return Te > 1e-9 ? Je.map((Ye) => Ye / Te) : E(m("Transform axis must be nonzero"));
               }, Oe = we(Y(ne.startTangent) ?? v.tangent ?? [1, 0]), Ne = we(Y(ne.endTangent) ?? [1, 0]);
-              $e < 1e-9 && E(m("A kernelCAD arc needs two different end points")), Q = Dh(S, [S[0] + Oe[0] * $e, S[1] + Oe[1] * $e], [me[0] - Ne[0] * $e, me[1] - Ne[1] * $e], me), oe = Ne;
+              $e < 1e-9 && E(m("A kernelCAD arc needs two different end points")), Q = Th(S, [S[0] + Oe[0] * $e, S[1] + Oe[1] * $e], [me[0] - Ne[0] * $e, me[1] - Ne[1] * $e], me), oe = Ne;
             } else {
               const ne = W(p[0]).map((we) => X(we, 2)), me = ce(p[1], J === "spline" ? ["startTangent", "endTangent", "tension"] : ["degree", "weights", "knots"], `path.${J}`);
               (!ne.length || Math.hypot(ne[0][0] - S[0], ne[0][1] - S[1]) > 1e-6) && E(m("A kernelCAD spline must start where the path is")), ne.length > 512 && E(m("kernelCAD array limit exceeded"), void 0, "resource-limit");
               const $e = (we) => we === void 0 ? void 0 : W(we).map(D);
-              Q = J === "spline" ? Oh(ne, Y(me.startTangent), Y(me.endTangent)) : jh(ne, me.degree === void 0 ? 3 : D(me.degree), $e(me.weights), $e(me.knots));
+              Q = J === "spline" ? Dh(ne, Y(me.startTangent), Y(me.endTangent)) : Nh(ne, me.degree === void 0 ? 3 : D(me.degree), $e(me.weights), $e(me.knots));
             }
-            return Q ? (j.push(...Nh(Q)), v.tangent = oe, v) : h(`path.${J} with these points`);
+            return Q ? (j.push(..._h(Q)), v.tangent = oe, v) : h(`path.${J} with these points`);
           }
           case "PathBuilder.sagittaArc":
           case "PathBuilder.bulgeArc":
@@ -6078,16 +6078,16 @@ function Uh(e, t = {}, n = {}) {
             const j = I(), S = j.at(-1), J = O.slice(12);
             let Y;
             if (J === "bezierTo" || J === "quadraticTo")
-              Y = ih([S, ...p.slice(0, J === "bezierTo" ? 3 : 2).map((Q) => X(Q, 2))]);
+              Y = ch([S, ...p.slice(0, J === "bezierTo" ? 3 : 2).map((Q) => X(Q, 2))]);
             else {
               const Q = [D(p[0]), D(p[1])];
               if (Math.hypot(Q[0] - S[0], Q[1] - S[1]) < 1e-9 && E(m("A kernelCAD arc needs two different end points")), J === "tangentArc")
-                v.tangent || E(m("kernelCAD tangentArc needs a segment before it")), Y = oh(S, Q, v.tangent);
+                v.tangent || E(m("kernelCAD tangentArc needs a segment before it")), Y = ah(S, Q, v.tangent);
               else if (J === "ellipseArc") {
                 const oe = ce(p[4], ["rotationDeg", "largeArc", "clockwise"], "ellipseArc"), ne = D(p[2]), me = D(p[3]);
-                (ne <= 0 || me <= 0) && E(m("Expected positive kernelCAD ellipse radii")), Y = ch(S, Q, ne, me, D(oe.rotationDeg ?? 0), oe.largeArc === !0, oe.clockwise === !0);
+                (ne <= 0 || me <= 0) && E(m("Expected positive kernelCAD ellipse radii")), Y = uh(S, Q, ne, me, D(oe.rotationDeg ?? 0), oe.largeArc === !0, oe.clockwise === !0);
               } else
-                Y = J === "sagittaArc" ? ai(S, Q, D(p[2])) : J === "bulgeArc" ? rh(S, Q, D(p[2])) : sh(S, Q, D(p[2]));
+                Y = J === "sagittaArc" ? ai(S, Q, D(p[2])) : J === "bulgeArc" ? oh(S, Q, D(p[2])) : ih(S, Q, D(p[2]));
               if (!Y)
                 return E(m("The radius of a kernelCAD radiusArc is smaller than half its chord"));
             }
@@ -6095,13 +6095,13 @@ function Uh(e, t = {}, n = {}) {
           }
           case "PathBuilder.ellipse": {
             const [j, S, J, Y] = p.slice(0, 4).map(D), Q = ce(p[4], ["rotationDeg"], "ellipse");
-            return (J <= 0 || Y <= 0) && E(m("Expected positive kernelCAD ellipse radii")), new ft([ah(j, S, J, Y, D(Q.rotationDeg ?? 0), it.defaultSegments)]);
+            return (J <= 0 || Y <= 0) && E(m("Expected positive kernelCAD ellipse radii")), new ft([lh(j, S, J, Y, D(Q.rotationDeg ?? 0), it.defaultSegments)]);
           }
           case "PathBuilder.slot": {
             const j = ce(p[2], ["width", "centerDistance", "length", "angleDeg"], "slot"), S = D(j.width);
             j.length === void 0 == (j.centerDistance === void 0) && E(m("A kernelCAD slot takes either centerDistance or length"));
             const J = j.length === void 0 ? D(j.centerDistance) : D(j.length) - S;
-            return S > 0 && J > 0 || E(m("Expected a kernelCAD slot longer than it is wide")), new ft([lh(D(p[0]), D(p[1]), S, J, D(j.angleDeg ?? 0))]);
+            return S > 0 && J > 0 || E(m("Expected a kernelCAD slot longer than it is wide")), new ft([fh(D(p[0]), D(p[1]), S, J, D(j.angleDeg ?? 0))]);
           }
           case "PathBuilder.label": {
             const j = $.at(-1), S = v.starts.at(-1)?.at(-1), J = S === void 0 ? void 0 : j?.[S], Y = j?.at(-1);
@@ -6321,7 +6321,7 @@ function Uh(e, t = {}, n = {}) {
               if (S.modeled === !0 || Xe.modeled === !0)
                 return h("modelled thread in a hole");
               oe = Pe ? Number(Pe[1]) : D(S.diameter);
-              const lt = Yf[`M${oe}`]?.pitch, Yt = Pe?.[2] ? Number(Pe[2]) : Xe.pitch === void 0 ? lt : D(Xe.pitch);
+              const lt = Wf[`M${oe}`]?.pitch, Yt = Pe?.[2] ? Number(Pe[2]) : Xe.pitch === void 0 ? lt : D(Xe.pitch);
               if (!Yt)
                 return h(`thread pitch of M${oe}`);
               oe -= 1.0825 * Yt, a.add(m("Tapped holes are drilled to the thread’s minor diameter; the thread itself is not modelled"));
@@ -6351,13 +6351,13 @@ function Uh(e, t = {}, n = {}) {
               })() : X(S.at);
               return yi(v, { face: Vt(p[0], $), owners: Y, hole: $e, ...Pe ? { at: Pe } : { positions: Q }, ...me !== void 0 ? { depth: me } : {}, ...S.upToFace === void 0 ? {} : { upTo: Vt(S.upToFace, $) } });
             }
-            const { frame: we, n: Oe, sign: Ne, ua: Je, va: Te } = I, Ye = we.max[Oe] - we.min[Oe], et = me ?? Ye, Ue = Math.min(et, Ye), Ge = bh($e, Ue, 1, et >= Ye ? 1 : 0), Ee = [0, 0, 0];
+            const { frame: we, n: Oe, sign: Ne, ua: Je, va: Te } = I, Ye = we.max[Oe] - we.min[Oe], et = me ?? Ye, Ue = Math.min(et, Ye), Ge = wh($e, Ue, 1, et >= Ye ? 1 : 0), Ee = [0, 0, 0];
             Ee[Oe] = -Ne;
             const Ce = Q.flatMap(([Pe, Xe]) => {
               const lt = [0, 0, 0];
               lt[Je] = (we.min[Je] + we.max[Je]) / 2 + Pe, lt[Te] = (we.min[Te] + we.max[Te]) / 2 + Xe, lt[Oe] = Ne > 0 ? we.max[Oe] : we.min[Oe], (lt[Je] < we.min[Je] || lt[Je] > we.max[Je] || lt[Te] < we.min[Te] || lt[Te] > we.max[Te]) && E(m("kernelCAD hole centre lies off its face"));
               const Yt = Ge.map((yn) => `move(${at(lt)}, ${qr(Oe, Ne, yn)})`);
-              return d.push({ origin: Yt[0], labels: yh($e, Y, lt, Ee, Ue, et >= Ye) }), Yt;
+              return d.push({ origin: Yt[0], labels: xh($e, Y, lt, Ee, Ue, et >= Ye) }), Yt;
             }), Be = [...v.op?.kind === "subtract" ? v.op.items : [v.source], ...Ce];
             return ie(`subtract(${Be.join(", ")})`, v.color, { kind: "subtract", items: Be }, we);
           }
@@ -6381,8 +6381,8 @@ function Uh(e, t = {}, n = {}) {
               return ie(`union(${[...v.op?.kind === "union" ? v.op.items : [v.source], et].join(", ")})`, v.color);
             const Ue = [0, 0, 0];
             Ue[me] = $e;
-            const { u: Ge } = xh(Ue), Ee = [Ue[1] * Ge[2] - Ue[2] * Ge[1], Ue[2] * Ge[0] - Ue[0] * Ge[2], Ue[0] * Ge[1] - Ue[1] * Ge[0]];
-            j.expression || d.push({ origin: et, labels: wh(J, j.contours, Te, Ge, Ee, Ue.map((Be) => -Be), Math.min(Je, Ne), Je >= Ne) });
+            const { u: Ge } = $h(Ue), Ee = [Ue[1] * Ge[2] - Ue[2] * Ge[1], Ue[2] * Ge[0] - Ue[0] * Ge[2], Ue[0] * Ge[1] - Ue[1] * Ge[0]];
+            j.expression || d.push({ origin: et, labels: Mh(J, j.contours, Te, Ge, Ee, Ue.map((Be) => -Be), Math.min(Je, Ne), Je >= Ne) });
             const Ce = [...v.op?.kind === "subtract" ? v.op.items : [v.source], et];
             return ie(`subtract(${Ce.join(", ")})`, v.color, { kind: "subtract", items: Ce }, ne);
           }
@@ -6573,7 +6573,7 @@ function Uh(e, t = {}, n = {}) {
             "label" in Oe && Oe.label && (oe = Oe.owner, ne = Oe.label);
           }
         }
-        const $e = Ch(I.source, d, c, []).filter((we) => oe && !we.owners.includes(oe) ? !1 : we.slot === ne || we.slot === `side:${ne}`);
+        const $e = Oh(I.source, d, c, []).filter((we) => oe && !we.owners.includes(oe) ? !1 : we.slot === ne || we.slot === `side:${ne}`);
         if ($e.length === 1)
           return se($e[0].patch);
       }, Me = ($, I) => {
@@ -6819,12 +6819,12 @@ function Uh(e, t = {}, n = {}) {
   const Rs = V(C.body, f), xi = typeof l?.license == "string" ? l.license : n.ownWork ? "" : "CC-BY-4.0", Hn = (b) => typeof b == "string" && b.trim() ? b : void 0, Ls = xi ? ei(xi, Hn(l?.title) ?? Hn(l?.name) ?? m("kernelCAD script"), n) : void 0, Ul = C.body.at(-1), Rt = Rs instanceof ao ? Rs.value : !Rs && Ul?.type === "ExpressionStatement" && i instanceof xn ? i : void 0, Vl = Array.isArray(Rt) && Rt.length && Rt.every((b) => b instanceof xn) ? Rt.map((b, p) => ({ name: `part ${p + 1}`, shape: b })) : A(Rt) && Object.keys(Rt).length && Object.values(Rt).every((b) => b instanceof xn) ? Object.entries(Rt).map(([b, p]) => ({ name: b, shape: p })) : void 0;
   let Fs;
   const Mi = (b) => {
-    const p = zh(b.parts, b.mates, b.connections, (O) => h(`closed mate loop ${O}`));
+    const p = Vh(b.parts, b.mates, b.connections, (O) => h(`closed mate loop ${O}`));
     return p.joints.length && (Fs = p.joints), b.parts.map((O) => {
       const v = p.transforms.get(O.name);
       if (!v)
         return { name: O.name, shape: O.rawShape };
-      const se = Lh(v.R);
+      const se = Bh(v.R);
       let he = se ? pe(O.rawShape, se.axis, se.deg) : O.rawShape;
       return Math.hypot(v.t[0], v.t[1], v.t[2]) > 1e-12 && (he = wt(new dt("Shape.translate", he), [v.t])), { name: O.name, shape: he };
     });
@@ -6843,11 +6843,11 @@ function Uh(e, t = {}, n = {}) {
   const Zn = (b) => typeof b == "string" ? b : void 0;
   return { ...Zn(l?.name) ? { name: Zn(l?.name) } : {}, ...Zn(l?.title) ? { title: Zn(l?.title) } : {}, ...Zn(l?.description) ? { description: Zn(l?.description) } : {}, license: Ls?.id ?? "", ...Ls ? { terms: Ls } : {}, ...Hn(l?.author) ? { author: Hn(l?.author) } : {}, .../^https:\/\/\S+$/.test(Hn(l?.source) ?? "") ? { sourceUrl: Hn(l?.source) } : {}, parts: Bs, skippedParts: zs, warnings: [...a], parameters: { ...g }, ...Fs ? { joints: Fs } : {}, ...Us ? { features: c, featureParts: ki, labels: { births: d, aliases: w, ids: x } } : {} };
 }
-const Vh = (e) => typeof e == "string" && /^#[0-9a-fA-F]{6}$/.test(e);
-function Jh(e, t, n = {}) {
+const Kh = (e) => typeof e == "string" && /^#[0-9a-fA-F]{6}$/.test(e);
+function qh(e, t, n = {}) {
   const s = {}, r = new Map(e.params.map((i) => [i.name, i])), o = (i, a) => {
     const c = r.get(i);
-    c && (c.type === "number" && typeof a == "number" && Number.isFinite(a) ? s[i] = Math.min(c.max, Math.max(c.min, a)) : c.type === "color" && Vh(a) ? s[i] = a.toLowerCase() : (c.type === "choice" && typeof a == "string" && c.choices.includes(a) || c.type === "boolean" && typeof a == "boolean") && (s[i] = a));
+    c && (c.type === "number" && typeof a == "number" && Number.isFinite(a) ? s[i] = Math.min(c.max, Math.max(c.min, a)) : c.type === "color" && Kh(a) ? s[i] = a.toLowerCase() : (c.type === "choice" && typeof a == "string" && c.choices.includes(a) || c.type === "boolean" && typeof a == "boolean") && (s[i] = a));
   };
   for (const i of e.params)
     s[i.name] = i.default;
@@ -6862,15 +6862,15 @@ function Jh(e, t, n = {}) {
     o(i, a);
   return s;
 }
-async function Kh(e, t) {
+async function Yh(e, t) {
   if (await Mr(new TextEncoder().encode(e.script)) !== e.scriptSha256)
     throw new Error(m("Model catalog file does not match its SHA-256"));
-  const n = Uh(e.script, t);
+  const n = Jh(e.script, t);
   if (n.license !== "CC0-1.0")
     throw new Error(m`kernelCAD content licence ${n.license} is not accepted; only CC0-1.0 and MIT models can be imported`);
   return n;
 }
-function qh(e, t, n) {
+function Gh(e, t, n) {
   const { commit: s, committedOn: r, repository: o } = e.source, i = e.kits.find((c) => c.id === t.kit), a = `${o}/blob/${s}/${n.path}`;
   return {
     id: `kcad-${t.kit}-${t.id}`.slice(0, 96),
@@ -6900,7 +6900,7 @@ const Ga = "#76b7ce", Wa = (e) => {
   const t = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/i.exec(e);
   return t ? `#${t[1]}${t[1]}${t[2]}${t[2]}${t[3]}${t[3]}`.toLowerCase() : /^#[0-9a-f]{6}$/i.test(e) ? e.toLowerCase() : Ga;
 };
-function Yh(e, t, n = {}) {
+function Wh(e, t, n = {}) {
   const s = ke(), r = {}, o = [];
   if (e.features && !n.built)
     throw new Error(m("This kernelCAD script uses fillets, chamfers, shells or drafts, which need the exact kernel."));
@@ -6909,7 +6909,7 @@ function Yh(e, t, n = {}) {
     x.version === 2 && (i = Math.max(i, 42)), Xc(x) && (i = Math.max(i, 43)), Hc(x) && (i = Math.max(i, 46));
   }, c = (x, k) => k === 1 ? t : `${t} · ${x}`, d = /* @__PURE__ */ new Map();
   for (const x of n.built ?? []) {
-    i = Math.max(i, _c, ...Object.values(x.nodes).some((k) => k.kind === "exact-feature" && Wf(k.edges)) ? [So] : [], ...Object.values(x.nodes).some((k) => k.kind === "exact-feature" && Rc(k)) || pc({ nodes: x.nodes }) ? [$s] : [], ...Object.values(x.nodes).some((k) => k.kind === "exact-feature" && Pc(k)) ? [Tc] : []);
+    i = Math.max(i, _c, ...Object.values(x.nodes).some((k) => k.kind === "exact-feature" && Hf(k.edges)) ? [So] : [], ...Object.values(x.nodes).some((k) => k.kind === "exact-feature" && Rc(k)) || pc({ nodes: x.nodes }) ? [$s] : [], ...Object.values(x.nodes).some((k) => k.kind === "exact-feature" && Pc(k)) ? [Tc] : []);
     for (const [k, E] of Object.entries(x.nodes)) {
       const h = k === x.root, _ = { ...E, ...h ? { name: c(x.name, n.built.length), color: Wa(x.color) } : {}, ...n.provenance ? { provenance: [s] } : {} };
       _.kind === "code" && a(_.program), r[k] = _;
@@ -6938,7 +6938,7 @@ function Yh(e, t, n = {}) {
   };
 }
 const wl = 8 * 1024 * 1024, ls = (e) => !!e && typeof e == "object" && !Array.isArray(e);
-function Gh(e, t, n = {}) {
+function Xh(e, t, n = {}) {
   const s = (E) => new Error(m`The credits in this 3MF (Metadata/attribution.json) are damaged: ${E}. Nothing was imported, so that no credit is lost.`);
   if (e.byteLength > wl)
     throw s(m("too large"));
@@ -6955,7 +6955,7 @@ function Gh(e, t, n = {}) {
   let o;
   try {
     const E = r.records.map((h) => ls(h) ? h.id : void 0);
-    Xf({ version: Kr, nodes: { body: { provenance: E } }, provenance: { version: 1, records: r.records } }), o = structuredClone(r.records);
+    Zf({ version: Kr, nodes: { body: { provenance: E } }, provenance: { version: 1, records: r.records } }), o = structuredClone(r.records);
   } catch (E) {
     throw s(E instanceof Error ? E.message.slice(0, 300) : String(E));
   }
@@ -6978,7 +6978,7 @@ function Gh(e, t, n = {}) {
     }
   return { records: o, changed: w, recordsOf: (E) => k ? x.get(E) ?? c : c };
 }
-function Wh(e) {
+function Hh(e) {
   e = e.filter((o) => !o.reference && !o.hole);
   const t = e.reduce((o, i) => o + i.indices.length / 3, 0);
   if (!t)
@@ -6997,7 +6997,7 @@ function xl(e) {
   const t = Ml(e), n = $l(t);
   return { positions: t, indices: Array.from({ length: t.length / 3 }, (s, r) => r), ...n ? { reoriented: n } : {} };
 }
-function Op(e) {
+function Dp(e) {
   const t = [], n = Ml(e, t);
   let s = 0, r = 0;
   for (let o = 0; o < n.length; o += 9) {
@@ -7114,29 +7114,29 @@ const Uo = '<?xml version="1.0"?>', Vo = "http://schemas.openxmlformats.org/pack
 function vl(e, t = "", n = {}) {
   return $r({ "[Content_Types].xml": Qt(`${Uo}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>${t}</Types>`), "_rels/.rels": Qt(`${Uo}<Relationships xmlns="${Vo}"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>`), "3D/3dmodel.model": e, ...n });
 }
-function jp(e) {
+function Np(e) {
   return vl(kl(e));
 }
 const Jo = Object.freeze({ credits: "Metadata/credits.txt", manifest: "Metadata/attribution.json" });
-async function Dp(e, t, n, s) {
+async function Tp(e, t, n, s) {
   const r = [...new Set(n.records.map((k) => k.asset.author))].join("; "), o = [...new Set(n.records.map((k) => k.asset.licence.spdx))].join(", "), i = kl(t, [
     ["Title", e.title],
     ["Application", "CrispCAD"],
     ["Copyright", `Contains sources by: ${r}`],
     ["LicenseTerms", `Contains sources under ${o}. Full credits, licences and changes: ${Jo.credits} in this package.`]
   ]), a = await ul(e, { filename: "3dmodel.model", format: "3mf", bytes: i, modificationNotes: s, rootIds: n.rootIds });
-  a.objects = t.filter((k) => !k.reference && !k.hole && k.indices.length > 0).map((k, E) => ({ object: E + 2, provenanceIds: Hf(e, [k.id]).map((h) => h.id) }));
+  a.objects = t.filter((k) => !k.reference && !k.hole && k.indices.length > 0).map((k, E) => ({ object: E + 2, provenanceIds: Qf(e, [k.id]).map((h) => h.id) }));
   const c = `${Vo}/mustpreserve`, { credits: d, manifest: w } = Jo, x = vl(i, '<Default Extension="txt" ContentType="text/plain"/><Default Extension="json" ContentType="application/json"/>', {
     "3D/_rels/3dmodel.model.rels": Qt(`${Uo}<Relationships xmlns="${Vo}"><Relationship Target="/${d}" Id="credits" Type="${c}"/><Relationship Target="/${w}" Id="attribution" Type="${c}"/></Relationships>`),
-    [d]: Qt(Wd(a)),
+    [d]: Qt(Hd(a)),
     [w]: Qt(JSON.stringify(a, null, 2))
   });
   if (x.byteLength > 64 * 1024 * 1024)
     throw new Error(m("The 3MF with its attribution exceeds 64 MiB; no export was delivered."));
   return { bytes: x, sidecar: a };
 }
-async function Np(e, t, n, s) {
-  const r = Wh(t), o = await ul(e, { filename: n, format: "stl", bytes: r, modificationNotes: s }), i = Qt(JSON.stringify(o, null, 2));
+async function _p(e, t, n, s) {
+  const r = Hh(t), o = await ul(e, { filename: n, format: "stl", bytes: r, modificationNotes: s }), i = Qt(JSON.stringify(o, null, 2));
   if (r.byteLength + i.byteLength > 64 * 1024 * 1024)
     throw new Error(m("STL and attribution exceed 64 MiB; no export was delivered."));
   const a = $r({ [n]: r, [`${n}.attribution.json`]: i });
@@ -7144,7 +7144,7 @@ async function Np(e, t, n, s) {
     throw new Error(m("STL and attribution exceed 64 MiB; no export was delivered."));
   return a;
 }
-const Xh = "brickwright-stl-quality/1", js = 16 * 1024 * 1024, wr = 83333, co = "[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?", Hh = new RegExp(`^(${co})\\s+(${co})\\s+(${co})$`);
+const Zh = "brickwright-stl-quality/1", js = 16 * 1024 * 1024, wr = 83333, co = "[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?", Qh = new RegExp(`^(${co})\\s+(${co})\\s+(${co})$`);
 function Sl(e) {
   const t = new DataView(e.buffer, e.byteOffset, e.byteLength), n = e.length >= 84 ? t.getUint32(80, !0) : 0;
   if (n && e.length === 84 + n * 50) {
@@ -7165,7 +7165,7 @@ function Sl(e) {
   if (!/^solid(?:\s.*)?$/i.test(r[o++] ?? ""))
     throw new Error("Invalid STL header or binary length.");
   const i = [], a = (c) => {
-    const d = r[o++] ?? "", w = c.exec(d), x = w && Hh.exec(d.slice(w[0].length));
+    const d = r[o++] ?? "", w = c.exec(d), x = w && Qh.exec(d.slice(w[0].length));
     if (!x)
       throw new Error("Invalid ASCII STL facet.");
     const k = x.slice(1).map(Number);
@@ -7187,7 +7187,7 @@ function Sl(e) {
     throw new Error("Incomplete STL or trailing data.");
   return i;
 }
-async function Zh(e, t) {
+async function em(e, t) {
   const n = Array.from(t.toMillimetresZUp), s = t.checkedOn, r = t.maxTriangles ?? wr, o = t.maxExtentMm ?? 1e3, i = n[0] * (n[5] * n[10] - n[9] * n[6]) - n[4] * (n[1] * n[10] - n[9] * n[2]) + n[8] * (n[1] * n[6] - n[5] * n[2]);
   if (n.length !== 16 || !n.every(Number.isFinite) || n[3] !== 0 || n[7] !== 0 || n[11] !== 0 || n[15] !== 1 || !Number.isFinite(i) || i === 0)
     throw new Error("An invertible source-to-mm affine conversion is required.");
@@ -7199,7 +7199,7 @@ async function Zh(e, t) {
     throw new Error("STL exceeds the 16 MiB analysis budget.");
   const a = new Uint8Array(e), c = {
     fileSha256: await Mr(a),
-    toolVersion: Xh,
+    toolVersion: Zh,
     checkedOn: s,
     policy: { maxTriangles: r, maxExtentMm: o, toMillimetresZUp: n, maxAnalysisBytes: js, maxAnalysisTriangles: wr },
     checks: { parseable: "unchecked", closedPositiveVolume: "unchecked", withinSizeLimits: "unchecked", withinTriangleLimits: "unchecked" },
@@ -7266,7 +7266,7 @@ async function Zh(e, t) {
     withinTriangleLimits: c.checks.withinTriangleLimits === "pass"
   }), c;
 }
-async function Tp(e, t, n, s, r) {
+async function Pp(e, t, n, s, r) {
   r.signal?.throwIfAborted();
   const o = r.signal, i = e.state, a = Fc(t);
   if (!a.valid)
@@ -7298,7 +7298,7 @@ async function Tp(e, t, n, s, r) {
   const B = new Uint8Array(s);
   if (await Mr(B) !== w.sha256)
     throw new Error("Model library file size or SHA-256 mismatch.");
-  const A = await Zh(B, { toMillimetresZUp: E, checkedOn: h, maxTriangles: C, maxExtentMm: P });
+  const A = await em(B, { toMillimetresZUp: E, checkedOn: h, maxTriangles: C, maxExtentMm: P });
   if (!Object.values(A.checks).every((ie) => ie === "pass"))
     throw new Error(`Selected STL failed fresh quality screening. ${A.diagnostics.join(" ")}`);
   o?.throwIfAborted();
@@ -7334,7 +7334,7 @@ async function Tp(e, t, n, s, r) {
     throw new Error("Project changed during model library insertion; retry against the current revision.");
   return e.insert(W, [0, 0, 0], { label: "Insert library model" }), A;
 }
-async function _p(e, t, n, s, r) {
+async function Rp(e, t, n, s, r) {
   r.signal?.throwIfAborted();
   const o = e.state, i = r.signal, a = r.evaluate, c = r.modificationNotes;
   if (typeof c != "string" || !c.trim() || c.length > 4096 || /[\u0000-\u001f]/.test(c))
@@ -7355,14 +7355,14 @@ async function _p(e, t, n, s, r) {
   const k = s.slice();
   if (await Mr(k) !== x.sha256)
     throw new Error("Model library file size or SHA-256 mismatch.");
-  const E = new TextDecoder("utf-8", { fatal: !0, ignoreBOM: !0 }).decode(k), h = x.format === "jscad" ? Hd(E) : void 0, _ = w.sourceBundle, N = _?.dependencies.map((W) => {
+  const E = new TextDecoder("utf-8", { fatal: !0, ignoreBOM: !0 }).decode(k), h = x.format === "jscad" ? Qd(E) : void 0, _ = w.sourceBundle, N = _?.dependencies.map((W) => {
     const X = r.sourceFiles?.get(W.file.path);
     if (!X || X.byteLength !== W.file.bytes)
       throw new Error("OpenSCAD dependency is not available offline or its size differs.");
     return { path: W.path, source: new TextDecoder("utf-8", { fatal: !0, ignoreBOM: !0 }).decode(X.slice()), sha256: W.file.sha256 };
-  }), C = _ ? await Zf({ version: 1, rootPath: _.rootPath, files: [{ path: _.rootPath, source: E, sha256: x.sha256 }, ...N] }) : void 0;
+  }), C = _ ? await ed({ version: 1, rootPath: _.rootPath, files: [{ path: _.rootPath, source: E, sha256: x.sha256 }, ...N] }) : void 0;
   i?.throwIfAborted();
-  const P = C ? C.program : h ? h.program : x.format === "openscad" ? Qf(E) : { version: 1, language: "brickwright-cad-script", source: E, parameters: {} }, B = x.format === "openscad" ? ed(P) : h?.warnings ?? [], A = c + (x.format === "openscad" ? " OpenSCAD translated to editable CAD Script by the supported subset importer." : h ? ` JSCAD converted by the bounded subset interpreter to an editable CAD Script evaluated snapshot with default parameters ${JSON.stringify(h.parameters)}. Original JavaScript parameter definitions are not retained in the code node; no collision qualification.` : "") + (B.length ? " " + B.join(" ") : "");
+  const P = C ? C.program : h ? h.program : x.format === "openscad" ? td(E) : { version: 1, language: "brickwright-cad-script", source: E, parameters: {} }, B = x.format === "openscad" ? nd(P) : h?.warnings ?? [], A = c + (x.format === "openscad" ? " OpenSCAD translated to editable CAD Script by the supported subset importer." : h ? ` JSCAD converted by the bounded subset interpreter to an editable CAD Script evaluated snapshot with default parameters ${JSON.stringify(h.parameters)}. Original JavaScript parameter definitions are not retained in the code node; no collision qualification.` : "") + (B.length ? " " + B.join(" ") : "");
   if (A.length > 4096)
     throw new Error("Incorporation modification notes exceed the provenance limit after recording source conversion.");
   Ht(P);
@@ -7381,19 +7381,19 @@ async function _p(e, t, n, s, r) {
     throw new Error("Project changed during model library insertion; retry against the current revision.");
   e.insert(ee, [0, 0, 0], { label: "Insert library source" });
 }
-async function Qh(e, t, n, s = {}) {
+async function tm(e, t, n, s = {}) {
   if (n.id !== t.id)
     throw new Error(m("Catalog entry and model differ"));
-  const r = Jh(n, s.preset, s.values), o = await Kh(n, r), i = qh(e, t, n), a = Object.entries(r).filter(([w, x]) => n.params.find((k) => k.name === w)?.default !== x), c = [
+  const r = qh(n, s.preset, s.values), o = await Yh(n, r), i = Gh(e, t, n), a = Object.entries(r).filter(([w, x]) => n.params.find((k) => k.name === w)?.default !== x), c = [
     `Converted at ${a.length ? `parameters ${JSON.stringify(Object.fromEntries(a))}` : "the default parameters"}${s.preset ? ` (preset ${s.preset})` : ""} into ${o.parts.length} CAD Script code bod${o.parts.length === 1 ? "y" : "ies"}.`,
     o.skippedParts.length ? `Parts over CAD Script limits left out: ${o.skippedParts.map((w) => w.name).join(", ")}.` : "",
     s.notes?.trim() ?? ""
   ].filter(Boolean).join(" ").replace(/[\u0000-\u001f]/g, " ").slice(0, 4e3);
-  return { fragment: Yh(o, t.title, { provenance: { asset: i, selectedFile: i.original, modificationNotes: c } }), skipped: o.skippedParts, values: r };
+  return { fragment: Wh(o, t.title, { provenance: { asset: i, selectedFile: i.original, modificationNotes: c } }), skipped: o.skippedParts, values: r };
 }
-async function Pp(e, t, n, s, r) {
+async function Lp(e, t, n, s, r) {
   r.signal?.throwIfAborted();
-  const o = e.state, { fragment: i, skipped: a, values: c } = await Qh(t, n, s, r), d = Ns(o.document);
+  const o = e.state, { fragment: i, skipped: a, values: c } = await tm(t, n, s, r), d = Ns(o.document);
   try {
     d.insert(i, [0, 0, 0], { label: "Insert catalog model" }), r.signal?.throwIfAborted();
     const w = new Set(d.state.selection), k = (await r.evaluate(d.state.document)).bodies.filter((E) => w.has(E.id));
@@ -7406,8 +7406,8 @@ async function Pp(e, t, n, s, r) {
     throw new Error(m("Project changed during model library insertion; retry against the current revision."));
   return e.insert(i, [0, 0, 0], { label: "Insert catalog model" }), { ids: [...e.state.selection], parts: i.roots.length, skipped: a, values: c };
 }
-const em = 5e-3;
-function tm({ positions: e, indices: t }) {
+const nm = 5e-3;
+function rm({ positions: e, indices: t }) {
   const n = /* @__PURE__ */ new Map(), s = new Int32Array(e.length / 3);
   for (let a = 0; a < s.length; a++) {
     const c = `${e[3 * a]},${e[3 * a + 1]},${e[3 * a + 2]}`;
@@ -7431,9 +7431,9 @@ function tm({ positions: e, indices: t }) {
     i.add(o(s[t[a]]));
   return i.size;
 }
-const nm = { polygon: "polygon2d", circle: "circle2d", rectangle: "rectangle2d", text: "text2d" };
+const sm = { polygon: "polygon2d", circle: "circle2d", rectangle: "rectangle2d", text: "text2d" };
 function Ko(e, t, n) {
-  const s = nm[e.kind];
+  const s = sm[e.kind];
   if (s && t.set(s, (t.get(s) ?? 0) + n), "profiles" in e)
     for (const r of e.profiles)
       Ko(r, t, n);
@@ -7477,8 +7477,8 @@ const Ha = (e, t) => {
       return;
     }
 };
-function Rp(e, t) {
-  const n = (d) => new Map(d.bodies.map((w) => [w.id, { volume: w.volume, pieces: tm(w) }])), s = n(e), r = n(t), o = [], i = [], a = /* @__PURE__ */ new Set(), c = (d) => {
+function Fp(e, t) {
+  const n = (d) => new Map(d.bodies.map((w) => [w.id, { volume: w.volume, pieces: rm(w) }])), s = n(e), r = n(t), o = [], i = [], a = /* @__PURE__ */ new Set(), c = (d) => {
     a.has(d) || !t.document.nodes[d] || (a.add(d), dc(t.document.nodes[d]).forEach(c));
   };
   t.document.roots.forEach(c);
@@ -7494,7 +7494,7 @@ function Rp(e, t) {
     const h = r.get(d);
     if (!x || !h)
       continue;
-    const _ = h.volume < x.volume * (1 - em), N = h.pieces < x.pieces;
+    const _ = h.volume < x.volume * (1 - nm), N = h.pieces < x.pieces;
     if (h.pieces > x.pieces && i.push({ id: d, name: t.document.nodes[d].name, piecesBefore: x.pieces, piecesAfter: h.pieces }), !_ && !N)
       continue;
     const C = Ha(e.document, d), P = Ha(t.document, d);
@@ -7510,16 +7510,16 @@ function Rp(e, t) {
     }
   return { losses: o, pieces: i };
 }
-function Lp(e) {
+function Bp(e) {
   if (e.kind === "body")
     return m`${e.name} (${e.id}) is gone.`;
   const t = e.volumeAfter === void 0 ? "" : m` Volume ${e.volumeBefore.toFixed(1)} → ${e.volumeAfter.toFixed(1)} mm³.`, n = e.piecesAfter !== void 0 && e.piecesAfter !== e.piecesBefore ? m` Separate pieces ${e.piecesBefore} → ${e.piecesAfter}.` : "";
   return (e.parts?.length ? m`${e.name} (${e.id}) has fewer parts: ${e.parts.join(", ")}.` : m`${e.name} (${e.id}) has lost a piece.`) + t + n;
 }
-function Fp(e) {
+function zp(e) {
   return e.piecesBefore === void 0 ? m`${e.name} (${e.id}) consists of ${e.piecesAfter} separate pieces.` : m`${e.name} (${e.id}) now consists of ${e.piecesAfter} separate pieces (before: ${e.piecesBefore}).`;
 }
-async function Bp(e, t, n, s) {
+async function Up(e, t, n, s) {
   const r = [], o = [];
   for (const i of t) {
     const a = e.nodes[i.id] && !i.reference && !i.hole && i.indices.length ? Cc(e, i.id) : void 0;
@@ -7528,10 +7528,10 @@ async function Bp(e, t, n, s) {
       continue;
     }
     try {
-      const c = await n?.run({ operation: "faces", document: xd(e, i.id), bodies: [i.id], faceMesh: !0 }, s), d = c?.operation === "faces" ? c.bodies[0] : void 0;
+      const c = await n?.run({ operation: "faces", document: $d(e, i.id), bodies: [i.id], faceMesh: !0 }, s), d = c?.operation === "faces" ? c.bodies[0] : void 0;
       if (!d?.mesh)
         throw new Error("no faces");
-      const w = td(i, d.mesh);
+      const w = rd(i, d.mesh);
       r.push({ ...i, faceColors: Array.from(w, (x) => x < 0 ? void 0 : a.get(d.faces[x].name)?.color) });
     } catch (c) {
       if (s?.aborted)
@@ -7541,7 +7541,7 @@ async function Bp(e, t, n, s) {
   }
   return { bodies: r, plain: o };
 }
-const zp = ["obj", "ply", "3mf"], El = 16 * 1024 * 1024, Gn = 75e4, Za = 256, fi = (e, t, n) => "#" + [e, t, n].map((s) => Math.max(0, Math.min(255, Math.round(s))).toString(16).padStart(2, "0")).join("");
+const Vp = ["obj", "ply", "3mf"], El = 16 * 1024 * 1024, Gn = 75e4, Za = 256, fi = (e, t, n) => "#" + [e, t, n].map((s) => Math.max(0, Math.min(255, Math.round(s))).toString(16).padStart(2, "0")).join("");
 function di(e, t) {
   const n = e.filter((r) => r.positions.length >= 9);
   if (!n.length)
@@ -7561,9 +7561,9 @@ const hi = (e, t) => {
 };
 function Al(e, t, n = {}) {
   const s = /\.(obj|ply|3mf)$/i.exec(e)?.[1].toLowerCase();
-  return s === "obj" ? im(t, n.mtl) : s === "ply" ? lm(t) : s === "3mf" ? mm(t) : void 0;
+  return s === "obj" ? cm(t, n.mtl) : s === "ply" ? fm(t) : s === "3mf" ? gm(t) : void 0;
 }
-function Up(e, t, n = {}) {
+function Jp(e, t, n = {}) {
   const s = e.replace(/^.*[\\/]/, "").replace(/\.(stl|obj|ply|3mf)$/i, "");
   let r;
   if (/\.stl$/i.test(e)) {
@@ -7575,30 +7575,30 @@ function Up(e, t, n = {}) {
     r = Al(e, t, n);
   if (!r)
     return;
-  const o = /\.3mf$/i.test(e) ? rm(t, n) : void 0, i = /* @__PURE__ */ new Set(), a = Jr(s), c = /* @__PURE__ */ new Set(), d = [];
+  const o = /\.3mf$/i.test(e) ? om(t, n) : void 0, i = /* @__PURE__ */ new Set(), a = Jr(s), c = /* @__PURE__ */ new Set(), d = [];
   let w = 0;
   for (const x of r) {
     const k = ke(), E = (x.name.trim() || s).slice(0, 150);
     let h = E;
     for (let N = 2; c.has(h); N++)
       h = `${E} ${N}`;
-    c.add(h), a.nodes[k] = { positions: x.positions, indices: x.indices, id: k, kind: "mesh", name: h, color: x.color ?? "#eea52b", transform: ct() }, sm(x) || (Object.assign(a.nodes[k], { reference: !0, surface: !0 }), d.push(h), a.version = Math.max(a.version, 30));
+    c.add(h), a.nodes[k] = { positions: x.positions, indices: x.indices, id: k, kind: "mesh", name: h, color: x.color ?? "#eea52b", transform: ct() }, im(x) || (Object.assign(a.nodes[k], { reference: !0, surface: !0 }), d.push(h), a.version = Math.max(a.version, 30));
     const _ = o?.recordsOf(x.objectId ?? "") ?? [];
     _.length && (a.nodes[k].provenance = [..._], _.forEach((N) => i.add(N))), a.roots.push(k), w += x.reoriented ?? 0;
   }
   return i.size && (a.version = Kr, a.provenance = { version: 1, records: o.records.filter((x) => i.has(x.id)) }), { fragment: a, reoriented: w, ...d.length ? { open: d } : {}, ...i.size ? { attribution: { records: i.size, changed: o.changed } } : {} };
 }
-function rm(e, t) {
+function om(e, t) {
   const n = Jo.manifest.toLowerCase(), s = "3d/3dmodel.model", r = (d) => d.replace(/^\/+/, "").toLowerCase(), o = (d) => {
     if (d > wl)
       throw new Error(m("The credits in this 3MF (Metadata/attribution.json) are too large to read. Nothing was imported, so that no credit is lost."));
     return !0;
   }, i = Bc(e, { filter: (d) => r(d.name) === s || r(d.name) === n && o(d.originalSize) }), a = (d) => Object.entries(i).find(([w]) => r(w) === d)?.[1], c = a(n);
-  return c && Gh(c, ti(a(s) ?? new Uint8Array()), t);
+  return c && Xh(c, ti(a(s) ?? new Uint8Array()), t);
 }
-function sm(e) {
-  const t = nd({ positions: new Float32Array(e.positions), indices: new Uint32Array(e.indices) });
-  if (!rd(t).watertight)
+function im(e) {
+  const t = sd({ positions: new Float32Array(e.positions), indices: new Uint32Array(e.indices) });
+  if (!od(t).watertight)
     return !1;
   const n = t.vertices, s = t.triangles;
   let r = 0;
@@ -7608,7 +7608,7 @@ function sm(e) {
   }
   return r > 0;
 }
-function om(e) {
+function am(e) {
   const t = /* @__PURE__ */ new Map();
   let n;
   for (const s of e.split(/\r?\n/)) {
@@ -7622,9 +7622,9 @@ function om(e) {
   }
   return t;
 }
-function im(e, t) {
+function cm(e, t) {
   hi(e, "OBJ");
-  const n = new TextDecoder().decode(e), s = t ? om(t) : /* @__PURE__ */ new Map(), r = [], o = [], i = [];
+  const n = new TextDecoder().decode(e), s = t ? am(t) : /* @__PURE__ */ new Map(), r = [], o = [], i = [];
   let a, c = "", d, w = !1;
   const x = () => (a || (a = { name: c, positions: [], indices: [] }, d && s.has(d) && (a.color = s.get(d)), i.push(a)), a), k = (E) => {
     const h = Number(E.split("/")[0]), _ = h < 0 ? r.length / 3 + h : h - 1;
@@ -7668,7 +7668,7 @@ function im(e, t) {
     throw new Error(m`The ${"OBJ"} file has no triangles.`);
   return di(i.map(({ colorSum: E, colorCount: h, ..._ }) => ({ ..._, ...!_.color && E && h ? { color: fi(...E.map((N) => N / h * 255)) } : {} })), "OBJ");
 }
-function am(e, t = "model.mtl") {
+function lm(e, t = "model.mtl") {
   if (e = e.filter((c) => !c.reference && !c.hole && c.indices.length > 0), !e.length)
     throw new Error(m("The design has no solid triangles to export"));
   const n = [...new Set(e.map((c) => (/^#[0-9a-f]{6}$/i.test(c.color) ? c.color : "#cccccc").toLowerCase()))], s = (c) => "color_" + c.slice(1), r = ["# CrispCAD OBJ, millimetres", `mtllib ${t}`];
@@ -7692,12 +7692,12 @@ function am(e, t = "model.mtl") {
 `, mtl: a.join(`
 `) };
 }
-function Vp(e, t, n = []) {
-  const { obj: s, mtl: r } = am(e, `${t}.mtl`);
+function Kp(e, t, n = []) {
+  const { obj: s, mtl: r } = lm(e, `${t}.mtl`);
   return $r({ [`${t}.obj`]: Qt(n.map((o) => `# ${o}
 `).join("") + s), [`${t}.mtl`]: Qt(r) });
 }
-const qo = { char: 1, int8: 1, uchar: 1, uint8: 1, short: 2, int16: 2, ushort: 2, uint16: 2, int: 4, int32: 4, uint: 4, uint32: 4, float: 4, float32: 4, double: 8, float64: 8 }, cm = {
+const qo = { char: 1, int8: 1, uchar: 1, uint8: 1, short: 2, int16: 2, ushort: 2, uint16: 2, int: 4, int32: 4, uint: 4, uint32: 4, float: 4, float32: 4, double: 8, float64: 8 }, um = {
   char: (e, t) => e.getInt8(t),
   int8: (e, t) => e.getInt8(t),
   uchar: (e, t) => e.getUint8(t),
@@ -7715,7 +7715,7 @@ const qo = { char: 1, int8: 1, uchar: 1, uint8: 1, short: 2, int16: 2, ushort: 2
   double: (e, t, n) => e.getFloat64(t, n),
   float64: (e, t, n) => e.getFloat64(t, n)
 }, lo = (e) => Object.hasOwn(qo, e), Nt = (e) => new Error(m`The PLY file cannot be read: ${e}`);
-function lm(e) {
+function fm(e) {
   hi(e, "PLY");
   const t = new TextDecoder("latin1").decode(e.subarray(0, Math.min(e.length, 1048576))), n = t.search(/^end_header[ \t]*\r?$/m);
   if (!/^﻿?ply\r?\n/.test(t) || n < 0)
@@ -7777,7 +7777,7 @@ function lm(e) {
     } else {
       if (A + qo[te] > C.byteLength)
         throw Nt(m("the data ends early"));
-      ie = cm[te](C, A, P), A += qo[te];
+      ie = um[te](C, A, P), A += qo[te];
     }
     if (!Number.isFinite(ie))
       throw Nt(m("a value is not a number"));
@@ -7816,13 +7816,13 @@ function lm(e) {
     }
   return di([{ name: "", positions: Z, indices: [], ...W ? { color: fi(H[0] / W, H[1] / W, H[2] / W) } : {} }], "PLY");
 }
-const um = { micron: 1e-3, millimeter: 1, centimeter: 10, inch: 25.4, foot: 304.8, meter: 1e3 }, Jn = `(?:[^<>"']|"[^"<]*"|'[^'<]*')*`;
+const dm = { micron: 1e-3, millimeter: 1, centimeter: 10, inch: 25.4, foot: 304.8, meter: 1e3 }, Jn = `(?:[^<>"']|"[^"<]*"|'[^'<]*')*`;
 function pt(e, t) {
   for (const n of e.matchAll(/(?:^|\s)([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g))
     if (n[1] === t)
       return n[2] ?? n[3];
 }
-const fm = (e) => e.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
+const hm = (e) => e.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
 function uo(e) {
   if (e === void 0)
     return [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
@@ -7831,7 +7831,7 @@ function uo(e) {
     throw new Error(m("The 3MF file has an invalid transform."));
   return [t[0], t[3], t[6], t[9], t[1], t[4], t[7], t[10], t[2], t[5], t[8], t[11]];
 }
-function dm(e, t) {
+function mm(e, t) {
   const n = new Array(12).fill(0);
   for (let s = 0; s < 3; s++) {
     for (let r = 0; r < 3; r++)
@@ -7840,8 +7840,8 @@ function dm(e, t) {
   }
   return n;
 }
-const Qa = (e) => e[0] * (e[5] * e[10] - e[6] * e[9]) - e[1] * (e[4] * e[10] - e[6] * e[8]) + e[2] * (e[4] * e[9] - e[5] * e[8]), hm = (e) => e && /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(e) ? e.slice(0, 7).toLowerCase() : void 0;
-function mm(e) {
+const Qa = (e) => e[0] * (e[5] * e[10] - e[6] * e[9]) - e[1] * (e[4] * e[10] - e[6] * e[8]) + e[2] * (e[4] * e[9] - e[5] * e[8]), pm = (e) => e && /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(e) ? e.slice(0, 7).toLowerCase() : void 0;
+function gm(e) {
   hi(e, "3MF");
   let t;
   try {
@@ -7872,20 +7872,20 @@ function mm(e) {
     const N = r(h);
     if (N === void 0)
       throw new Error(m`The 3MF file is missing the model part ${h}.`);
-    const C = new RegExp(`<model\\b(${Jn})>`, "i").exec(N)?.[1] ?? "", P = um[pt(C, "unit") ?? "millimeter"];
+    const C = new RegExp(`<model\\b(${Jn})>`, "i").exec(N)?.[1] ?? "", P = dm[pt(C, "unit") ?? "millimeter"];
     if (P === void 0)
       throw new Error(m("The 3MF file uses an unsupported unit."));
     const B = [...C.matchAll(/(?:^|\s)xmlns:([A-Za-z_][\w.-]*)\s*=\s*"([^"]*)"/g)].find((W) => W[2] === "http://schemas.microsoft.com/3dmanufacturing/production/2015/06")?.[1], A = /* @__PURE__ */ new Map();
     for (const W of N.matchAll(new RegExp(`<(?:[\\w]+:)?(basematerials|colorgroup)\\b(${Jn})>([\\s\\S]*?)</(?:[\\w]+:)?\\1\\s*>`, "gi"))) {
       const X = pt(W[2], "id");
-      X && A.set(X, [...W[3].matchAll(new RegExp(`<(?:[\\w]+:)?(?:base|color)\\b(${Jn})/?>`, "gi"))].map((te) => hm(pt(te[1], "displaycolor") ?? pt(te[1], "color")) ?? ""));
+      X && A.set(X, [...W[3].matchAll(new RegExp(`<(?:[\\w]+:)?(?:base|color)\\b(${Jn})/?>`, "gi"))].map((te) => pm(pt(te[1], "displaycolor") ?? pt(te[1], "color")) ?? ""));
     }
     const D = (W, X) => W === void 0 ? void 0 : A.get(W)?.[Number(X ?? 0)] || void 0, Z = /* @__PURE__ */ new Map();
     for (const W of N.matchAll(new RegExp(`<object\\b(${Jn})>([\\s\\S]*?)</object\\s*>`, "gi"))) {
       const X = pt(W[1], "id");
       if (!X)
         continue;
-      const te = { name: pt(W[1], "name") !== void 0 ? fm(pt(W[1], "name")) : void 0, color: D(pt(W[1], "pid"), pt(W[1], "pindex")) }, ie = /<mesh\b[^>]*>([\s\S]*?)<\/mesh\s*>/i.exec(W[2])?.[1];
+      const te = { name: pt(W[1], "name") !== void 0 ? hm(pt(W[1], "name")) : void 0, color: D(pt(W[1], "pid"), pt(W[1], "pindex")) }, ie = /<mesh\b[^>]*>([\s\S]*?)<\/mesh\s*>/i.exec(W[2])?.[1];
       if (ie !== void 0) {
         const le = [];
         for (const l of ie.matchAll(/<vertex\b([^>]*)\/?\s*>/gi))
@@ -7919,7 +7919,7 @@ function mm(e) {
       throw new Error(m`The 3MF file references a missing object ${h}.`);
     if (C.color ?? (C.color = A.color), A.components) {
       for (const H of A.components)
-        k(H.objectId, H.path ?? _, dm(N, H.transform), C, P + 1);
+        k(H.objectId, H.path ?? _, mm(N, H.transform), C, P + 1);
       return;
     }
     const D = A.mesh, Z = Qa(N) < 0, ee = d.unit;
@@ -7939,18 +7939,18 @@ function mm(e) {
   }
   return di(w, "3MF");
 }
-const gt = 1e-3, pm = 1e-3, cr = 1e-6, fo = 1e-9, ho = 1e-12, gm = 1e-6, mo = 1e-9, Tt = (e) => e.replace(/[<>&"']/g, (t) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" })[t]), fs = (e, t) => {
+const gt = 1e-3, bm = 1e-3, cr = 1e-6, fo = 1e-9, ho = 1e-12, ym = 1e-6, mo = 1e-9, Tt = (e) => e.replace(/[<>&"']/g, (t) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" })[t]), fs = (e, t) => {
   const s = e.trim().replace(/[^a-zA-Z0-9_-]+/g, "_").replace(/^_+|_+$/g, "") || t;
   return /^[a-zA-Z_]/.test(s) ? s : `_${s}`;
 }, mt = (e) => {
   const t = Math.abs(e) < 1e-12 ? 0 : e;
   return Number(t.toFixed(9)).toString();
 }, Kn = (e) => `${mt(e[0])} ${mt(e[1])} ${mt(e[2])}`;
-function bm(e) {
+function wm(e) {
   const t = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(e.trim());
   return t ? `${mt(parseInt(t[1], 16) / 255)} ${mt(parseInt(t[2], 16) / 255)} ${mt(parseInt(t[3], 16) / 255)} 1` : "0.8 0.8 0.8 1";
 }
-function ym(e, t) {
+function xm(e, t) {
   const n = e.indices.length / 3, s = new Uint8Array(84 + n * 50), r = new DataView(s.buffer);
   s.set(new TextEncoder().encode("CrispCAD URDF | metres")), r.setUint32(80, n, !0);
   const o = e.positions, i = e.indices, a = t[0], c = t[1], d = t[2];
@@ -7961,11 +7961,11 @@ function ym(e, t) {
   }
   return s;
 }
-const wm = (e) => {
+const Mm = (e) => {
   const t = Math.hypot(e[0], e[1], e[2]);
   return t > 1e-12 ? [e[0] / t, e[1] / t, e[2] / t] : [0, 0, 1];
 };
-function xm(e, t, n = {}) {
+function $m(e, t, n = {}) {
   const s = t.filter((ue) => !ue.reference && !ue.hole && ue.indices.length > 0);
   if (!s.length)
     throw new Error(m("The design has no solid triangles to export"));
@@ -7987,7 +7987,7 @@ function xm(e, t, n = {}) {
     const g = e.nodes[ue.id]?.physics?.motion === "static" ? 0 : 1, f = e.nodes[l.id]?.physics?.motion === "static" ? 0 : 1;
     return g - f;
   }).map((ue) => ue.id), E = /* @__PURE__ */ new Set(), h = [], _ = [], N = /* @__PURE__ */ new Set(), C = /* @__PURE__ */ new Map(), P = (ue, l) => {
-    const g = e.nodes[ue.bodyA], f = e.nodes[ue.bodyB], u = l ? f : g, y = l ? ue.anchorB : ue.anchorA, M = l ? ue.axisB : ue.axisA, T = u ? Bn(y, u.transform) : y, q = u ? Zt(M, u.transform.rotation) : M, F = wm(l ? [-q[0], -q[1], -q[2]] : q);
+    const g = e.nodes[ue.bodyA], f = e.nodes[ue.bodyB], u = l ? f : g, y = l ? ue.anchorB : ue.anchorA, M = l ? ue.axisB : ue.axisA, T = u ? Bn(y, u.transform) : y, q = u ? Zt(M, u.transform.rotation) : M, F = Mm(l ? [-q[0], -q[1], -q[2]] : q);
     return {
       anchorM: [T[0] * gt, T[1] * gt, T[2] * gt],
       axisWorld: F
@@ -8026,8 +8026,8 @@ function xm(e, t, n = {}) {
   let X = 0;
   for (const ue of s) {
     const l = c.get(ue.id), g = C.get(ue.id) ?? [0, 0, 0], f = `${o}/${l}.stl`;
-    Z[f] = ym(ue, g);
-    const u = e.nodes[ue.id], y = u?.physics?.densityKgM3 ?? i, M = u?.physics?.massOverride, T = D.get(ue.id), q = T ? ri(T, y) : null, F = q ? Math.max(fo, Math.abs(q.massG) * pm) : fo, G = M?.massKg !== void 0 ? Math.max(fo, M.massKg) : F;
+    Z[f] = xm(ue, g);
+    const u = e.nodes[ue.id], y = u?.physics?.densityKgM3 ?? i, M = u?.physics?.massOverride, T = D.get(ue.id), q = T ? ri(T, y) : null, F = q ? Math.max(fo, Math.abs(q.massG) * bm) : fo, G = M?.massKg !== void 0 ? Math.max(fo, M.massKg) : F;
     X += G;
     const V = M?.centerOfMassMm && u ? Bn(M.centerOfMassMm, u.transform) : q ? q.centroidMm : null, re = V ? [
       V[0] * gt - g[0],
@@ -8043,7 +8043,7 @@ function xm(e, t, n = {}) {
       K = K.map((U) => U.map((fe) => fe * de));
     }
     const ae = Math.max(ho, (K?.[0]?.[0] ?? 0) * cr), pe = Math.max(ho, (K?.[1]?.[1] ?? 0) * cr), ve = Math.max(ho, (K?.[2]?.[2] ?? 0) * cr), Ie = (K?.[0]?.[1] ?? 0) * cr, L = (K?.[0]?.[2] ?? 0) * cr, R = (K?.[1]?.[2] ?? 0) * cr;
-    H.push(`  <link name="${Tt(l)}">`), H.push("    <inertial>"), H.push(`      <origin xyz="${Kn(re)}" rpy="0 0 0"/>`), H.push(`      <mass value="${mt(G)}"/>`), H.push(`      <inertia ixx="${mt(ae)}" ixy="${mt(Ie)}" ixz="${mt(L)}" iyy="${mt(pe)}" iyz="${mt(R)}" izz="${mt(ve)}"/>`), H.push("    </inertial>"), H.push("    <visual>"), H.push('      <origin xyz="0 0 0" rpy="0 0 0"/>'), H.push(`      <geometry><mesh filename="${Tt(f)}"/></geometry>`), H.push(`      <material name="${Tt(l)}_mat"><color rgba="${bm(ue.color)}"/></material>`), H.push("    </visual>");
+    H.push(`  <link name="${Tt(l)}">`), H.push("    <inertial>"), H.push(`      <origin xyz="${Kn(re)}" rpy="0 0 0"/>`), H.push(`      <mass value="${mt(G)}"/>`), H.push(`      <inertia ixx="${mt(ae)}" ixy="${mt(Ie)}" ixz="${mt(L)}" iyy="${mt(pe)}" iyz="${mt(R)}" izz="${mt(ve)}"/>`), H.push("    </inertial>"), H.push("    <visual>"), H.push('      <origin xyz="0 0 0" rpy="0 0 0"/>'), H.push(`      <geometry><mesh filename="${Tt(f)}"/></geometry>`), H.push(`      <material name="${Tt(l)}_mat"><color rgba="${wm(ue.color)}"/></material>`), H.push("    </visual>");
     const z = u?.physics?.collisionMode ?? "compound";
     if (z === "box") {
       const de = [
@@ -8082,7 +8082,7 @@ function xm(e, t, n = {}) {
     if (l.kind === "pivot") {
       const ae = `${V}_pivot_x`, pe = `${V}_pivot_y`;
       for (const R of [ae, pe])
-        H.push(`  <link name="${Tt(R)}">`), H.push("    <inertial>"), H.push('      <origin xyz="0 0 0" rpy="0 0 0"/>'), H.push(`      <mass value="${mt(gm)}"/>`), H.push(`      <inertia ixx="${mt(mo)}" ixy="0" ixz="0" iyy="${mt(mo)}" iyz="0" izz="${mt(mo)}"/>`), H.push("    </inertial>"), H.push("  </link>");
+        H.push(`  <link name="${Tt(R)}">`), H.push("    <inertial>"), H.push('      <origin xyz="0 0 0" rpy="0 0 0"/>'), H.push(`      <mass value="${mt(ym)}"/>`), H.push(`      <inertia ixx="${mt(mo)}" ixy="0" ixz="0" iyy="${mt(mo)}" iyz="0" izz="${mt(mo)}"/>`), H.push("    </inertial>"), H.push("  </link>");
       const ve = [
         [`${V}_rx`, T, ae, G, [1, 0, 0]],
         [`${V}_ry`, ae, pe, [0, 0, 0], [0, 1, 0]],
@@ -8123,8 +8123,8 @@ function xm(e, t, n = {}) {
     }
   };
 }
-function Jp(e, t, n = {}) {
-  const { urdf: s, meshes: r, report: o } = xm(e, t, n), i = {
+function qp(e, t, n = {}) {
+  const { urdf: s, meshes: r, report: o } = $m(e, t, n), i = {
     [`${o.robotName}.urdf`]: Qt(s),
     ...r
   }, a = $r(i);
@@ -8132,7 +8132,7 @@ function Jp(e, t, n = {}) {
     throw new Error(m("The URDF archive exceeds 64 MiB; no export was delivered."));
   return { bytes: a, report: o };
 }
-const bt = 1e-3, Mm = 1e-3, lr = 1e-6, po = 1e-9, go = 1e-12;
+const bt = 1e-3, km = 1e-3, lr = 1e-6, po = 1e-9, go = 1e-12;
 function He(e) {
   return e.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
@@ -8152,18 +8152,18 @@ function jt(e) {
 function _n(e) {
   return e.map(jt).join(" ");
 }
-function $m(e) {
+function vm(e) {
   const t = /^#?([0-9a-f]{6})$/i.exec(e.trim());
   if (!t)
     return "0.7 0.72 0.75 1";
   const n = parseInt(t[1], 16), s = (n >> 16 & 255) / 255, r = (n >> 8 & 255) / 255, o = (n & 255) / 255;
   return `${jt(s)} ${jt(r)} ${jt(o)} 1`;
 }
-function km(e) {
+function Sm(e) {
   const t = Math.hypot(e[0], e[1], e[2]);
   return t > 1e-12 ? [e[0] / t, e[1] / t, e[2] / t] : [0, 0, 1];
 }
-function vm(e, t) {
+function Em(e, t) {
   const { positions: n, indices: s } = e, r = Math.floor(s.length / 3), o = new ArrayBuffer(84 + r * 50), i = new DataView(o), a = new TextEncoder().encode(`CrispCAD MJCF mesh (m): ${e.name}`.slice(0, 79));
   new Uint8Array(o, 0, a.length).set(a), i.setUint32(80, r, !0);
   let c = 84;
@@ -8175,11 +8175,11 @@ function vm(e, t) {
   }
   return new Uint8Array(o);
 }
-function Sm(e, t, n = {}) {
+function Am(e, t, n = {}) {
   const s = t.filter((M) => !M.reference && !M.hole && M.indices.length > 0);
   if (!s.length)
     throw new Error(m("There are no solid bodies to export"));
-  const r = Dr(n.name ?? e.title ?? "crispcad_model", "crispcad_model"), o = (n.meshDir ?? "meshes").replace(/^\/+|\/+$/g, "") || "meshes", i = sd(e), a = new Map(s.map((M) => [M.id, M])), c = /* @__PURE__ */ new Set(), d = /* @__PURE__ */ new Map();
+  const r = Dr(n.name ?? e.title ?? "crispcad_model", "crispcad_model"), o = (n.meshDir ?? "meshes").replace(/^\/+|\/+$/g, "") || "meshes", i = id(e), a = new Map(s.map((M) => [M.id, M])), c = /* @__PURE__ */ new Set(), d = /* @__PURE__ */ new Map();
   for (const M of s)
     d.set(M.id, ec(Dr(M.name, `body_${M.id.slice(0, 6)}`), c));
   const w = (e.joints ?? []).filter((M) => a.has(M.bodyA) && a.has(M.bodyB)), x = /* @__PURE__ */ new Map();
@@ -8188,7 +8188,7 @@ function Sm(e, t, n = {}) {
   for (const M of w)
     x.get(M.bodyA).push(M), x.get(M.bodyB).push(M);
   const k = /* @__PURE__ */ new Set(), E = /* @__PURE__ */ new Map(), h = /* @__PURE__ */ new Set(), _ = [], N = [], C = (M) => e.nodes[M]?.physics?.motion === "static", P = [...s.map((M) => M.id)].sort((M, T) => Number(C(T)) - Number(C(M))), B = (M, T) => {
-    const q = T ? M.bodyB : M.bodyA, F = e.nodes[q], G = T ? M.anchorB : M.anchorA, V = T ? M.axisB : M.axisA, re = F ? Bn(G, F.transform) : G, K = F ? Zt(V, F.transform.rotation) : V, ae = km(T ? [-K[0], -K[1], -K[2]] : K);
+    const q = T ? M.bodyB : M.bodyA, F = e.nodes[q], G = T ? M.anchorB : M.anchorA, V = T ? M.axisB : M.axisA, re = F ? Bn(G, F.transform) : G, K = F ? Zt(V, F.transform.rotation) : V, ae = Sm(T ? [-K[0], -K[1], -K[2]] : K);
     return {
       anchorWorldM: [re[0] * bt, re[1] * bt, re[2] * bt],
       axisWorld: ae
@@ -8234,7 +8234,7 @@ function Sm(e, t, n = {}) {
   le.push(`<mujoco model="${He(r)}">`), le.push(`  <compiler angle="radian" meshdir="${He(o)}" autolimits="true"/>`), le.push(`  <option gravity="${_n(i.gravity)}" timestep="0.005"/>`), le.push("  <asset>");
   for (const M of s) {
     const T = d.get(M.id), q = A.get(M.id) ?? [0, 0, 0], F = `${T}.stl`;
-    H[`${o}/${F}`] = vm(M, q), le.push(`    <mesh name="${He(T)}_mesh" file="${He(F)}"/>`);
+    H[`${o}/${F}`] = Em(M, q), le.push(`    <mesh name="${He(T)}_mesh" file="${He(F)}"/>`);
   }
   le.push("  </asset>");
   const ce = (M, T, q, F) => {
@@ -8265,7 +8265,7 @@ function Sm(e, t, n = {}) {
         te.push(`    <velocity name="${He(We)}_motor" joint="${He(We)}" kv="5" forcerange="-${st} ${st}"/>`);
       }
     }
-    const pe = V?.physics?.densityKgM3 ?? ee, ve = V?.physics?.massOverride, Ie = Z.get(M), L = Ie ? ri(Ie, pe) : null, R = L ? Math.max(po, Math.abs(L.massG) * Mm) : po, z = ve?.massKg !== void 0 ? Math.max(po, ve.massKg) : R;
+    const pe = V?.physics?.densityKgM3 ?? ee, ve = V?.physics?.massOverride, Ie = Z.get(M), L = Ie ? ri(Ie, pe) : null, R = L ? Math.max(po, Math.abs(L.massG) * km) : po, z = ve?.massKg !== void 0 ? Math.max(po, ve.massKg) : R;
     ie += z;
     const de = ve?.centerOfMassMm && V ? Bn(ve.centerOfMassMm, V.transform) : L ? L.centroidMm : null, U = de ? [de[0] * bt - K[0], de[1] * bt - K[1], de[2] * bt - K[2]] : [0, 0, 0];
     let fe = L?.inertiaKgMm2;
@@ -8278,7 +8278,7 @@ function Sm(e, t, n = {}) {
     }
     const be = Math.max(go, (fe?.[0]?.[0] ?? 0) * lr), ge = Math.max(go, (fe?.[1]?.[1] ?? 0) * lr), xe = Math.max(go, (fe?.[2]?.[2] ?? 0) * lr), De = (fe?.[0]?.[1] ?? 0) * lr, Ae = (fe?.[0]?.[2] ?? 0) * lr, _e = (fe?.[1]?.[2] ?? 0) * lr;
     le.push(`${F}  <inertial pos="${_n(U)}" mass="${jt(z)}" fullinertia="${_n([be, ge, xe, De, Ae, _e])}"/>`);
-    const Ve = V?.physics?.collisionMode ?? "compound", qe = V?.physics?.friction ?? an().friction, Qe = $m(G.color);
+    const Ve = V?.physics?.collisionMode ?? "compound", qe = V?.physics?.friction ?? an().friction, Qe = vm(G.color);
     if (Ve === "none")
       le.push(`${F}  <geom name="${He(re)}_visual" type="mesh" mesh="${He(re)}_mesh" rgba="${Qe}" contype="0" conaffinity="0"/>`);
     else if (Ve === "box") {
@@ -8354,13 +8354,13 @@ function Sm(e, t, n = {}) {
     }
   };
 }
-function Kp(e, t, n = {}) {
-  const { xml: s, meshes: r, report: o } = Sm(e, t, n), i = { [`${o.modelName}.xml`]: Qt(s) };
+function Yp(e, t, n = {}) {
+  const { xml: s, meshes: r, report: o } = Am(e, t, n), i = { [`${o.modelName}.xml`]: Qt(s) };
   for (const [a, c] of Object.entries(r))
     i[a] = c;
   return { bytes: $r(i, { level: 6 }), report: o };
 }
-const yt = 1e-3, Em = 1e-3, ur = 1e-6, bo = 1e-9, yo = 1e-12;
+const yt = 1e-3, Cm = 1e-3, ur = 1e-6, bo = 1e-9, yo = 1e-12;
 function Gt(e) {
   return e.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
@@ -8380,18 +8380,18 @@ function xt(e) {
 function Nr(e) {
   return e.map(xt).join(" ");
 }
-function Am(e) {
+function Im(e) {
   const t = /^#?([0-9a-f]{6})$/i.exec(e.trim());
   if (!t)
     return "0.7 0.72 0.75 1";
   const n = parseInt(t[1], 16);
   return `${xt((n >> 16 & 255) / 255)} ${xt((n >> 8 & 255) / 255)} ${xt((n & 255) / 255)} 1`;
 }
-function Cm(e) {
+function Om(e) {
   const t = Math.hypot(e[0], e[1], e[2]);
   return t > 1e-12 ? [e[0] / t, e[1] / t, e[2] / t] : [0, 0, 1];
 }
-function Im(e) {
+function jm(e) {
   const { positions: t, indices: n } = e, s = Math.floor(n.length / 3), r = new ArrayBuffer(84 + s * 50), o = new DataView(r), i = new TextEncoder().encode(`CrispCAD SDF mesh (m): ${e.name}`.slice(0, 79));
   new Uint8Array(r, 0, i.length).set(i), o.setUint32(80, s, !0);
   let a = 84;
@@ -8403,7 +8403,7 @@ function Im(e) {
   }
   return new Uint8Array(r);
 }
-function Om(e, t, n = {}) {
+function Dm(e, t, n = {}) {
   const s = t.filter((C) => !C.reference && !C.hole && C.indices.length > 0);
   if (!s.length)
     throw new Error(m("There are no solid bodies to export"));
@@ -8419,8 +8419,8 @@ function Om(e, t, n = {}) {
   h.push('<sdf version="1.9">'), h.push(`  <model name="${Gt(r)}">`);
   for (const C of s) {
     const P = c.get(C.id), B = e.nodes[C.id], A = `${o}/${P}.stl`;
-    k[A] = Im(C);
-    const D = B?.physics?.densityKgM3 ?? x, Z = B?.physics?.massOverride, ee = w.get(C.id), H = ee ? ri(ee, D) : null, W = H ? Math.max(bo, Math.abs(H.massG) * Em) : bo, X = Z?.massKg !== void 0 ? Math.max(bo, Z.massKg) : W;
+    k[A] = jm(C);
+    const D = B?.physics?.densityKgM3 ?? x, Z = B?.physics?.massOverride, ee = w.get(C.id), H = ee ? ri(ee, D) : null, W = H ? Math.max(bo, Math.abs(H.massG) * Cm) : bo, X = Z?.massKg !== void 0 ? Math.max(bo, Z.massKg) : W;
     E += X;
     const te = Z?.centerOfMassMm && B ? Bn(Z.centerOfMassMm, B.transform) : H ? H.centroidMm : null, ie = te ? [te[0] * yt, te[1] * yt, te[2] * yt] : [0, 0, 0];
     let le = H?.inertiaKgMm2;
@@ -8431,7 +8431,7 @@ function Om(e, t, n = {}) {
       const q = X / W;
       le = le.map((F) => F.map((G) => G * q));
     }
-    const ce = Math.max(yo, (le?.[0]?.[0] ?? 0) * ur), ue = Math.max(yo, (le?.[1]?.[1] ?? 0) * ur), l = Math.max(yo, (le?.[2]?.[2] ?? 0) * ur), g = (le?.[0]?.[1] ?? 0) * ur, f = (le?.[0]?.[2] ?? 0) * ur, u = (le?.[1]?.[2] ?? 0) * ur, y = B?.physics?.friction ?? an().friction, M = B?.physics?.collisionMode ?? "compound", T = Am(C.color);
+    const ce = Math.max(yo, (le?.[0]?.[0] ?? 0) * ur), ue = Math.max(yo, (le?.[1]?.[1] ?? 0) * ur), l = Math.max(yo, (le?.[2]?.[2] ?? 0) * ur), g = (le?.[0]?.[1] ?? 0) * ur, f = (le?.[0]?.[2] ?? 0) * ur, u = (le?.[1]?.[2] ?? 0) * ur, y = B?.physics?.friction ?? an().friction, M = B?.physics?.collisionMode ?? "compound", T = Im(C.color);
     if (h.push(`    <link name="${Gt(P)}">`), h.push("      <pose>0 0 0 0 0 0</pose>"), h.push("      <inertial>"), h.push(`        <pose>${Nr(ie)} 0 0 0</pose>`), h.push(`        <mass>${xt(X)}</mass>`), h.push("        <inertia>"), h.push(`          <ixx>${xt(ce)}</ixx><ixy>${xt(g)}</ixy><ixz>${xt(f)}</ixz>`), h.push(`          <iyy>${xt(ue)}</iyy><iyz>${xt(u)}</iyz><izz>${xt(l)}</izz>`), h.push("        </inertia>"), h.push("      </inertial>"), h.push(`      <visual name="${Gt(P)}_visual">`), h.push(`        <geometry><mesh><uri>${Gt(A)}</uri></mesh></geometry>`), h.push(`        <material><ambient>${T}</ambient><diffuse>${T}</diffuse></material>`), h.push("      </visual>"), M === "box") {
       const q = (C.bounds.min[0] + C.bounds.max[0]) * 0.5 * yt, F = (C.bounds.min[1] + C.bounds.max[1]) * 0.5 * yt, G = (C.bounds.min[2] + C.bounds.max[2]) * 0.5 * yt, V = Math.max(1e-6, (C.bounds.max[0] - C.bounds.min[0]) * yt), re = Math.max(1e-6, (C.bounds.max[1] - C.bounds.min[1]) * yt), K = Math.max(1e-6, (C.bounds.max[2] - C.bounds.min[2]) * yt);
       h.push(`      <collision name="${Gt(P)}_collision">`), h.push(`        <pose>${Nr([q, F, G])} 0 0 0</pose>`), h.push(`        <geometry><box><size>${Nr([V, re, K])}</size></box></geometry>`), h.push(`        <surface><friction><ode><mu>${xt(y)}</mu><mu2>${xt(y)}</mu2></ode></friction></surface>`), h.push("      </collision>");
@@ -8440,7 +8440,7 @@ function Om(e, t, n = {}) {
   }
   const _ = (e.joints ?? []).filter((C) => i.has(C.bodyA) && i.has(C.bodyB)), N = /* @__PURE__ */ new Set();
   for (const C of _) {
-    const P = c.get(C.bodyA), B = c.get(C.bodyB), A = tc(wo(C.control?.port ? `joint_${C.control.port}` : `${C.kind}_${P}_${B}`, `joint_${C.id.slice(0, 6)}`), N), D = C.kind === "hinge" ? "revolute" : C.kind === "slider" ? "prismatic" : C.kind === "pivot" ? "ball" : "fixed", Z = e.nodes[C.bodyA], ee = Z ? Bn(C.anchorA, Z.transform) : C.anchorA, H = [ee[0] * yt, ee[1] * yt, ee[2] * yt], W = Cm(Z ? Zt(C.axisA, Z.transform.rotation) : C.axisA);
+    const P = c.get(C.bodyA), B = c.get(C.bodyB), A = tc(wo(C.control?.port ? `joint_${C.control.port}` : `${C.kind}_${P}_${B}`, `joint_${C.id.slice(0, 6)}`), N), D = C.kind === "hinge" ? "revolute" : C.kind === "slider" ? "prismatic" : C.kind === "pivot" ? "ball" : "fixed", Z = e.nodes[C.bodyA], ee = Z ? Bn(C.anchorA, Z.transform) : C.anchorA, H = [ee[0] * yt, ee[1] * yt, ee[2] * yt], W = Om(Z ? Zt(C.axisA, Z.transform.rotation) : C.axisA);
     if (h.push(`    <joint name="${Gt(A)}" type="${D}">`), h.push(`      <pose>${Nr(H)} 0 0 0</pose>`), h.push(`      <parent>${Gt(P)}</parent>`), h.push(`      <child>${Gt(B)}</child>`), D === "revolute" || D === "prismatic") {
       if (h.push("      <axis>"), h.push(`        <xyz>${Nr(W)}</xyz>`), C.limits) {
         const X = C.kind === "slider" ? yt : 1;
@@ -8470,23 +8470,23 @@ function Om(e, t, n = {}) {
     }
   };
 }
-function qp(e, t, n = {}) {
-  const { sdf: s, meshes: r, report: o } = Om(e, t, n), i = { [`${o.modelName}.sdf`]: Qt(s) };
+function Gp(e, t, n = {}) {
+  const { sdf: s, meshes: r, report: o } = Dm(e, t, n), i = { [`${o.modelName}.sdf`]: Qt(s) };
   for (const [a, c] of Object.entries(r))
     i[a] = c;
   return { bytes: $r(i, { level: 6 }), report: o };
 }
-const gn = 1048576, Yp = Object.freeze({ maxFileBytes: 16 * gn, maxProjectJsonBytes: 16 * gn, maxEntries: 4096, maxExpandedBytes: 64 * gn, maxEntryBytes: 16 * gn, maxRatio: 1e3, maxNodes: 2e3, maxStates: 5001, maxDepth: 16, maxMeshCoordinates: 75e4 }), Cl = Object.freeze({ maxFileBytes: 64 * gn, maxProjectJsonBytes: 64 * gn, maxEntries: 4096, maxExpandedBytes: 256 * gn, maxEntryBytes: 64 * gn, maxRatio: 1e3, maxNodes: 1e4, maxStates: 5001, maxDepth: 32, maxMeshCoordinates: 3e6 }), jm = ["com.layerling.project", "com.sketchforge.project"], xo = 4, Jt = (e) => !!e && typeof e == "object" && !Array.isArray(e), dn = (e, t = 512) => typeof e == "string" && e.length > 0 && e.length <= t, Ze = (e) => {
+const gn = 1048576, Wp = Object.freeze({ maxFileBytes: 16 * gn, maxProjectJsonBytes: 16 * gn, maxEntries: 4096, maxExpandedBytes: 64 * gn, maxEntryBytes: 16 * gn, maxRatio: 1e3, maxNodes: 2e3, maxStates: 5001, maxDepth: 16, maxMeshCoordinates: 75e4 }), Cl = Object.freeze({ maxFileBytes: 64 * gn, maxProjectJsonBytes: 64 * gn, maxEntries: 4096, maxExpandedBytes: 256 * gn, maxEntryBytes: 64 * gn, maxRatio: 1e3, maxNodes: 1e4, maxStates: 5001, maxDepth: 32, maxMeshCoordinates: 3e6 }), Nm = ["com.layerling.project", "com.sketchforge.project"], xo = 4, Jt = (e) => !!e && typeof e == "object" && !Array.isArray(e), dn = (e, t = 512) => typeof e == "string" && e.length > 0 && e.length <= t, Ze = (e) => {
   throw new Kt(m`The .lyl file is malformed: ${e}.`);
-}, Dm = ["x", "z", "elevation", "rotation", "rotationX", "rotationZ"], Nm = ["width", "depth", "height"];
-function Tm(e, t = Cl) {
+}, Tm = ["x", "z", "elevation", "rotation", "rotationX", "rotationZ"], _m = ["width", "depth", "height"];
+function Pm(e, t = Cl) {
   if (!e.byteLength)
     throw new Kt(m("The .lyl file is empty."));
   if (e.byteLength > t.maxFileBytes)
     throw new Kt(m`The .lyl file is larger than ${Math.floor(t.maxFileBytes / gn)} MiB.`);
   if (e.find((W) => W > 32) === 123)
     throw new Kt(m("This is a plain-JSON layerling prototype file (format version 0). Open it in layerling and save it again to get a current .lyl file."));
-  const s = od(e, t), r = s.get("project.json") ?? Ze(m("project.json is missing"));
+  const s = ad(e, t), r = s.get("project.json") ?? Ze(m("project.json is missing"));
   if (r.size > t.maxProjectJsonBytes)
     throw new Kt(m`project.json in the .lyl file is larger than ${Math.floor(t.maxProjectJsonBytes / gn)} MiB.`);
   let o;
@@ -8499,7 +8499,7 @@ function Tm(e, t = Cl) {
   }
   Jt(o) || Ze(m("project.json is not an object"));
   const i = o;
-  if (!jm.includes(i.schema))
+  if (!Nm.includes(i.schema))
     throw new Kt(m`The .lyl file is not a layerling project (schema ${String(i.schema).slice(0, 60)}).`);
   const a = i.formatVersion, c = i.minimumReaderVersion ?? a;
   if ((!Number.isInteger(a) || a < 1 || !Number.isInteger(c) || c < 1) && Ze(m("the format version")), a > xo || c > xo)
@@ -8541,9 +8541,9 @@ function Tm(e, t = Cl) {
     (!Jt(W) || !dn(W.nodeId, 1024) || !Jt(W.definition)) && Ze(m("an object node"));
     const X = W, te = X.definition;
     P.has(X.nodeId) && Ze(m`object ${String(X.nodeId).slice(0, 80)} is listed twice`), dn(te.kind, 64) || Ze(m`object ${String(te.name ?? X.nodeId).slice(0, 80)} has no kind`);
-    for (const le of Dm)
+    for (const le of Tm)
       te[le] !== void 0 && (typeof te[le] != "number" || !Number.isFinite(te[le]) || Math.abs(te[le]) > 1e7) && Ze(m`object ${String(te.name ?? X.nodeId).slice(0, 80)} has an invalid ${le}`);
-    for (const le of Nm)
+    for (const le of _m)
       (typeof te[le] != "number" || !Number.isFinite(te[le]) || te[le] < 0 || te[le] > 1e7) && Ze(m`object ${String(te.name ?? X.nodeId).slice(0, 80)} has an invalid ${le}`);
     if (X.importedMesh !== void 0) {
       Jt(X.importedMesh) || Ze(m("an imported mesh record"));
@@ -8613,10 +8613,10 @@ function Mo(e, t) {
   const n = t * Math.PI / 180, s = Math.cos(n), r = Math.sin(n);
   return e === "x" ? [1, 0, 0, 0, s, -r, 0, r, s] : e === "y" ? [s, 0, r, 0, 1, 0, -r, 0, s] : [s, -r, 0, r, s, 0, 0, 0, 1];
 }
-const Yo = [1, 0, 0, 0, 0, -1, 0, 1, 0], _m = (e) => Ds(Yo, e), Yn = (e) => Math.abs(e) < 1e-9 ? 0 : Number(e.toFixed(9)), Pm = { origin: [0, 0, 0], R: Il, scale: [1, 1, 1] }, nt = (e, t, n = 0) => typeof e[t] == "number" && Number.isFinite(e[t]) ? e[t] : n, Rm = (e) => typeof e.color == "string" && /^#[0-9a-fA-F]{6}$/.test(e.color) ? e.color.toLowerCase() : "#9aa7b4", Lm = (e, t) => (typeof e.name == "string" && e.name.trim() ? e.name.trim() : t).replace(/[\u0000-\u001f]/g, " ").slice(0, 150), Fm = /* @__PURE__ */ new Set(["id", "name", "kind", "color", "x", "z", "elevation", "size", "width", "depth", "height", "rotation", "rotationX", "rotationZ", "locked", "hidden", "hole", "steps", "segments", "transparent"]), Dl = (e) => e == null || e === !1 || e === 0 || e === "" || Array.isArray(e) && !e.length || typeof e == "object" && e !== null && !Array.isArray(e) && !Object.keys(e).length, Wt = (e, t) => {
+const Yo = [1, 0, 0, 0, 0, -1, 0, 1, 0], Rm = (e) => Ds(Yo, e), Yn = (e) => Math.abs(e) < 1e-9 ? 0 : Number(e.toFixed(9)), Lm = { origin: [0, 0, 0], R: Il, scale: [1, 1, 1] }, nt = (e, t, n = 0) => typeof e[t] == "number" && Number.isFinite(e[t]) ? e[t] : n, Fm = (e) => typeof e.color == "string" && /^#[0-9a-fA-F]{6}$/.test(e.color) ? e.color.toLowerCase() : "#9aa7b4", Bm = (e, t) => (typeof e.name == "string" && e.name.trim() ? e.name.trim() : t).replace(/[\u0000-\u001f]/g, " ").slice(0, 150), zm = /* @__PURE__ */ new Set(["id", "name", "kind", "color", "x", "z", "elevation", "size", "width", "depth", "height", "rotation", "rotationX", "rotationZ", "locked", "hidden", "hole", "steps", "segments", "transparent"]), Dl = (e) => e == null || e === !1 || e === 0 || e === "" || Array.isArray(e) && !e.length || typeof e == "object" && e !== null && !Array.isArray(e) && !Object.keys(e).length, Wt = (e, t) => {
   const n = zc(e);
   return Uc({ ...n, values: { ...n.values, ...t } });
-}, Mn = 32, Bm = {
+}, Mn = 32, Um = {
   box: { keys: ["radius"], build: (e, t, n, s) => ({ node: { kind: "box", size: [t, s, n] } }) },
   cylinder: { keys: [], build: (e, t, n, s, r) => Math.abs(t - s) < 1e-9 ? { node: { kind: "cylinder", radius: t / 2, height: n, segments: 64 } } : r(Wt("ellipse", { width: t, depth: s, height: n, segments: Mn })) },
   ellipse: { keys: [], build: (e, t, n, s, r) => r(Wt("ellipse", { width: t, depth: s, height: n, segments: Mn })) },
@@ -8660,9 +8660,9 @@ const Yo = [1, 0, 0, 0, 0, -1, 0, 1, 0], _m = (e) => Ds(Yo, e), Yn = (e) => Math
   pyramid: { keys: ["sides", "topWidth", "topDepth"], build: (e, t, n, s, r) => {
     const o = Math.round(nt(e, "sides", 4)), i = Math.max(0, nt(e, "topWidth", 0)), a = Math.max(0, nt(e, "topDepth", 0));
     if (!(o < 3 || o > 32))
-      return o === 4 && i === 0 && a === 0 ? r(Wt("pyramid", { width: t, depth: s, height: n })) : { node: Um(t, s, n, o, i, a), mesh: !0 };
+      return o === 4 && i === 0 && a === 0 ? r(Wt("pyramid", { width: t, depth: s, height: n })) : { node: Jm(t, s, n, o, i, a), mesh: !0 };
   } },
-  roundRoof: { keys: [], build: (e, t, n, s) => ({ node: Vm(t, s, n, Math.max(12, Math.min(64, Math.round(nt(e, "segments", Mn))))), mesh: !0 }) },
+  roundRoof: { keys: [], build: (e, t, n, s) => ({ node: Km(t, s, n, Math.max(12, Math.min(64, Math.round(nt(e, "segments", Mn))))), mesh: !0 }) },
   text: { keys: ["text", "font", "bevel"], build: (e, t, n, s, r) => {
     const o = typeof e.text == "string" ? e.text.replace(/[\u0000-\u001f]/g, " ").trim() : "";
     if (!o || [...o].length > 48)
@@ -8673,10 +8673,10 @@ const Yo = [1, 0, 0, 0, 0, -1, 0, 1, 0], _m = (e) => Ds(Yo, e), Yn = (e) => Math
   wedge: { keys: [], build: (e, t, n, s, r) => r(Wt("wedge", { width: t, depth: s, height: n })) },
   // Layerling rounds the upright edges only (topBottomFillet rounds top and bottom, listed if set);
   // CrispCAD's rounded-box rounds every edge, so the body is built as a prism mesh of that outline.
-  roundedBox: { keys: ["cornerFillet", "roundedBoxQuality"], build: (e, t, n, s) => ({ node: zm(t, s, n, Math.min(Math.max(nt(e, "cornerFillet", 0), 0), t / 2, s / 2), Math.max(2, Math.min(32, Math.round(nt(e, "roundedBoxQuality", 8))))), mesh: !0 }) },
+  roundedBox: { keys: ["cornerFillet", "roundedBoxQuality"], build: (e, t, n, s) => ({ node: Vm(t, s, n, Math.min(Math.max(nt(e, "cornerFillet", 0), 0), t / 2, s / 2), Math.max(2, Math.min(32, Math.round(nt(e, "roundedBoxQuality", 8))))), mesh: !0 }) },
   slot: { keys: ["bevel"], build: (e, t, n, s, r) => t >= s ? r(Wt("capsule", { length: t, width: s, height: n, segments: 24 })) : void 0 }
 };
-function zm(e, t, n, s, r) {
+function Vm(e, t, n, s, r) {
   const o = [], i = [[e / 2 - s, t / 2 - s, 0], [-e / 2 + s, t / 2 - s, 90], [-e / 2 + s, -t / 2 + s, 180], [e / 2 - s, -t / 2 + s, 270]];
   for (const [x, k, E] of i)
     for (let h = 0; h <= (s > 0 ? r : 0); h++) {
@@ -8690,7 +8690,7 @@ function zm(e, t, n, s, r) {
   }
   return { kind: "mesh", positions: a.map(Yn), indices: Ts(a) };
 }
-function Um(e, t, n, s, r, o) {
+function Jm(e, t, n, s, r, o) {
   const i = (k, E) => {
     if (s === 4)
       return [[-k, -E], [k, -E], [k, E], [-k, E]];
@@ -8714,7 +8714,7 @@ function Um(e, t, n, s, r, o) {
     }
   return { kind: "mesh", positions: w.map(Yn), indices: Ts(w) };
 }
-function Vm(e, t, n, s) {
+function Km(e, t, n, s) {
   const r = Array.from({ length: s + 1 }, (h, _) => {
     const N = Math.PI * _ / s;
     return [e / 2 * Math.cos(N), -n / 2 + n * Math.sin(N)];
@@ -8734,7 +8734,7 @@ function Vm(e, t, n, s) {
   const [w, x] = r[0], [k, E] = r[s];
   return c.push(k, o, E, w, i, x, w, o, x, k, o, E, k, i, E, w, i, x), { kind: "mesh", positions: c.map(Yn), indices: Ts(c) };
 }
-function Jm(e, t) {
+function qm(e, t) {
   const n = [];
   return e === "box" && nt(t, "radius") > 0 && n.push(m("rounded edges")), ["cylinder", "ellipse", "slot"].includes(e) && nt(t, "bevel") > 0 && n.push(m("bevelled edges")), e === "roundedBox" && nt(t, "topBottomFillet") > 0 && n.push(m("rounded top and bottom")), n;
 }
@@ -8742,7 +8742,7 @@ function Ct(e, t, n, s = 1) {
   const r = e.get(t) ?? { count: 0, names: [] };
   r.count += s, r.names.length < 5 && n && !r.names.includes(n) && r.names.push(n), e.set(t, r);
 }
-function Km(e, t) {
+function Ym(e, t) {
   const n = xr(xr(Mo("x", nt(e, "rotationX")), Mo("y", nt(e, "rotation"))), Mo("z", nt(e, "rotationZ"))), s = t.scale, r = Math.abs(s[0] - s[1]) < 1e-9 && Math.abs(s[1] - s[2]) < 1e-9;
   let o = [nt(e, "width"), nt(e, "height"), nt(e, "depth")], i = !0;
   if (r)
@@ -8757,9 +8757,9 @@ function Km(e, t) {
 }
 function nc(e, t, n = [1, 1, 1], s = Il) {
   const r = Xo(xr(xr(xr(Yo, t), jl(Yo)), s));
-  return { position: _m(e).map(Yn), rotation: r.map(Yn), scale: n.map((o) => Yn(o)) };
+  return { position: Rm(e).map(Yn), rotation: r.map(Yn), scale: n.map((o) => Yn(o)) };
 }
-function qm(e) {
+function Gm(e) {
   if (e.length < 16)
     return;
   const t = new TextDecoder().decode(e.subarray(0, 8));
@@ -8784,12 +8784,12 @@ function Nl(e) {
       t[r] = Math.min(t[r], e[s + r]), n[r] = Math.max(n[r], e[s + r]);
   return { min: t, max: n };
 }
-function Ym(e, t) {
+function Wm(e, t) {
   const n = Nl(e), s = n.min.map((a, c) => (a + n.max[c]) / 2), r = n.min.map((a, c) => n.max[c] - a), o = [t[0], t[2], t[1]], i = r.map((a, c) => a > 1e-12 ? o[c] / a : 1);
   return e.map((a, c) => Yn((a - s[c % 3]) * i[c % 3]));
 }
 const Ts = (e) => Array.from({ length: e.length / 3 }, (t, n) => n);
-function Gm(e, t) {
+function Xm(e, t) {
   const n = t.importedMesh, s = t.definition, r = typeof n?.meshAssetId == "string" ? n.meshAssetId : void 0, o = typeof n?.sourceAssetId == "string" ? n.sourceAssetId : void 0;
   if (o) {
     const i = e.project.assets.get(o), a = String(i.sourceFormat ?? i.path.split(".").pop() ?? "").toLowerCase(), c = e.project.asset(o);
@@ -8815,7 +8815,7 @@ function Gm(e, t) {
       return { reason: m`${a.toUpperCase() || "?"} source (import it on its own)` };
   }
   if (r) {
-    const i = qm(e.project.asset(r));
+    const i = Gm(e.project.asset(r));
     if (!i)
       return { reason: m("mesh asset in an unknown layout") };
     const a = new Array(i.length);
@@ -8829,7 +8829,7 @@ function ds(e, t) {
   const n = ke();
   return e.fragment.nodes[n] = { ...t, id: n }, n;
 }
-function Wm(e) {
+function Hm(e) {
   return (t) => {
     if (!e.generated)
       return;
@@ -8842,20 +8842,20 @@ function Wm(e) {
 }
 function rc(e, t, n, s) {
   for (const [r, o] of Object.entries(t))
-    Fm.has(r) || s.includes(r) || r.startsWith("grouped") || r === "groupOperation" || r === "multicolor" || Dl(o) || Ct(e.simplified, m`setting ${r}`, n);
+    zm.has(r) || s.includes(r) || r.startsWith("grouped") || r === "groupOperation" || r === "multicolor" || Dl(o) || Ct(e.simplified, m`setting ${r}`, n);
 }
 function Go(e, t, n, s, r) {
-  const o = e.project.nodes.get(t), i = o.definition, a = String(i.kind), c = Lm(i, a), d = Km(i, n), w = Rm(i), x = i.hole === !0 ? { role: "hole" } : {};
+  const o = e.project.nodes.get(t), i = o.definition, a = String(i.kind), c = Bm(i, a), d = Ym(i, n), w = Fm(i), x = i.hole === !0 ? { role: "hole" } : {};
   i.locked === !0 && Ct(e.simplified, m("lock"), c), i.hidden === !0 && s && Ct(e.simplified, m("hidden state of a group member"), c);
   const k = e.project.features.some((A) => A.outputObjectId === i.id && !["group", "boolean-subtraction", "boolean-intersection", "boolean-union"].includes(String(A.type))), E = o.children.length > 0, h = (A) => {
-    const D = Gm(e, o);
+    const D = Xm(e, o);
     if ("reason" in D)
       return Ct(e.skipped, A ?? D.reason, c), [];
     if (!d.ok)
       return Ct(e.skipped, m("turned member of a group resized out of proportion"), c), [];
     if (e.coordinates += D.positions.length, e.coordinates > e.limits.maxMeshCoordinates)
       throw new Kt(m`The meshes in the .lyl file have more than ${e.limits.maxMeshCoordinates / 3} vertices.`);
-    const Z = Ym(D.positions, d.size);
+    const Z = Wm(D.positions, d.size);
     return e.meshes++, A && Ct(e.simplified, A, c), [ds(e, { kind: "mesh", positions: Z, indices: Ts(Z), name: c, color: w, ...x, transform: nc(d.centre, d.R) })];
   };
   if (E) {
@@ -8898,7 +8898,7 @@ function Go(e, t, n, s, r) {
   }
   if (o.importedMesh && (o.importedMesh.sourceAssetId || o.importedMesh.meshAssetId) || a === "mesh")
     return rc(e, i, c, []), h(k ? m("baked edge treatment, kept as a mesh") : void 0);
-  const _ = Bm[a];
+  const _ = Um[a];
   if (!_)
     return Ct(e.skipped, m`shape ${a}`, c), [];
   if (!d.ok)
@@ -8908,21 +8908,21 @@ function Go(e, t, n, s, r) {
     return Ct(e.skipped, m`${a} without size`, c), [];
   let B;
   try {
-    B = _.build(i, N, C, P, Wm(e));
+    B = _.build(i, N, C, P, Hm(e));
   } catch {
     B = void 0;
   }
   if (!B)
     return Ct(e.skipped, e.generated ? m`shape ${a} with these settings` : m`shape ${a} (no shape generator in this host)`, c), [];
   rc(e, i, c, _.keys);
-  for (const A of Jm(a, i))
+  for (const A of qm(a, i))
     Ct(e.simplified, `${a}: ${A}`, c);
   return B.version && (e.version = Math.max(e.version, B.version)), B.mesh ? (e.meshes++, e.coordinates += B.node.positions.length) : e.editable++, [ds(e, { ...B.node, name: c, color: w, ...x, transform: nc(d.centre, d.R, B.scale ?? [1, 1, 1], B.local) })];
 }
-function Gp(e, t, n = {}) {
-  const s = n.limits ?? Cl, r = Tm(t, s), o = (r.name || e.replace(/^.*[\\/]/, "").replace(/\.(lyl|skf)$/i, "") || "Layerling").slice(0, 150), i = Jr(o), a = { project: r, limits: s, ...n.generated ? { generated: n.generated } : {}, fragment: i, skipped: /* @__PURE__ */ new Map(), simplified: /* @__PURE__ */ new Map(), coordinates: 0, editable: 0, meshes: 0, groups: 0, bundles: 0, version: 7, groupsOut: [], suppressed: [] };
+function Xp(e, t, n = {}) {
+  const s = n.limits ?? Cl, r = Pm(t, s), o = (r.name || e.replace(/^.*[\\/]/, "").replace(/\.(lyl|skf)$/i, "") || "Layerling").slice(0, 150), i = Jr(o), a = { project: r, limits: s, ...n.generated ? { generated: n.generated } : {}, fragment: i, skipped: /* @__PURE__ */ new Map(), simplified: /* @__PURE__ */ new Map(), coordinates: 0, editable: 0, meshes: 0, groups: 0, bundles: 0, version: 7, groupsOut: [], suppressed: [] };
   for (const x of r.roots) {
-    const k = Go(a, x, Pm, !1);
+    const k = Go(a, x, Lm, !1);
     i.roots.push(...k), r.nodes.get(x).definition.hidden === !0 && a.suppressed.push(...k);
   }
   for (const x of a.groupsOut)
@@ -8938,17 +8938,17 @@ function Gp(e, t, n = {}) {
   const w = (x) => [...x].map(([k, E]) => ({ kind: k, count: E.count, names: E.names }));
   return { fragment: i, report: { project: o, formatVersion: r.formatVersion, ...r.createdWithVersion ? { createdWithVersion: r.createdWithVersion } : {}, bodies: i.roots.length, editable: a.editable, meshes: a.meshes, groups: a.groups, bundles: a.bundles, suppressed: a.suppressed.length, skipped: w(a.skipped), simplified: w(a.simplified) } };
 }
-function Wp(e) {
+function Hp(e) {
   const t = [m`Imported ${e.project} (layerling format ${e.formatVersion}): ${e.bodies} bodies; ${e.editable} editable shapes, ${e.meshes} meshes, ${e.groups} groups rebuilt from their parts, ${e.bundles} bundles as assembly groups.`];
   e.suppressed && t.push(m`${e.suppressed} hidden bodies imported suppressed.`);
   const n = (s) => `${s.kind} (${s.count})${s.names.length ? ": " + s.names.join(", ") : ""}`;
   return e.skipped.length && t.push(m("Not carried over:"), ...e.skipped.map((s) => "  " + n(s))), e.simplified.length && t.push(m("Carried over, but without:"), ...e.simplified.map((s) => "  " + n(s))), t.join(`
 `);
 }
-const mi = "https://library.ldraw.org", pi = { "CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/", "CC BY 2.0": "https://creativecommons.org/licenses/by/2.0/" }, Tl = "Not affiliated with or endorsed by LDraw.org. LEGO® and Technic are trademarks of the LEGO Group, which does not sponsor, authorize or endorse this project. LDraw™ is a trademark of the Estate of James Jessiman.", gi = "The LDraw files were combined and converted to a triangle mesh in millimetres (1 LDU = 0.4 mm, Z up) by CrispCAD; vertices were welded, T-junctions split and open loops capped so that each part is a closed solid where possible.", Xm = ["parts/s/", "parts/", "p/48/", "p/8/", "p/", "models/"], sc = (e) => {
-  const t = Xm.findIndex((n) => e.startsWith(n));
+const mi = "https://library.ldraw.org", pi = { "CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/", "CC BY 2.0": "https://creativecommons.org/licenses/by/2.0/" }, Tl = "Not affiliated with or endorsed by LDraw.org. LEGO® and Technic are trademarks of the LEGO Group, which does not sponsor, authorize or endorse this project. LDraw™ is a trademark of the Estate of James Jessiman.", gi = "The LDraw files were combined and converted to a triangle mesh in millimetres (1 LDU = 0.4 mm, Z up) by CrispCAD; vertices were welded, T-junctions split and open loops capped so that each part is a closed solid where possible.", Zm = ["parts/s/", "parts/", "p/48/", "p/8/", "p/", "models/"], sc = (e) => {
+  const t = Zm.findIndex((n) => e.startsWith(n));
   return t === 1 ? 0 : t === 0 ? 1 : t < 0 ? 9 : t;
-}, Hm = (e) => Object.keys(pi).filter((t) => e?.includes(t)), $n = (e) => e.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
+}, Qm = (e) => Object.keys(pi).filter((t) => e?.includes(t)), $n = (e) => e.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
 function oc(e) {
   const t = e.filter((i) => i.source === "library").sort((i, a) => sc(i.rel) - sc(a.rel) || i.rel.localeCompare(a.rel)).map((i) => ({
     rel: i.rel,
@@ -8956,7 +8956,7 @@ function oc(e) {
     author: $n(i.header.author ?? "unknown"),
     editors: i.header.editors.map($n),
     license: $n(i.header.license ?? "see CAreadme.txt"),
-    licenses: Hm(i.header.license),
+    licenses: Qm(i.header.license),
     url: `${mi}/library/${/^Unofficial_/i.test(i.header.org ?? "") ? "unofficial" : "official"}/${i.rel}`
   })), n = /* @__PURE__ */ new Map();
   for (const i of t) {
@@ -8968,7 +8968,7 @@ function oc(e) {
   const s = e.filter((i) => i.source === "local").map((i) => ({ name: i.name, title: $n(i.header.title), author: i.header.author ? $n(i.header.author) : null, license: i.header.license ? $n(i.header.license) : null })), r = [...new Set(t.flatMap((i) => [i.author, ...i.editors]))].sort((i, a) => i.localeCompare(a)), o = [...new Set(t.flatMap((i) => i.licenses))];
   return { library: t, local: s, authors: r, licenses: o, unlicensed: t.filter((i) => !i.licenses.includes("CC BY 4.0")).map((i) => i.rel) };
 }
-function Zm(e, { title: t, libraryDate: n = "" }) {
+function ep(e, { title: t, libraryDate: n = "" }) {
   const s = [`Credits and licences for: ${t}`, ""];
   if (e.library.length) {
     s.push(`This 3D model is an adaptation of ${e.library.length} files of the LDraw.org Parts Library`, `(${mi}${n ? `, library update ${n}` : ""}), made with CrispCAD.`, "", `Changes: ${gi}`, "", "The source files are licensed as stated on each file below:", ...e.licenses.map((r) => `  ${r}: ${pi[r]}`), "  (CC BY 2.0 and CC BY 4.0: parts of the file are under either licence, see CAreadme.txt in the library)", "", `Authors: ${e.authors.join(", ")}`, "", "Files used (path - title - author [later edits] - licence - source):");
@@ -8995,8 +8995,8 @@ function $o(e, t, n = ", ") {
   }
   return s;
 }
-const Qm = (e = /* @__PURE__ */ new Date()) => e.toISOString().slice(0, 10);
-function ep(e, t, n, s) {
+const tp = (e = /* @__PURE__ */ new Date()) => e.toISOString().slice(0, 10);
+function np(e, t, n, s) {
   if (!e.library.length || e.unlicensed.length)
     return null;
   const r = e.library.find((C) => C.rel === t.rel) ?? e.library[0], o = n(r.rel);
@@ -9025,28 +9025,28 @@ function ep(e, t, n, s) {
     conversion: { sourceUnits: "ldu", unitAssumption: "1 LDU = 0.4 mm (LDraw convention).", sourceUpAxis: "-Y", toMillimetresZUp: [0.4, 0, 0, 0, 0, 0, -0.4, 0, 0, 0.4, 0, 0, 0, 0, 0, 1] }
   };
 }
-function tp(e) {
+function rp(e) {
   const t = [...e.matchAll(/\bCC0\b(?:[ -]?1\.0)?|\bCC[ -]BY(?:[ -](?:NC|ND|SA))*[ -]\d\.\d\b/gi)].map((n) => n[0]);
   return t.length ? t : /^redistributable under ccal version 2\.0\b/i.test(e) ? ["CC BY 2.0"] : [e.replace(/\s*:\s*see \S+\s*$/i, "")];
 }
 const ic = (e) => Number(e.noDerivatives) * 4 + Number(e.nonCommercial) * 2 + Number(e.shareAlike);
-function np(e, t) {
+function sp(e, t) {
   const n = e.header.license?.replace(/[\u0000-\u001f\u007f]/g, " ").trim();
   if (!n)
     return { kind: "none" };
   const s = n.length > 120 ? n.slice(0, 119) + "…" : n;
   if (/\bnot\s+redistributable\b|\ball rights reserved\b|\bno redistribution\b/i.test(n))
     throw new _t(m`${t}: its licence line says “${s}”, so it must not be passed on, and CrispCAD does not import it. Ask its author for another licence, or use another part.`);
-  const r = tp(n), o = r.map(id);
+  const r = rp(n), o = r.map(cd);
   if (e.source === "library" && /^(?!Unofficial_)/i.test(e.header.org ?? "Unofficial_") && o.every((c) => c && /^CC-BY-[24]\.0$/.test(c.id)) && o.some((c) => c.id === "CC-BY-4.0"))
     return { kind: "official" };
   const a = r.map((c, d) => ({ id: o[d] ? c : s, terms: o[d] })).sort((c, d) => (d.terms ? ic(d.terms) : 9) - (c.terms ? ic(c.terms) : 9))[0];
   return { kind: "stated", terms: ei(a.id, t, { nonCommercial: !0 }) };
 }
-function rp(e, t) {
+function op(e, t) {
   const n = /* @__PURE__ */ new Map(), s = [];
   for (const { name: r, title: o, origin: i } of e) {
-    const a = np(i, o);
+    const a = sp(i, o);
     n.set(r, a), a.kind === "stated" && a.terms.nonCommercial && s.push(`${o} (${a.terms.id})`);
   }
   if (s.length && !t.nonCommercial) {
@@ -9055,7 +9055,7 @@ function rp(e, t) {
   }
   return n;
 }
-const sp = Object.freeze({ maxModelBytes: 16 * 1048576, maxFiles: 6e3, maxFileBytes: 8 * 1048576, maxTotalBytes: 128 * 1048576, maxTriangles: 15e5, maxParts: 3e3 }), Xp = Object.freeze({ maxModelBytes: 4 * 1048576, maxFiles: 2e3, maxFileBytes: 4 * 1048576, maxTotalBytes: 32 * 1048576, maxTriangles: 4e5, maxParts: 600 });
+const ip = Object.freeze({ maxModelBytes: 16 * 1048576, maxFiles: 6e3, maxFileBytes: 8 * 1048576, maxTotalBytes: 128 * 1048576, maxTriangles: 15e5, maxParts: 3e3 }), Zp = Object.freeze({ maxModelBytes: 4 * 1048576, maxFiles: 2e3, maxFileBytes: 4 * 1048576, maxTotalBytes: 32 * 1048576, maxTriangles: 4e5, maxParts: 600 });
 class ac extends _t {
   constructor(n, s) {
     const r = n.slice(0, 12).join(", ") + (n.length > 12 ? ", …" : "");
@@ -9066,23 +9066,23 @@ class ac extends _t {
   }
 }
 const cc = /* @__PURE__ */ new WeakMap();
-async function op(e) {
+async function ap(e) {
   if (!e)
     return /* @__PURE__ */ new Map();
   let t = cc.get(e);
-  return t || cc.set(e, t = e.has("ldconfig.ldr") ? ld(await e.read("ldconfig.ldr")) : /* @__PURE__ */ new Map()), t;
+  return t || cc.set(e, t = e.has("ldconfig.ldr") ? fd(await e.read("ldconfig.ldr")) : /* @__PURE__ */ new Map()), t;
 }
 const Tr = (e) => e.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/^[~_=|]+/, "").replace(/\s+/g, " ").trim(), ko = (e) => {
   const t = Math.round(e * 1e4) / 1e4;
   return t === 0 ? 0 : t;
 };
-function ip(e) {
+function cp(e) {
   const t = e.trim().replace(/\.dat$/i, "").toLowerCase();
   if (!/^[a-z0-9][a-z0-9_-]{0,63}$/.test(t))
     throw new _t(m`${e.slice(0, 80)} is not an LDraw part number (for example 3001 or 3062b).`);
   return `${t}.dat`;
 }
-async function Hp(e, t, n, s = 256) {
+async function Qp(e, t, n, s = 256) {
   const r = /^\s*0\s+FILE\s/m.test(t) ? jo(t) : null, o = new Set(r ? r.files.keys() : [An(e)]), i = [], a = /* @__PURE__ */ new Set(), c = Fr(t.split(/\r?\n/));
   for (; c.length; ) {
     const d = c.pop(), w = An(d);
@@ -9108,16 +9108,16 @@ ${t}
 0 NOFILE`, ...i].join(`
 `) : t;
 }
-const ap = 5e-3, fr = "__root__";
-async function Zp(e, t, n = {}) {
-  const s = n.limits ?? sp, r = new Map([...n.local ?? []].map(([K, ae]) => [An(K), ae])), o = n.colour ?? ("part" in t ? "71" : "16");
+const lp = 5e-3, fr = "__root__";
+async function e0(e, t, n = {}) {
+  const s = n.limits ?? ip, r = new Map([...n.local ?? []].map(([K, ae]) => [An(K), ae])), o = n.colour ?? ("part" in t ? "71" : "16");
   if (!/^(?:\d{1,5}|0x2[0-9A-Fa-f]{6})$/.test(o))
     throw new _t(m`${o} is not an LDraw colour code.`);
   if (n.at && !n.at.every((K) => Number.isFinite(K) && Math.abs(K) <= 1e5))
     throw new _t(m("The position needs three numbers in millimetres."));
   let i, a;
   if ("part" in t) {
-    if (a = ip(t.part), i = a.replace(/\.dat$/, ""), !e)
+    if (a = cp(t.part), i = a.replace(/\.dat$/, ""), !e)
       throw new ac([a], !1);
     if (!e.has("parts/" + a))
       throw new _t(m`Part ${i} is not in the LDraw library (${e.label}).`);
@@ -9133,28 +9133,28 @@ async function Zp(e, t, n = {}) {
         r.set(ae, pe);
     r.set(fr, K ? K.files.get(K.main) : t.text);
   }
-  const c = [`1 ${o} 0 0 0 1 0 0 0 1 0 0 0 1 ${a}`], d = new ad(e, { local: r, ...n.loadLocal ? { loadLocal: n.loadLocal } : {}, limits: s });
+  const c = [`1 ${o} 0 0 0 1 0 0 0 1 0 0 0 1 ${a}`], d = new ld(e, { local: r, ...n.loadLocal ? { loadLocal: n.loadLocal } : {}, limits: s });
   await d.prefetch(c);
-  const w = { uncertified: 0, missing: /* @__PURE__ */ new Set(), names: /* @__PURE__ */ new Map([[0, i]]), instances: 0, placements: /* @__PURE__ */ new Map(), containers: /* @__PURE__ */ new Map(), steps: /* @__PURE__ */ new Map() }, x = cd(d, c, w, s);
+  const w = { uncertified: 0, missing: /* @__PURE__ */ new Set(), names: /* @__PURE__ */ new Map([[0, i]]), instances: 0, placements: /* @__PURE__ */ new Map(), containers: /* @__PURE__ */ new Map(), steps: /* @__PURE__ */ new Map() }, x = ud(d, c, w, s);
   if (w.missing.size)
     throw new ac([...w.missing], !!e);
   const k = (K) => {
     const ae = d.origin.get(K)?.header, pe = Tr(ae?.title ?? ""), ve = K === fr ? i : K;
     return pe && pe !== ve ? `${pe} (${ve})` : ve;
-  }, E = rp([...d.origin].map(([K, ae]) => ({ name: K, title: k(K), origin: ae })), { nonCommercial: n.nonCommercial });
+  }, E = op([...d.origin].map(([K, ae]) => ({ name: K, title: k(K), origin: ae })), { nonCommercial: n.nonCommercial });
   if (!x.length)
     throw new _t(m("The LDraw model has no surfaces."));
-  const h = md(x), _ = Do(h), N = n.at ?? [0, 0, 0], C = [N[0] - (_.min[0] + _.max[0]) / 2, N[1] - (_.min[1] + _.max[1]) / 2, N[2] - _.min[2]];
+  const h = gd(x), _ = Do(h), N = n.at ?? [0, 0, 0], C = [N[0] - (_.min[0] + _.max[0]) / 2, N[1] - (_.min[1] + _.max[1]) / 2, N[2] - _.min[2]];
   for (const { v: K } of h)
     for (let ae = 0; ae < 9; ae++)
       K[ae] += C[ae % 3];
-  const P = pd(h, { names: w.names, base: i, placements: w.placements, shift: C }).filter((K) => K.mesh.faces.length), B = await op(e);
+  const P = bd(h, { names: w.names, base: i, placements: w.placements, shift: C }).filter((K) => K.mesh.faces.length), B = await ap(e);
   if (!P.length)
     throw new _t(m("The LDraw model has no surfaces."));
   const A = (K) => [...K].filter((ae) => ae !== fr).flatMap((ae) => {
     const pe = d.origin.get(ae);
     return pe ? [{ name: ae, ...pe }] : [];
-  }), D = n.date ?? Qm(), Z = e?.date, ee = new Map([...d.origin.values()].filter((K) => K.source === "library").map((K) => [K.rel, K.text])), H = /* @__PURE__ */ new Map(), W = Jr(i), X = { version: 1, records: [] }, te = (K) => Tr(d.origin.get(An(K.instance ? K.name : a))?.header.title ?? ""), ie = /* @__PURE__ */ new Set(), le = /* @__PURE__ */ new Map();
+  }), D = n.date ?? tp(), Z = e?.date, ee = new Map([...d.origin.values()].filter((K) => K.source === "library").map((K) => [K.rel, K.text])), H = /* @__PURE__ */ new Map(), W = Jr(i), X = { version: 1, records: [] }, te = (K) => Tr(d.origin.get(An(K.instance ? K.name : a))?.header.title ?? ""), ie = /* @__PURE__ */ new Set(), le = /* @__PURE__ */ new Map();
   for (const [K, ae] of w.names)
     K && ie.add(An(ae));
   const ce = (K, ae) => {
@@ -9174,7 +9174,7 @@ async function Zp(e, t, n = {}) {
 ${be ? ae : ""}
 ${de.library.map((xe) => xe.rel).join(`
 `)}`, () => {
-        const xe = ep(de, { title: be ? te(K) || i : "", ...be ? { rel: U.rel } : {} }, (De) => ee.get(De), { date: D, ...Z ? { libraryDate: Z } : {} });
+        const xe = np(de, { title: be ? te(K) || i : "", ...be ? { rel: U.rel } : {} }, (De) => ee.get(De), { date: D, ...Z ? { libraryDate: Z } : {} });
         return xe && { asset: xe, selectedFile: { ...xe.original }, modificationNotes: xe.modificationNotes };
       });
       ge && z.push(ge);
@@ -9228,10 +9228,10 @@ ${ge.slice().sort().join(`
       const ge = K[0];
       f.set(ge.instance, fe);
       const xe = ge.instance ? An(ge.name).replace(/\.dat$/, "") : "", De = Ys(B, pe), Ae = te(ge);
-      xe && ud.test(xe) && fd.test(pe) && (u[fe] = { part: xe, colour: pe, colourName: De.name.slice(0, 64), ...Ae ? { title: Ae.slice(0, 160) } : {} });
+      xe && dd.test(xe) && hd.test(pe) && (u[fe] = { part: xe, colour: pe, colourName: De.name.slice(0, 64), ...Ae ? { title: Ae.slice(0, 160) } : {} });
     }
     if (!ve) {
-      const ge = (_e) => +K.reduce((Ve, qe) => Ve + _e(qe), 0).toFixed(2), xe = K.reduce((_e, Ve) => _e + Ve.report.volume, 0), De = K.reduce((_e, Ve) => _e + Ve.doubled * Ve.report.volume, 0) / xe, Ae = { name: Ie, closedSide: K.some((_e) => _e.visible.count > 0 || (_e.repair?.look.unfinished ?? 0) > gd), closedMm2: ge((_e) => _e.visible.areaMm2), hiddenMm2: ge((_e) => _e.repair?.unseenMm2 ?? 0), sheetsMm2: ge((_e) => _e.repair?.sheets.areaMm2 ?? 0), countedTwice: De >= ap ? +(De * 100).toFixed(1) : 0 };
+      const ge = (_e) => +K.reduce((Ve, qe) => Ve + _e(qe), 0).toFixed(2), xe = K.reduce((_e, Ve) => _e + Ve.report.volume, 0), De = K.reduce((_e, Ve) => _e + Ve.doubled * Ve.report.volume, 0) / xe, Ae = { name: Ie, closedSide: K.some((_e) => _e.visible.count > 0 || (_e.repair?.look.unfinished ?? 0) > yd), closedMm2: ge((_e) => _e.visible.areaMm2), hiddenMm2: ge((_e) => _e.repair?.unseenMm2 ?? 0), sheetsMm2: ge((_e) => _e.repair?.sheets.areaMm2 ?? 0), countedTwice: De >= lp ? +(De * 100).toFixed(1) : 0 };
       (Ae.closedSide || Ae.hiddenMm2 >= 1 || Ae.sheetsMm2 || Ae.countedTwice) && y.push(Ae);
     }
     ve && (g.push({ name: Ie, openEdges: K.reduce((ge, xe) => ge + xe.report.boundaryEdges + xe.report.nonManifoldEdges, 0), reason: K[0].reason ?? "unclosed" }), W.version = 30);
@@ -9253,7 +9253,7 @@ ${ge.slice().sort().join(`
   } else
     for (const K of P)
       M([K], q(K), K.colour, !T(K));
-  const F = n.split === "colour" ? null : lp(w.steps, f, W.roots, (K) => d.get(K) ?? [], d, (K) => Tr(d.origin.get(K)?.header.title ?? "") || K.replace(/\.(ldr|dat|mpd)$/i, ""), a);
+  const F = n.split === "colour" ? null : fp(w.steps, f, W.roots, (K) => d.get(K) ?? [], d, (K) => Tr(d.origin.get(K)?.header.title ?? "") || K.replace(/\.(ldr|dat|mpd)$/i, ""), a);
   if (F && (!("part" in t) && F.steps.length || Object.keys(u).length)) {
     const K = "part" in t ? [] : F.steps, ae = K.some((pe) => pe.view !== void 0);
     W.instructions = { version: 1, steps: K, ...F.subassemblies.length && !("part" in t) ? { subassemblies: F.subassemblies } : {}, ...Object.keys(u).length ? { parts: u } : {} }, W.version = Math.max(W.version, ae ? xc : Mc);
@@ -9287,15 +9287,15 @@ ${ge.slice().sort().join(`
     steps: F && !("part" in t) ? F.fileSteps : 0,
     subassemblies: F && !("part" in t) ? F.subassemblies.length : 0
   };
-  return { fragment: W, report: re, creditsText: Zm(V, { title: i, ...Z ? { libraryDate: Z } : {} }) };
+  return { fragment: W, report: re, creditsText: ep(V, { title: i, ...Z ? { libraryDate: Z } : {} }) };
 }
-function cp(e) {
+function up(e) {
   let t = 0, n = !1;
   for (const s of e)
-    hd(s) ? (n && t++, n = !1) : /^\s*1\s/.test(s) && (n = !0);
+    pd(s) ? (n && t++, n = !1) : /^\s*1\s/.test(s) && (n = !0);
   return t + (n ? 1 : 0);
 }
-function lp(e, t, n, s, r, o, i) {
+function fp(e, t, n, s, r, o, i) {
   const a = /* @__PURE__ */ new Map(), c = (B, A = 0) => {
     const D = a.get(B);
     if (D !== void 0)
@@ -9341,7 +9341,7 @@ function lp(e, t, n, s, r, o, i) {
     k.has(B) || x("", 0, B);
   const E = /* @__PURE__ */ new Map(), h = (B, A) => {
     let D = E.get(B);
-    return D || E.set(B, D = dd(s(B))), D.get(A);
+    return D || E.set(B, D = md(s(B))), D.get(A);
   }, _ = [], N = [], C = (B, A, D = 0) => {
     if (D > 64)
       return;
@@ -9355,10 +9355,10 @@ function lp(e, t, n, s, r, o, i) {
     }
   };
   C("");
-  const P = [...r.origin].some(([B, A]) => A.source === "local" && cp(s(B)) > 1);
+  const P = [...r.origin].some(([B, A]) => A.source === "local" && up(s(B)) > 1);
   return { steps: _, subassemblies: N, fileSteps: P ? _.length : 0 };
 }
-function Qp(e) {
+function t0(e) {
   const t = (s, r = 8) => s.slice(0, r).join(", ") + (s.length > r ? ", …" : ""), n = (s, r) => s.length ? [r(t(s))] : [];
   return [
     m`Imported ${e.title} (LDraw): ${e.bodies} bodies from ${e.parts} parts, ${e.triangles} triangles, ${e.sizeMm.join(" × ")} mm.`,
@@ -9367,7 +9367,7 @@ function Qp(e) {
     ...n(e.surfaces.filter((s) => s.reason === "unclosed").map((s) => s.name), (s) => m`Open, because their gaps do not bound a surface: ${s}.`),
     ...n(e.approximate.filter((s) => s.closedSide).map((s) => s.closedMm2 ? `${s.name} (${s.closedMm2} mm²)` : s.name), (s) => m`Closed where the file leaves a side open, so the volume is approximate: ${s}.`),
     ...n(e.approximate.filter((s) => s.hiddenMm2 >= 1).map((s) => `${s.name} (${s.hiddenMm2} mm²)`), (s) => m`Closed inside, where nobody sees it, so the volume is approximate: ${s}.`),
-    ...n(e.approximate.filter((s) => s.sheetsMm2).map((s) => `${s.name} (${s.sheetsMm2} mm²)`), (s) => m`Sheets without thickness made ${bd} mm thick: ${s}.`),
+    ...n(e.approximate.filter((s) => s.sheetsMm2).map((s) => `${s.name} (${s.sheetsMm2} mm²)`), (s) => m`Sheets without thickness made ${wd} mm thick: ${s}.`),
     ...n(e.approximate.filter((s) => s.countedTwice).map((s) => `${s.name} (${s.countedTwice} %)`), (s) => m`Volume too large by what overlapping shapes count twice: ${s}.`),
     ...e.multicoloured ? [m`${e.multicoloured} parts have several colours; each body has the one with the largest area.`] : [],
     ...e.steps ? [m`Building steps: ${e.steps} in the file${e.subassemblies ? m`, ${e.subassemblies} sub-assemblies` : ""}; steps lists them, the instructions panel makes a booklet.`] : e.subassemblies ? [m`No building steps in the file; ${e.subassemblies} sub-models became sub-assemblies. Order the steps by hand (steps).`] : [],
@@ -9380,14 +9380,14 @@ function Qp(e) {
 `);
 }
 const lc = 5e5, dr = (e, t = 240) => e.replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, " ").replace(/\s+/g, " ").trim().slice(0, t);
-function up(e) {
+function dp(e) {
   const t = (Math.round(e * 1e4) / 1e4).toFixed(4).replace(/\.?0+$/, "");
   return t === "-0" ? "0" : t;
 }
-function fp(e) {
+function hp(e) {
   return `${e.replace(/\.dat$/i, "").normalize("NFKD").replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60).toLowerCase() || "part"}.dat`;
 }
-function dp(e, t = {}) {
+function mp(e, t = {}) {
   const n = e.filter((h) => h.indices.length);
   if (!n.length)
     throw new _t(m("There is no solid body to export as an LDraw part."));
@@ -9414,18 +9414,18 @@ function dp(e, t = {}) {
       for (let P = 0; P < 9; P++)
         C[P] += N[P % 3];
   }
-  const { size: c } = Do(a), d = fp(t.name ?? t.title ?? n[0].name), w = [`0 ${dr(t.title ?? n[0].name) || "Part"}`, `0 Name: ${d}`, `0 Author: ${dr(t.author ?? "") || "CrispCAD user"}`, "0 !LDRAW_ORG Unofficial_Part"];
+  const { size: c } = Do(a), d = hp(t.name ?? t.title ?? n[0].name), w = [`0 ${dr(t.title ?? n[0].name) || "Part"}`, `0 Name: ${d}`, `0 Author: ${dr(t.author ?? "") || "CrispCAD user"}`, "0 !LDRAW_ORG Unofficial_Part"];
   t.license && dr(t.license) && w.push(`0 !LICENSE ${dr(t.license)}`), w.push("", "0 BFC CERTIFY CCW", "", "0 // Exported by CrispCAD");
   for (const h of t.credits ?? [])
     for (const _ of h.split(/\r?\n/))
       dr(_, 4100) && w.push(`0 // ${dr(_, 4100)}`);
   const x = { triangles: 0, edgeLines: 0, conditionalLines: 0, sizeLdu: c.map((h) => +h.toFixed(2)), sizeMm: [c[0], c[2], c[1]].map((h) => +(h * wa).toFixed(2)), watertight: !0, boundaryEdges: 0, nonManifoldEdges: 0, inconsistentlyOrientedEdges: 0 }, k = [], E = Math.cos(s * Math.PI / 180);
   for (const h of i) {
-    const _ = yd(h, 1e-3), { verts: N, faces: C } = _, P = (Z) => N[Z].map(up).join(" "), B = Vc(_);
+    const _ = xd(h, 1e-3), { verts: N, faces: C } = _, P = (Z) => N[Z].map(dp).join(" "), B = Vc(_);
     x.triangles += C.length, x.boundaryEdges += B.boundaryEdges, x.nonManifoldEdges += B.nonManifoldEdges, x.inconsistentlyOrientedEdges += B.inconsistentlyOrientedEdges, B.watertight || (x.watertight = !1);
     for (const [Z, ee, H, W] of C)
       w.push(`3 ${W} ${P(Z)} ${P(ee)} ${P(H)}`);
-    const A = C.map(([Z, ee, H]) => wd([...N[Z], ...N[ee], ...N[H]])), D = /* @__PURE__ */ new Map();
+    const A = C.map(([Z, ee, H]) => Md([...N[Z], ...N[ee], ...N[H]])), D = /* @__PURE__ */ new Map();
     C.forEach(([Z, ee, H], W) => {
       for (const [X, te, ie] of [[Z, ee, H], [ee, H, Z], [H, Z, ee]]) {
         const le = X < te ? `${X},${te}` : `${te},${X}`;
@@ -9442,7 +9442,7 @@ function dp(e, t = {}) {
 `) + `\r
 `, report: x };
 }
-function e0(e) {
+function n0(e) {
   const t = e.report;
   return [
     m`${e.name}: ${t.triangles} triangles, ${t.edgeLines} edge lines, ${t.conditionalLines} conditional lines, ${t.sizeMm.join(" × ")} mm (${t.sizeLdu.join(" × ")} LDU).`,
@@ -9450,23 +9450,23 @@ function e0(e) {
   ].join(`
 `);
 }
-function t0(e, t, n, s = {}) {
+function r0(e, t, n, s = {}) {
   const r = n.length ? t.filter((x) => n.includes(x.id)) : t.filter((x) => !x.reference && !x.hole), o = r.find((x) => x.reference || x.hole);
   if (o)
     throw new _t(m`${o.name} is a reference body or a hole and cannot be exported as an LDraw part.`);
-  const i = Ld(e, "ldraw", { rootIds: r.map((x) => x.id), nonCommercial: s.nonCommercial }).records.flatMap(({ asset: x, modificationNotes: k }) => [
+  const i = Bd(e, "ldraw", { rootIds: r.map((x) => x.id), nonCommercial: s.nonCommercial }).records.flatMap(({ asset: x, modificationNotes: k }) => [
     `Contains "${x.title}" by ${x.author} (${x.sourceUrl}), licence ${x.licence.spdx}.`,
     `Attribution: ${x.licence.attribution}`,
     `Changes: ${k} Exported from a CrispCAD model, possibly edited further.`
   ]), a = s.title ?? (r.length === 1 ? r[0].name : e.title), { keepOrigin: c, nonCommercial: d, ...w } = s;
-  return dp(r, { ...w, title: a, ...c ? { origin: "keep" } : {}, credits: i });
+  return mp(r, { ...w, title: a, ...c ? { origin: "keep" } : {}, credits: i });
 }
 class Sn extends Error {
   constructor(t) {
     super(t), this.name = "KicadError";
   }
 }
-function hp(e, t = 64) {
+function pp(e, t = 64) {
   const n = [];
   let s, r = 0;
   const o = e.length;
@@ -9550,7 +9550,7 @@ function _r(e) {
   }
   return t / 2;
 }
-function mp(e, t, n, s = 16) {
+function gp(e, t, n, s = 16) {
   const r = e[0], o = e[1], i = t[0], a = t[1], c = n[0], d = n[1], w = 2 * (r * (a - d) + i * (d - o) + c * (o - a));
   if (Math.abs(w) < 1e-9)
     return [e, t, n];
@@ -9561,7 +9561,7 @@ function mp(e, t, n, s = 16) {
   }
   return W[0] = e, W[W.length - 1] = n, W;
 }
-function pp(e, t = 0.08) {
+function bp(e, t = 0.08) {
   const n = e.map((r) => [...r]), s = [];
   for (; n.length; ) {
     const r = n.shift();
@@ -9590,7 +9590,7 @@ function pp(e, t = 0.08) {
   }
   return s;
 }
-function gp(e, t, n = 48) {
+function yp(e, t, n = 48) {
   const s = [];
   for (let r = 0; r < n; r++) {
     const o = 2 * Math.PI * r / n;
@@ -9598,7 +9598,7 @@ function gp(e, t, n = 48) {
   }
   return s;
 }
-function bp(e, t, n = 24) {
+function wp(e, t, n = 24) {
   const s = t / 2, r = Math.max(0, e / 2 - s), o = [], i = Math.max(6, Math.round(n / 2));
   for (let a = 0; a <= i; a++) {
     const c = -Math.PI / 2 + Math.PI * a / i;
@@ -9610,7 +9610,7 @@ function bp(e, t, n = 24) {
   }
   return o;
 }
-function yp(e) {
+function xp(e) {
   for (const t of En(e, "property")) {
     const n = (Xt(t, 1) ?? "").trim().toLowerCase();
     if (n === "height" || n === "height_mm" || n === "3d_height" || n === "z_height") {
@@ -9620,7 +9620,7 @@ function yp(e) {
     }
   }
 }
-function wp(e, t, n, s) {
+function Mp(e, t, n, s) {
   const r = t.toLowerCase(), o = e.toUpperCase();
   return /mountinghole|fiducial|testpoint|logo|silkscreen/.test(r) || /^(H|MH|TP|FID)\d/.test(o) ? 0 : /usb|hdmi|rj45|ethernet|jack|barrel|dc_jack|jst|molex|pinheader|pinsocket|terminalblock|din|sma|bnc/.test(r) || /^(J|CN|CON|P)\d/.test(o) ? /usb_c|usb-c/.test(r) ? 3.5 : 8.5 : /sw_|switch|button|tact|push|slide/.test(r) || /^(SW|BTN|S)\d/.test(o) ? 5 : /relay|transformer|buzzer|speaker|battery|holder/.test(r) ? 10 : /cp_radial|electrolytic|to-220|to-92|dip|sip/.test(r) ? 8 : /qfn|qfp|soic|tssop|ssop|bga|sot|ic|esp32|stm32|atmega|mcu/.test(r) || /^(U|IC)\d/.test(o) ? Math.min(4, Math.max(1.2, Math.min(n, s) * 0.25)) : /led|diode|0402|0603|0805|1206/.test(r) || /^(R|C|L|D|LED|FB|Q)\d/.test(o) ? 1.5 : 2.5;
 }
@@ -9628,7 +9628,7 @@ function uc(e, t) {
   const n = t * Math.PI / 180, s = Math.cos(n), r = Math.sin(n);
   return [e[0] * s - e[1] * r, e[0] * r + e[1] * s];
 }
-function xp(e, t) {
+function $p(e, t) {
   const n = t === "bottom" ? [["B.CrtYd"], ["B.Fab"], ["B.SilkS", "B.Silkscreen"]] : [["F.CrtYd"], ["F.Fab"], ["F.SilkS", "F.Silkscreen"]];
   for (const a of n) {
     let c = 1 / 0, d = -1 / 0, w = 1 / 0, x = -1 / 0;
@@ -9670,11 +9670,11 @@ function xp(e, t) {
   }
   return Number.isFinite(s) && r - s > 0.1 && i - o > 0.1 ? { minX: s, maxX: r, minY: o, maxY: i } : null;
 }
-function n0(e, t, n = {}) {
+function s0(e, t, n = {}) {
   const s = n.maxBytes ?? 16777216, r = typeof t == "string" ? t : new TextDecoder().decode(t);
   if (r.length > s)
     throw new Sn(m`The KiCad PCB file exceeds the ${(s / (1024 * 1024)).toFixed(0)} MiB limit.`);
-  const o = hp(r), i = n.minHoleMm ?? 1.2, a = ut(o, "general"), c = n.thicknessMm ?? mn(ut(a ?? [], "thickness"), 1) ?? 1.6;
+  const o = pp(r), i = n.minHoleMm ?? 1.2, a = ut(o, "general"), c = n.thicknessMm ?? mn(ut(a ?? [], "thickness"), 1) ?? 1.6;
   if (!(c >= 0.1 && c <= 50))
     throw new Sn(m("The KiCad board thickness must lie between 0.1 and 50 mm."));
   const d = [], w = [];
@@ -9693,7 +9693,7 @@ function n0(e, t, n = {}) {
         const ae = St(ut(V, "center")), pe = St(ut(V, "end"));
         if (ae && pe) {
           const ve = pn(ae, pe);
-          ve > 1e-4 && d.push(gp(ae, ve));
+          ve > 1e-4 && d.push(yp(ae, ve));
         }
       } else if (re === "gr_poly") {
         const ae = ut(V, "pts");
@@ -9707,7 +9707,7 @@ function n0(e, t, n = {}) {
       } else if (re === "gr_arc") {
         const ae = St(ut(V, "start")), pe = St(ut(V, "mid")), ve = St(ut(V, "end"));
         if (ae && pe && ve)
-          w.push(mp(ae, pe, ve));
+          w.push(gp(ae, pe, ve));
         else if (ae && ve) {
           const Ie = mn(ut(V, "angle"), 1);
           if (Ie !== void 0) {
@@ -9722,7 +9722,7 @@ function n0(e, t, n = {}) {
       }
     }
   }
-  if (d.push(...pp(w)), !d.length)
+  if (d.push(...bp(w)), !d.length)
     throw new Sn(m("The KiCad PCB has no closed board outline on Edge.Cuts."));
   d.sort((V, re) => Math.abs(_r(re)) - Math.abs(_r(V)));
   const x = d[0], k = d.slice(1), E = x.map((V) => V[0]), h = x.map((V) => V[1]), _ = Math.min(...E), N = Math.max(...E), C = Math.min(...h), P = Math.max(...h), B = (_ + N) / 2, A = (C + P) / 2, D = N - _, Z = P - C, ee = (V) => [Number((V[0] - B).toFixed(4)), Number((V[1] - A).toFixed(4))], H = x.map(ee);
@@ -9777,10 +9777,10 @@ function n0(e, t, n = {}) {
           plated: Ae === "thru_hole"
         });
     }
-    const z = xp(V, Ie);
+    const z = $p(V, Ie);
     if (!z)
       continue;
-    const de = z.maxX - z.minX, U = z.maxY - z.minY, fe = yp(V), be = fe ?? wp(L, re, de, U);
+    const de = z.maxX - z.minX, U = z.maxY - z.minY, fe = xp(V), be = fe ?? Mp(L, re, de, U);
     if (!(be > 0))
       continue;
     fe !== void 0 ? ce++ : ue++;
@@ -9853,7 +9853,7 @@ function n0(e, t, n = {}) {
         id: K,
         name: "Slot hole",
         plane: "XY",
-        profile: { kind: "outline", id: ke(), points: bp(V.slotLengthMm, V.diameterMm) }
+        profile: { kind: "outline", id: ke(), points: wp(V.slotLengthMm, V.diameterMm) }
       }, g.nodes[re] = {
         id: re,
         kind: "extrusion",
@@ -9940,7 +9940,7 @@ function n0(e, t, n = {}) {
     }
   };
 }
-function r0(e) {
+function o0(e) {
   const [t, n, s] = e.sizeMm;
   return `${[
     m`Imported KiCad board ${e.fileName} as reference: ${t.toFixed(1)} × ${n.toFixed(1)} × ${s.toFixed(2)} mm`,
@@ -9950,133 +9950,133 @@ function r0(e) {
 }
 export {
   Jo as ATTRIBUTION_3MF_PARTS,
-  i0 as BrepFormatError,
-  a0 as DEFAULT_FDM_SLICE_SETTINGS,
-  J0 as DEFAULT_PRINTABILITY_SETTINGS,
-  vg as DEFAULT_VIEW,
-  c0 as EmptyModelSliceError,
-  l0 as FREECAD_LIMITS_DESKTOP,
-  u0 as FREECAD_LIMITS_TABLET,
-  f0 as FreecadError,
-  d0 as GeometryResourceLimitError,
-  h0 as IDENTITY_PLACEMENT,
+  c0 as BrepFormatError,
+  l0 as DEFAULT_FDM_SLICE_SETTINGS,
+  q0 as DEFAULT_PRINTABILITY_SETTINGS,
+  Eg as DEFAULT_VIEW,
+  u0 as EmptyModelSliceError,
+  f0 as FREECAD_LIMITS_DESKTOP,
+  d0 as FREECAD_LIMITS_TABLET,
+  h0 as FreecadError,
+  m0 as GeometryResourceLimitError,
+  p0 as IDENTITY_PLACEMENT,
   Sn as KicadError,
-  sp as LDRAW_LIMITS_DESKTOP,
-  Xp as LDRAW_LIMITS_TABLET,
-  m0 as LDRAW_MIRROR_URL,
-  em as LOST_VOLUME_SHARE,
+  ip as LDRAW_LIMITS_DESKTOP,
+  Zp as LDRAW_LIMITS_TABLET,
+  g0 as LDRAW_MIRROR_URL,
+  nm as LOST_VOLUME_SHARE,
   Cl as LYL_LIMITS_DESKTOP,
-  Yp as LYL_LIMITS_TABLET,
+  Wp as LYL_LIMITS_TABLET,
   xo as LYL_READER_VERSION,
-  jm as LYL_SCHEMAS,
+  Nm as LYL_SCHEMAS,
   _t as LdrawError,
   ac as LdrawMissingError,
   Kt as LylError,
-  rg as MAX_MANUFACTURING_FINDINGS,
-  cg as MAX_OVERLAP_BODIES,
-  zp as MESH_IMPORT_FORMATS,
-  Xh as MODEL_LIBRARY_MESH_CHECK_VERSION,
+  og as MAX_MANUFACTURING_FINDINGS,
+  ug as MAX_OVERLAP_BODIES,
+  Vp as MESH_IMPORT_FORMATS,
+  Zh as MODEL_LIBRARY_MESH_CHECK_VERSION,
   js as MODEL_LIBRARY_MESH_MAX_BYTES,
   wr as MODEL_LIBRARY_MESH_MAX_TRIANGLES,
-  K0 as PRINTABILITY_CHECK_VERSION,
-  p0 as RENDER_VIEWS,
-  g0 as SLICER_ROLE_INFILL,
-  b0 as SLICER_ROLE_INNER_WALL,
-  y0 as SLICER_ROLE_OUTER_WALL,
-  w0 as SLICER_ROLE_SKIN,
-  x0 as SLICER_ROLE_SKIRT,
-  q0 as TriangleBvh,
-  M0 as assemblyCutJogs,
-  $0 as bambuPackage,
-  k0 as blobSource,
-  Sg as bookletPdf,
-  sg as checkManufacturing,
-  fg as checkMechanism,
-  rd as checkMeshTopology,
-  Y0 as checkMinWall,
-  Zh as checkModelLibrarySTL,
-  G0 as checkPrintability,
-  Rp as compareModelChange,
-  mg as composePlacements,
-  v0 as createGeometryKernel,
-  Lp as describeLoss,
-  Fp as describePieces,
-  S0 as encodePNG,
-  E0 as entriesLdrawLibrary,
-  jp as export3MF,
-  Dp as exportAttributed3MF,
-  Np as exportAttributedSTL,
-  t0 as exportDocumentLdraw,
-  dp as exportLdrawPart,
-  Sm as exportMJCF,
-  Kp as exportMJCFArchive,
-  Q0 as exportMeshIssues,
-  am as exportOBJ,
-  Vp as exportOBJArchive,
-  Om as exportSDF,
-  qp as exportSDFArchive,
-  Wh as exportSTL,
-  xm as exportURDF,
-  Jp as exportURDFArchive,
-  A0 as firstMaterial,
-  eg as formatExportMeshIssues,
-  r0 as formatKicadReport,
-  e0 as formatLdrawExport,
-  Qp as formatLdrawReport,
-  Wp as formatLylReport,
-  C0 as getBundledFontData,
-  mm as import3MF,
+  Y0 as PRINTABILITY_CHECK_VERSION,
+  b0 as RENDER_VIEWS,
+  y0 as SLICER_ROLE_INFILL,
+  w0 as SLICER_ROLE_INNER_WALL,
+  x0 as SLICER_ROLE_OUTER_WALL,
+  M0 as SLICER_ROLE_SKIN,
+  $0 as SLICER_ROLE_SKIRT,
+  G0 as TriangleBvh,
+  k0 as assemblyCutJogs,
+  v0 as bambuPackage,
+  S0 as blobSource,
+  Ag as bookletPdf,
+  ig as checkManufacturing,
+  hg as checkMechanism,
+  od as checkMeshTopology,
+  W0 as checkMinWall,
+  em as checkModelLibrarySTL,
+  X0 as checkPrintability,
+  Fp as compareModelChange,
+  gg as composePlacements,
+  E0 as createGeometryKernel,
+  Bp as describeLoss,
+  zp as describePieces,
+  A0 as encodePNG,
+  C0 as entriesLdrawLibrary,
+  Np as export3MF,
+  Tp as exportAttributed3MF,
+  _p as exportAttributedSTL,
+  r0 as exportDocumentLdraw,
+  mp as exportLdrawPart,
+  Am as exportMJCF,
+  Yp as exportMJCFArchive,
+  tg as exportMeshIssues,
+  lm as exportOBJ,
+  Kp as exportOBJArchive,
+  Dm as exportSDF,
+  Gp as exportSDFArchive,
+  Hh as exportSTL,
+  $m as exportURDF,
+  qp as exportURDFArchive,
+  I0 as firstMaterial,
+  ng as formatExportMeshIssues,
+  o0 as formatKicadReport,
+  n0 as formatLdrawExport,
+  t0 as formatLdrawReport,
+  Hp as formatLylReport,
+  O0 as getBundledFontData,
+  gm as import3MF,
   Al as importMeshFile,
-  im as importOBJ,
-  lm as importPLY,
+  cm as importOBJ,
+  fm as importPLY,
   xl as importSTL,
-  Pp as insertKcadCatalogModel,
-  Tp as insertModelLibrarySTL,
-  _p as insertModelLibrarySource,
+  Lp as insertKcadCatalogModel,
+  Pp as insertModelLibrarySTL,
+  Rp as insertModelLibrarySource,
   ni as inspectBodies,
-  ig as inspectSurfaceBlends,
-  pg as invertPlacement,
-  I0 as isFreecadFileName,
-  gg as isIdentityPlacement,
-  Qh as kcadCatalogFragment,
-  n0 as kicadImport,
-  fp as ldrawFileName,
-  Zp as ldrawImport,
-  O0 as ldrawLibraryPath,
-  ip as ldrawPartName,
-  Gp as lylImport,
+  cg as inspectSurfaceBlends,
+  bg as invertPlacement,
+  j0 as isFreecadFileName,
+  yg as isIdentityPlacement,
+  tm as kcadCatalogFragment,
+  s0 as kicadImport,
+  hp as ldrawFileName,
+  e0 as ldrawImport,
+  D0 as ldrawLibraryPath,
+  cp as ldrawPartName,
+  Xp as lylImport,
   ri as massProperties,
-  lg as materialMeasures,
-  $g as measureDesign,
-  X0 as measureMeshDeviation,
-  Up as meshFileFragment,
-  tm as meshPieces,
-  j0 as normalizeFdmSettings,
-  D0 as openLdrawMirror,
-  N0 as openZipLdrawLibrary,
+  fg as materialMeasures,
+  vg as measureDesign,
+  Z0 as measureMeshDeviation,
+  Jp as meshFileFragment,
+  rm as meshPieces,
+  N0 as normalizeFdmSettings,
+  T0 as openLdrawMirror,
+  _0 as openZipLdrawLibrary,
   $l as orientShells,
-  dg as overlapsInPose,
-  Hp as packLdrawModel,
-  T0 as packedColor,
-  om as parseMTL,
-  bg as planFreecadImport,
-  _0 as probeSections,
-  Eg as rasterize,
-  P0 as readBrepTopology,
-  R0 as readFreecadDocument,
-  qm as readLylMesh,
-  Tm as readLylProject,
-  Op as readSTLForRepair,
-  L0 as renderBodies,
-  H0 as repairMesh,
-  yg as rotateVector,
+  mg as overlapsInPose,
+  Qp as packLdrawModel,
+  P0 as packedColor,
+  am as parseMTL,
+  wg as planFreecadImport,
+  R0 as probeSections,
+  Cg as rasterize,
+  L0 as readBrepTopology,
+  F0 as readFreecadDocument,
+  Gm as readLylMesh,
+  Pm as readLylProject,
+  Dp as readSTLForRepair,
+  B0 as renderBodies,
+  Q0 as repairMesh,
+  xg as rotateVector,
   ws as scriptParts,
-  F0 as sectionFrame,
-  wg as sketchIslands,
-  B0 as sketchLetters,
-  xg as sketchLoops,
-  z0 as sliceBodiesForFdm,
-  tg as symmetricEigen,
-  U0 as textProfileOutlines,
-  Bp as withFaceColours
+  z0 as sectionFrame,
+  Mg as sketchIslands,
+  U0 as sketchLetters,
+  $g as sketchLoops,
+  V0 as sliceBodiesForFdm,
+  rg as symmetricEigen,
+  J0 as textProfileOutlines,
+  Up as withFaceColours
 };

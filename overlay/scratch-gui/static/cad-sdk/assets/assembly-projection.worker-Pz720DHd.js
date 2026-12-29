@@ -178,7 +178,7 @@ const Et = {
   "Preview position Z (mm)": "Vorschauposition Z (mm)",
   "Expand simulation controls": "Simulationssteuerung ausklappen",
   "Minimize simulation controls": "Simulationssteuerung minimieren"
-}, Kt = {
+}, Tt = {
   "Expected a finite number": "Eine endliche Zahl wird erwartet",
   "Text construction budget exceeded": "Budget für die Texterstellung überschritten",
   "Source assertion failed: {0}": "Zusicherung im Quelltext fehlgeschlagen: {0}",
@@ -253,7 +253,7 @@ const Et = {
   "Expanded include tokens exceed the existing 8192-token limit": "Die erweiterten Includes überschreiten die Grenze von 8192 Tokens",
   "Drag a thumbnail onto the grid or a face.": "Vorschaubild auf das Raster oder eine Fläche ziehen.",
   "Drag onto a face, or tap a shape then its destination.": "Auf eine Fläche ziehen oder erst die Form und dann das Ziel antippen."
-}, Tt = {
+}, Kt = {
   "This source draft belongs to another project": "Dieser Quelltextentwurf gehört zu einem anderen Projekt",
   "Both GUI and source changed the same value in “{0}”. Resolve it before merging.": "Oberfläche und Quelltext haben denselben Wert in „{0}“ geändert. Lösen Sie den Konflikt vor dem Zusammenführen.",
   "Merge GUI changes": "Oberflächenänderungen zusammenführen",
@@ -318,7 +318,7 @@ const Et = {
   "Model preview ready. No history entry was created.": "Modellvorschau bereit. Es wurde kein Verlaufseintrag erstellt.",
   "Read the current design source with stable object IDs and the current history revision.": "Aktuellen Modellquelltext mit stabilen Objektkennungen und der aktuellen Verlaufsrevision lesen.",
   "Preflight and apply a complete declarative design edit as one saved history step.": "Eine vollständige deklarative Modelländerung prüfen und als einen gespeicherten Verlaufsschritt anwenden."
-}, Bt = {
+}, Ft = {
   "Model type": "Modelltyp",
   "All models": "Alle Modelle",
   "Preview unavailable": "Keine Vorschau verfügbar",
@@ -387,7 +387,7 @@ const Et = {
   "Inserted with provenance. File could not be cached for offline reuse.": "Mit Herkunftsnachweis eingefügt. Die Datei konnte nicht zur Offline-Nutzung zwischengespeichert werden.",
   "Model inserted with provenance; viewport refresh failed. Close this panel to inspect the editor status.": "Modell mit Herkunftsnachweis eingefügt; die Ansicht konnte nicht aktualisiert werden. Dieses Fenster schließen und den Editorstatus prüfen.",
   "Catalogue exceeds 4 MiB": "Katalog überschreitet 4 MiB"
-}, Ft = {
+}, Bt = {
   "Drive width (mm)": "Antriebsbreite (mm)",
   Cube: "Würfel",
   "Edge length (mm)": "Kantenlänge (mm)",
@@ -4529,7 +4529,7 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "{0}: its sketch does not lie on a face. Extrude a sketch on XY, XZ or YZ as a body of its own.": "{0}: Seine Skizze liegt nicht auf einer Fläche. Extrudiere eine Skizze auf XY, XZ oder YZ als eigenen Körper.",
   "{0}: its sketch does not lie on a face.": "{0}: Seine Skizze liegt nicht auf einer Fläche.",
   "{0}: its sketch no longer exists.": "{0}: Seine Skizze gibt es nicht mehr.",
-  'Usage: face-sketch extrude <distance> | cut <depth>|through | split | sketch ["body"|id] --face <face> --rect <width>x<height>|--circle <diameter>|--outline "X,Y X,Y …"|--sketch "name"|id [--at X,Y] [--on X,Y,Z on a curved face [--straight]] [--name "name"]; face-sketch edit <feature> [--distance <mm>|--depth <mm>|--through] [--straight|--rolled] [--face <face> [--on X,Y,Z]]; face-sketch frame ["body"|id] --face <face> [--on X,Y,Z].': 'Verwendung: face-sketch extrude <Abstand> | cut <Tiefe>|through | split | sketch ["Körper"|id] --face <Fläche> --rect <Breite>x<Höhe>|--circle <Durchmesser>|--outline "X,Y X,Y …"|--sketch "Name"|id [--at X,Y] [--on X,Y,Z auf einer gewölbten Fläche [--straight]] [--name "Name"]; face-sketch edit <Feature> [--distance <mm>|--depth <mm>|--through] [--straight|--rolled] [--face <Fläche> [--on X,Y,Z]]; face-sketch frame ["Körper"|id] --face <Fläche> [--on X,Y,Z].',
+  'Usage: face-sketch extrude <distance>|up-to <face> | cut <depth>|through|up-to <face> | split | sketch ["body"|id] --face <face> --rect <width>x<height>|--circle <diameter>|--outline "X,Y X,Y …"|--sketch "name"|id [--at X,Y] [--offset <mm>] [--on X,Y,Z on a curved face [--straight]] [--name "name"]; face-sketch edit <feature> [--distance <mm>|--depth <mm>|--through|--up-to <face> [--offset <mm>]] [--straight|--rolled] [--face <face> [--on X,Y,Z]]; face-sketch frame ["body"|id] --face <face> [--on X,Y,Z].': 'Verwendung: face-sketch extrude <Abstand>|up-to <Fläche> | cut <Tiefe>|through|up-to <Fläche> | split | sketch ["Körper"|id] --face <Fläche> --rect <Breite>x<Höhe>|--circle <Durchmesser>|--outline "X,Y X,Y …"|--sketch "Name"|id [--at X,Y] [--offset <mm>] [--on X,Y,Z auf einer gewölbten Fläche [--straight]] [--name "Name"]; face-sketch edit <Feature> [--distance <mm>|--depth <mm>|--through|--up-to <Fläche> [--offset <mm>]] [--straight|--rolled] [--face <Fläche> [--on X,Y,Z]]; face-sketch frame ["Körper"|id] --face <Fläche> [--on X,Y,Z].',
   "Sketch on a face of a body: extrude the sketch outward from the face, or cut it into the body to a depth or through, or split the face along it; on a curved face the sketch is rolled on or pushed straight on (emboss, engrave); it follows the face when the body changes": "Auf einer Fläche eines Körpers skizzieren: die Skizze aus der Fläche nach außen aufsetzen oder bis zu einer Tiefe oder ganz durch in den Körper schneiden oder die Fläche entlang der Skizze teilen; auf einer gewölbten Fläche wird sie aufgerollt oder gerade aufgedrückt (prägen, gravieren); sie folgt der Fläche, wenn sich der Körper ändert",
   "Sketch on a face of a body as one saved step, on the exact kernel. face is a stable face name (from cad_faces) or top, bottom, front, back, left, right (the outermost flat face that looks that way; stored by its name). The sketch is width and height (a rectangle), diameter (a circle), outline [[x, y], …], or sketch (one of the model), at [x, y] on the face: 0, 0 is the origin of the construction that made the face dropped onto it (the middle of a box face), X and Y lie on the face as seen from outside (top: X and Y of the body; sides: Y up). action extrude adds it outward by distance; cut takes it out to depth, or through; split only splits the face along the sketch, without changing the body, so that the piece can be pulled, coloured or raised on its own (document version 109); sketch only adds the sketch; edit changes feature (distance or depth, through, or face); frame reports where 0, 0 lies and where X, Y and the normal point. On a curved face (its name from cad_faces; document version 95) give on [x, y, z], a point on or near it in model millimetres: there the sketch touches the face, 0, 0 is that point, and on a cylinder or cone Y runs along the axis. extrude then raises the sketch (emboss) and cut sinks it in (engrave): rolled on without distortion on cylinders and cones, or pushed straight on with straight true and on every other face. For lettering draw text with cad_draw_sketch (face, objectId, on) and give it as sketch. The sketch follows the face when the body changes; a face that is gone is reported by name, never replaced by another.": "Auf einer Fläche eines Körpers skizzieren, als ein gespeicherter Schritt auf dem exakten Kern. face ist ein stabiler Flächenname (aus cad_faces) oder top, bottom, front, back, left, right (die äußerste ebene Fläche in diese Richtung; gespeichert wird ihr Name). Die Skizze ist width und height (ein Rechteck), diameter (ein Kreis), outline [[x, y], …] oder sketch (eine Skizze des Modells), bei at [x, y] auf der Fläche: 0, 0 ist der Ursprung der Konstruktion, die die Fläche gemacht hat, auf die Fläche fallen gelassen (die Mitte einer Quaderfläche), X und Y liegen auf der Fläche, von außen gesehen (oben: X und Y des Körpers; Seiten: Y nach oben). action extrude setzt sie um distance nach außen auf; cut schneidet sie depth tief oder through ganz durch heraus; split teilt nur die Fläche entlang der Skizze, ohne den Körper zu ändern, damit sich das Stück einzeln ziehen, färben oder wölben lässt (Dokumentversion 109); sketch legt nur die Skizze an; edit ändert feature (distance oder depth, through oder face); frame meldet, wo 0, 0 liegt und wohin X, Y und die Normale zeigen. Auf einer gewölbten Fläche (ihr Name aus cad_faces; Dokumentversion 95) gibt on [x, y, z] einen Punkt auf ihr oder nahe bei ihr in Millimetern des Modells an: Dort berührt die Skizze die Fläche, 0, 0 ist dieser Punkt, und auf Zylinder oder Kegel läuft Y entlang der Achse. extrude setzt die Skizze dann auf (prägen), cut senkt sie ein (gravieren): auf Zylindern und Kegeln ohne Verzerrung aufgerollt, mit straight true und auf jeder anderen Fläche gerade aufgedrückt. Für Schrift den Text mit cad_draw_sketch zeichnen (face, objectId, on) und als sketch angeben. Die Skizze folgt der Fläche, wenn sich der Körper ändert; eine Fläche, die es nicht mehr gibt, wird mit Namen gemeldet und nie durch eine andere ersetzt.",
   // Version 95: on a curved face
@@ -4601,7 +4601,23 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "Paths on a face require document version 113": "Pfade auf einer Fläche brauchen Dokumentversion 113",
   "A sketch on a curved face cannot be used as a path.": "Eine Skizze auf einer gewölbten Fläche kann nicht als Pfad verwendet werden.",
   "A sketch on a face needs the exact kernel to locate its face first.": "Eine Skizze auf einer Fläche braucht zuerst den exakten Kern, um ihre Fläche zu bestimmen.",
-  "“{0}” does not lie on a face.": "„{0}“ liegt nicht auf einer Fläche."
+  "“{0}” does not lie on a face.": "„{0}“ liegt nicht auf einer Fläche.",
+  // Version 114: up-to-face extrusion & cut end condition
+  "A split face has no end face.": "Eine geteilte Fläche hat keine Zielfläche.",
+  "Choose either through or up to a face, not both.": "Wähle entweder ganz durch oder bis zu einer Fläche, nicht beides.",
+  "Up to face is only supported for sketches on a flat face.": "Bis zu einer Fläche wird nur für Skizzen auf einer ebenen Fläche unterstützt.",
+  "Up-to-face offset must be between -10000 and 10000 mm.": "Der Versatz zur Zielfläche muss zwischen -10000 und 10000 mm liegen.",
+  "End at face": "Bis zur Fläche",
+  "Fixed distance": "Fester Abstand",
+  "Offset from face (mm)": "Versatz zur Fläche (mm)",
+  "cut up to {0}": "geschnitten bis {0}",
+  "up to {0}": "bis {0}",
+  "The target face has no direction.": "Die Zielfläche hat keine Richtung.",
+  "The target face is parallel to the extrusion direction and cannot cap it.": "Die Zielfläche liegt parallel zur Extrusionsrichtung und kann sie nicht begrenzen.",
+  "The target face lies behind the sketch in this direction.": "Die Zielfläche liegt in dieser Richtung hinter der Skizze.",
+  "The target face crosses behind part of the sketch.": "Die Zielfläche schneidet hinter einem Teil der Skizze.",
+  "The target face must be different from the sketch face.": "Die Zielfläche muss eine andere sein als die Skizzenfläche.",
+  "The target face could not be resolved.": "Die Zielfläche konnte nicht bestimmt werden."
 }, $t = {
   "1 shape changed.": "1 Form geändert.",
   Backlash: "Flankenspiel",
@@ -7841,7 +7857,7 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "{0} no longer exists": "{0} gibt es nicht mehr",
   "{0}: reference lost ({1})": "{0}: Bezug verloren ({1})",
   "Datums and tolerances attach to exact faces and edges. Turn on Exact edges (B-rep), or remove them.": "Bezüge und Toleranzen hängen an exakten Flächen und Kanten. Schalte „Exakte Kanten (B-Rep)“ ein oder entferne sie."
-}, Ki = {
+}, Ti = {
   "Use circles, ellipses, splines, hatches, blocks, closed polylines or closed chains of 2D lines and arcs. Exclude layers with unsupported entities or remove those entities before importing.": "Verwende Kreise, Ellipsen, Splines, Schraffuren, Blöcke, geschlossene Polylinien oder geschlossene Ketten aus 2D-Linien und Bögen. Schließe Ebenen mit nicht unterstützten Elementen aus oder entferne diese Elemente vor dem Import.",
   "Use one open polyline or one connected chain of planar lines, arcs, elliptical arcs and splines.": "Verwende eine offene Polylinie oder eine zusammenhängende Kette aus ebenen Linien, Bögen, Ellipsenbögen und Splines.",
   "This binary DXF file is damaged or incomplete.": "Diese binäre DXF-Datei ist beschädigt oder unvollständig.",
@@ -7854,7 +7870,7 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "Fit-point DXF splines must be cubic. Export control points and knots instead.": "DXF-Splines mit Fit-Punkten müssen kubisch sein. Exportiere stattdessen Kontrollpunkte und Knoten.",
   "A DXF hatch boundary is ambiguous or does not close. Export the boundary as a closed polyline and import again.": "Eine DXF-Schraffurgrenze ist mehrdeutig oder nicht geschlossen. Exportiere die Grenze als geschlossene Polylinie und importiere erneut.",
   "DXF polygon meshes and polyface meshes cannot become sketches.": "DXF-Polygonnetze und Polyface-Netze können keine Skizzen werden."
-}, Ti = {
+}, Ki = {
   "Rename a body": "Körper umbenennen",
   "Set the colour of bodies": "Farbe von Körpern festlegen",
   "Apply a material preset (density, friction, restitution) to bodies": "Materialvorgabe (Dichte, Reibung, Stoßzahl) auf Körper anwenden",
@@ -7989,7 +8005,7 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "Place or remove a datum feature symbol (ISO 5459) or a geometric tolerance frame (ISO 1101) on a saved exact assembly sheet (document version 52) as one saved step, as the drawing dialog does. target is a stable face name (node:f2; mate faces lists them) or an edge reference (node:f1+node:f2); a name that does not resolve on the exact model is refused, never bound to another face. view (top, front or right) and at (paper mm, [x, y]) default to the view that shows the face edge-on and a free place beside it. add datum needs letter (A, B, C…; an existing letter is moved); add tolerance needs characteristic and tolerance (mm), with diameter (Ø zone) and modifier (M or L) where the characteristic allows and datums (letters on the sheet, in order) where it needs them. remove datum takes letter, remove tolerance its number (1-based) or id. Without add or remove, lists the datums and tolerances. Same as the terminal commands datum and tolerance in cad_run_commands.": "Setzt oder entfernt ein Bezugssymbol (ISO 5459) oder einen Toleranzrahmen (ISO 1101) auf einem gespeicherten exakten Baugruppenblatt (Dokumentversion 52) als einen gespeicherten Schritt, wie der Zeichnungsdialog. target ist ein stabiler Flächenname (node:f2; mate faces listet sie) oder eine Kantenreferenz (node:f1+node:f2); ein Name, der sich am exakten Modell nicht auflösen lässt, wird abgelehnt und nie an eine andere Fläche gebunden. view (top, front oder right) und at (Papier-mm, [x, y]) sind standardmäßig die Ansicht, die die Fläche als Kante zeigt, und ein freier Platz daneben. add datum braucht letter (A, B, C…; ein vorhandener Buchstabe wird verschoben); add tolerance braucht characteristic und tolerance (mm), mit diameter (Ø-Zone) und modifier (M oder L), wo die Eigenschaft es erlaubt, und datums (Buchstaben auf dem Blatt, in Reihenfolge), wo sie sie braucht. remove datum nimmt letter, remove tolerance ihre Nummer (ab 1) oder ID. Ohne add oder remove werden Bezüge und Toleranzen aufgelistet. Wie die Terminalbefehle datum und tolerance in cad_run_commands.",
   "Import a mesh file (STL, OBJ, PLY or 3MF; the extension of name chooses) as mesh bodies, as the editor's Import does: one body per object of the file (OBJ objects and groups, 3MF build items with their components; STL and PLY are one body) with its name and colour where the file gives them (OBJ materials from mtl, OBJ and PLY vertex colours, 3MF base materials and colour groups), in millimetres, placed beside the model and dropped onto the workplane. Shells written facing the wrong way are turned outward and counted in reoriented. A 3MF that CrispCAD exported with credits brings its source records back (attribution); -NC ones need nonCommercial: true, which only the user may decide. Limits: base64 of at most 4 MiB (a 3 MiB file; the CLI reads up to 16 MiB), 250000 vertices. Saved as one history step; preview saves nothing. base64 holds the file's bytes; mtl is the text of an OBJ's material library.": "Importiert eine Netzdatei (STL, OBJ, PLY oder 3MF; die Endung von name entscheidet) als Netzkörper, wie der Import des Editors: ein Körper je Objekt der Datei (OBJ-Objekte und -Gruppen, 3MF-Bauelemente mit ihren Komponenten; STL und PLY sind ein Körper) mit Namen und Farbe, wo die Datei sie angibt (OBJ-Materialien aus mtl, OBJ- und PLY-Eckpunktfarben, 3MF-Basismaterialien und Farbgruppen), in Millimetern, neben das Modell gesetzt und auf die Arbeitsebene abgesenkt. Falsch herum geschriebene Schalen werden nach außen gedreht und in reoriented gezählt. Ein 3MF, das CrispCAD mit Nachweisen exportiert hat, bringt seine Quelleneinträge wieder mit (attribution); -NC-Lizenzen brauchen nonCommercial: true, was nur der Nutzer entscheiden darf. Grenzen: Base64 von höchstens 4 MiB (eine 3-MiB-Datei; die CLI liest bis 16 MiB), 250000 Eckpunkte. Als ein Verlaufsschritt gespeichert; preview speichert nichts. base64 enthält die Bytes der Datei; mtl ist der Text der Materialbibliothek einer OBJ.",
   "Return Wavefront OBJ (millimetres) and its MTL material library as two base64 files: one OBJ object per solid body with its name, one material per body colour (diffuse Kd). name sets the file names (default coded-project). objectIds limits the bodies (default: every solid body). Bodies made from recorded sources (library parts, declared licences) carry their credits in comments at the top of the file; non-commercial ones need nonCommercial: true, which is the user's decision.": "Gibt Wavefront-OBJ (Millimeter) und ihre MTL-Materialbibliothek als zwei Base64-Dateien zurück: ein OBJ-Objekt je Volumenkörper mit seinem Namen, ein Material je Körperfarbe (diffus Kd). name legt die Dateinamen fest (Standard coded-project). objectIds beschränkt die Körper (Standard: alle Volumenkörper). Körper aus erfassten Quellen (Bibliotheksteile, vermerkte Lizenzen) tragen ihre Nachweise als Kommentare am Anfang der Datei; nicht-kommerzielle brauchen nonCommercial: true, worüber der Nutzer entscheidet."
-}, Bi = {
+}, Fi = {
   "the rounding": "die Rundung",
   "{0} roundings": "{0} Rundungen",
   "the bevel": "die Fase",
@@ -8054,7 +8070,7 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "The model changed meanwhile; nothing was deleted.": "Das Modell hat sich inzwischen geändert; nichts wurde gelöscht.",
   "Undo brings it all back.": "Rückgängig holt alles zurück.",
   "What else goes with it could not be worked out ({0}).": "Was sonst mitgeht, ließ sich nicht ermitteln ({0})."
-}, Fi = {
+}, Bi = {
   "Requirements need document version 64": "Anforderungen brauchen Dokumentversion 64",
   "At most {0} requirements, and no empty list": "Höchstens {0} Anforderungen und keine leere Liste",
   "Invalid requirement {0}": "Ungültige Anforderung {0}",
@@ -8927,10 +8943,10 @@ function Ui(e) {
   return on = e.toLowerCase().split(/[-_]/)[0] === "de" ? "de" : "en", on;
 }
 function Ne(e, ...n) {
-  const t = typeof e == "string" ? e : e.reduce((r, s, o) => r + (o ? `{${o - 1}}` : "") + s, ""), i = on === "de" ? Zi[t] ?? ji[t] ?? Gi[t] ?? Vi[t] ?? Bi[t] ?? Li[t] ?? Ri[t] ?? Ii[t] ?? Fi[t] ?? Pi[t] ?? Mi[t] ?? Ni[t] ?? Ci[t] ?? Ut[t] ?? ci[t] ?? Ot[t] ?? Wt[t] ?? _t[t] ?? Xt[t] ?? Yt[t] ?? Et[t] ?? jt[t] ?? Zt[t] ?? Kt[t] ?? Tt[t] ?? Ft[t] ?? Bt[t] ?? Ct[t] ?? Lt[t] ?? Rt[t] ?? Gt[t] ?? It[t] ?? di[t] ?? hi[t] ?? Nt[t] ?? qt[t] ?? Vt[t] ?? Mt[t] ?? Pt[t] ?? Ht[t] ?? ti[t] ?? Jt[t] ?? Qt[t] ?? $t[t] ?? ei[t] ?? ni[t] ?? ii[t] ?? ri[t] ?? ai[t] ?? si[t] ?? oi[t] ?? li[t] ?? ui[t] ?? xi[t] ?? mi[t] ?? Di[t] ?? Ai[t] ?? pi[t] ?? gi[t] ?? fi[t] ?? Ei[t] ?? bi[t] ?? ki[t] ?? wi[t] ?? vi[t] ?? Si[t] ?? yi[t] ?? zi[t] ?? Ki[t] ?? Ti[t] ?? t : t;
+  const t = typeof e == "string" ? e : e.reduce((r, s, o) => r + (o ? `{${o - 1}}` : "") + s, ""), i = on === "de" ? Zi[t] ?? ji[t] ?? Gi[t] ?? Vi[t] ?? Fi[t] ?? Li[t] ?? Ri[t] ?? Ii[t] ?? Bi[t] ?? Pi[t] ?? Mi[t] ?? Ni[t] ?? Ci[t] ?? Ut[t] ?? ci[t] ?? Ot[t] ?? Wt[t] ?? _t[t] ?? Xt[t] ?? Yt[t] ?? Et[t] ?? jt[t] ?? Zt[t] ?? Tt[t] ?? Kt[t] ?? Bt[t] ?? Ft[t] ?? Ct[t] ?? Lt[t] ?? Rt[t] ?? Gt[t] ?? It[t] ?? di[t] ?? hi[t] ?? Nt[t] ?? qt[t] ?? Vt[t] ?? Mt[t] ?? Pt[t] ?? Ht[t] ?? ti[t] ?? Jt[t] ?? Qt[t] ?? $t[t] ?? ei[t] ?? ni[t] ?? ii[t] ?? ri[t] ?? ai[t] ?? si[t] ?? oi[t] ?? li[t] ?? ui[t] ?? xi[t] ?? mi[t] ?? Di[t] ?? Ai[t] ?? pi[t] ?? gi[t] ?? fi[t] ?? Ei[t] ?? bi[t] ?? ki[t] ?? wi[t] ?? vi[t] ?? Si[t] ?? yi[t] ?? zi[t] ?? Ti[t] ?? Ki[t] ?? t : t;
   return typeof e == "string" ? i : i.replace(/\{(\d+)\}/g, (r, s) => String(n[Number(s)]));
 }
-const Te = Object.freeze({ sourceBytes: 32768, tokens: 8192, statements: 256, depth: 32, expandedNodes: 4096, estimatedFaces: 2e5, repeat: 64 }), Oi = 'require [list|check] | require size x|y|z max|min <mm> ["body"] | require volume|mass max|min <value> ["body"] | require clearance "A" "B" [sideways|along x|y|z] max|min <mm> | require hole "body" face <name>|at X,Y,Z max|min <mm> | require param <name> max|min <value> | require set <number> max|min <value> | require remove <number> [--note "text"]', Wi = 'joint kinds | joint list | joint add <snap-fit|twist-lock|hinge|dovetail|finger|half-lap> "first" ["second"] at X,Y,Z normal X,Y,Z [along X,Y,Z] [name "name"] [play <mm>] [<parameter> <value>]… | joint set "joint" [play <mm>] <parameter> <value>… | joint check "joint" | joint remove "joint" | joint coupon "joint"|<kind> [around <mm>]', _i = 'printer [list] | printer fits | printer add "name" [material <name>] [nozzle <mm>] [from generic-pla|bambu-a1-pla] | printer use "name"|none | printer remove "name" | printer set "fit" <mm> [measured|by-hand|assumed] | printer coupon "fit" [around <mm>] | printer pick "fit" <mm>';
+const Ke = Object.freeze({ sourceBytes: 32768, tokens: 8192, statements: 256, depth: 32, expandedNodes: 4096, estimatedFaces: 2e5, repeat: 64 }), Oi = 'require [list|check] | require size x|y|z max|min <mm> ["body"] | require volume|mass max|min <value> ["body"] | require clearance "A" "B" [sideways|along x|y|z] max|min <mm> | require hole "body" face <name>|at X,Y,Z max|min <mm> | require param <name> max|min <value> | require set <number> max|min <value> | require remove <number> [--note "text"]', Wi = 'joint kinds | joint list | joint add <snap-fit|twist-lock|hinge|dovetail|finger|half-lap> "first" ["second"] at X,Y,Z normal X,Y,Z [along X,Y,Z] [name "name"] [play <mm>] [<parameter> <value>]… | joint set "joint" [play <mm>] <parameter> <value>… | joint check "joint" | joint remove "joint" | joint coupon "joint"|<kind> [around <mm>]', _i = 'printer [list] | printer fits | printer add "name" [material <name>] [nozzle <mm>] [from generic-pla|bambu-a1-pla] | printer use "name"|none | printer remove "name" | printer set "fit" <mm> [measured|by-hand|assumed] | printer coupon "fit" [around <mm>] | printer pick "fit" <mm>';
 var Xi = [509, 0, 227, 0, 150, 4, 294, 9, 1368, 2, 2, 1, 6, 3, 41, 2, 5, 0, 166, 1, 574, 3, 9, 9, 7, 9, 32, 4, 318, 1, 78, 5, 71, 10, 50, 3, 123, 2, 54, 14, 32, 10, 3, 1, 11, 3, 46, 10, 8, 0, 46, 9, 7, 2, 37, 13, 2, 9, 6, 1, 45, 0, 13, 2, 49, 13, 9, 3, 2, 11, 83, 11, 7, 0, 3, 0, 158, 11, 6, 9, 7, 3, 56, 1, 2, 6, 3, 1, 3, 2, 10, 0, 11, 1, 3, 6, 4, 4, 68, 8, 2, 0, 3, 0, 2, 3, 2, 4, 2, 0, 15, 1, 83, 17, 10, 9, 5, 0, 82, 19, 13, 9, 214, 6, 3, 8, 28, 1, 83, 16, 16, 9, 82, 12, 9, 9, 7, 19, 58, 14, 5, 9, 243, 14, 166, 9, 71, 5, 2, 1, 3, 3, 2, 0, 2, 1, 13, 9, 120, 6, 3, 6, 4, 0, 29, 9, 41, 6, 2, 3, 9, 0, 10, 10, 47, 15, 199, 7, 137, 9, 54, 7, 2, 7, 17, 9, 57, 21, 2, 13, 123, 5, 4, 0, 2, 1, 2, 6, 2, 0, 9, 9, 49, 4, 2, 1, 2, 4, 9, 9, 55, 9, 266, 3, 10, 1, 2, 0, 49, 6, 4, 4, 14, 10, 5350, 0, 7, 14, 11465, 27, 2343, 9, 87, 9, 39, 4, 60, 6, 26, 9, 535, 9, 470, 0, 2, 54, 8, 3, 82, 0, 12, 1, 19628, 1, 4178, 9, 519, 45, 3, 22, 543, 4, 4, 5, 9, 7, 3, 6, 31, 3, 149, 2, 1418, 49, 513, 54, 5, 49, 9, 0, 15, 0, 23, 4, 2, 14, 1361, 6, 2, 16, 3, 6, 2, 1, 2, 4, 101, 0, 161, 6, 10, 9, 357, 0, 62, 13, 499, 13, 245, 1, 2, 9, 233, 0, 3, 0, 8, 1, 6, 0, 475, 6, 110, 6, 6, 9, 4759, 9, 787719, 239], Vn = [0, 11, 2, 25, 2, 18, 2, 1, 2, 14, 3, 13, 35, 122, 70, 52, 268, 28, 4, 48, 48, 31, 14, 29, 6, 37, 11, 29, 3, 35, 5, 7, 2, 4, 43, 157, 19, 35, 5, 35, 5, 39, 9, 51, 13, 10, 2, 14, 2, 6, 2, 1, 2, 10, 2, 14, 2, 6, 2, 1, 4, 51, 13, 310, 10, 21, 11, 7, 25, 5, 2, 41, 2, 8, 70, 5, 3, 0, 2, 43, 2, 1, 4, 0, 3, 22, 11, 22, 10, 30, 66, 18, 2, 1, 11, 21, 11, 25, 7, 25, 39, 55, 7, 1, 65, 0, 16, 3, 2, 2, 2, 28, 43, 28, 4, 28, 36, 7, 2, 27, 28, 53, 11, 21, 11, 18, 14, 17, 111, 72, 56, 50, 14, 50, 14, 35, 39, 27, 10, 22, 251, 41, 7, 1, 17, 5, 57, 28, 11, 0, 9, 21, 43, 17, 47, 20, 28, 22, 13, 52, 58, 1, 3, 0, 14, 44, 33, 24, 27, 35, 30, 0, 3, 0, 9, 34, 4, 0, 13, 47, 15, 3, 22, 0, 2, 0, 36, 17, 2, 24, 20, 1, 64, 6, 2, 0, 2, 3, 2, 14, 2, 9, 8, 46, 39, 7, 3, 1, 3, 21, 2, 6, 2, 1, 2, 4, 4, 0, 19, 0, 13, 4, 31, 9, 2, 0, 3, 0, 2, 37, 2, 0, 26, 0, 2, 0, 45, 52, 19, 3, 21, 2, 31, 47, 21, 1, 2, 0, 185, 46, 42, 3, 37, 47, 21, 0, 60, 42, 14, 0, 72, 26, 38, 6, 186, 43, 117, 63, 32, 7, 3, 0, 3, 7, 2, 1, 2, 23, 16, 0, 2, 0, 95, 7, 3, 38, 17, 0, 2, 0, 29, 0, 11, 39, 8, 0, 22, 0, 12, 45, 20, 0, 19, 72, 200, 32, 32, 8, 2, 36, 18, 0, 50, 29, 113, 6, 2, 1, 2, 37, 22, 0, 26, 5, 2, 1, 2, 31, 15, 0, 24, 43, 261, 18, 16, 0, 2, 12, 2, 33, 125, 0, 80, 921, 103, 110, 18, 195, 2637, 96, 16, 1071, 18, 5, 26, 3994, 6, 582, 6842, 29, 1763, 568, 8, 30, 18, 78, 18, 29, 19, 47, 17, 3, 32, 20, 6, 18, 433, 44, 212, 63, 33, 24, 3, 24, 45, 74, 6, 0, 67, 12, 65, 1, 2, 0, 15, 4, 10, 7381, 42, 31, 98, 114, 8702, 3, 2, 6, 2, 1, 2, 290, 16, 0, 30, 2, 3, 0, 15, 3, 9, 395, 2309, 106, 6, 12, 4, 8, 8, 9, 5991, 84, 2, 70, 2, 1, 3, 0, 3, 1, 3, 3, 2, 11, 2, 0, 2, 6, 2, 64, 2, 3, 3, 7, 2, 6, 2, 27, 2, 3, 2, 4, 2, 0, 4, 6, 2, 339, 3, 24, 2, 24, 2, 30, 2, 24, 2, 30, 2, 24, 2, 30, 2, 24, 2, 30, 2, 24, 2, 7, 1845, 30, 7, 5, 262, 61, 147, 44, 11, 6, 17, 0, 322, 29, 19, 43, 485, 27, 229, 29, 3, 0, 208, 30, 2, 2, 2, 1, 2, 6, 3, 4, 10, 1, 225, 6, 2, 3, 2, 1, 2, 14, 2, 196, 60, 67, 8, 0, 1205, 3, 2, 26, 2, 1, 2, 0, 3, 0, 2, 9, 2, 3, 2, 0, 2, 0, 7, 0, 5, 0, 2, 0, 2, 0, 2, 2, 2, 1, 2, 0, 3, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 1, 2, 0, 3, 3, 2, 6, 2, 3, 2, 3, 2, 0, 2, 9, 2, 16, 6, 2, 2, 4, 2, 16, 4421, 42719, 33, 4381, 3, 5773, 3, 7472, 16, 621, 2467, 541, 1507, 4938, 6, 8489], Yi = "‌‍·̀-ͯ·҃-֑҇-ׇֽֿׁׂׅׄؐ-ًؚ-٩ٰۖ-ۜ۟-۪ۤۧۨ-ۭ۰-۹ܑܰ-݊ަ-ް߀-߉߫-߽߳ࠖ-࠙ࠛ-ࠣࠥ-ࠧࠩ-࡙࠭-࡛ࢗ-࢟࣊-ࣣ࣡-ःऺ-़ा-ॏ॑-ॗॢॣ०-९ঁ-ঃ়া-ৄেৈো-্ৗৢৣ০-৯৾ਁ-ਃ਼ਾ-ੂੇੈੋ-੍ੑ੦-ੱੵઁ-ઃ઼ા-ૅે-ૉો-્ૢૣ૦-૯ૺ-૿ଁ-ଃ଼ା-ୄେୈୋ-୍୕-ୗୢୣ୦-୯ஂா-ூெ-ைொ-்ௗ௦-௯ఀ-ఄ఼ా-ౄె-ైొ-్ౕౖౢౣ౦-౯ಁ-ಃ಼ಾ-ೄೆ-ೈೊ-್ೕೖೢೣ೦-೯ೳഀ-ഃ഻഼ാ-ൄെ-ൈൊ-്ൗൢൣ൦-൯ඁ-ඃ්ා-ුූෘ-ෟ෦-෯ෲෳัิ-ฺ็-๎๐-๙ັິ-ຼ່-໎໐-໙༘༙༠-༩༹༵༷༾༿ཱ-྄྆྇ྍ-ྗྙ-ྼ࿆ါ-ှ၀-၉ၖ-ၙၞ-ၠၢ-ၤၧ-ၭၱ-ၴႂ-ႍႏ-ႝ፝-፟፩-፱ᜒ-᜕ᜲ-᜴ᝒᝓᝲᝳ឴-៓៝០-៩᠋-᠍᠏-᠙ᢩᤠ-ᤫᤰ-᤻᥆-᥏᧐-᧚ᨗ-ᨛᩕ-ᩞ᩠-᩿᩼-᪉᪐-᪙᪰-᪽ᪿ-᫝᫠-᫫ᬀ-ᬄ᬴-᭄᭐-᭙᭫-᭳ᮀ-ᮂᮡ-ᮭ᮰-᮹᯦-᯳ᰤ-᰷᱀-᱉᱐-᱙᳐-᳔᳒-᳨᳭᳴᳷-᳹᷀-᷿‌‍‿⁀⁔⃐-⃥⃜⃡-⃰⳯-⵿⳱ⷠ-〪ⷿ-゙゚〯・꘠-꘩꙯ꙴ-꙽ꚞꚟ꛰꛱ꠂ꠆ꠋꠣ-ꠧ꠬ꢀꢁꢴ-ꣅ꣐-꣙꣠-꣱ꣿ-꤉ꤦ-꤭ꥇ-꥓ꦀ-ꦃ꦳-꧀꧐-꧙ꧥ꧰-꧹ꨩ-ꨶꩃꩌꩍ꩐-꩙ꩻ-ꩽꪰꪲ-ꪴꪷꪸꪾ꪿꫁ꫫ-ꫯꫵ꫶ꯣ-ꯪ꯬꯭꯰-꯹ﬞ︀-️︠-︯︳︴﹍-﹏０-９＿･", Gn = "ªµºÀ-ÖØ-öø-ˁˆ-ˑˠ-ˤˬˮͰ-ʹͶͷͺ-ͽͿΆΈ-ΊΌΎ-ΡΣ-ϵϷ-ҁҊ-ԯԱ-Ֆՙՠ-ֈא-תׯ-ײؠ-يٮٯٱ-ۓەۥۦۮۯۺ-ۼۿܐܒ-ܯݍ-ޥޱߊ-ߪߴߵߺࠀ-ࠕࠚࠤࠨࡀ-ࡘࡠ-ࡪࡰ-ࢇࢉ-࢏ࢠ-ࣉऄ-हऽॐक़-ॡॱ-ঀঅ-ঌএঐও-নপ-রলশ-হঽৎড়ঢ়য়-ৡৰৱৼਅ-ਊਏਐਓ-ਨਪ-ਰਲਲ਼ਵਸ਼ਸਹਖ਼-ੜਫ਼ੲ-ੴઅ-ઍએ-ઑઓ-નપ-રલળવ-હઽૐૠૡૹଅ-ଌଏଐଓ-ନପ-ରଲଳଵ-ହଽଡ଼ଢ଼ୟ-ୡୱஃஅ-ஊஎ-ஐஒ-கஙசஜஞடணதந-பம-ஹௐఅ-ఌఎ-ఐఒ-నప-హఽౘ-ౚ౜ౝౠౡಀಅ-ಌಎ-ಐಒ-ನಪ-ಳವ-ಹಽ೜-ೞೠೡೱೲഄ-ഌഎ-ഐഒ-ഺഽൎൔ-ൖൟ-ൡൺ-ൿඅ-ඖක-නඳ-රලව-ෆก-ะาำเ-ๆກຂຄຆ-ຊຌ-ຣລວ-ະາຳຽເ-ໄໆໜ-ໟༀཀ-ཇཉ-ཬྈ-ྌက-ဪဿၐ-ၕၚ-ၝၡၥၦၮ-ၰၵ-ႁႎႠ-ჅჇჍა-ჺჼ-ቈቊ-ቍቐ-ቖቘቚ-ቝበ-ኈኊ-ኍነ-ኰኲ-ኵኸ-ኾዀዂ-ዅወ-ዖዘ-ጐጒ-ጕጘ-ፚᎀ-ᎏᎠ-Ᏽᏸ-ᏽᐁ-ᙬᙯ-ᙿᚁ-ᚚᚠ-ᛪᛮ-ᛸᜀ-ᜑᜟ-ᜱᝀ-ᝑᝠ-ᝬᝮ-ᝰក-ឳៗៜᠠ-ᡸᢀ-ᢨᢪᢰ-ᣵᤀ-ᤞᥐ-ᥭᥰ-ᥴᦀ-ᦫᦰ-ᧉᨀ-ᨖᨠ-ᩔᪧᬅ-ᬳᭅ-ᭌᮃ-ᮠᮮᮯᮺ-ᯥᰀ-ᰣᱍ-ᱏᱚ-ᱽᲀ-ᲊᲐ-ᲺᲽ-Ჿᳩ-ᳬᳮ-ᳳᳵᳶᳺᴀ-ᶿḀ-ἕἘ-Ἕἠ-ὅὈ-Ὅὐ-ὗὙὛὝὟ-ώᾀ-ᾴᾶ-ᾼιῂ-ῄῆ-ῌῐ-ΐῖ-Ίῠ-Ῥῲ-ῴῶ-ῼⁱⁿₐ-ₜℂℇℊ-ℓℕ℘-ℝℤΩℨK-ℹℼ-ℿⅅ-ⅉⅎⅠ-ↈⰀ-ⳤⳫ-ⳮⳲⳳⴀ-ⴥⴧⴭⴰ-ⵧⵯⶀ-ⶖⶠ-ⶦⶨ-ⶮⶰ-ⶶⶸ-ⶾⷀ-ⷆⷈ-ⷎⷐ-ⷖⷘ-ⷞ々-〇〡-〩〱-〵〸-〼ぁ-ゖ゛-ゟァ-ヺー-ヿㄅ-ㄯㄱ-ㆎㆠ-ㆿㇰ-ㇿ㐀-䶿一-ꒌꓐ-ꓽꔀ-ꘌꘐ-ꘟꘪꘫꙀ-ꙮꙿ-ꚝꚠ-ꛯꜗ-ꜟꜢ-ꞈꞋ-Ƛ꟱-ꠁꠃ-ꠅꠇ-ꠊꠌ-ꠢꡀ-ꡳꢂ-ꢳꣲ-ꣷꣻꣽꣾꤊ-ꤥꤰ-ꥆꥠ-ꥼꦄ-ꦲꧏꧠ-ꧤꧦ-ꧯꧺ-ꧾꨀ-ꨨꩀ-ꩂꩄ-ꩋꩠ-ꩶꩺꩾ-ꪯꪱꪵꪶꪹ-ꪽꫀꫂꫛ-ꫝꫠ-ꫪꫲ-ꫴꬁ-ꬆꬉ-ꬎꬑ-ꬖꬠ-ꬦꬨ-ꬮꬰ-ꭚꭜ-ꭩꭰ-ꯢ가-힣ힰ-ퟆퟋ-ퟻ豈-舘並-龎ﬀ-ﬆﬓ-ﬗיִײַ-ﬨשׁ-זּטּ-לּמּנּסּףּפּצּ-ﮱﯓ-ﴽﵐ-ﶏﶒ-ﷇﷰ-ﷻﹰ-ﹴﹶ-ﻼＡ-Ｚａ-ｚｦ-ﾾￂ-ￇￊ-ￏￒ-ￗￚ-ￜ", en = {
   3: "abstract boolean byte char class double enum export extends final float goto implements import int interface long native package private protected public short static super synchronized throws transient volatile",
   5: "class enum extends super const export import",
@@ -9200,12 +9216,12 @@ var dn = {
   // When enabled, parenthesized expressions are represented by
   // (non-standard) ParenthesizedExpression nodes
   preserveParens: !1
-}, Kn = !1;
+}, Tn = !1;
 function tr(e) {
   var n = {};
   for (var t in dn)
     n[t] = e && Pe(e, t) ? e[t] : dn[t];
-  if (n.ecmaVersion === "latest" ? n.ecmaVersion = 1e8 : n.ecmaVersion == null ? (!Kn && typeof console == "object" && console.warn && (Kn = !0, console.warn(`Since Acorn 8.0.0, options.ecmaVersion is required.
+  if (n.ecmaVersion === "latest" ? n.ecmaVersion = 1e8 : n.ecmaVersion == null ? (!Tn && typeof console == "object" && console.warn && (Tn = !0, console.warn(`Since Acorn 8.0.0, options.ecmaVersion is required.
 Defaulting to 2020, but this will stop working in the future.`)), n.ecmaVersion = 11) : n.ecmaVersion >= 2015 && (n.ecmaVersion -= 2009), n.allowReserved == null && (n.allowReserved = n.ecmaVersion < 5), (!e || e.allowHashBang == null) && (n.allowHashBang = n.ecmaVersion >= 14), An(n.onToken)) {
     var i = n.onToken;
     n.onToken = function(r) {
@@ -9227,7 +9243,7 @@ function ir(e, n) {
     e.locations && (h.loc = new Ye(this, o, l)), e.ranges && (h.range = [r, s]), n.push(h);
   };
 }
-var Ae = 1, Ee = 2, kn = 4, _n = 8, wn = 16, Xn = 32, qe = 64, Yn = 128, Ke = 256, Ge = 512, qn = 1024, He = Ae | Ee | Ke;
+var Ae = 1, Ee = 2, kn = 4, _n = 8, wn = 16, Xn = 32, qe = 64, Yn = 128, Te = 256, Ge = 512, qn = 1024, He = Ae | Ee | Te;
 function vn(e, n) {
   return Ee | (e ? kn : 0) | (n ? _n : 0);
 }
@@ -9259,7 +9275,7 @@ me.inAsync.get = function() {
 me.canAwait.get = function() {
   for (var e = this.scopeStack.length - 1; e >= 0; e--) {
     var n = this.scopeStack[e], t = n.flags;
-    if (t & (Ke | Ge))
+    if (t & (Te | Ge))
       return !1;
     if (t & Ee)
       return (t & kn) > 0;
@@ -9282,7 +9298,7 @@ me.treatFunctionsAsVar.get = function() {
 me.allowNewDotTarget.get = function() {
   for (var e = this.scopeStack.length - 1; e >= 0; e--) {
     var n = this.scopeStack[e], t = n.flags;
-    if (t & (Ke | Ge) || t & Ee && !(t & wn))
+    if (t & (Te | Ge) || t & Ee && !(t & wn))
       return !0;
   }
   return !1;
@@ -9292,7 +9308,7 @@ me.allowUsing.get = function() {
   return !(n & qn || !this.inModule && n & Ae);
 };
 me.inClassStaticBlock.get = function() {
-  return (this.currentVarScope().flags & Ke) > 0;
+  return (this.currentVarScope().flags & Te) > 0;
 };
 ie.extend = function() {
   for (var n = [], t = arguments.length; t--; ) n[t] = arguments[t];
@@ -9730,7 +9746,7 @@ R.parseClassField = function(e) {
 R.parseClassStaticBlock = function(e) {
   e.body = [];
   var n = this.labels;
-  for (this.labels = [], this.enterScope(Ke | qe); this.type !== a.braceR; ) {
+  for (this.labels = [], this.enterScope(Te | qe); this.type !== a.braceR; ) {
     var t = this.parseStatement(null);
     e.body.push(t);
   }
@@ -10314,12 +10330,12 @@ j.parseSubscript = function(e, n, t, i, r, s, o) {
   } else if (!i && this.eat(a.parenL)) {
     var y = new Je(), I = this.yieldPos, g = this.awaitPos, f = this.awaitIdentPos;
     this.yieldPos = 0, this.awaitPos = 0, this.awaitIdentPos = 0;
-    var B = this.parseExprList(a.parenR, this.options.ecmaVersion >= 8, !1, y);
+    var F = this.parseExprList(a.parenR, this.options.ecmaVersion >= 8, !1, y);
     if (r && !h && this.shouldParseAsyncArrow())
-      return this.checkPatternErrors(y, !1), this.checkYieldAwaitInDefaultParams(), this.awaitIdentPos > 0 && this.raise(this.awaitIdentPos, "Cannot use 'await' as identifier inside an async function"), this.yieldPos = I, this.awaitPos = g, this.awaitIdentPos = f, this.parseSubscriptAsyncArrow(n, t, B, o);
+      return this.checkPatternErrors(y, !1), this.checkYieldAwaitInDefaultParams(), this.awaitIdentPos > 0 && this.raise(this.awaitIdentPos, "Cannot use 'await' as identifier inside an async function"), this.yieldPos = I, this.awaitPos = g, this.awaitIdentPos = f, this.parseSubscriptAsyncArrow(n, t, F, o);
     this.checkExpressionErrors(y, !0), this.yieldPos = I || this.yieldPos, this.awaitPos = g || this.awaitPos, this.awaitIdentPos = f || this.awaitIdentPos;
     var k = this.startNodeAt(n, t);
-    k.callee = e, k.arguments = B, l && (k.optional = h), e = this.finishNode(k, "CallExpression");
+    k.callee = e, k.arguments = F, l && (k.optional = h), e = this.finishNode(k, "CallExpression");
   } else if (this.type === a.backQuote) {
     (h || s) && this.raise(this.start, "Optional chaining cannot appear in the tag of tagged template expressions");
     var C = this.startNodeAt(n, t);
@@ -10433,10 +10449,10 @@ j.parseParenAndDistinguishExpression = function(e, n) {
         break;
       } else
         h.push(this.parseMaybeAssign(!1, y, this.parseParenItem));
-    var B = this.lastTokEnd, k = this.lastTokEndLoc;
+    var F = this.lastTokEnd, k = this.lastTokEndLoc;
     if (this.expect(a.parenR), e && this.shouldParseArrow(h) && this.eat(a.arrow))
       return this.checkPatternErrors(y, !1), this.checkYieldAwaitInDefaultParams(), this.yieldPos = I, this.awaitPos = g, this.parseParenArrowList(t, i, h, n);
-    (!h.length || b) && this.unexpected(this.lastTokStart), f && this.unexpected(f), this.checkExpressionErrors(y, !0), this.yieldPos = I || this.yieldPos, this.awaitPos = g || this.awaitPos, h.length > 1 ? (r = this.startNodeAt(o, l), r.expressions = h, this.finishNodeAt(r, "SequenceExpression", B, k)) : r = h[0];
+    (!h.length || b) && this.unexpected(this.lastTokStart), f && this.unexpected(f), this.checkExpressionErrors(y, !0), this.yieldPos = I || this.yieldPos, this.awaitPos = g || this.awaitPos, h.length > 1 ? (r = this.startNodeAt(o, l), r.expressions = h, this.finishNodeAt(r, "SequenceExpression", F, k)) : r = h[0];
   } else
     r = this.parseParenExpression();
   if (this.options.preserveParens) {
@@ -10664,14 +10680,14 @@ ze.currentScope = function() {
 ze.currentVarScope = function() {
   for (var e = this.scopeStack.length - 1; ; e--) {
     var n = this.scopeStack[e];
-    if (n.flags & (He | Ge | Ke))
+    if (n.flags & (He | Ge | Te))
       return n;
   }
 };
 ze.currentThisScope = function() {
   for (var e = this.scopeStack.length - 1; ; e--) {
     var n = this.scopeStack[e];
-    if (n.flags & (He | Ge | Ke) && !(n.flags & wn))
+    if (n.flags & (He | Ge | Te) && !(n.flags & wn))
       return n;
   }
 };
@@ -10713,7 +10729,7 @@ var hr = "Berf Beria_Erfe Gara Garay Gukh Gurung_Khema Hrkt Katakana_Or_Hiragana
   12: "",
   13: "",
   14: mr
-}, Tn = "Cased_Letter LC Close_Punctuation Pe Connector_Punctuation Pc Control Cc cntrl Currency_Symbol Sc Dash_Punctuation Pd Decimal_Number Nd digit Enclosing_Mark Me Final_Punctuation Pf Format Cf Initial_Punctuation Pi Letter L Letter_Number Nl Line_Separator Zl Lowercase_Letter Ll Mark M Combining_Mark Math_Symbol Sm Modifier_Letter Lm Modifier_Symbol Sk Nonspacing_Mark Mn Number N Open_Punctuation Ps Other C Other_Letter Lo Other_Number No Other_Punctuation Po Other_Symbol So Paragraph_Separator Zp Private_Use Co Punctuation P punct Separator Z Space_Separator Zs Spacing_Mark Mc Surrogate Cs Symbol S Titlecase_Letter Lt Unassigned Cn Uppercase_Letter Lu", ot = "Adlam Adlm Ahom Anatolian_Hieroglyphs Hluw Arabic Arab Armenian Armn Avestan Avst Balinese Bali Bamum Bamu Bassa_Vah Bass Batak Batk Bengali Beng Bhaiksuki Bhks Bopomofo Bopo Brahmi Brah Braille Brai Buginese Bugi Buhid Buhd Canadian_Aboriginal Cans Carian Cari Caucasian_Albanian Aghb Chakma Cakm Cham Cham Cherokee Cher Common Zyyy Coptic Copt Qaac Cuneiform Xsux Cypriot Cprt Cyrillic Cyrl Deseret Dsrt Devanagari Deva Duployan Dupl Egyptian_Hieroglyphs Egyp Elbasan Elba Ethiopic Ethi Georgian Geor Glagolitic Glag Gothic Goth Grantha Gran Greek Grek Gujarati Gujr Gurmukhi Guru Han Hani Hangul Hang Hanunoo Hano Hatran Hatr Hebrew Hebr Hiragana Hira Imperial_Aramaic Armi Inherited Zinh Qaai Inscriptional_Pahlavi Phli Inscriptional_Parthian Prti Javanese Java Kaithi Kthi Kannada Knda Katakana Kana Kayah_Li Kali Kharoshthi Khar Khmer Khmr Khojki Khoj Khudawadi Sind Lao Laoo Latin Latn Lepcha Lepc Limbu Limb Linear_A Lina Linear_B Linb Lisu Lisu Lycian Lyci Lydian Lydi Mahajani Mahj Malayalam Mlym Mandaic Mand Manichaean Mani Marchen Marc Masaram_Gondi Gonm Meetei_Mayek Mtei Mende_Kikakui Mend Meroitic_Cursive Merc Meroitic_Hieroglyphs Mero Miao Plrd Modi Mongolian Mong Mro Mroo Multani Mult Myanmar Mymr Nabataean Nbat New_Tai_Lue Talu Newa Newa Nko Nkoo Nushu Nshu Ogham Ogam Ol_Chiki Olck Old_Hungarian Hung Old_Italic Ital Old_North_Arabian Narb Old_Permic Perm Old_Persian Xpeo Old_South_Arabian Sarb Old_Turkic Orkh Oriya Orya Osage Osge Osmanya Osma Pahawh_Hmong Hmng Palmyrene Palm Pau_Cin_Hau Pauc Phags_Pa Phag Phoenician Phnx Psalter_Pahlavi Phlp Rejang Rjng Runic Runr Samaritan Samr Saurashtra Saur Sharada Shrd Shavian Shaw Siddham Sidd SignWriting Sgnw Sinhala Sinh Sora_Sompeng Sora Soyombo Soyo Sundanese Sund Syloti_Nagri Sylo Syriac Syrc Tagalog Tglg Tagbanwa Tagb Tai_Le Tale Tai_Tham Lana Tai_Viet Tavt Takri Takr Tamil Taml Tangut Tang Telugu Telu Thaana Thaa Thai Thai Tibetan Tibt Tifinagh Tfng Tirhuta Tirh Ugaritic Ugar Vai Vaii Warang_Citi Wara Yi Yiii Zanabazar_Square Zanb", lt = ot + " Dogra Dogr Gunjala_Gondi Gong Hanifi_Rohingya Rohg Makasar Maka Medefaidrin Medf Old_Sogdian Sogo Sogdian Sogd", dt = lt + " Elymaic Elym Nandinagari Nand Nyiakeng_Puachue_Hmong Hmnp Wancho Wcho", ht = dt + " Chorasmian Chrs Diak Dives_Akuru Khitan_Small_Script Kits Yezi Yezidi", ct = ht + " Cypro_Minoan Cpmn Old_Uyghur Ougr Tangsa Tnsa Toto Vithkuqi Vith", gr = ct + " " + hr, fr = {
+}, Kn = "Cased_Letter LC Close_Punctuation Pe Connector_Punctuation Pc Control Cc cntrl Currency_Symbol Sc Dash_Punctuation Pd Decimal_Number Nd digit Enclosing_Mark Me Final_Punctuation Pf Format Cf Initial_Punctuation Pi Letter L Letter_Number Nl Line_Separator Zl Lowercase_Letter Ll Mark M Combining_Mark Math_Symbol Sm Modifier_Letter Lm Modifier_Symbol Sk Nonspacing_Mark Mn Number N Open_Punctuation Ps Other C Other_Letter Lo Other_Number No Other_Punctuation Po Other_Symbol So Paragraph_Separator Zp Private_Use Co Punctuation P punct Separator Z Space_Separator Zs Spacing_Mark Mc Surrogate Cs Symbol S Titlecase_Letter Lt Unassigned Cn Uppercase_Letter Lu", ot = "Adlam Adlm Ahom Anatolian_Hieroglyphs Hluw Arabic Arab Armenian Armn Avestan Avst Balinese Bali Bamum Bamu Bassa_Vah Bass Batak Batk Bengali Beng Bhaiksuki Bhks Bopomofo Bopo Brahmi Brah Braille Brai Buginese Bugi Buhid Buhd Canadian_Aboriginal Cans Carian Cari Caucasian_Albanian Aghb Chakma Cakm Cham Cham Cherokee Cher Common Zyyy Coptic Copt Qaac Cuneiform Xsux Cypriot Cprt Cyrillic Cyrl Deseret Dsrt Devanagari Deva Duployan Dupl Egyptian_Hieroglyphs Egyp Elbasan Elba Ethiopic Ethi Georgian Geor Glagolitic Glag Gothic Goth Grantha Gran Greek Grek Gujarati Gujr Gurmukhi Guru Han Hani Hangul Hang Hanunoo Hano Hatran Hatr Hebrew Hebr Hiragana Hira Imperial_Aramaic Armi Inherited Zinh Qaai Inscriptional_Pahlavi Phli Inscriptional_Parthian Prti Javanese Java Kaithi Kthi Kannada Knda Katakana Kana Kayah_Li Kali Kharoshthi Khar Khmer Khmr Khojki Khoj Khudawadi Sind Lao Laoo Latin Latn Lepcha Lepc Limbu Limb Linear_A Lina Linear_B Linb Lisu Lisu Lycian Lyci Lydian Lydi Mahajani Mahj Malayalam Mlym Mandaic Mand Manichaean Mani Marchen Marc Masaram_Gondi Gonm Meetei_Mayek Mtei Mende_Kikakui Mend Meroitic_Cursive Merc Meroitic_Hieroglyphs Mero Miao Plrd Modi Mongolian Mong Mro Mroo Multani Mult Myanmar Mymr Nabataean Nbat New_Tai_Lue Talu Newa Newa Nko Nkoo Nushu Nshu Ogham Ogam Ol_Chiki Olck Old_Hungarian Hung Old_Italic Ital Old_North_Arabian Narb Old_Permic Perm Old_Persian Xpeo Old_South_Arabian Sarb Old_Turkic Orkh Oriya Orya Osage Osge Osmanya Osma Pahawh_Hmong Hmng Palmyrene Palm Pau_Cin_Hau Pauc Phags_Pa Phag Phoenician Phnx Psalter_Pahlavi Phlp Rejang Rjng Runic Runr Samaritan Samr Saurashtra Saur Sharada Shrd Shavian Shaw Siddham Sidd SignWriting Sgnw Sinhala Sinh Sora_Sompeng Sora Soyombo Soyo Sundanese Sund Syloti_Nagri Sylo Syriac Syrc Tagalog Tglg Tagbanwa Tagb Tai_Le Tale Tai_Tham Lana Tai_Viet Tavt Takri Takr Tamil Taml Tangut Tang Telugu Telu Thaana Thaa Thai Thai Tibetan Tibt Tifinagh Tfng Tirhuta Tirh Ugaritic Ugar Vai Vaii Warang_Citi Wara Yi Yiii Zanabazar_Square Zanb", lt = ot + " Dogra Dogr Gunjala_Gondi Gong Hanifi_Rohingya Rohg Makasar Maka Medefaidrin Medf Old_Sogdian Sogo Sogdian Sogd", dt = lt + " Elymaic Elym Nandinagari Nand Nyiakeng_Puachue_Hmong Hmnp Wancho Wcho", ht = dt + " Chorasmian Chrs Diak Dives_Akuru Khitan_Small_Script Kits Yezi Yezidi", ct = ht + " Cypro_Minoan Cpmn Old_Uyghur Ougr Tangsa Tnsa Toto Vithkuqi Vith", gr = ct + " " + hr, fr = {
   9: ot,
   10: lt,
   11: dt,
@@ -10723,17 +10739,17 @@ var hr = "Berf Beria_Erfe Gara Garay Gukh Gurung_Khema Hrkt Katakana_Or_Hiragana
 }, ut = {};
 function br(e) {
   var n = ut[e] = {
-    binary: Se(ur[e] + " " + Tn),
+    binary: Se(ur[e] + " " + Kn),
     binaryOfStrings: Se(pr[e]),
     nonBinary: {
-      General_Category: Se(Tn),
+      General_Category: Se(Kn),
       Script: Se(fr[e])
     }
   };
   n.nonBinary.Script_Extensions = n.nonBinary.Script, n.nonBinary.gc = n.nonBinary.General_Category, n.nonBinary.sc = n.nonBinary.Script, n.nonBinary.scx = n.nonBinary.Script_Extensions;
 }
-for (var tn = 0, Bn = [9, 10, 11, 12, 13, 14]; tn < Bn.length; tn += 1) {
-  var kr = Bn[tn];
+for (var tn = 0, Fn = [9, 10, 11, 12, 13, 14]; tn < Fn.length; tn += 1) {
+  var kr = Fn[tn];
   br(kr);
 }
 var L = ie.prototype, Xe = function(n, t) {
@@ -11494,9 +11510,9 @@ function Er(e) {
 }
 L.regexp_eatClassSetReservedPunctuator = function(e) {
   var n = e.current();
-  return Kr(n) ? (e.lastIntValue = n, e.advance(), !0) : !1;
+  return Tr(n) ? (e.lastIntValue = n, e.advance(), !0) : !1;
 };
-function Kr(e) {
+function Tr(e) {
   return e === 33 || e === 35 || e === 37 || e === 38 || e === 44 || e === 45 || e >= 58 && e <= 62 || e === 64 || e === 96 || e === 126;
 }
 L.regexp_eatClassControlLetter = function(e) {
@@ -11877,7 +11893,7 @@ W.readInt = function(e, n, t) {
   }
   return i && l === 95 && this.raiseRecoverable(this.pos - 1, "Numeric separator is not allowed at the last of digits"), this.pos === s || n != null && this.pos - s !== n ? null : o;
 };
-function Tr(e, n) {
+function Kr(e, n) {
   return n ? parseInt(e, 8) : parseFloat(e.replace(/_/g, ""));
 }
 function vt(e) {
@@ -11900,7 +11916,7 @@ W.readNumber = function(e) {
     return ++this.pos, fe(this.fullCharCodeAtPos()) && this.raise(this.pos, "Identifier directly after number"), this.finishToken(a.num, r);
   }
   t && /[89]/.test(this.input.slice(n, this.pos)) && (t = !1), i === 46 && !t && (++this.pos, this.readInt(10), i = this.input.charCodeAt(this.pos)), (i === 69 || i === 101) && !t && (i = this.input.charCodeAt(++this.pos), (i === 43 || i === 45) && ++this.pos, this.readInt(10) === null && this.raise(n, "Invalid number")), fe(this.fullCharCodeAtPos()) && this.raise(this.pos, "Identifier directly after number");
-  var s = Tr(this.input.slice(n, this.pos), t);
+  var s = Kr(this.input.slice(n, this.pos), t);
   return this.finishToken(a.num, s);
 };
 W.readCodePoint = function() {
@@ -12073,10 +12089,10 @@ W.readWord = function() {
   var e = this.readWord1(), n = a.name;
   return this.keywords.test(e) && (n = bn[e]), this.finishToken(n, e);
 };
-var Br = "8.17.0";
+var Fr = "8.17.0";
 ie.acorn = {
   Parser: ie,
-  version: Br,
+  version: Fr,
   defaultOptions: dn,
   Position: Ve,
   SourceLocation: Ye,
@@ -12095,8 +12111,8 @@ ie.acorn = {
   lineBreakG: Qi,
   nonASCIIwhitespace: Un
 };
-const Fr = new Float64Array(1);
-new Uint32Array(Fr.buffer);
+const Br = new Float64Array(1);
+new Uint32Array(Br.buffer);
 const Cr = 'repair ["name"|id ...]', Pr = 'estimate [all|"name"|id ...] [walls <n>] [infill <%>] [layer <mm>] [top <n>] [bottom <n>] [density <g/cm³>]', Y = (e, n, t, i, r) => ({ id: e, title: { en: n, de: t }, group: i, source: r.replace(/;\s*/g, `;
 `).replace(/,\s*(?=(?:box|cylinder|sphere|move|rotate|scale|union|subtract|intersect|repeat)\()/g, `,
   `).trim() + `
@@ -12244,12 +12260,12 @@ Object.freeze([
   ...Le("part", { arc: "[x, y, z], [x, y, z]", formatText: '"text", value, …', formatSCAD: '"text", value, …' })
 ]);
 Object.freeze({
-  files: Te.statements,
-  includes: Te.tokens,
-  depth: Te.depth,
-  originalBytes: Te.sourceBytes,
-  expandedBytes: Te.sourceBytes,
-  expandedTokens: Te.tokens
+  files: Ke.statements,
+  includes: Ke.tokens,
+  depth: Ke.depth,
+  originalBytes: Ke.sourceBytes,
+  expandedBytes: Ke.sourceBytes,
+  expandedTokens: Ke.tokens
 });
 new TextEncoder();
 new Set(`
@@ -12270,7 +12286,7 @@ jscad primitives booleans transforms extrusions hulls geometries geom2 geom3 cub
   const n = e.map((l) => l[0]), t = e.map((l) => l[1]), i = Math.max(...n) - Math.min(...n), r = Math.max(...t) - Math.min(...t), s = (Math.max(...t) + Math.min(...t)) / 2, o = Math.max(i, r);
   return e.map(([l, h]) => [l / o, (h - s) / o]).reverse();
 })();
-const d = (e, n, t = {}) => ({ name: e, kind: n, ...t }), Re = (e) => d(e, "point", { optional: !0, plane: "XY" }), Fn = [
+const d = (e, n, t = {}) => ({ name: e, kind: n, ...t }), Re = (e) => d(e, "point", { optional: !0, plane: "XY" }), Bn = [
   { name: "help", aliases: ["?"], description: "Command help", usage: "help [command]", category: "terminal", editsModel: !1, arguments: [d("command", "command", { optional: !0 })], headless: !0 },
   { name: "list", aliases: ["ls"], description: "List objects and sketches", usage: "list", category: "terminal", editsModel: !1, arguments: [], headless: !0 },
   { name: "clear", aliases: ["cls"], description: "Clear the terminal transcript", usage: "clear", category: "terminal", editsModel: !1, arguments: [] },
@@ -12330,7 +12346,7 @@ const d = (e, n, t = {}) => ({ name: e, kind: n, ...t }), Re = (e) => d(e, "poin
   { name: "sheetmetal", aliases: [], description: "Sheet metal: make a plate, add flanges, bends and cut-outs, change them, and unfold the part with its bend table and DXF for cutting", usage: 'sheetmetal plate <width>x<depth>x<thickness>|<thickness> --sketch "name"|"body" [--radius <mm>] [--k <0…1>|din6935] | sheetmetal flange <length> ["body"] [--angle <deg>] [--position inward|edge] [--radius <mm>] [--k <k>] edges <number|reference> ... | sheetmetal bend <angle> ["body"] --line X1,Y1,X2,Y2 [--on <face>] [--moves left|right] [--radius <mm>] [--k <k>] | sheetmetal cut ["body"] --circle <d>|--rect <w>x<h>|--sketch "name" [--at X,Y] [--turn <deg>] [--on <face>] | sheetmetal edit <feature> --length|--angle|--position|--radius|--k|--thickness|--line|--moves|--at|--size|--height|--turn <value> ... | sheetmetal list ["body"] | sheetmetal flat ["body"] [--dxf [--bend-lines]] [--k <k>]', category: "feature", editsModel: !0, arguments: [d("action", "keyword", { values: ["plate", "flange", "bend", "cut", "edit", "list", "flat"] }), d("options", "keyword", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
   { name: "dome", aliases: [], description: "Raise flat faces to a dome, or hollow them with a negative height: a round face as part of a ball, a face between straight sides as one smooth hill", usage: 'dome <height> ["name"|id] --face <face> [--face <face> ...]', category: "feature", editsModel: !0, arguments: [d("height", "number", { min: -1e4, max: 1e4 }), d("targets", "bodies", { optional: !0, repeated: !0 }), d("face", "keyword", { values: ["--face"] })], headless: !0, kernel: "exact" },
   { name: "split-face", aliases: [], description: "Split faces in two along a plane parallel to a flat face, without changing the body; each piece can then be pulled, coloured or raised on its own. Along a sketch: face-sketch split", usage: 'split-face ["name"|id] --face <face> [--face <face> ...] --by <face> [--distance <mm>]', category: "feature", editsModel: !0, arguments: [d("targets", "bodies", { optional: !0, repeated: !0 }), d("face", "keyword", { values: ["--face"] }), d("by", "keyword", { values: ["--by"] }), d("distance", "keyword", { optional: !0, values: ["--distance"] })], headless: !0, kernel: "exact" },
-  { name: "face-sketch", aliases: ["onface"], description: "Sketch on a face of a body: extrude the sketch outward from the face, or cut it into the body to a depth or through, or split the face along it; on a curved face the sketch is rolled on or pushed straight on (emboss, engrave); it follows the face when the body changes", usage: 'face-sketch extrude <distance> | cut <depth>|through | split | sketch ["body"|id] --face <name|top|bottom|front|back|left|right> --rect <width>x<height>|--circle <diameter>|--outline "X,Y X,Y …"|--sketch "name"|id [--at X,Y] [--on X,Y,Z on a curved face [--straight]]; face-sketch edit <feature> [--distance|--depth <mm>|--through] [--straight|--rolled] [--face <face> [--on X,Y,Z]]; face-sketch frame ["body"|id] --face <face> [--on X,Y,Z]', category: "feature", editsModel: !0, arguments: [d("action", "keyword", { values: ["extrude", "cut", "split", "sketch", "edit", "frame"] }), d("options", "keyword", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
+  { name: "face-sketch", aliases: ["onface"], description: "Sketch on a face of a body: extrude the sketch outward from the face, or cut it into the body to a depth or through, or split the face along it; on a curved face the sketch is rolled on or pushed straight on (emboss, engrave); it follows the face when the body changes", usage: 'face-sketch extrude <distance>|up-to <face> | cut <depth>|through|up-to <face> | split | sketch ["body"|id] --face <name|top|bottom|front|back|left|right> --rect <width>x<height>|--circle <diameter>|--outline "X,Y X,Y …"|--sketch "name"|id [--at X,Y] [--offset <mm>] [--on X,Y,Z on a curved face [--straight]]; face-sketch edit <feature> [--distance|--depth <mm>|--through|--up-to <face> [--offset <mm>]] [--straight|--rolled] [--face <face> [--on X,Y,Z]]; face-sketch frame ["body"|id] --face <face> [--on X,Y,Z]', category: "feature", editsModel: !0, arguments: [d("action", "keyword", { values: ["extrude", "cut", "split", "sketch", "edit", "frame"] }), d("options", "keyword", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
   { name: "surface", aliases: [], description: "Surfaces: make a sheet through points, between or along curves or edges, filling a loop, a four-curve Coons patch, or a curve network; thicken, extend, fillet, trim, join sheets into a closed body, close flat openings, or cut a solid with a sheet", usage: 'surface grid "x,y,z …; …" | surface cloud "x,y,z …" [--controls <n>] [--smoothing <0…1>] [--tolerance <mm>] | surface between --line|--spline|--arc "x,y,z …" ×2 | surface between "body" edges <a> <b> | surface along <curve>|"body" edges <n> … --direction X,Y,Z --distance <mm> | surface fill <curve> …|"body" edges <n> … | surface coons <curve> ×4|"body" edges <e1> <e2> <e3> <e4> | surface network --u-line|--u-spline|--u-arc "…" ×2+ --v-line|--v-spline|--v-arc "…" ×2+ | surface thicken <mm> ["sheet"] [--both] | surface extend <mm> ["sheet"] [--side all|u0|u1|v0|v1] | surface join "sheet" "sheet" … [--close] [--gap <mm>] | surface close ["sheet"] | surface cut ["body"] --with "sheet" [--keep above|below|both] | surface edit <name> --thickness|--radius|--both|--gap|--keep|--side|--distance|--direction|--tolerance <value> | surface list', category: "feature", editsModel: !0, arguments: [d("action", "keyword", { values: ["grid", "cloud", "between", "along", "fill", "coons", "network", "thicken", "extend", "join", "close", "cut", "fillet", "trim", "edit", "list"] }), d("options", "keyword", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
   { name: "recompute", aliases: [], description: "Recompute out-of-date exact fillets, chamfers, shells and drafts with the B-rep kernel", usage: 'recompute exact [all|"name"|id ...]', category: "feature", editsModel: !0, arguments: [d("mode", "keyword", { values: ["exact"] }), d("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
   { name: "remove-feature", aliases: [], description: "Remove an exact fillet, chamfer, shell or draft; the body under it takes its place", usage: 'remove-feature ["name"|id]', category: "feature", editsModel: !0, arguments: [d("feature", "keyword", { optional: !0 })], headless: !0, kernel: "exact" },
@@ -12507,13 +12523,13 @@ const d = (e, n, t = {}) => ({ name: e, kind: n, ...t }), Re = (e) => d(e, "poin
   { command: "export", label: "Export geometry", alias: "STL 3MF", requires: "canExport" },
   { command: "slice-print", label: "Slice and print…", alias: "gcode kiri moto bambu lan printer slice", requires: "canExport" },
   { command: "open-in-slicer", label: "Open in slicer…", alias: "bambu studio orcaslicer prusaslicer cura 3mf", requires: "canExport" }
-], Mr = { undo: ["u"], redo: ["re"], delete: ["erase", "del"], duplicate: ["dup"], fit: ["zoom"], union: ["join"] }, Lr = { mirror: "feature", pattern: "feature", revolve: "feature", manufacturing: "analysis", interference: "analysis", "measure-mesh": "analysis", "section-probe": "analysis", "parameter-sweep": "analysis", "revision-diff": "analysis", "surface-blends": "analysis", "step-evidence": "analysis", "split-body": "feature", "split-by-body": "feature", "subtract-keep": "feature", "edit-split": "feature", "repair-mesh": "feature", "lay-flat": "transform", "fit-bed": "feature", "print-estimate": "analysis", undo: "history", redo: "history", copy: "edit", cut: "edit", paste: "edit", duplicate: "edit", delete: "edit", drop: "transform", union: "boolean", subtract: "boolean", intersect: "boolean", "select-all": "selection", deselect: "selection", fit: "view", home: "view", top: "view", front: "view", right: "view", back: "view", left: "view", bottom: "view", projection: "view", workplane: "view" }, Rr = /* @__PURE__ */ new Set(["undo", "redo", "duplicate", "delete", "union", "subtract", "intersect", "select-all", "deselect", "drop", "mirror", "pattern", "revolve"]), Ir = /* @__PURE__ */ new Set(["undo", "redo", "cut", "paste", "duplicate", "delete", "drop", "union", "subtract", "intersect", "mirror", "pattern", "revolve"]), Be = d("targets", "bodies", { optional: !0, repeated: !0 }), Pn = {
-  union: { usage: 'union [all|"name"|id ...]', arguments: [Be] },
-  subtract: { usage: 'subtract ["base" "tool" ...] [--keep-tool]', arguments: [Be] },
-  intersect: { usage: 'intersect [all|"name"|id ...] [--keep-tool]', arguments: [Be] },
-  delete: { usage: 'delete [all|"name"|id ...]', arguments: [Be] },
-  duplicate: { usage: 'duplicate [all|"name"|id ...]', arguments: [Be] },
-  drop: { usage: 'drop [all|"name"|id ...]', arguments: [Be] },
+], Mr = { undo: ["u"], redo: ["re"], delete: ["erase", "del"], duplicate: ["dup"], fit: ["zoom"], union: ["join"] }, Lr = { mirror: "feature", pattern: "feature", revolve: "feature", manufacturing: "analysis", interference: "analysis", "measure-mesh": "analysis", "section-probe": "analysis", "parameter-sweep": "analysis", "revision-diff": "analysis", "surface-blends": "analysis", "step-evidence": "analysis", "split-body": "feature", "split-by-body": "feature", "subtract-keep": "feature", "edit-split": "feature", "repair-mesh": "feature", "lay-flat": "transform", "fit-bed": "feature", "print-estimate": "analysis", undo: "history", redo: "history", copy: "edit", cut: "edit", paste: "edit", duplicate: "edit", delete: "edit", drop: "transform", union: "boolean", subtract: "boolean", intersect: "boolean", "select-all": "selection", deselect: "selection", fit: "view", home: "view", top: "view", front: "view", right: "view", back: "view", left: "view", bottom: "view", projection: "view", workplane: "view" }, Rr = /* @__PURE__ */ new Set(["undo", "redo", "duplicate", "delete", "union", "subtract", "intersect", "select-all", "deselect", "drop", "mirror", "pattern", "revolve"]), Ir = /* @__PURE__ */ new Set(["undo", "redo", "cut", "paste", "duplicate", "delete", "drop", "union", "subtract", "intersect", "mirror", "pattern", "revolve"]), Fe = d("targets", "bodies", { optional: !0, repeated: !0 }), Pn = {
+  union: { usage: 'union [all|"name"|id ...]', arguments: [Fe] },
+  subtract: { usage: 'subtract ["base" "tool" ...] [--keep-tool]', arguments: [Fe] },
+  intersect: { usage: 'intersect [all|"name"|id ...] [--keep-tool]', arguments: [Fe] },
+  delete: { usage: 'delete [all|"name"|id ...]', arguments: [Fe] },
+  duplicate: { usage: 'duplicate [all|"name"|id ...]', arguments: [Fe] },
+  drop: { usage: 'drop [all|"name"|id ...]', arguments: [Fe] },
   mirror: { usage: 'mirror ["name"|id] <yz|xz|xy> [offset]', arguments: [d("target", "bodies", { optional: !0 }), d("plane", "keyword", { values: ["yz", "xz", "xy"] }), d("offset", "number", { optional: !0, min: -1e5, max: 1e5 })] },
   pattern: { usage: 'pattern ["name"|id] linear <x|y|z> <count> <spacing> | pattern ["name"|id] circular <x|y|z> <count> [sweep <deg>] [center <a>,<b>] | pattern ["name"|id] path <"line"> <count> [spacing <mm>] [start <mm>] [reverse] [upright]', arguments: [d("target", "bodies", { optional: !0 }), d("mode", "keyword", { values: ["linear", "circular", "path"] }), d("axis", "keyword", { values: ["x", "y", "z"] }), d("count", "number", { min: 2, max: 64 }), d("options", "keyword", { optional: !0, repeated: !0 })] },
   revolve: { usage: 'revolve <sketch ID or "name"> [angle] [axis <offset>]', arguments: [d("sketch", "sketch"), d("angle", "number", { optional: !0, min: -360, max: 360 }), d("axis", "keyword", { optional: !0, values: ["axis"] })] }
@@ -12530,11 +12546,11 @@ const d = (e, n, t = {}) => ({ name: e, kind: n, ...t }), Re = (e) => d(e, "poin
   return { label: t.label, order: n, ...t.alias ? { keywords: t.alias } : {}, ...Cn[e] ? { otherNames: Cn[e] } : {}, ...t.requires ? { requires: t.requires } : {} };
 };
 yt([
-  ...Fn.map(({ headless: e, ...n }) => {
+  ...Bn.map(({ headless: e, ...n }) => {
     const t = Mn(n.name);
     return { ...n, headless: !!e, terminal: !0, editorBridge: !1, ...t ? { palette: t } : {} };
   }),
-  ...un.filter((e) => !Fn.some((n) => n.name === e.command)).map(({ command: e, label: n }) => {
+  ...un.filter((e) => !Bn.some((n) => n.name === e.command)).map(({ command: e, label: n }) => {
     const t = Mn(e);
     return { name: e, aliases: Mr[e] ?? [], description: n, usage: Pn[e]?.usage ?? e, category: Lr[e] ?? "panel", editsModel: Ir.has(e), arguments: Pn[e]?.arguments ?? [], headless: Rr.has(e), terminal: !Nr.has(e), editorBridge: !0, palette: t };
   })
@@ -12645,10 +12661,10 @@ function Or(e, n, t) {
   const o = ne(r.axis.direction), l = r.axis.origin, h = ne(s.normal), u = M(o, h);
   if (Math.abs(u) < 1e-9 || Math.abs(u) > 1 - 1e-12)
     return;
-  const b = O(l, o, M($(s.point, l), h) / u), y = ne(O(o, h, -u)), I = ae(h, y), g = r.radius, f = { center: b, U: y.map((k) => k * g / Math.abs(u)), V: I.map((k) => k * g), normal: h }, B = Math.max(1, g / Math.abs(u));
+  const b = O(l, o, M($(s.point, l), h) / u), y = ne(O(o, h, -u)), I = ae(h, y), g = r.radius, f = { center: b, U: y.map((k) => k * g / Math.abs(u)), V: I.map((k) => k * g), normal: h }, F = Math.max(1, g / Math.abs(u));
   for (let k = 0; k < t.length; k += 3) {
     const C = [t[k], t[k + 1], t[k + 2]], G = gn(f, Dn(f, C));
-    if (Math.hypot(...$(C, G)) > 1e-6 * B)
+    if (Math.hypot(...$(C, G)) > 1e-6 * F)
       return;
   }
   return f;
@@ -12681,150 +12697,150 @@ function Xr(e, n) {
     return;
   const I = O(r, b, -h / y);
   M($(r, I), b) < 0 && (b = b.map((m) => -m));
-  const g = M($(r, I), i) >= 0 ? i : i.map((m) => -m), f = Math.acos(Math.min(1, Math.abs(M(b, g)))), B = ne(Math.abs(g[0]) < 0.9 ? ae(g, [1, 0, 0]) : ae(g, [0, 1, 0])), k = ae(g, B), C = M(B, n.d), G = M(k, n.d), N = Math.hypot(C, G);
+  const g = M($(r, I), i) >= 0 ? i : i.map((m) => -m), f = Math.acos(Math.min(1, Math.abs(M(b, g)))), F = ne(Math.abs(g[0]) < 0.9 ? ae(g, [1, 0, 0]) : ae(g, [0, 1, 0])), k = ae(g, F), C = M(F, n.d), G = M(k, n.d), N = Math.hypot(C, G);
   if (N < 1e-12)
     return;
-  const F = Math.tan(f) * M(g, n.d) / N;
-  if (Math.abs(F) > 1)
+  const B = Math.tan(f) * M(g, n.d) / N;
+  if (Math.abs(B) > 1)
     return;
-  const E = Math.atan2(G, C), K = Math.acos(F), x = (m) => ne(O(g.map((p) => p * Math.cos(f)), O(B.map((p) => p * Math.cos(m)), k, Math.sin(m)), Math.sin(f))), c = [x(E + K), x(E - K)];
+  const E = Math.atan2(G, C), T = Math.acos(B), x = (m) => ne(O(g.map((p) => p * Math.cos(f)), O(F.map((p) => p * Math.cos(m)), k, Math.sin(m)), Math.sin(f))), c = [x(E + T), x(E - T)];
   return { snap: (m) => {
     const p = $(m, I);
     let w = c[0], D = 1 / 0;
-    for (const T of c) {
-      const A = M(p, T), P = Math.hypot(...O(p, T, -A));
-      P < D && (D = P, w = T);
+    for (const K of c) {
+      const A = M(p, K), P = Math.hypot(...O(p, K, -A));
+      P < D && (D = P, w = K);
     }
     return O(I, w, M(p, w));
   } };
 }
 function Yr(e, n, t) {
   const i = e.axis.origin, r = ne(e.axis.direction), s = e.radius, o = e.point, l = e.normal, h = [O(o, l, -s), O(o, l, s)].map((g) => {
-    const f = $(g, i), B = M(f, r), k = Math.hypot(...O(f, r, -B)), C = t.reduce((G, N) => {
-      const F = $(N, i), E = M(F, r), K = Math.hypot(...O(F, r, -E));
-      return G + Math.abs(Math.hypot(K - k, E - B) - s);
+    const f = $(g, i), F = M(f, r), k = Math.hypot(...O(f, r, -F)), C = t.reduce((G, N) => {
+      const B = $(N, i), E = M(B, r), T = Math.hypot(...O(B, r, -E));
+      return G + Math.abs(Math.hypot(T - k, E - F) - s);
     }, 0);
-    return { h: B, R: k, error: C };
+    return { h: F, R: k, error: C };
   }).sort((g, f) => g.error - f.error), { h: u, R: b } = h[0];
   if (!(b > 1e-9))
     return;
   const y = (g) => {
-    const f = $(g, i), B = O(f, r, -M(f, r)), k = Math.hypot(...B), C = k > 1e-12 ? B.map((G) => G / k) : ne(Math.abs(r[0]) < 0.9 ? ae(r, [1, 0, 0]) : ae(r, [0, 1, 0]));
+    const f = $(g, i), F = O(f, r, -M(f, r)), k = Math.hypot(...F), C = k > 1e-12 ? F.map((G) => G / k) : ne(Math.abs(r[0]) < 0.9 ? ae(r, [1, 0, 0]) : ae(r, [0, 1, 0]));
     return { u: C, c: O(O(i, r, u), C, b) };
   }, I = Math.abs(M(r, n.d)) > 1 - 1e-9;
   return {
     snap: (g) => {
-      const { u: f, c: B } = y(g), k = $(g, B), C = M(n.d, r), G = [], N = O(f.map((D) => D * C), r, -M(n.d, f)), F = Math.hypot(...N);
-      if (F > 1e-12) {
-        const D = N.map((T) => T / F);
-        G.push(O(B, D, M(k, D) >= 0 ? s : -s));
+      const { u: f, c: F } = y(g), k = $(g, F), C = M(n.d, r), G = [], N = O(f.map((D) => D * C), r, -M(n.d, f)), B = Math.hypot(...N);
+      if (B > 1e-12) {
+        const D = N.map((K) => K / B);
+        G.push(O(F, D, M(k, D) >= 0 ? s : -s));
       }
-      const E = M(k, f) / s, K = M(k, r) / s, x = ne(Math.abs(r[0]) < 0.9 ? ae(r, [1, 0, 0]) : ae(r, [0, 1, 0])), c = ae(r, x), m = M(n.d, x), p = M(n.d, c), w = Math.hypot(m, p);
+      const E = M(k, f) / s, T = M(k, r) / s, x = ne(Math.abs(r[0]) < 0.9 ? ae(r, [1, 0, 0]) : ae(r, [0, 1, 0])), c = ae(r, x), m = M(n.d, x), p = M(n.d, c), w = Math.hypot(m, p);
       if (Math.abs(E) > 1e-12 && w > 1e-12) {
-        const D = -K * C / (E * w);
+        const D = -T * C / (E * w);
         if (Math.abs(D) <= 1) {
-          const T = Math.atan2(p, m), A = Math.atan2(M(f, c), M(f, x));
-          for (const P of [T + Math.acos(D), T - Math.acos(D)]) {
+          const K = Math.atan2(p, m), A = Math.atan2(M(f, c), M(f, x));
+          for (const P of [K + Math.acos(D), K - Math.acos(D)]) {
             const V = P + 2 * Math.PI * Math.round((A - P) / (2 * Math.PI)), v = O(x.map((S) => S * Math.cos(V)), c, Math.sin(V)), z = O(O(i, r, u), v, b);
-            G.push(O(O(z, v, s * E), r, s * K));
+            G.push(O(O(z, v, s * E), r, s * T));
           }
         }
       }
       if (!G.length) {
-        const D = O(k, ae(f, r), -M(k, ae(f, r))), T = Math.hypot(...D) || 1;
-        return O(B, D, s / T);
+        const D = O(k, ae(f, r), -M(k, ae(f, r))), K = Math.hypot(...D) || 1;
+        return O(F, D, s / K);
       }
-      return G.reduce((D, T) => Math.hypot(...$(T, g)) < Math.hypot(...$(D, g)) ? T : D);
+      return G.reduce((D, K) => Math.hypot(...$(K, g)) < Math.hypot(...$(D, g)) ? K : D);
     },
     // Seen along the axis, the outlines are the circles of radius R ± r.
     circle: I ? (g) => {
-      const { u: f } = y(g), B = $(g, i), k = Math.hypot(...O(B, r, -M(B, r))), C = O(i, r, M(B, r));
+      const { u: f } = y(g), F = $(g, i), k = Math.hypot(...O(F, r, -M(F, r))), C = O(i, r, M(F, r));
       return Math.abs(k - (b + s)) < Math.abs(k - (b - s)) || b - s <= 1e-9 ? pn(C, b + s, r, O(C, f, 1)) : pn(C, b - s, r, O(C, f, 1));
     } : void 0
   };
 }
 function qr(e, n, t, i) {
-  const r = [], { faces: s } = e, o = (f, B) => [f[3 * B], f[3 * B + 1], f[3 * B + 2]];
+  const r = [], { faces: s } = e, o = (f, F) => [f[3 * F], f[3 * F + 1], f[3 * F + 2]];
   for (const f of e.edges) {
-    const B = f.points.length / 3;
-    if (B < 2)
+    const F = f.points.length / 3;
+    if (F < 2)
       continue;
     if (f.faces.length === 2) {
-      const [F, E] = f.faces.map((K) => s[K]);
-      if (F && E && F.surface === "plane" && E.surface === "plane" && M(F.normal, E.normal) > 1 - 1e-9 && Math.abs(M($(F.point, E.point), F.normal)) < 1e-6)
+      const [B, E] = f.faces.map((T) => s[T]);
+      if (B && E && B.surface === "plane" && E.surface === "plane" && M(B.normal, E.normal) > 1 - 1e-9 && Math.abs(M($(B.point, E.point), B.normal)) < 1e-6)
         continue;
     }
-    const k = o(f.points, 0), C = o(f.points, B - 1), G = new Set(f.faces.map((F) => Fe(n, F)));
+    const k = o(f.points, 0), C = o(f.points, F - 1), G = new Set(f.faces.map((B) => Be(n, B)));
     if (f.curve === "line") {
       r.push({ body: n, bounds: G, points: [k, C], line: [k, C] });
       continue;
     }
     let N;
     if (f.circle && f.circle.radius > 0 ? N = pn(f.circle.center, f.circle.radius, f.circle.axis, k) : f.curve === "ellipse" && (N = Or(s, f.faces, f.points)), N) {
-      const F = _r(N, f.points, f.closed, t);
+      const B = _r(N, f.points, f.closed, t);
       if (f.circle && !f.closed) {
-        const E = Math.sign(F.angles[1] - F.angles[0]) || 1;
-        F.angles = zt(E * Math.min(2 * Math.PI, f.length / f.circle.radius), F.U, F.V, t);
+        const E = Math.sign(B.angles[1] - B.angles[0]) || 1;
+        B.angles = zt(E * Math.min(2 * Math.PI, f.length / f.circle.radius), B.U, B.V, t);
       }
-      r.push({ body: n, bounds: G, points: F.angles.map((E) => gn(F, E)), conic: F });
+      r.push({ body: n, bounds: G, points: B.angles.map((E) => gn(B, E)), conic: B });
       continue;
     }
-    r.push({ body: n, bounds: G, points: Array.from({ length: B }, (F, E) => o(f.points, E)) });
+    r.push({ body: n, bounds: G, points: Array.from({ length: F }, (B, E) => o(f.points, E)) });
   }
   const { positions: l } = e.mesh, { normals: h, pairs: u } = xt(e), b = (f) => [l[3 * f], l[3 * f + 1], l[3 * f + 2]], y = (f) => h[3 * f] * t.d[0] + h[3 * f + 1] * t.d[1] + h[3 * f + 2] * t.d[2] > 1e-9, I = /* @__PURE__ */ new Map();
   for (let f = 0; f < u.length; f += 5) {
     if (y(u[f + 3]) === y(u[f + 4]))
       continue;
-    const B = u[f + 2], k = I.get(B), C = [u[f], u[f + 1]];
-    k ? k.push(C) : I.set(B, [C]);
+    const F = u[f + 2], k = I.get(F), C = [u[f], u[f + 1]];
+    k ? k.push(C) : I.set(F, [C]);
   }
   const g = /* @__PURE__ */ new Map();
   for (const f of e.edges)
-    for (const B of f.faces) {
-      let k = g.get(B);
-      k || g.set(B, k = /* @__PURE__ */ new Set([Fe(n, B)]));
+    for (const F of f.faces) {
+      let k = g.get(F);
+      k || g.set(F, k = /* @__PURE__ */ new Set([Be(n, F)]));
       for (const C of f.faces)
-        k.add(Fe(n, C));
+        k.add(Be(n, C));
     }
-  for (const [f, B] of I) {
+  for (const [f, F] of I) {
     const k = s[f], C = k.surface === "cylinder" || k.surface === "cone" ? void 0 : g.get(f);
     let G;
     if (k.surface === "cylinder" && k.axis && k.radius) {
-      const F = k.axis.origin, E = ne(k.axis.direction), K = ae(E, t.d), x = Math.hypot(...K);
+      const B = k.axis.origin, E = ne(k.axis.direction), T = ae(E, t.d), x = Math.hypot(...T);
       if (x < 1e-9)
         continue;
-      const c = K.map((p) => p / x), m = k.radius;
+      const c = T.map((p) => p / x), m = k.radius;
       G = { snap: (p) => {
-        const w = M($(p, F), E), D = O(F, E, w);
+        const w = M($(p, B), E), D = O(B, E, w);
         return O(D, c, M($(p, D), c) >= 0 ? m : -m);
       } };
     } else if (k.surface === "sphere" && k.axis && k.radius) {
-      const F = k.axis.origin, E = k.radius, K = ne(t.u), x = ne(t.v), c = { center: [...F], U: K.map((m) => m * E), V: x.map((m) => m * E), normal: ae(K, x), radius: E };
+      const B = k.axis.origin, E = k.radius, T = ne(t.u), x = ne(t.v), c = { center: [...B], U: T.map((m) => m * E), V: x.map((m) => m * E), normal: ae(T, x), radius: E };
       G = { snap: (m) => {
-        const p = $(m, F), w = M(p, K), D = M(p, x), T = Math.hypot(w, D) || 1;
-        return O(O(F, K, E * w / T), x, E * D / T);
+        const p = $(m, B), w = M(p, T), D = M(p, x), K = Math.hypot(w, D) || 1;
+        return O(O(B, T, E * w / K), x, E * D / K);
       }, circle: () => c };
     } else if (k.surface === "cone" && k.axis)
       G = Xr(k, t);
     else if (k.surface === "torus" && k.axis && k.radius) {
-      const F = /* @__PURE__ */ new Set();
-      for (const [E, K] of B)
-        F.add(E), F.add(K);
-      G = Yr(k, t, [...F].slice(0, 24).map(b));
+      const B = /* @__PURE__ */ new Set();
+      for (const [E, T] of F)
+        B.add(E), B.add(T);
+      G = Yr(k, t, [...B].slice(0, 24).map(b));
     }
     G || (i.tessellated += 1);
-    const N = G ? Fe(n, f) : void 0;
-    for (const F of Hr(B)) {
-      const E = F.map((x) => G ? G.snap(b(x)) : b(x)), K = G?.circle?.(E[0]);
-      if (K) {
-        const x = E.map((c) => Dn(K, c));
+    const N = G ? Be(n, f) : void 0;
+    for (const B of Hr(F)) {
+      const E = B.map((x) => G ? G.snap(b(x)) : b(x)), T = G?.circle?.(E[0]);
+      if (T) {
+        const x = E.map((c) => Dn(T, c));
         for (let c = 1; c < x.length; c++) {
           for (; x[c] - x[c - 1] > Math.PI; )
             x[c] -= 2 * Math.PI;
           for (; x[c] - x[c - 1] < -Math.PI; )
             x[c] += 2 * Math.PI;
         }
-        r.push({ body: n, bounds: C, points: x.map((c) => gn(K, c)), own: N, conic: { ...K, angles: x } });
+        r.push({ body: n, bounds: C, points: x.map((c) => gn(T, c)), own: N, conic: { ...T, angles: x } });
       } else
         r.push({ body: n, bounds: C, points: E, own: N });
     }
@@ -12869,7 +12885,7 @@ function Jr(e, n, t) {
   }
   return i;
 }
-const Fe = (e, n) => e * 1048576 + n;
+const Be = (e, n) => e * 1048576 + n;
 function Qr(e, n, t) {
   const { indices: i, faceOf: r } = e.mesh, { boundary: s, across: o } = xt(e);
   return { positions: e.mesh.positions, indices: i, faceOf: r, margin: (l, h, u) => s[3 * l + h] === 0 ? 0 : s[3 * l + h] === 1 || !u ? n : t, across: (l, h) => o[3 * l + h] };
@@ -12881,7 +12897,7 @@ function xt(e) {
     return n;
   const { positions: t, indices: i, faceOf: r } = e.mesh, s = i.length / 3, o = t.length / 3, l = new Float64Array(3 * s), h = new Uint8Array(3 * s), u = new Int32Array(3 * s).fill(-1), b = [], y = /* @__PURE__ */ new Map();
   for (let g = 0; g < s; g++) {
-    const f = 3 * i[3 * g], B = 3 * i[3 * g + 1], k = 3 * i[3 * g + 2], C = t[B] - t[f], G = t[B + 1] - t[f + 1], N = t[B + 2] - t[f + 2], F = t[k] - t[f], E = t[k + 1] - t[f + 1], K = t[k + 2] - t[f + 2], x = G * K - N * E, c = N * F - C * K, m = C * E - G * F, p = Math.hypot(x, c, m) || 1;
+    const f = 3 * i[3 * g], F = 3 * i[3 * g + 1], k = 3 * i[3 * g + 2], C = t[F] - t[f], G = t[F + 1] - t[f + 1], N = t[F + 2] - t[f + 2], B = t[k] - t[f], E = t[k + 1] - t[f + 1], T = t[k + 2] - t[f + 2], x = G * T - N * E, c = N * B - C * T, m = C * E - G * B, p = Math.hypot(x, c, m) || 1;
     l[3 * g] = x / p, l[3 * g + 1] = c / p, l[3 * g + 2] = m / p;
     for (let w = 0; w < 3; w++)
       y.set(i[3 * g + w] * o + i[3 * g + (w + 1) % 3], g);
@@ -12889,34 +12905,34 @@ function xt(e) {
   const I = e.faces.map((g) => g.surface !== "plane");
   for (let g = 0; g < s; g++)
     for (let f = 0; f < 3; f++) {
-      const B = i[3 * g + f], k = i[3 * g + (f + 1) % 3], C = y.get(k * o + B);
+      const F = i[3 * g + f], k = i[3 * g + (f + 1) % 3], C = y.get(k * o + F);
       if (C === void 0 || r[C] !== r[g]) {
         C !== void 0 && (u[3 * g + f] = r[C]), h[3 * g + f] = C !== void 0 && !I[r[g]] && !I[r[C]] ? 1 : 2;
         continue;
       }
-      B < k && I[r[g]] && b.push(B, k, r[g], g, C);
+      F < k && I[r[g]] && b.push(F, k, r[g], g, C);
     }
   return n = { normals: l, boundary: h, across: u, pairs: Uint32Array.from(b) }, Ln.set(e, n), n;
 }
 function Rn(e, n, t, i, r, s, o) {
-  const l = (N) => [M(N, t.u) - i[0], M(N, t.v) - i[1], M(N, t.d)], [h, u] = [Math.max(r[0], 1e-6), Math.max(r[1], 1e-6)], b = Array.from({ length: xe * xe }, () => []), y = (N, F) => Math.min(xe - 1, Math.max(0, Math.floor(N / F * xe)));
+  const l = (N) => [M(N, t.u) - i[0], M(N, t.v) - i[1], M(N, t.d)], [h, u] = [Math.max(r[0], 1e-6), Math.max(r[1], 1e-6)], b = Array.from({ length: xe * xe }, () => []), y = (N, B) => Math.min(xe - 1, Math.max(0, Math.floor(N / B * xe)));
   let I = 0, g = 0;
   const f = () => {
     if (++I > jr)
       throw mn();
   };
-  for (const [N, F] of n.entries()) {
-    const { positions: E, indices: K, faceOf: x } = F;
-    for (let c = 0; c < K.length / 3; c++) {
-      const [m, p, w] = [0, 1, 2].map((z) => l([E[3 * K[3 * c + z]], E[3 * K[3 * c + z] + 1], E[3 * K[3 * c + z] + 2]])), D = (p[0] - m[0]) * (w[1] - m[1]) - (p[1] - m[1]) * (w[0] - m[0]);
+  for (const [N, B] of n.entries()) {
+    const { positions: E, indices: T, faceOf: x } = B;
+    for (let c = 0; c < T.length / 3; c++) {
+      const [m, p, w] = [0, 1, 2].map((z) => l([E[3 * T[3 * c + z]], E[3 * T[3 * c + z] + 1], E[3 * T[3 * c + z] + 2]])), D = (p[0] - m[0]) * (w[1] - m[1]) - (p[1] - m[1]) * (w[0] - m[0]);
       if (Math.abs(D) < 1e-10)
         continue;
-      const T = (z, S) => Math.hypot(S[0] - z[0], S[1] - z[1]), A = (z, S, H, U) => {
-        const _ = F.margin?.(c, z, U) ?? 0;
-        return _ ? _ * T(S, H) / Math.abs(D) : 0;
+      const K = (z, S) => Math.hypot(S[0] - z[0], S[1] - z[1]), A = (z, S, H, U) => {
+        const _ = B.margin?.(c, z, U) ?? 0;
+        return _ ? _ * K(S, H) / Math.abs(D) : 0;
       }, P = (z) => {
-        const S = F.across?.(c, z) ?? -1;
-        return S < 0 ? -1 : Fe(N, S);
+        const S = B.across?.(c, z) ?? -1;
+        return S < 0 ? -1 : Be(N, S);
       }, V = (z) => [A(1, p, w, z), A(2, w, m, z), A(0, m, p, z)], v = {
         a: m,
         b: p,
@@ -12931,18 +12947,18 @@ function Rn(e, n, t, i, r, s, o) {
         narrow: V(!1),
         across: [P(1), P(2), P(0)],
         stamp: -1,
-        owner: x ? Fe(N, x[c]) : -1
+        owner: x ? Be(N, x[c]) : -1
       };
       for (let z = y(v.bottom, u); z <= y(v.top, u); z++)
         for (let S = y(v.left, h); S <= y(v.right, h); S++)
           f(), b[z * xe + S].push(v);
     }
   }
-  const B = (N, F, E, K) => {
-    const { a: x, b: c, c: m, det: p } = N, D = K?.has(N.owner) ? N.margin : K ? N.narrow.map((z, S) => K.has(N.across[S]) ? N.margin[S] : z) : N.narrow, T = (z) => {
+  const F = (N, B, E, T) => {
+    const { a: x, b: c, c: m, det: p } = N, D = T?.has(N.owner) ? N.margin : T ? N.narrow.map((z, S) => T.has(N.across[S]) ? N.margin[S] : z) : N.narrow, K = (z) => {
       const S = z[0] - x[0], H = z[1] - x[1], U = (S * (m[1] - x[1]) - H * (m[0] - x[0])) / p, _ = ((c[0] - x[0]) * H - (c[1] - x[1]) * S) / p;
       return [1 - U - _ - D[0], U - D[1], _ - D[2], x[2] + U * (c[2] - x[2]) + _ * (m[2] - x[2]) - z[2] - s];
-    }, A = T(F), P = T(E);
+    }, A = K(B), P = K(E);
     let V = 0, v = 1;
     for (let z = 0; z < 4; z++) {
       if (A[z] <= 0 && P[z] <= 0) {
@@ -12956,24 +12972,24 @@ function Rn(e, n, t, i, r, s, o) {
   }, k = [], C = /* @__PURE__ */ new Map();
   let G = 0;
   for (const N of e) {
-    const F = N.points.map(l), E = [];
-    for (let K = 0; K + 1 < F.length; K++) {
-      const x = F[K], c = F[K + 1], m = Math.hypot(c[0] - x[0], c[1] - x[1]);
+    const B = N.points.map(l), E = [];
+    for (let T = 0; T + 1 < B.length; T++) {
+      const x = B[T], c = B[T + 1], m = Math.hypot(c[0] - x[0], c[1] - x[1]);
       if (m < 1e-7)
         continue;
       const p = Math.min(x[2], c[2]) + s, w = [];
       G++;
       let D = !1;
-      const [T, A] = x[0] <= c[0] ? [x, c] : [c, x], P = A[0] - T[0], V = A[1] - T[1], v = h / xe, z = y(T[0], h), S = y(A[0], h);
+      const [K, A] = x[0] <= c[0] ? [x, c] : [c, x], P = A[0] - K[0], V = A[1] - K[1], v = h / xe, z = y(K[0], h), S = y(A[0], h);
       for (let Z = z; Z <= S && !D; Z++) {
-        const J = P < 1e-12 ? [T[1], A[1]] : [T[1] + V * Math.max(0, (Z * v - T[0]) / P), T[1] + V * Math.min(1, ((Z + 1) * v - T[0]) / P)];
+        const J = P < 1e-12 ? [K[1], A[1]] : [K[1] + V * Math.max(0, (Z * v - K[0]) / P), K[1] + V * Math.min(1, ((Z + 1) * v - K[0]) / P)];
         for (let ee = y(Math.min(...J), u); ee <= y(Math.max(...J), u) && !D; ee++)
           for (const se of b[ee * xe + Z]) {
             if (f(), se.stamp === G || se.nearest <= p || se.owner === N.own || (se.stamp = G, se.right < Math.min(x[0], c[0]) || se.left > Math.max(x[0], c[0]) || se.top < Math.min(x[1], c[1]) || se.bottom > Math.max(x[1], c[1])))
               continue;
             if (++g > Zr)
               throw mn();
-            const de = B(se, x, c, N.bounds);
+            const de = F(se, x, c, N.bounds);
             if (de) {
               if (de[0] <= 1e-9 && de[1] >= 1 - 1e-9) {
                 D = !0;
@@ -12984,14 +13000,14 @@ function Rn(e, n, t, i, r, s, o) {
           }
       }
       if (D) {
-        const Z = { candidate: N, chord: K, from: 0, to: 1, hidden: !0 };
+        const Z = { candidate: N, chord: T, from: 0, to: 1, hidden: !0 };
         C.set(Z, m), E.push(Z);
         continue;
       }
       w.sort((Z, J) => Z[0] - J[0]);
       let H = 0;
       const U = [], _ = (Z, J, ee) => {
-        (J - Z) * m > 1e-7 && U.push({ candidate: N, chord: K, from: Z, to: J, hidden: ee });
+        (J - Z) * m > 1e-7 && U.push({ candidate: N, chord: T, from: Z, to: J, hidden: ee });
       };
       for (let Z = 0; Z < w.length; Z++) {
         const [J] = w[Z];
@@ -13039,7 +13055,7 @@ function In(e, n, t) {
 function Nn(e, n, t, i, r) {
   const s = (c) => [M(c, n.u) - t[0], M(c, n.v) - t[1]], o = [], l = [], h = /* @__PURE__ */ new Map();
   for (const c of e) {
-    const { candidate: m, chord: p, from: w, to: D } = c, { points: T, conic: A } = m, P = A ? M(A.normal, n.d) : 0;
+    const { candidate: m, chord: p, from: w, to: D } = c, { points: K, conic: A } = m, P = A ? M(A.normal, n.d) : 0;
     if (A && A.radius !== void 0 && Math.abs(P) > 1 - 1e-9) {
       const S = A.angles[p], H = A.angles[p + 1], U = s(A.center), _ = Math.sign(P), Z = Math.atan2(M(A.U, n.v), M(A.U, n.u)), J = (de) => Z + _ * de, ee = J(S + (H - S) * w), se = J(S + (H - S) * D);
       l.push({ key: U.map((de) => Math.round(de / i)).join(",") + ":" + Math.round(A.radius / i), center: U, radius: A.radius, from: Math.min(ee, se), to: Math.max(ee, se), hidden: c.hidden });
@@ -13053,17 +13069,17 @@ function Nn(e, n, t, i, r) {
         continue;
       }
     }
-    const V = T[p], v = T[p + 1], z = (S) => s(O(V, $(v, V), S));
+    const V = K[p], v = K[p + 1], z = (S) => s(O(V, $(v, V), S));
     o.push({ a: z(w), b: z(D), hidden: c.hidden, piece: c, depth: M(O(V, $(v, V), (w + D) / 2), n.d) });
   }
   const u = Math.max(i * 50, 1), b = /* @__PURE__ */ new Map(), y = (c, m) => {
-    const p = Math.floor(Math.min(c.a[0], c.b[0]) / u), w = Math.floor(Math.max(c.a[0], c.b[0]) / u), D = Math.floor(Math.min(c.a[1], c.b[1]) / u), T = Math.floor(Math.max(c.a[1], c.b[1]) / u);
-    if ((w - p + 1) * (T - D + 1) > 4096) {
+    const p = Math.floor(Math.min(c.a[0], c.b[0]) / u), w = Math.floor(Math.max(c.a[0], c.b[0]) / u), D = Math.floor(Math.min(c.a[1], c.b[1]) / u), K = Math.floor(Math.max(c.a[1], c.b[1]) / u);
+    if ((w - p + 1) * (K - D + 1) > 4096) {
       m("wide");
       return;
     }
     for (let A = p; A <= w; A++)
-      for (let P = D; P <= T; P++)
+      for (let P = D; P <= K; P++)
         m(A + "," + P);
   }, I = (c) => {
     const m = c.b[0] - c.a[0], p = c.b[1] - c.a[1], w = Math.hypot(m, p);
@@ -13076,15 +13092,15 @@ function Nn(e, n, t, i, r) {
     });
     for (const A of b.get("wide") ?? [])
       D.add(A);
-    const T = [];
+    const K = [];
     for (const A of D) {
       const P = (S) => Math.abs((S[0] - c.a[0]) * p - (S[1] - c.a[1]) * m) / w;
       if (P(A.a) > i || P(A.b) > i)
         continue;
       const V = (S) => ((S[0] - c.a[0]) * m + (S[1] - c.a[1]) * p) / (w * w), v = V(A.a), z = V(A.b);
-      T.push([Math.min(v, z), Math.max(v, z)]);
+      K.push([Math.min(v, z), Math.max(v, z)]);
     }
-    return T.length ? In(0, 1, T).filter(([A, P]) => (P - A) * w > i).map(([A, P]) => ({ ...c, a: [c.a[0] + m * A, c.a[1] + p * A], b: [c.a[0] + m * P, c.a[1] + p * P] })) : [c];
+    return K.length ? In(0, 1, K).filter(([A, P]) => (P - A) * w > i).map(([A, P]) => ({ ...c, a: [c.a[0] + m * A, c.a[1] + p * A], b: [c.a[0] + m * P, c.a[1] + p * P] })) : [c];
   }, g = [];
   for (const c of o.filter((m) => !m.hidden).sort((m, p) => p.depth - m.depth))
     for (const m of I(c))
@@ -13095,10 +13111,10 @@ function Nn(e, n, t, i, r) {
   if (r)
     for (const c of o)
       c.hidden && g.push(...I(c));
-  const f = [], B = /* @__PURE__ */ new Map();
+  const f = [], F = /* @__PURE__ */ new Map();
   for (const c of l) {
-    const m = B.get(c.key);
-    m ? m.push(c) : B.set(c.key, [c]);
+    const m = F.get(c.key);
+    m ? m.push(c) : F.set(c.key, [c]);
   }
   const k = 2 * Math.PI, C = (c) => {
     const m = [];
@@ -13107,8 +13123,8 @@ function Nn(e, n, t, i, r) {
         m.push([0, k]);
         continue;
       }
-      const D = Math.floor(p / k) * k, T = p - D, A = w - D;
-      A > k ? m.push([T, k], [0, A - k]) : m.push([T, A]);
+      const D = Math.floor(p / k) * k, K = p - D, A = w - D;
+      A > k ? m.push([K, k], [0, A - k]) : m.push([K, A]);
     }
     return m.sort((p, w) => p[0] - w[0]);
   }, G = (c) => {
@@ -13123,23 +13139,23 @@ function Nn(e, n, t, i, r) {
     }
     return m;
   }, N = [];
-  for (const c of B.values()) {
+  for (const c of F.values()) {
     const { center: m, radius: p, ellipse: w } = c[0], D = (P, V, v) => {
       w ? N.push({ center: m, major: w.major, ratio: w.ratio, start: P, sweep: V, hidden: v }) : f.push({ center: m, radius: p, start: P, sweep: V, hidden: v });
-    }, T = G(c.filter((P) => !P.hidden).map((P) => [P.from, P.to]));
-    for (const [P, V] of T)
+    }, K = G(c.filter((P) => !P.hidden).map((P) => [P.from, P.to]));
+    for (const [P, V] of K)
       D(P, Math.min(2 * Math.PI, V - P), !1);
     if (!r)
       continue;
-    const A = C(T).flatMap(([P, V]) => [[P, V], [P + k, V + k]]);
+    const A = C(K).flatMap(([P, V]) => [[P, V], [P + k, V + k]]);
     for (const [P, V] of G(c.filter((v) => v.hidden).map((v) => [v.from, v.to])))
       for (const [v, z] of In(P, V, A))
         (z - v) * p > i && D(v, z - v, !0);
   }
-  const F = [], E = [], K = [], x = /* @__PURE__ */ new Map();
+  const B = [], E = [], T = [], x = /* @__PURE__ */ new Map();
   for (const c of g) {
     if (c.piece.candidate.line) {
-      if (F.push(...c.a, ...c.b, c.hidden ? 1 : 0), !c.hidden) {
+      if (B.push(...c.a, ...c.b, c.hidden ? 1 : 0), !c.hidden) {
         const [p, w] = c.piece.candidate.line;
         E.push(c.piece.candidate.body, ...p, ...w, ...c.a, ...c.b);
       }
@@ -13153,18 +13169,18 @@ function Nn(e, n, t, i, r) {
     let m;
     for (const p of c) {
       const w = m?.points.at(-1);
-      m && m.hidden === p.hidden && w && Math.hypot(w[0] - p.a[0], w[1] - p.a[1]) <= i ? m.points.push(p.b) : (m = { points: [p.a, p.b], hidden: p.hidden }, K.push(m));
+      m && m.hidden === p.hidden && w && Math.hypot(w[0] - p.a[0], w[1] - p.a[1]) <= i ? m.points.push(p.b) : (m = { points: [p.a, p.b], hidden: p.hidden }, T.push(m));
     }
   }
-  for (const c of K) {
+  for (const c of T) {
     const m = c.points, p = [m[0]];
     for (let w = 1; w + 1 < m.length; w++) {
-      const D = p.at(-1), T = m[w], A = m[w + 1], P = Math.hypot(A[0] - D[0], A[1] - D[1]);
-      P > 0 && Math.abs((T[0] - D[0]) * (A[1] - D[1]) - (T[1] - D[1]) * (A[0] - D[0])) / P <= i * 0.01 && (T[0] - D[0]) * (A[0] - T[0]) + (T[1] - D[1]) * (A[1] - T[1]) >= 0 || p.push(T);
+      const D = p.at(-1), K = m[w], A = m[w + 1], P = Math.hypot(A[0] - D[0], A[1] - D[1]);
+      P > 0 && Math.abs((K[0] - D[0]) * (A[1] - D[1]) - (K[1] - D[1]) * (A[0] - D[0])) / P <= i * 0.01 && (K[0] - D[0]) * (A[0] - K[0]) + (K[1] - D[1]) * (A[1] - K[1]) >= 0 || p.push(K);
     }
     p.push(m.at(-1)), c.points = p;
   }
-  return { segments: F, picks: E, lines: { arcs: f, polylines: K, ellipses: N } };
+  return { segments: B, picks: E, lines: { arcs: f, polylines: T, ellipses: N } };
 }
 function Dt(e, n) {
   const t = e.faces[n];
@@ -13214,41 +13230,41 @@ function ta(e, n) {
   }
   if (t.reduce((v, z) => v + (i.has(z.id) ? 0 : z.indices.length / 3), 0) > 1e5)
     throw mn();
-  const u = Math.max(1e-6, ...t.map((v) => i.get(v.id)?.tolerance ?? 0)), b = Math.max(...[0, 1, 2].map((v) => o[v] - s[v])), y = Math.max(2 * u, b * 1e-7, 1e-6), I = 2 * u, g = Math.max(1e-6, b * 1e-9), f = Math.max(1e-4, u * 0.5), B = /* @__PURE__ */ new Map(), k = t.map((v) => {
+  const u = Math.max(1e-6, ...t.map((v) => i.get(v.id)?.tolerance ?? 0)), b = Math.max(...[0, 1, 2].map((v) => o[v] - s[v])), y = Math.max(2 * u, b * 1e-7, 1e-6), I = 2 * u, g = Math.max(1e-6, b * 1e-9), f = Math.max(1e-4, u * 0.5), F = /* @__PURE__ */ new Map(), k = t.map((v) => {
     const z = i.get(v.id);
     return z ? Qr(z, g, I) : { positions: v.positions, indices: v.indices };
   }), C = { tessellated: 0 }, G = (v, z) => t.flatMap((S, H) => {
     const U = i.get(S.id);
     if (U)
       return qr(U, H, v, z ? C : { tessellated: 0 });
-    let _ = B.get(S.id);
-    return _ || (_ = At(S), B.set(S.id, _)), Jr(_, H, v);
-  }), N = [0, 1, 2, 3, 4, 5, 6, 7].map((v) => [v & 1 ? o[0] : s[0], v & 2 ? o[1] : s[1], v & 4 ? o[2] : s[2]]), F = (v) => {
+    let _ = F.get(S.id);
+    return _ || (_ = At(S), F.set(S.id, _)), Jr(_, H, v);
+  }), N = [0, 1, 2, 3, 4, 5, 6, 7].map((v) => [v & 1 ? o[0] : s[0], v & 2 ? o[1] : s[1], v & 4 ? o[2] : s[2]]), B = (v) => {
     const z = N.map((H) => M(H, v.u)), S = N.map((H) => M(H, v.v));
     return { offset: [Math.min(...z), Math.min(...S)], extent: [Math.max(...z) - Math.min(...z), Math.max(...S) - Math.min(...S)] };
-  }, E = [], K = [], x = t.map((v) => i.get(v.id)), c = xn.map((v, z) => {
-    const S = Gr[z], { offset: H, extent: U } = F(S), _ = Rn(G(S, !0), k, S, H, U, y, 3 * I), Z = Nn(_, S, H, f, !0);
-    return E.push(Z.lines), K.push(ea(x, S, H, Z.lines)), { view: v.view, width: U[0], height: U[1], segments: Float64Array.from(Z.segments), edgePicks: Float64Array.from(Z.picks) };
-  }), { offset: m, extent: p } = F(Ue), w = Nn(Rn(G(Ue, !1), k, Ue, m, p, y, 3 * I), Ue, m, f, !1), D = t.filter((v) => !i.has(v.id)).map((v) => {
+  }, E = [], T = [], x = t.map((v) => i.get(v.id)), c = xn.map((v, z) => {
+    const S = Gr[z], { offset: H, extent: U } = B(S), _ = Rn(G(S, !0), k, S, H, U, y, 3 * I), Z = Nn(_, S, H, f, !0);
+    return E.push(Z.lines), T.push(ea(x, S, H, Z.lines)), { view: v.view, width: U[0], height: U[1], segments: Float64Array.from(Z.segments), edgePicks: Float64Array.from(Z.picks) };
+  }), { offset: m, extent: p } = B(Ue), w = Nn(Rn(G(Ue, !1), k, Ue, m, p, y, 3 * I), Ue, m, f, !1), D = t.filter((v) => !i.has(v.id)).map((v) => {
     const z = r.get(v.id);
     return { id: v.id, name: z?.name ?? v.id, reason: z?.message ?? Ne("The exact kernel did not return this body.") };
-  }), T = t.filter((v) => i.has(v.id)).map((v) => v.id), A = [1 / 0, 1 / 0, 1 / 0], P = [-1 / 0, -1 / 0, -1 / 0];
-  for (const v of T) {
+  }), K = t.filter((v) => i.has(v.id)).map((v) => v.id), A = [1 / 0, 1 / 0, 1 / 0], P = [-1 / 0, -1 / 0, -1 / 0];
+  for (const v of K) {
     const z = i.get(v).bounds;
     for (const S of [0, 1, 2])
       A[S] = Math.min(A[S], z.min[S]), P[S] = Math.max(P[S], z.max[S]);
   }
-  const V = T.length ? na(T.map((v) => i.get(v)), A, P) : { size: [0, 0, 0], holes: [] };
+  const V = K.length ? na(K.map((v) => i.get(v)), A, P) : { size: [0, 0, 0], holes: [] };
   return {
     views: c,
     origin: s,
     bodyIds: t.map((v) => v.id),
     sourceKey: e.sourceKey,
     lines: E,
-    holes: K,
+    holes: T,
     iso: { width: p[0], height: p[1], segments: Float64Array.from(w.segments), lines: w.lines },
-    exact: { exactBodies: T, meshBodies: D, tessellatedSilhouettes: C.tessellated, tolerance: u, ...V },
-    topology: T.map((v) => {
+    exact: { exactBodies: K, meshBodies: D, tessellatedSilhouettes: C.tessellated, tolerance: u, ...V },
+    topology: K.map((v) => {
       const z = i.get(v);
       return {
         id: v,
@@ -13273,13 +13289,13 @@ function At(e) {
   }
   const r = [], s = /* @__PURE__ */ new Map();
   for (let o = 0; o < e.indices.length; o += 3) {
-    const l = i[e.indices[o]], h = i[e.indices[o + 1]], u = i[e.indices[o + 2]], b = t[l], y = t[h], I = t[u], [g, f, B] = y.map((K, x) => K - b[x]), [k, C, G] = I.map((K, x) => K - b[x]), N = [f * G - B * C, B * k - g * G, g * C - f * k], F = Math.hypot(...N);
-    if (F <= 1e-12)
+    const l = i[e.indices[o]], h = i[e.indices[o + 1]], u = i[e.indices[o + 2]], b = t[l], y = t[h], I = t[u], [g, f, F] = y.map((T, x) => T - b[x]), [k, C, G] = I.map((T, x) => T - b[x]), N = [f * G - F * C, F * k - g * G, g * C - f * k], B = Math.hypot(...N);
+    if (B <= 1e-12)
       continue;
-    const E = [N[0] / F, N[1] / F, N[2] / F];
+    const E = [N[0] / B, N[1] / B, N[2] / B];
     r.push({ a: l, b: h, c: u });
-    for (const [K, x] of [[l, h], [h, u], [u, l]]) {
-      const c = Math.min(K, x), m = Math.max(K, x), p = c * t.length + m, w = s.get(p);
+    for (const [T, x] of [[l, h], [h, u], [u, l]]) {
+      const c = Math.min(T, x), m = Math.max(T, x), p = c * t.length + m, w = s.get(p);
       w ? w.normals.push(E) : s.set(p, { a: c, b: m, normals: [E] });
     }
   }
@@ -13287,7 +13303,7 @@ function At(e) {
 }
 function da(e, n, t, i) {
   const { a: r, b: s, c: o, det: l } = e, h = (g) => {
-    const f = g[0] - r[0], B = g[1] - r[1], k = (f * (o[1] - r[1]) - B * (o[0] - r[0])) / l, C = ((s[0] - r[0]) * B - (s[1] - r[1]) * f) / l;
+    const f = g[0] - r[0], F = g[1] - r[1], k = (f * (o[1] - r[1]) - F * (o[0] - r[0])) / l, C = ((s[0] - r[0]) * F - (s[1] - r[1]) * f) / l;
     return [k, C, 1 - k - C, r[2] + k * (s[2] - r[2]) + C * (o[2] - r[2]) - g[2] - i];
   }, u = h(n), b = h(t);
   let y = 0, I = 1;
@@ -13302,22 +13318,22 @@ function da(e, n, t, i) {
   return I - y > 1e-8 ? [y, I] : void 0;
 }
 function ha(e, n, t, i) {
-  const { horizontal: r, vertical: s, depth: o, near: l } = n, h = i[r] - t[r], u = i[s] - t[s], b = Math.max(1e-6, Math.min(2e-3, (i[o] - t[o]) * 1e-6)), y = e.map((E) => E.vertices.map((K) => [K[r] - t[r], K[s] - t[s], K[o] * l])), I = Array.from({ length: De * De }, () => []), g = (E, K) => Math.min(De - 1, Math.max(0, Math.floor(E / K * De))), f = (E, K) => {
+  const { horizontal: r, vertical: s, depth: o, near: l } = n, h = i[r] - t[r], u = i[s] - t[s], b = Math.max(1e-6, Math.min(2e-3, (i[o] - t[o]) * 1e-6)), y = e.map((E) => E.vertices.map((T) => [T[r] - t[r], T[s] - t[s], T[o] * l])), I = Array.from({ length: De * De }, () => []), g = (E, T) => Math.min(De - 1, Math.max(0, Math.floor(E / T * De))), f = (E, T) => {
     const x = g(E.left, h), c = g(E.right, h), m = g(E.bottom, u), p = g(E.top, u);
     for (let w = m; w <= p; w++)
       for (let D = x; D <= c; D++)
-        K(w * De + D);
-  }, B = (E, K, x) => {
-    const [c, m] = E[0] <= K[0] ? [E, K] : [K, E], p = m[0] - c[0];
+        T(w * De + D);
+  }, F = (E, T, x) => {
+    const [c, m] = E[0] <= T[0] ? [E, T] : [T, E], p = m[0] - c[0];
     if (p < 1e-10) {
-      f(sn(E, K), x);
+      f(sn(E, T), x);
       return;
     }
     const w = m[1] - c[1], D = h / De;
-    for (let T = g(c[0], h); T <= g(m[0], h); T++) {
-      const A = c[1] + w * Math.max(0, (T * D - c[0]) / p), P = c[1] + w * Math.min(1, ((T + 1) * D - c[0]) / p);
+    for (let K = g(c[0], h); K <= g(m[0], h); K++) {
+      const A = c[1] + w * Math.max(0, (K * D - c[0]) / p), P = c[1] + w * Math.min(1, ((K + 1) * D - c[0]) / p);
       for (let V = g(Math.min(A, P), u); V <= g(Math.max(A, P), u); V++)
-        x(V * De + T);
+        x(V * De + K);
     }
   };
   let k = 0, C = 0;
@@ -13325,31 +13341,31 @@ function ha(e, n, t, i) {
     if (++k > ra)
       throw fn();
   };
-  for (const [E, K] of e.entries())
-    for (const x of K.faces) {
+  for (const [E, T] of e.entries())
+    for (const x of T.faces) {
       const [c, m, p] = [y[E][x.a], y[E][x.b], y[E][x.c]], w = (m[0] - c[0]) * (p[1] - c[1]) - (m[1] - c[1]) * (p[0] - c[0]);
       if (Math.abs(w) < 1e-10)
         continue;
       const D = { a: c, b: m, c: p, det: w, box: sn(c, m, p), nearest: Math.max(c[2], m[2], p[2]) };
-      f(D.box, (T) => {
-        G(), I[T].push(D);
+      f(D.box, (K) => {
+        G(), I[K].push(D);
       });
     }
-  const N = [], F = [];
-  for (const [E, K] of e.entries())
-    for (const x of K.edges) {
+  const N = [], B = [];
+  for (const [E, T] of e.entries())
+    for (const x of T.edges) {
       const [c, ...m] = x.normals;
       if (m.length && !m.some((U) => la(c, U) < sa || c[o] * l > 1e-8 != U[o] * l > 1e-8))
         continue;
       const p = y[E][x.a], w = y[E][x.b], D = Math.hypot(w[0] - p[0], w[1] - p[1]);
       if (D < 1e-5)
         continue;
-      const T = sn(p, w), A = Math.min(p[2], w[2]) + b, P = /* @__PURE__ */ new Set(), V = [];
+      const K = sn(p, w), A = Math.min(p[2], w[2]) + b, P = /* @__PURE__ */ new Set(), V = [];
       let v = !1;
-      B(p, w, (U) => {
+      F(p, w, (U) => {
         if (!v)
           for (const _ of I[U]) {
-            if (G(), _.nearest <= A || !oa(T, _.box) || P.has(_))
+            if (G(), _.nearest <= A || !oa(K, _.box) || P.has(_))
               continue;
             if (P.add(_), ++C > aa)
               throw fn();
@@ -13367,7 +13383,7 @@ function ha(e, n, t, i) {
         if ((_ - U) * D <= 1e-5)
           return;
         const J = z(U), ee = z(_);
-        N.push(...J, ...ee, Z ? 1 : 0), Z || F.push(E, ...K.vertices[x.a], ...K.vertices[x.b], ...J, ...ee);
+        N.push(...J, ...ee, Z ? 1 : 0), Z || B.push(E, ...T.vertices[x.a], ...T.vertices[x.b], ...J, ...ee);
       };
       let H = 0;
       for (let U = 0; U < V.length; U++) {
@@ -13379,7 +13395,7 @@ function ha(e, n, t, i) {
       }
       S(H, 1, !1);
     }
-  return { view: n.view, width: h, height: u, segments: Float64Array.from(N), edgePicks: Float64Array.from(F) };
+  return { view: n.view, width: h, height: u, segments: Float64Array.from(N), edgePicks: Float64Array.from(B) };
 }
 function ca(e) {
   const n = e.bodies.filter((o) => !o.reference && !o.hole && o.indices.length > 0);

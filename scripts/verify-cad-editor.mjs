@@ -10,6 +10,8 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const sdkOnly=process.argv.includes('--sdk-only');
 const expectAbsent=process.argv.includes('--expect-absent');
 const ipad=process.argv.includes('--ipad');
+const upToFace=process.argv.includes('--up-to-face');
+assert.ok(!upToFace||(!sdkOnly&&!expectAbsent),'--up-to-face requires the built GUI with CAD enabled');
 const trace=message=>{if(process.env.BW_CAD_CHECK_DEBUG)process.stderr.write(message+'\n');};
 const build=resolve(process.env.BW_GUI_BUILD_ROOT || resolve(root,'packages/scratch-gui/build'));
 const fixture=`<!doctype html><div id="cad" style="height:700px"></div><script type="module">
@@ -135,6 +137,53 @@ try{
   // STEP as exact bodies and STEP export at the top, exact modeling and drawings as submenus.
   // With the compact chrome ("..." toggle) the File menu moves into the CAD tab's bar.
   const activate=locator=>ipad?locator.tap():locator.click();
+  if(upToFace){
+   const {block,before}=await page.evaluate(async()=>{
+    const {editor}=window.__bwCad;
+    const block=editor.session.add({kind:'box',size:[40,30,20]},{name:'Block',transform:{position:[0,0,10],rotation:[0,0,0],scale:[1,1,1]}});
+    await editor.whenIdle();
+    return {block,before:editor.session.serialize()};
+   });
+   const terminalToggle=cad.getByRole('button',{name:'Terminal',exact:true});
+   await activate(terminalToggle);
+   const terminal=cad.getByRole('region',{name:'CAD terminal',exact:true});
+   const command=terminal.getByRole('combobox',{name:'CAD command'});
+   await command.fill('face-sketch cut up-to bottom "Block" --face top --rect 10x10 --offset -2');
+   await command.press('Enter');
+   const outcome=terminal.locator('.terminal-entry.error').or(terminal.getByText(/^Cut into a face \(/));
+   assert.match(await outcome.first().textContent({timeout:120000}),/^Cut into a face \(/);
+   const cut=await page.evaluate(async()=>{
+    const geometry=await window.__bwCad.editor.whenIdle();
+    const saved=JSON.parse(localStorage.getItem('bw-cad-document'));
+    const id=saved.roots[0],feature=saved.nodes[id];
+    return {
+     version:saved.version,roots:saved.roots,kind:feature.kind,source:feature.source,operation:feature.operation,
+     offset:feature.size,endFace:feature.upTo?.face,sketchFace:saved.sketches?.[feature.sketchId]?.plane?.face,
+     bodies:geometry.bodies.map(({id,volume})=>({id,volume}))
+    };
+   });
+   assert.equal(cut.version,114);
+   assert.equal(cut.roots.length,1);
+   assert.equal(cut.kind,'exact-feature');
+   assert.equal(cut.source,block);
+   assert.equal(cut.operation,'cut');
+   assert.equal(cut.offset,-2);
+   assert.ok(cut.endFace?.startsWith(block+':')&&cut.sketchFace?.startsWith(block+':'));
+   assert.notEqual(cut.endFace,cut.sketchFace);
+   assert.deepEqual(cut.bodies.map(body=>body.id),cut.roots);
+   assert.ok(Math.abs(cut.bodies[0].volume-22200)<0.1,'18 mm pocket leaves 22,200 mm³');
+   await activate(terminal.getByRole('button',{name:'Close terminal',exact:true}));
+   await terminal.waitFor({state:'hidden'});
+   await activate(page.getByRole('button',{name:'Undo',exact:true}).first());
+   const undone=await page.evaluate(async()=>{
+    const {editor}=window.__bwCad;
+    const geometry=await editor.whenIdle();
+    return {text:editor.session.serialize(),saved:localStorage.getItem('bw-cad-document'),volume:geometry.volume};
+   });
+   assert.equal(undone.text,before);
+   assert.equal(undone.saved,before);
+   assert.ok(Math.abs(undone.volume-24000)<0.1,'host Undo restores the uncut block');
+  }else{
   const fileMenu=()=>activate(page.getByTestId('bw-file-menu-trigger').filter({visible:true}).first());
   const item=name=>page.getByRole('menuitem',{name,exact:true}).filter({visible:true}).first();
   {
@@ -278,9 +327,10 @@ try{
 
   }
   }
+  }
  }
  assert.deepEqual(errors,[]);
- console.log(expectAbsent?'PASS CAD-off build: stored opt-in cannot reveal a tab, setting or fetch the SDK':sdkOnly?'PASS CAD SDK: real WASM box volume, worker, disposal/remount and host-owned undo':'PASS CAD tab: default off, lazy SDK, setting on/off, real shape UI, persistence and host Undo');
+ console.log(upToFace?'PASS CAD Up to Face: saved v114 pocket, 22,200 mm³ and host Undo':expectAbsent?'PASS CAD-off build: stored opt-in cannot reveal a tab, setting or fetch the SDK':sdkOnly?'PASS CAD SDK: real WASM box volume, worker, disposal/remount and host-owned undo':'PASS CAD tab: default off, lazy SDK, setting on/off, real shape UI, persistence and host Undo');
 }catch(error){
  if(activePage){
   await mkdir(resolve(root,'artifacts'),{recursive:true});
