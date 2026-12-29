@@ -187,6 +187,34 @@ smoke test exercised the staged runner in an iframe. Desktop installation and
 additional browser engines remain open.
 [Package interface, CLI, Worker and browser runner](https://github.com/CrispStrobe/cw-board/blob/f19506a8648d6d8dbeed190ebde606b2a18267cc/docs/PORTABLE-CPU-PACKAGE.md)
 
+### Offline CPU ROM runner candidate
+
+To use the same local package as an external consumer, unpack
+`@crispstrobe/cpu-cores` 0.4.1 from
+[cw-board 803521f5](https://github.com/CrispStrobe/cw-board/commit/803521f57f8afc0df9914810d8ebcf356425d839)
+or point to its installed directory. Run from the app checkout.
+
+```sh
+export CW_PORTABLE_CPU_PACKAGE=/absolute/path/to/node_modules/@crispstrobe/cpu-cores
+node --test test/portable-cpu-machines.test.mjs
+node scripts/verify-portable-cpu.mjs
+node scripts/package-portable-cpu.mjs
+```
+
+The setting also applies to the CPU portion of the combined player build.
+It pins the digest of SHA256SUMS and checks every listed file before
+staging the browser subset, LICENSE, LICENSE-MIT and NOTICE.md. A missing
+or changed file stops staging even with a warm cache. No network fallback
+occurs in this mode. Other app assets still have their own sources.
+Unset the variable and rerun staging to restore the previous CPU pin.
+
+The verifier uses the staged worker through a Node message adapter and
+the verified package CLI. The eight-write countdown at $0200 writes
+8 through 1 to $4000, ends at $0208 and takes 25 instructions. The two
+6502 variants take 73 cycles and Z80 takes 234. Check incremental execution,
+a rejected oversized request, reset, whole-run state and CLI agreement.
+Rendered GUI and native packaging checks remain separate.
+
 The EMBED-5/6 CPU fixture now matches on Node and Deno and in relocated
 macOS arm64 standalone binaries built with both runtimes. This is the first
 target receipt for this fixture. Linux and Windows qualification remain open.
