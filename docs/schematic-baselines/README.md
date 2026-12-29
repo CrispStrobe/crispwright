@@ -133,3 +133,16 @@ and for overlapping symbols before comparing each saved SVG.
 - `z80-pd-bench` — A7 is drawn between the CPU and RAM. The output resistor
   for LED 6 now sits by the latch. A separate SVG connectivity check traced
   all 246 connected pins and detected an open A7 net when that wire was cut.
+
+### Review on 2026-12-29
+
+The Circuit UI layout update changes three of the eight previous drawings.
+The relay isolator now puts the coil on the left and the load on the right.
+The changeover relay retains its five labelled terminals. The seated Z80
+bench keeps its 35 symbols clear of one another. The board-free Z80 bench
+is a separate layout with a known pull-down spacing issue.
+
+Alarm Sounder joins the comparison set. SW1 switches the supply to R1 and
+the 555 RESET and VCC pins. The renderer still uses matching VCC2 ports
+across this connection. The wiring test checks all seven nets in both
+layouts. A direct supply wire remains a separate renderer change.
