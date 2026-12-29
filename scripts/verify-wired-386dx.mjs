@@ -175,7 +175,17 @@ function start (doc, options = {}) {
 function bands ({width, height, rgba}) {
     assert.deepEqual([width, height], [320, 200]);
     const pixels = new Uint32Array(rgba.buffer, rgba.byteOffset, width * height);
-    return Array.from({length: 8}, (_, row) => pixels[(12 + row * 25) * width + 160]);
+    // The guest writes 4,000 words per band. Check the edges and all
+    // intervening rows too, including after a detached screen reconnects.
+    const size = width * 25;
+    return Array.from({length: 8}, (_, row) => {
+        const start = row * size;
+        const color = pixels[start];
+        for (let i = start; i < start + size; i++) {
+            if (pixels[i] !== color) assert.fail(`VGA band ${row} differs at pixel ${i % width},${Math.floor(i / width)}`);
+        }
+        return color;
+    });
 }
 
 function ink (picture, column) {
