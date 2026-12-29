@@ -309,7 +309,7 @@ jobs:
     if: github.event.pull_request.draft != true
     name: Electron Starter on the emulated PicoBB
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -317,7 +317,16 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            packages/crisp-basic/package-lock.json
       - name: Install locked test dependencies
+        env:
+          npm_config_prefer_offline: 'true'
+          npm_config_fetch_timeout: '60000'
+          npm_config_fetch_retry_mintimeout: '2000'
+          npm_config_fetch_retry_maxtimeout: '10000'
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           npm ci --prefix packages/crisp-basic --ignore-scripts --no-audit --no-fund
@@ -455,7 +464,7 @@ jobs:
   wasm:
     if: github.event.pull_request.draft != true
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: packages/crisp-basic
@@ -465,7 +474,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: package-lock.json
+          cache-dependency-path: |
+            package-lock.json
+            packages/crisp-basic/package-lock.json
       - name: Check out the pinned SDK installer
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -478,6 +489,11 @@ jobs:
           .build/emsdk/emsdk install 3.1.64
           .build/emsdk/emsdk activate 3.1.64
       - name: Install native parity and browser test dependencies
+        env:
+          npm_config_prefer_offline: 'true'
+          npm_config_fetch_timeout: '60000'
+          npm_config_fetch_retry_mintimeout: '2000'
+          npm_config_fetch_retry_maxtimeout: '10000'
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends build-essential nasm
