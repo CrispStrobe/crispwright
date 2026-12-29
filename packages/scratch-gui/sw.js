@@ -201,9 +201,12 @@ self.addEventListener('fetch', event => {
         // so a fetch rejection with nothing cached resolved to undefined and took the whole app
         // down with a white screen. A network failure must degrade to a network failure, not to
         // a service worker exception.
+        const mutableChunk = url.pathname.includes('/chunks/') && !HASHED.test(url.pathname);
         const fromNetwork = (async () => {
             try {
-                const resp = await fetch(req);
+                // A plain fetch can reuse a still-fresh HTTP cache entry from
+                // the previous build even when we bypass Cache Storage.
+                const resp = mutableChunk ? await fetch(req, {cache: 'no-cache'}) : await fetch(req);
                 if (resp && resp.status === 200 && resp.type === 'basic') {
                     cache.put(req, resp.clone());
                 }
@@ -220,7 +223,7 @@ self.addEventListener('fetch', event => {
         // and stale-while-revalidate serves that copy again on every reload. Fetch
         // them network-first; the cache is only the offline fallback. v5 purges the
         // stale entries v4 browsers already hold.
-        if (url.pathname.includes('/chunks/') && !HASHED.test(url.pathname)) {
+        if (mutableChunk) {
             const fresh = await fromNetwork;
             if (fresh && fresh.ok) return fresh;
             if (cached && cached.ok) return cached;
