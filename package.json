@@ -177,7 +177,7 @@
         "@xterm/xterm": "6.0.0",
         "acorn": "8.14.0",
         "crisp-arcade": "github:CrispStrobe/crisp-arcade#2e6cb3a0e4f81149b422e47abdb3ecd794e7c089",
-        "cw-board": "github:CrispStrobe/cw-board#e0687320d7ad5126519b623668540f668f139913",
+        "cw-board": "github:CrispStrobe/cw-board#dae3949f41be5816f54ffa69cb4d89c19eea7ff0",
         "cw-circuit-ui": "github:CrispStrobe/cw-circuit-ui#baed9dbc61538d1f20e1675c0dd528794036a821",
         "digitaljs": "^0.14.2",
         "jszip": "3.10.1",

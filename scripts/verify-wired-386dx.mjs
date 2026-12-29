@@ -175,7 +175,17 @@ function start (doc, options = {}) {
 function bands ({width, height, rgba}) {
     assert.deepEqual([width, height], [320, 200]);
     const pixels = new Uint32Array(rgba.buffer, rgba.byteOffset, width * height);
-    return Array.from({length: 8}, (_, row) => pixels[(12 + row * 25) * width + 160]);
+    // The guest writes 4,000 words per band. Check the edges and all
+    // intervening rows too, including after a detached screen reconnects.
+    const size = width * 25;
+    return Array.from({length: 8}, (_, row) => {
+        const start = row * size;
+        const color = pixels[start];
+        for (let i = start; i < start + size; i++) {
+            if (pixels[i] !== color) assert.fail(`VGA band ${row} differs at pixel ${i % width},${Math.floor(i / width)}`);
+        }
+        return color;
+    });
 }
 
 function ink (picture, column) {
@@ -254,8 +264,17 @@ function checkPC (doc, vga) {
     }
     const initialImage = disks.image?.slice();
     let picture;
-    const detach = display.onPicture(frame => { picture = frame; });
-    const run = start(doc, {diskette: disks.image, onPicture: session.publishPicture});
+    let detach = display.onPicture(frame => { picture = frame; });
+    let pc;
+    const run = start(doc, {
+        diskette: disks.image,
+        createCircuitBoard (...args) {
+            const built = wired386DXCircuitBoard(engine)(...args);
+            pc = built.board;
+            return built;
+        },
+        ...(session.pictureOptions?.() ?? {onPicture: session.publishPicture})
+    });
     session.stop = run.stop;
     const keyboard = createPCKeyboard(display.sendKey);
     const press = code => {
@@ -269,8 +288,11 @@ function checkPC (doc, vga) {
             let restored;
             display.onPicture(frame => { restored = frame; })();
             assert.deepEqual(bands(restored), first);
+            detach();
             press('KeyA');
             run.until(() => run.state.postByte === 2);
+            assert.deepEqual(bands(picture), first);
+            detach = display.onPicture(frame => { picture = frame; });
             assert.deepEqual(bands(picture).slice(0, 7), first.slice(1));
             press('Escape');
             assert.equal(run.until().status, 'halted');
@@ -283,8 +305,21 @@ function checkPC (doc, vga) {
             assert.ok(display.moveMouse({dx: 3, dy: -1}));
             press('KeyK');
             run.until(() => ink(picture, 6));
-            run.stop();
-            assert.equal(run.state.status, 'stopped');
+            const lines = () => pc.readTextScreen().slice(0, 2);
+            assert.deepEqual(lines(), ['TYPE:xk', '']);
+            press('Enter');
+            press('KeyA');
+            run.until(() => lines()[1] === 'a');
+            press('Backspace');
+            run.until(() => lines()[1] === '');
+            press('Backspace');
+            press('KeyB');
+            press('Tab');
+            press('KeyC');
+            run.until(() => lines()[1] === 'b       c');
+            assert.equal(lines()[0], 'TYPE:xk');
+            press('Escape');
+            assert.equal(run.until().status, 'halted');
             assert.deepEqual(display.exportDiskette(), initialImage);
             assert.equal(display.sendKey([0x1e]), false);
         }
