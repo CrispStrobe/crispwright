@@ -34,7 +34,7 @@ const makeExtension = (vm, locale, name) => {
     }
 };
 
-for (const [name, count, primitive] of [['ev3dev', 12, 'getScriptCount'], ['ev3comprehensive', 13, 'connect'], ['legorcx', 7, 'setPower']]) {
+for (const [name, count, primitive] of [['ev3dev', 12, 'getScriptCount'], ['ev3comprehensive', 13, 'connect'], ['legorcx', 8, 'setPower']]) {
 test(`real ${name} adapter retains localized palette headers and executable blocks`, () => {
     for (const locale of ['en', 'de']) {
         const vm = new VM();
@@ -47,6 +47,10 @@ test(`real ${name} adapter retains localized palette headers and executable bloc
             assert.equal(prepared.blocks.length, info.blocks.length, `${locale}: no metadata was rejected`);
             const headers = prepared.blocks.filter(block => block.blockType === 'label');
             assert.equal(headers.length, count, `${locale}: every header survives registration`);
+            if (name === 'legorcx') {
+                const bridge = locale === 'de' ? 'ESP32 IR-Bridge (BLE)' : 'ESP32 IR Bridge (BLE)';
+                assert.equal(headers.filter(header => header.text === bridge).length, 1);
+            }
             const xml = vm.runtime.getBlocksXML().find(category => category.id === info.id).xml;
             assert.equal((xml.match(/<label /g) || []).length, count);
             for (const header of headers) assert.ok(xml.includes(header.xml), header.text);

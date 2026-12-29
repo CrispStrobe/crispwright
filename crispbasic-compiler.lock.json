@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "https://github.com/CrispStrobe/crispbasic.git",
-  "commit": "f25b836e9954def641e01a9d3606935723a7bdb6",
+  "commit": "0c85aa5677b8212958f7887d6ae1e6a06c7b15f5",
   "files": {
     "LICENSE": {
       "bytes": 1520,
@@ -31,13 +31,17 @@
       "bytes": 17606,
       "sha256": "ab0e6ef7c66a21fbd37a37682cb775212518501d457b6f3bd13d3c5b0c4752f7"
     },
+    "src/compiler/c-string.mjs": {
+      "bytes": 395,
+      "sha256": "596f125c81013b24835522f442aad031f1cc945a3729c3f7ec8e3abf5ea571ac"
+    },
     "src/compiler/compact-platforms.mjs": {
       "bytes": 22876,
       "sha256": "4789a5f2d38b9d1979afdba4e767f9621e29a0001ca8997e4ad906b896f5b7fc"
     },
     "src/compiler/compact.mjs": {
-      "bytes": 41046,
-      "sha256": "cd125e7fc46eb67a48c1cb9446fb6b883b3c21607c1bcd6560c659a2e3f663b1"
+      "bytes": 40947,
+      "sha256": "1b3be6683f16ef6cfe0da7d6bb5aeccb881aa8b9697b7ba94f5727beca0e28ef"
     },
     "src/compiler/eval.mjs": {
       "bytes": 35269,
@@ -60,12 +64,12 @@
       "sha256": "dece9f01de449c6a9eca873737cf06acadf4a018c70caac01d5ba341a65b62bc"
     },
     "src/compiler/index.mjs": {
-      "bytes": 475134,
-      "sha256": "d64e3b87afa3df7fc7235ff4833bf4a31458cca8e22d0e722d00ed4cd5c72888"
+      "bytes": 481705,
+      "sha256": "893d0bc3e4f237aa62c07959628e4b12482afa1f19a2a08455b4d0948772407e"
     },
     "src/compiler/linkage.mjs": {
-      "bytes": 10506,
-      "sha256": "86db9a36606463e7a8dc86a0593c9e1d2fcc421518baecd6a184e9d9a87a5475"
+      "bytes": 10906,
+      "sha256": "28bb06ca1d1a88a7be883b2d0617fe6a50dacb6de7c0f0ce692c8c433476fd50"
     },
     "src/compiler/os-command.mjs": {
       "bytes": 13142,
@@ -84,8 +88,8 @@
       "sha256": "06cab4e39d83229819d22a43384cffedb4f0f445fd49abf4e6172e2411869f1e"
     },
     "src/compiler/routines.mjs": {
-      "bytes": 26304,
-      "sha256": "3d3cb45a9af672dab4845e4554a893e37f126fc0ee0d2d39ae2939d7e82aab47"
+      "bytes": 26380,
+      "sha256": "f24a3547c2306eac9a1fef69fed501e248831b5e1b82ce7f8c5318be9c03ea84"
     },
     "src/compiler/runtime.mjs": {
       "bytes": 172469,
@@ -116,8 +120,8 @@
       "sha256": "3f586d7ea7715781e639e20f1969df90074c5ab7a585cf60d12d3fd2e03d518e"
     },
     "src/source.mjs": {
-      "bytes": 6903,
-      "sha256": "852790802d37e2a9a0c2d7e62deb99e0107e1e76b94f66fc20ffc4d148fc32e0"
+      "bytes": 6923,
+      "sha256": "9ee3d47d432574bd69b4fccedb63d27122dc136c0079932c00a15a18dc506c1a"
     }
   }
 }

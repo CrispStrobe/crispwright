@@ -43,6 +43,14 @@ Each is recorded in the linked notes once decided; agents do not decide these.
 
 ## Reusable emulator packages — [notes](notes/reusable-emulators.md), [plan](docs/REUSABLE-EMULATORS.md)
 
+- EMBED-11 — Extract a [portable emulator supplier](docs/REUSABLE-EMULATORS.md#repository-split) in stages.
+  Start with the three CPU cores, shared CLI and browser player. Keep one
+  canonical implementation and use MPL-2.0 for new first-party files.
+  Compare an independent wrapper and CrispWright on the same verified tarball.
+  Admit the functional PC next. Keep wired buses in cw-board until a real
+  circuit consumer passes disconnection, wait-state and timing tests.
+  *Done when* both consumers pass from a clean install, releases carry
+  source and notices, and the previous pin restores the previous behavior.
 - EMBED-0: inventory file provenance, supplier ownership and media terms; define versioned CPU and machine APIs.
   *Done when:* the inventory and API boundaries are recorded in docs/REUSABLE-EMULATORS.md.
 - EMBED-1/2: a reusable 6502/65C02 package, then Z80 with CP/M and Spectrum profiles separate from the CPU.

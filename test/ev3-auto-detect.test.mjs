@@ -25,11 +25,8 @@ const {bundleSource} = await import('../scripts/spike/bundled-upstream.mjs');
  */
 const harness = function ({serialPorts = [], answers = {}} = {}) {
     const tried = [];
-    const previous = {
-        navigator: globalThis.navigator,
-        WebSocket: globalThis.WebSocket,
-        fetch: globalThis.fetch
-    };
+    const previous = ['window', 'navigator', 'WebSocket', 'fetch', 'document', 'localStorage',
+        'addEventListener', 'alert'].map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
 
     globalThis.window = globalThis;
     Object.defineProperty(globalThis, 'navigator', {
@@ -76,10 +73,10 @@ const harness = function ({serialPorts = [], answers = {}} = {}) {
         instance,
         tried,
         restore () {
-            Object.defineProperty(globalThis, 'navigator',
-                {value: previous.navigator, configurable: true, writable: true});
-            globalThis.WebSocket = previous.WebSocket;
-            globalThis.fetch = previous.fetch;
+            for (const [name, descriptor] of previous) {
+                if (descriptor) Object.defineProperty(globalThis, name, descriptor);
+                else delete globalThis[name];
+            }
         }
     };
 };
@@ -170,4 +167,50 @@ test('detection reports what it found, and the reporter agrees', async () => {
     } finally {
         h.restore();
     }
+});
+
+test('disposing a project releases EV3 serial locks and cancels discovery in the VM', {timeout: 15000}, async t => {
+    const {importGuiDependency} = await import('./helpers/bw-integrated.mjs');
+    const VM = (await importGuiDependency('scratch-vm/src/virtual-machine.js')).default;
+    const vm = new VM();
+    const previous = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+    t.after(() => {
+        vm.quit();
+        if (previous) Object.defineProperty(globalThis, 'navigator', previous);
+        else delete globalThis.navigator;
+    });
+    const calls = [];
+    let completeRead;
+    let closePort;
+    const closed = new Promise(resolve => { closePort = resolve; });
+    const port = {
+        open () { calls.push('open'); },
+        writable: {getWriter: () => ({releaseLock () { calls.push('writer'); }})},
+        readable: {getReader: () => ({
+            read: () => new Promise(resolve => { completeRead = resolve; }),
+            cancel () { completeRead({done: true}); },
+            releaseLock () { calls.push('reader'); }
+        })},
+        close () { calls.push('close'); closePort(); }
+    };
+    const serial = {getPorts: async () => [port]};
+    Object.defineProperty(globalThis, 'navigator', {configurable: true, value: {serial}});
+    await vm.extensionManager.loadProjectExtension('ev3comprehensive');
+    const block = (name, args = {}) => vm.runtime.getOpcodeFunction('ev3comprehensive_' + name)(args, {});
+    assert.equal(await block('connect', {PARAM: ''}), true);
+    assert.equal(await block('getConnectionMode'), 'serial');
+    vm.runtime.dispose();
+    await closed;
+    assert.deepEqual(calls, ['open', 'reader', 'writer', 'close']);
+    assert.equal(await block('getConnectionMode'), '');
+
+    let grant;
+    serial.getPorts = () => new Promise(resolve => { grant = resolve; });
+    await block('setMode', {MODE: 'auto'});
+    const pending = block('connect', {PARAM: ''});
+    vm.runtime.dispose();
+    grant([port]);
+    assert.equal(await pending, false);
+    assert.equal(await block('isConnected'), false);
+    assert.deepEqual(calls, ['open', 'reader', 'writer', 'close']);
 });

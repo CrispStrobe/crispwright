@@ -49,7 +49,28 @@ test('current Circuit proposal is a reversible historical-browser derivative wit
  assert.match(buttons,/aria-label=\{button\.title\}/);
  assert.match(buttons,/aria-pressed=\{button\.isSelected\}/);
  assert.match(panel,/window\.bwMirrorMachineVideo\(\{videoFn: \(\) => runner\.video\(\)/);
- assert.match(panel,/keyInFn: typeof runner\.keyIn === 'function' \? byte => runner\.keyIn\(byte\) : null/);
+ // Exercise the PC keyboard expression in both the boot-media and firmware
+ // mirrors. A byte-only wrapper drops the worker's atomic keyEvent method.
+ const routes=[...panel.matchAll(/keyInFn: ([^,]+),\s*(?:serialInFn|mouseInFn):/g)];
+ assert.equal(routes.length,2);
+ for(const [,expression] of routes){
+  const route=runner=>runInNewContext('('+expression+')',{runner,spectrum:false},{timeout:500});
+  assert.equal(route({}),null);
+  const bytes=[];
+  const byteInput=route({keyIn(byte){bytes.push(byte);return false;}});
+  assert.equal(byteInput(0xe0),false);
+  assert.deepEqual(bytes,[0xe0]);
+  const events=[];
+  const keyIn=Object.assign(byte=>bytes.push(byte),{keyEvent:event=>{events.push(event);return true;}});
+  const runner={keyIn};
+  const workerInput=route(runner);
+  runner.keyIn=()=>assert.fail('an old screen must not send into a replacement worker');
+  const press={code:'ControlRight',down:true};
+  assert.equal(workerInput.keyEvent(press),true);
+  assert.deepEqual(events,[press]);
+  workerInput(0x1d);
+  assert.deepEqual(bytes,[0xe0,0x1d]);
+ }
  assert.match(panel,/mouseInFn: typeof runner\.mouseIn === 'function' \? event => runner\.mouseIn\(event\) : null/);
  const designer=readFileSync(packageSourceFile('cw-circuit-ui/components/CircuitDesigner.jsx'),'utf8');
  const vdpSource=readFileSync(packageSourceFile('cw-circuit-ui/components/VdpScreen.jsx'),'utf8');
@@ -234,7 +255,7 @@ test('production build version derives from exact PR head, not ambient merge com
  assert.match(workflow,/GITHUB_SHA="\$BW_EXPECTED_HEAD" NODE_ENV=production/);
  assert.match(workflow,/assert\.equal\(manifest\.commit,process\.env\.BW_EXPECTED_HEAD\.slice\(0,7\)/);
  assert.match(workflow,/cmp overlay\/scratch-gui\/webpack\.config\.js packages\/scratch-gui\/webpack\.config\.js/);
- const pin='b4f65865ec025d3895eb912934839e26641b8c17';
+ const pin='baed9dbc61538d1f20e1675c0dd528794036a821';
  const selectedPins=source=>[
   source.match(/repository: CrispStrobe\/cw-circuit-ui\n\s*ref: ([0-9a-f]{40})/)?.[1],
   source.match(/test "\$\(git -C circuit-ui rev-parse HEAD\)" = ([0-9a-f]{40})/)?.[1],

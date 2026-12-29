@@ -173,6 +173,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
+      superseded: ${{ steps.check.outputs.superseded }}
+      guard_result: ${{ steps.check.outcome }}
       docs_only: ${{ steps.files.outputs.docs_only }}
       basic: ${{ steps.tier.outputs.basic }}
       academy_only: ${{ steps.files.outputs.academy_only }}
@@ -183,6 +185,7 @@ jobs:
       heavy: ${{ steps.tier.outputs.heavy }}
       light: ${{ steps.tier.outputs.light }}
       robotlab: ${{ steps.tier.outputs.robotlab }}
+      robotbench2: ${{ steps.tier.outputs.robotbench2 }}
       fpga: ${{ steps.tier.outputs.fpga }}
       browser_needed: ${{ steps.files.outputs.any }}
       browser_summary: ${{ steps.files.outputs.summary }}
@@ -228,6 +231,8 @@ jobs:
           NEED_LIGHTCAD2: ${{ steps.files.outputs.scope_lightcad2 }}
           NEED_LIGHTCAD3: ${{ steps.files.outputs.scope_lightcad3 }}
           NEED_LIGHTARTWORK: ${{ steps.files.outputs.scope_lightartwork }}
+          NEED_ROBOTBENCH2: ${{ steps.files.outputs.scope_robotbench2 }}
+          NEED_ROBOT_OTHER: ${{ steps.files.outputs.scope_robot_other }}
           NEED_ROBOTVIEW: ${{ steps.files.outputs.scope_robotview }}
         run: |
           set -euo pipefail
@@ -236,23 +241,47 @@ jobs:
           if [ "$NEED_LIGHT2" = "true" ] || [ "$NEED_LIGHT3" = "true" ] || [ "$NEED_LIGHT4" = "true" ]; then NEED_LIGHT=true; fi
           if [ "$NEED_LIGHTCAD1" = "true" ] || [ "$NEED_LIGHTCAD2" = "true" ] || [ "$NEED_LIGHTCAD3" = "true" ] || [ "$NEED_LIGHTARTWORK" = "true" ]; then NEED_LIGHT=true; fi
           if [ "$NEED_ROBOTVIEW" = "true" ]; then NEED_ROBOTLAB=true; fi
-          heavy=true; light=true; robotlab=true; fpga=true
+          # A bench-only verifier selects just its own job. Shared Robot Lab
+          # files and all full runs still select the entire robot family.
+          if [ "$NEED_ROBOT_OTHER" = "true" ]; then NEED_ROBOTLAB=true; fi
+          heavy=true; light=true; robotlab=true; robotbench2=true; fpga=true
           if [ "$EVENT" = "pull_request" ]; then
             fast=false; thorough=false
             if [ "$DOCS_ONLY" != "true" ]; then basic=true; fi
             if [ "$HAS_FULL" = "true" ] || [ "$HAS_BUILD" = "true" ]; then fast=true; fi
             if [ "$HAS_FULL" = "true" ] || [ "$HAS_BROWSER" = "true" ]; then thorough=true; fi
-            if [ "$HAS_FULL" != "true" ] &&
-              [ "$NEED_HEAVY$NEED_LIGHT$NEED_ROBOTLAB$NEED_FPGA" != "falsefalsefalsefalse" ]; then
+            # With no positive match an explicit browser request runs everything.
+            if [ "$HAS_FULL" != "true" ] && {
+              [ "$NEED_HEAVY" = true ] || [ "$NEED_LIGHT" = true ] || [ "$NEED_ROBOTLAB" = true ] ||
+              [ "$NEED_ROBOTBENCH2" = true ] || [ "$NEED_FPGA" = true ]
+            }; then
+              robotbench2="${NEED_ROBOTBENCH2:-true}"
               heavy="${NEED_HEAVY:-true}"; light="${NEED_LIGHT:-true}"; robotlab="${NEED_ROBOTLAB:-true}"; fpga="${NEED_FPGA:-true}"
             fi
           fi
-          if [ "$thorough" != "true" ]; then heavy=false; light=false; robotlab=false; fpga=false; fi
+          if [ "$thorough" != "true" ]; then heavy=false; light=false; robotlab=false; robotbench2=false; fpga=false; fi
           browser=false
-          if [ "$heavy" = "true" ] || [ "$light" = "true" ] || [ "$robotlab" = "true" ]; then browser=true; fi
-          echo "fast=$fast thorough=$thorough docs_only=$DOCS_ONLY event=$EVENT/$ACTION shards: heavy=$heavy light=$light robotlab=$robotlab fpga=$fpga"
+          if [ "$heavy" = "true" ] || [ "$light" = "true" ] || [ "$robotlab" = "true" ] || [ "$robotbench2" = "true" ]; then browser=true; fi
+          echo "fast=$fast thorough=$thorough docs_only=$DOCS_ONLY event=$EVENT/$ACTION shards: heavy=$heavy light=$light robotlab=$robotlab robotbench2=$robotbench2 fpga=$fpga"
           { echo "basic=$basic"; echo "fast=$fast"; echo "thorough=$thorough"; echo "full_label=$HAS_FULL"
-            echo "browser=$browser"; echo "heavy=$heavy"; echo "light=$light"; echo "robotlab=$robotlab"; echo "fpga=$fpga"; } >> "$GITHUB_OUTPUT"
+            echo "browser=$browser"; echo "heavy=$heavy"; echo "light=$light"; echo "robotlab=$robotlab"; echo "robotbench2=$robotbench2"; echo "fpga=$fpga"; } >> "$GITHUB_OUTPUT"
+      # Share the scope checkout and runner. A newer main push can take over
+      # the heavy jobs only if it triggers Build. Docs-only advances keep them.
+      # PRs retain every selected check without consulting the main branch.
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" != "push" ] || [ "$REF" != "refs/heads/main" ]; then
+            echo "not a main push — nothing to supersede"
+            echo "superseded=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          node scripts/verify-vercel-main-checks.mjs "$SHA" --superseded >> "$GITHUB_OUTPUT"
 
   basic:
     name: source checks
@@ -280,7 +309,7 @@ jobs:
   full-ci-gate:
     name: full CI requested
     if: "${{ (always() && github.event_name == 'pull_request') && github.event.pull_request.draft != true }}"
-    needs: [scope, guard, basic, build, unit, corpus, browser, fpga-surface, arcade-numeric-authoring]
+    needs: [scope, basic, build, unit, corpus, browser, fpga-surface, arcade-numeric-authoring]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -293,7 +322,7 @@ jobs:
           BROWSER: ${{ needs.scope.outputs.browser }}
           FPGA: ${{ needs.scope.outputs.fpga }}
           SCOPE_RESULT: ${{ needs.scope.result }}
-          GUARD_RESULT: ${{ needs.guard.result }}
+          GUARD_RESULT: ${{ needs.scope.outputs.guard_result }}
           BASIC_RESULT: ${{ needs.basic.result }}
           BUILD_RESULT: ${{ needs.build.result }}
           UNIT_RESULT: ${{ needs.unit.result }}
@@ -332,54 +361,6 @@ jobs:
           if [ "$DOCS_ONLY" = "true" ] || [ "$BASIC" = "true" ]; then exit 0; fi
           echo "::error::code change has no source checks selected"
           exit 1
-
-  # SUPERSEDED MAIN COMMITS RUN CHEAP. Measured 2026-09-29: main took 100 commits
-  # in 24 h, each run is 6 jobs, and one run is ~36 min of job time (browser
-  # light 12, build 11, browser heavy 9, fpga 3, corpus 1). That is ~60 job-hours
-  # a day for main alone on a pool shared with cw-board and cw-circuit-ui, and on
-  # 2026-09-28 it produced 78 queued runs against ONE executing — every PR in the
-  # repo starved, and cw-board's CI with it, which in turn reddened lite through
-  # verify-cw-board-ci. Per-commit full verdicts are not merely expensive at this
-  # rate, they cannot be served.
-  #
-  # This guard never cancels active work. The workflow now coalesces pending
-  # main pushes in one group while allowing the active validation to finish.
-  #
-  # Instead: a commit that is no longer main's tip by the time its run starts
-  # still gets `build`, all eight `unit` shards and `corpus` (source and unit verdicts
-  # remain attributable to that commit), and skips the heavy tail —
-  # browser, fpga-surface, deploy, verify-gui — which the tip's own run re-covers
-  # anyway, unless main advanced only through excluded documentation (which has
-  # NO replacement Build). That case retains the full tail. ~24 of the ~36 min,
-  # while retaining the source verdicts from any active validation.
-  #
-  # PRs are never superseded by this: the check is main-only and defaults to
-  # running everything.
-  guard:
-    if: github.event.pull_request.draft != true
-    name: superseded check
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      superseded: ${{ steps.check.outputs.superseded }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with: { node-version: 22 }
-      - id: check
-        env:
-          GH_TOKEN: ${{ github.token }}
-          EVENT: ${{ github.event_name }}
-          REF: ${{ github.ref }}
-          SHA: ${{ github.sha }}
-        run: |
-          set -euo pipefail
-          if [ "$EVENT" != "push" ] || [ "$REF" != "refs/heads/main" ]; then
-            echo "not a main push — nothing to supersede"
-            echo "superseded=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          node scripts/verify-vercel-main-checks.mjs "$SHA" --superseded >> "$GITHUB_OUTPUT"
 
   # Each shard retains identical integrated prerequisites and its own audited
   # file/skip/GUI-resolution census. No Pages artifact is produced here.
@@ -1745,8 +1726,8 @@ jobs:
   # gave the job TWO `steps:` keys, which PyYAML silently accepts and Actions
   # rejects with a run that has no jobs at all.
   browser:
-    needs: [guard, scope]
-    if: "${{ (needs.guard.outputs.superseded != 'true' && needs.scope.outputs.thorough == 'true' && needs.scope.outputs.browser == 'true') && github.event.pull_request.draft != true }}"
+    needs: scope
+    if: "${{ (needs.scope.outputs.superseded != 'true' && needs.scope.outputs.thorough == 'true' && needs.scope.outputs.browser == 'true') && github.event.pull_request.draft != true }}"
     # TWO SHARDS OF ONE BODY. The gates below took 13–15 min in series (two
     # dispatch runs, 2026-09-06: labwired heavy tier 140 s, 8086 benchmark 107 s,
     # no-engine-artifact 46 s, AVR offline bench 34 s, debugger recording 30 s,
@@ -1799,7 +1780,7 @@ jobs:
           - shard: ${{ needs.scope.outputs.robotlab != 'true' && 'robotmotion' || 'none' }}
           - shard: ${{ needs.scope.outputs.robotlab != 'true' && 'robotbench' || 'none' }}
           - shard: ${{ needs.scope.outputs.robotlab != 'true' && 'robotlink2' || 'none' }}
-          - shard: ${{ needs.scope.outputs.robotlab != 'true' && 'robotbench2' || 'none' }}
+          - shard: ${{ needs.scope.outputs.robotlab != 'true' && needs.scope.outputs.robotbench2 != 'true' && 'robotbench2' || 'none' }}
           - shard: ${{ needs.scope.outputs.robotlab != 'true' && 'robotdraw2' || 'none' }}
           - shard: ${{ needs.scope.outputs.robotlab != 'true' && 'robotdraw3' || 'none' }}
           - shard: ${{ needs.scope.outputs.robotlab != 'true' && 'robotmotion2' || 'none' }}
@@ -5154,8 +5135,8 @@ jobs:
   # a green check that proves nothing.
   fpga-surface:
     name: fpga surface (flag-on)
-    needs: [guard, scope]
-    if: "${{ (needs.guard.outputs.superseded != 'true' && needs.scope.outputs.thorough == 'true' && needs.scope.outputs.fpga == 'true') && github.event.pull_request.draft != true }}"
+    needs: scope
+    if: "${{ (needs.scope.outputs.superseded != 'true' && needs.scope.outputs.thorough == 'true' && needs.scope.outputs.fpga == 'true') && github.event.pull_request.draft != true }}"
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -5357,10 +5338,10 @@ jobs:
           sha256sum packages/scratch-gui/package.json packages/scratch-gui/package-lock.json \
             packages/scratch-gui/node_modules/scratch-vm/src/index.js \
             packages/scratch-gui/node_modules/cw-circuit-ui/package.json
-          # CUI b4f65865ec025d3895eb912934839e26641b8c17, package blob 3d832954c270db269624846b1b48ab60045b8b5f.
+          # CUI baed9dbc61538d1f20e1675c0dd528794036a821, package blob 59772954412250ac26d2518be5d1af42780e8125.
           printf '%s  %s\n' \
             '814d2a96184f7b490905f25317197ec0dcea8128e234efcf3fe3f173f799300a' packages/scratch-gui/node_modules/cw-board/src/i8086.js \
-            '40cabb3f0aee76147bbe887ade52eb1b92523a0cd3b010e88455dc68f7ff29b4' packages/scratch-gui/node_modules/cw-circuit-ui/package.json | sha256sum --check
+            'fea981f25b43f0fc2fa0cf8ecb0f5295e696514c1bcfb89781cc359b17581f41' packages/scratch-gui/node_modules/cw-circuit-ui/package.json | sha256sum --check
       - name: Apply the scratch-vm overlay
         run: node scripts/apply-vm-overlay.mjs
       - name: Actual production IDE numeric/settings/source-loop authoring
@@ -5417,7 +5398,7 @@ jobs:
           if-no-files-found: error
 
   deploy:
-    needs: [build, unit, corpus, browser, fpga-surface, arcade-numeric-authoring, guard]
+    needs: [build, unit, corpus, browser, fpga-surface, arcade-numeric-authoring, scope]
     # TWO RATCHETS READ THESE EXACT CHARACTERS, so the line's shape is load-bearing
     # even though Actions treats `needs` as an unordered set and ignores comments:
     #   - pages-deploy-ordering matches /needs:\s*(?:build|\[\s*build\b...)/, so
@@ -5428,7 +5409,7 @@ jobs:
     # Both were hit while adding `guard`. Reordered and moved rather than widening
     # either regex: one keeps deploy tied to the job that produced its artifact,
     # the other keeps browser acceptance a hard requirement for publication.
-    if: "${{ (github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.guard.outputs.superseded != 'true') && github.event.pull_request.draft != true }}"
+    if: "${{ (github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.scope.outputs.superseded != 'true') && github.event.pull_request.draft != true }}"
     runs-on: ubuntu-latest
     permissions:
       contents: read       # the compare API, for the ordering guard

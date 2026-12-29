@@ -361,10 +361,14 @@ export async function compileAckProject (files, entrypoints, route, options = {}
     return compilePackagedAck(prepared, entrypoints, expected, options);
 }
 
-/** Compile a single EM44 Pascal editor document for named value inspection. */
+/** Compile a single Pascal editor document for named value inspection. */
 export async function compileAckPascalDebug (source, options = {}) {
     options.signal?.throwIfAborted();
-    const route = expectedAckRoute(ackRouteFor('pascal', null, 'em44'));
+    const platform = options.platform ?? 'em44';
+    if (!['em22', 'em44'].includes(platform)) {
+        throw new TypeError('Pascal symbol inspection requires EM22 or EM44.');
+    }
+    const route = expectedAckRoute(ackRouteFor('pascal', null, platform));
     if (!ackUsesPackagedCompiler(route)) throw new Error('Pascal symbol inspection requires the packaged ACK compiler.');
     const entry = ackEntryFile('pascal');
     const text = prepareAckSource(source, route, entry);

@@ -116,14 +116,21 @@ test('SDL stream rejects workspace paths that require a file to be a directory b
 test('SDL stream stages nested files alongside files with a shared name prefix', async () => {
     const f = fixture(), staged = new Map(), directories = [];
     f.runtime.FS.mkdirTree = path => { directories.push(path); };
-    f.runtime.FS.writeFile = (path, bytes) => { staged.set(path, [...bytes]); };
-    const stream = await createSDLStream({...f.options, workspace: {
-        assets: Uint8Array.of(1), 'assets-extra/fonts/demo.fnt': Uint8Array.of(2, 3)
+    f.runtime.FS.writeFile = (path, bytes, options) => { staged.set(path, {bytes, options}); };
+    const assets = Uint8Array.of(1), font = Uint8Array.of(2, 3);
+    const starting = createSDLStream({...f.options, workspace: {
+        assets, 'assets-extra/fonts/demo.fnt': font
     }});
+    assets.fill(0);
+    font.fill(0);
+    const stream = await starting;
     try {
         assert.ok(directories.includes('/workspace/assets-extra/fonts'));
-        assert.deepEqual(staged.get('/workspace/assets'), [1]);
-        assert.deepEqual(staged.get('/workspace/assets-extra/fonts/demo.fnt'), [2, 3]);
+        assert.deepEqual(staged.get('/workspace/assets'), {bytes: Uint8Array.of(1), options: {canOwn: true}});
+        const mounted = staged.get('/workspace/assets-extra/fonts/demo.fnt');
+        assert.deepEqual(mounted, {bytes: Uint8Array.of(2, 3), options: {canOwn: true}});
+        mounted.bytes.fill(4);
+        assert.deepEqual(font, Uint8Array.of(0, 0));
     } finally { await stream.dispose(); }
 });
 
@@ -433,14 +440,15 @@ test('disposing the editor aborts a pending browser launch and releases the orde
         started({program, signal});
         return new Promise(() => {});
     }});
-    const path = '/tmp/child.tmp';
+    const path = '/workspace/child.bbc';
     const tokenized = Uint8Array.of(5, 10, 0, 0xe0, 13, 0);
     const running = stream.request(GRAPHICS_OPERATIONS.WEB_RUN, Buffer.from(path), {
-        signal: controller.signal, workspaceProgram: {path, program: tokenized, workspace: {}}
+        signal: controller.signal, workspaceProgram: {path, program: tokenized, workspace: {'child.bbc': tokenized}}
     });
     tokenized.fill(0);
     const {program, signal} = await entered;
     assert.deepEqual([...program.program], [5, 10, 0, 0xe0, 13, 0]);
+    assert.equal(program.program, program.workspace['child.bbc']);
     assert.equal(signal.aborted, false);
     controller.abort();
     await assert.rejects(running, {code: 'cancelled'});

@@ -16,12 +16,12 @@
 //
 // THE THREE PROPERTIES, same as lib-pin.mjs
 //   1. RESOLVE the successful Pages deployment to its immutable source sha.
-//   2. FETCH sha-addressed from raw.githubusercontent, which is immutable, so
+//   2. FETCH that commit once and read unmodified Git blobs by object ID, so
 //      what we hash is what the commit contains and no cache can lie about it.
 //   3. RECORD the sha256 where the loader can find it, and where a reviewer
 //      sees a diff when an extension's bytes change.
 //
-// AND ONE MORE, because the runtime does not fetch from raw
+// AND ONE MORE, because the runtime loads from Pages
 // ---------------------------------------------------------
 // The app loads from the PAGES host, so the pin the loader checks must be the
 // pin of what PAGES serves. Pinning the repo alone would have been theatre,
@@ -54,7 +54,9 @@
 // an arbitrary URL gets, so a new extension degrades to "ask", never to
 // "broken in front of a child".
 import {createHash} from 'node:crypto';
-import {writeFile, readFile} from 'node:fs/promises';
+import {writeFile, readFile, mkdtemp, rm} from 'node:fs/promises';
+import {execFileSync} from 'node:child_process';
+import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {fetchRetry, resolveRef, FULL_SHA} from './lib-pin.mjs';
@@ -604,11 +606,75 @@ const snippetSuffix = (names, sources) => {
     return Buffer.from(`${suffix}}}({}));/* end snippet suffix */`);
 };
 
-const loadAllowedSuffixes = async commit => {
-    const names = ['base85decode', 'fzstd'];
-    const sources = Object.fromEntries(await Promise.all(names.map(async name => [name,
-        (await bytesOf(`https://raw.githubusercontent.com/${REPO}/${commit}/build-snippets/${name}.js`))
-            .toString('utf8')])));
+const snippets = ['base85decode', 'fzstd'];
+const snippetPath = name => `build-snippets/${name}.js`;
+const galleryRemote = `https://github.com/${REPO}.git`;
+
+// One shallow fetch replaces a raw CDN request per extension and snippet.
+// No checkout, filters, symlink traversal or execution of downloaded code.
+// Read by object ID so an index slug never becomes a Git option or pathspec.
+export async function fetchGallerySources (commit, slugs, remote = galleryRemote) {
+    if (typeof commit !== 'string' || !FULL_SHA.test(commit)) throw new Error('expected full gallery deployment SHA');
+    const dir = await mkdtemp(path.join(tmpdir(), 'gallery-source-'));
+    const env = {...process.env, GIT_TERMINAL_PROMPT: '0'};
+    // A caller running under a Git hook may have exported its own repository.
+    for (const key of ['GIT_DIR', 'GIT_COMMON_DIR', 'GIT_WORK_TREE', 'GIT_OBJECT_DIRECTORY',
+        'GIT_ALTERNATE_OBJECT_DIRECTORIES', 'GIT_INDEX_FILE']) delete env[key];
+    const git = (args, input) => execFileSync('git', args, {
+        cwd: dir, env, input, timeout: 90000, maxBuffer: 32 * 1024 * 1024, stdio: 'pipe'
+    });
+    try {
+        git(['init', '--bare', '--quiet', '--object-format=sha1']);
+        for (let attempt = 1; ; attempt++) {
+            try {
+                git(['fetch', '--quiet', '--depth=1', '--no-tags', '--', remote, commit]);
+                break;
+            } catch (error) {
+                // Retry a transient transport failure, never an unknown revision
+                // or an authentication failure. Every attempt requests the same SHA.
+                const transient = /(?:error: |HTTP )(?:429|5\d\d)\b|connection reset|early EOF|could not resolve host/i;
+                if (attempt >= 3 || !transient.test(String(error.stderr))) throw error;
+                console.warn(`Gallery source fetch interrupted, retrying ${commit}`);
+                await new Promise(done => setTimeout(done, 1000 * attempt));
+            }
+        }
+        if (git(['rev-parse', '--verify', 'FETCH_HEAD^{commit}']).toString().trim() !== commit) {
+            throw new Error('gallery fetch did not return the deployed commit');
+        }
+        const tree = git(['ls-tree', '-rz', commit, '--', 'extensions', 'build-snippets']);
+        const blobs = new Map();
+        for (const entry of tree.toString().split('\0')) {
+            const match = /^100(?:644|755) blob ([a-f0-9]{40})\t(.+)$/.exec(entry);
+            if (match) blobs.set(match[2], match[1]);
+        }
+        const paths = [...snippets.map(snippetPath), ...slugs.map(repoPath)];
+        const ids = paths.map(file => {
+            if (!blobs.has(file)) throw new Error(`missing or non-regular gallery source at ${commit}: ${file}`);
+            return blobs.get(file);
+        });
+        const batch = git(['cat-file', '--batch'], ids.join('\n') + '\n');
+        const sources = new Map();
+        let offset = 0;
+        for (const [i, id] of ids.entries()) {
+            const newline = batch.indexOf(10, offset);
+            const header = batch.toString('utf8', offset, newline).split(' ');
+            const end = newline + 1 + Number(header[2]);
+            if (newline < offset || header.length !== 3 || header[0] !== id || header[1] !== 'blob' ||
+                !/^\d+$/.test(header[2]) || batch[end] !== 10) {
+                throw new Error(`invalid gallery blob for ${paths[i]}`);
+            }
+            sources.set(paths[i], batch.subarray(newline + 1, end));
+            offset = end + 1;
+        }
+        if (offset !== batch.length) throw new Error('unexpected trailing gallery data');
+        return sources;
+    } finally {
+        await rm(dir, {recursive: true, force: true});
+    }
+}
+
+const loadAllowedSuffixes = files => {
+    const sources = Object.fromEntries(snippets.map(name => [name, files.get(snippetPath(name)).toString('utf8')]));
     return [
         snippetSuffix(['base85decode'], sources),
         snippetSuffix(['fzstd'], sources),
@@ -683,7 +749,6 @@ async function main () {
     if (desiredHead !== commit) console.log(`DEPLOYMENT LAG: ${REF} is ${desiredHead}; served source remains ${commit}`);
 
     const index = JSON.parse((await bytesOf(INDEX)).toString('utf8'));
-    const allowedSuffixes = await loadAllowedSuffixes(commit);
     const slugs = index.extensions.map(e => e.slug).filter(Boolean).sort();
     const invalidSlugs = slugs.filter(slug =>
         typeof slug !== 'string' || !/^[A-Za-z0-9._/-]+$/.test(slug) ||
@@ -696,11 +761,13 @@ async function main () {
     }
     console.log(`gallery index lists ${slugs.length} extensions`);
 
+    const files = await fetchGallerySources(commit, slugs);
+    const allowedSuffixes = loadAllowedSuffixes(files);
     const rows = await pool(slugs, async slug => {
-        const raw = `https://raw.githubusercontent.com/${REPO}/${commit}/${repoPath(slug)}`;
         const live = `${BASE}${slug}.js`;
         try {
-            const [a, b] = await Promise.all([bytesOf(raw), bytesOf(live)]);
+            const a = files.get(repoPath(slug));
+            const b = await bytesOf(live);
             return {slug, repo: sha256(a), served: sha256(b), source: a,
                 diff: explainDifference(a, b, {allowedSuffixes})};
         } catch (e) {
@@ -751,6 +818,10 @@ async function main () {
     const added = pinned.filter(r => !prev.extensions[r.slug]);
     const dropped = Object.keys(prev.extensions).filter(s => !next.extensions[s]);
 
+    for (const r of changed) console.log(`  changed  ${r.slug}`);
+    for (const r of added) console.log(`  added    ${r.slug}`);
+    for (const s of dropped) console.log(`  dropped  ${s}`);
+
     if (has('--check')) {
         // Upstream byte drift remains advisory, but the checked-in authority
         // contract is ours: deletion, snapshot growth without classification,
@@ -774,9 +845,6 @@ async function main () {
 
     await writeFile(OUT, `${JSON.stringify(next, null, 2)}\n`);
     await writeFile(CENSUS_OUT, renderCensusReport(next));
-    for (const r of changed) console.log(`  changed  ${r.slug}`);
-    for (const r of added) console.log(`  added    ${r.slug}`);
-    for (const s of dropped) console.log(`  dropped  ${s}`);
     const identical = pinned.filter(r => r.diff.identical).length;
     const blocks = pinned.flatMap(r => r.diff.inserts || []).reduce((m, i) => {
         m[i.marker] = (m[i.marker] || 0) + 1;
@@ -788,8 +856,8 @@ async function main () {
         '.');
 }
 
-// Importable without running: test/gallery-pins.test.mjs exercises
-// explainDifference directly, and must not kick off 240 network fetches.
+// Importable without running: test/gallery-extension-integrity.test.mjs exercises
+// explainDifference directly, and must not contact the gallery.
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
     main().catch(e => {
         console.error(`sync-gallery-pins failed: ${e.message}`);

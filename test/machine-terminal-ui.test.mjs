@@ -21,7 +21,8 @@ function loadComponent(name, imports, extension = "jsx") {
 const MachineMomentaryButton = loadComponent('machine-momentary-button', {React});
 const MachineTerminal = loadComponent('machine-terminal', {
     React, MachineMomentaryButton, browserLocale, makeT,
-    MachineScreenHeader: ({onReset, onImportFile}) => React.createElement(React.Fragment, null,
+    MachineScreenHeader: ({onReset, onImportFile, help}) => React.createElement(React.Fragment, null,
+        React.createElement('span', {'data-testid': 'terminal-help'}, help),
         React.createElement('button', {onClick: onReset, 'data-testid': 'terminal-reset'}),
         onImportFile && React.createElement('button', {onClick: onImportFile, 'data-testid': 'terminal-import'})),
     useMachineExport: loadComponent('use-machine-export', {React}, 'js')
@@ -471,5 +472,37 @@ test('retired serial form, reset and Escape handlers cannot reach an old guest',
         assert.deepEqual(sent, []);
         act(() => form().props.onSubmit({preventDefault () {}}));
         assert.deepEqual(sent, ['new line']);
+    } finally { act(() => view.unmount()); }
+});
+
+test('COM1 keeps the draft on UTF-8 overflow and a locale change, then accepts the exact limit', () => {
+    const session = serialSession('COM1', 'Echo');
+    session.maxInputBytes = 255;
+    session.help = locale => locale === 'de' ? 'Schaltung starten' : 'Run the circuit';
+    const sent = [];
+    session.send = line => { sent.push(line); return true; };
+    const screen = locale => React.createElement(MachineTerminal, {session, locale});
+    let view;
+    act(() => { view = create(screen('en')); });
+    const input = () => view.root.findByProps({'data-testid': 'bw-serial-input'});
+    const submit = () => act(() => view.root.findByType('form').props.onSubmit({preventDefault () {}}));
+    const status = () => view.root.findAllByProps({role: 'status'});
+    const line = '🚀'.repeat(63) + 'abc';
+    try {
+        act(() => input().props.onChange({target: {value: line + '!'}}));
+        submit();
+        assert.equal(sent.length, 0);
+        assert.match(status()[0].children.join(''), /255 UTF-8 bytes/);
+        act(() => view.update(screen('de')));
+        assert.match(status()[0].children.join(''), /255 UTF-8-Bytes/);
+        assert.deepEqual(view.root.findByProps({'data-testid': 'terminal-help'}).children, ['Schaltung starten']);
+        assert.equal(input().props.value, line + '!');
+        assert.equal(session.subscriptions, 1);
+        assert.deepEqual(view.root.findByType('pre').children, ['Echo']);
+        act(() => input().props.onChange({target: {value: line}}));
+        submit();
+        assert.deepEqual(sent, [line]);
+        assert.equal(input().props.value, '');
+        assert.equal(status().length, 0);
     } finally { act(() => view.unmount()); }
 });

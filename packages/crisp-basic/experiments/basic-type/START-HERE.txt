@@ -1,0 +1,101 @@
+CrispBASIC Font
+===============
+
+Extract the entire folder. Everything runs offline.
+The same font powers the demos and your documents. Install only the TTF.
+The HTML pages load the compressed WOFF2 copy automatically.
+
+In a document
+-------------
+
+1. Install CrispBASICFont.ttf and reopen your document editor.
+2. Open CrispBASIC-Worksheet.docx. The first green line should read 42.
+3. On the next green line type PRINT;9*8 and press Return. You should see 72.
+4. Type PRINT;2+3*4 on the new line. You should see 14.
+
+For a calculation in your own document, select one line and apply
+CrispBASIC Font. Switch back to a regular font to edit. See
+CrispBASIC-Examples.docx for six examples. Try this in one paragraph.
+
+FOR I=1 TO 9:S=S+I:NEXT:PRINT;S
+
+You should see 45. Change 9 to 10 and the answer becomes 55. Each
+paragraph starts a fresh program with up to 240 statement steps.
+Type in a regular font and apply the font to the complete program.
+Leave room below the paragraph if it prints several rows.
+
+Multiline programs on macOS
+---------------------------
+
+Keep the extracted folder together. Run Selection needs Node.js 22 or
+later. Type these four lines in a document in a regular font.
+
+FOR I=1 TO 3
+  PRINT ;I*I
+NEXT
+PRINT "Done"
+
+Select the four lines. Double-click Run-Selection.command in Finder.
+The local CrispBASIC interpreter runs the selection and opens the text
+output in a new document. The original stays intact. If the program asks
+for input, enter an answer in the dialog. Edit the source and run again.
+
+Apply-CrispBASIC-Font.command applies the font to a single selected line.
+Use run.html for graphics or for a browser editor on any platform.
+
+Offline editor
+--------------
+
+Open run.html in Chromium or Chrome.
+
+1. Choose alphabet.bas in Examples and press Run.
+2. Change 65 to 97 in the first loop and press Run again.
+3. Copy saves the output as ordinary text. Copy for font gives you
+   one line of instructions that the font can run during text layout.
+
+Try letters.bas to build ABCDEF one letter at a time in the font. Change
+the upper bound from 5 to 9 and run again to see ABCDEFGHIJ:10.
+Try countdown.bas for WHILE and REPEAT loops.
+
+Try sequence.bas to add the previous three terms in the font. Change
+1,2,4 to 2,3,7 and press Run. The next three terms are 12, 22 and 41.
+Use Copy for font and paste the line into standalone.html to run it there.
+
+Try sets.bas and change %0110 to %0111. The two palettes now share red.
+In change.bas, edit the argument of FNcoins to change the mix of tens,
+fives and ones that the font displays.
+
+For signed arrays, load sort.bas and change > to < to reverse the sort.
+In switches.bas change IF lamps%(i%) to IF NOT lamps%(i%) to see which
+lamps are off. For both, Copy for font produces a line of special symbols.
+Paste the whole line into standalone.html and click outside the screen.
+The font runs the comparisons or flips when drawing the result.
+Keep the original BASIC file for edits.
+
+For a larger program choose Interpreter · WASM. Open a .bas or .bbc file,
+expand Program input if it needs answers, and press Run. Save .vdu keeps
+the exact display bytes. The interpreter runs the program and the font
+displays the text. Choose curves.bas to see a graphics preview. Choosing
+one of the other examples switches back to Font mode.
+
+Precomputed layout runs the calculations in the compiler. Copy for font
+then gives you only the resulting PRINT instructions.
+
+Standalone browser demo
+-----------------------
+
+To try the font without JavaScript, open standalone.html. Click the
+screen, paste the following line and press Tab.
+
+FOR I=65 TO 90:PRINT CHR$I;:NEXT I
+
+You should see the alphabet. Copying that display gives you the program.
+Use a colon to separate statements or ↵ to represent a new BASIC line.
+Keep it all in one text run with required ligatures and kerning on.
+
+Keep CrispBASICFont.woff2 alongside the HTML files. The browser demos
+need no installation.
+
+The font supports a small subset of BASIC. Use the editor to check your
+source and to compile functions, arrays and literal strings. Programs
+with screen controls or longer execution times may require the editor.

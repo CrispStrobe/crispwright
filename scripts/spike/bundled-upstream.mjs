@@ -43,7 +43,7 @@ export const ROOT = resolve(here, '../..');
 export const BUNDLES = resolve(ROOT, 'overlay/scratch-vm/src/extensions/crispstrobe');
 
 /** CrispStrobe/extensions commit these sha256s were taken at. */
-export const UPSTREAM_COMMIT = 'cc7b802cd4c149d401ef0d289baa975aed6ea443';
+export const UPSTREAM_COMMIT = '743eb909c0a9162f3b57a1139ccc4865c0ecf877';
 export const UPSTREAM_REPO = 'CrispStrobe/extensions';
 
 /**
@@ -76,6 +76,7 @@ export const MAP = {
     // (lib/nqc-runtime-hook.js, which this vendoring is what finally gives a
     // consumer), and by the hosted service only where that is absent.
     legorcx: 'extensions/CrispStrobe/lego_rcx.js',
+    powerfunctions: 'extensions/CrispStrobe/powerfunctions.js',
     planetemaths: 'extensions/CrispStrobe/planetemaths.js',
     spikeprime: {repo: 'CrispStrobe/extensions', pin: 'spikeprime', path: 'extensions/CrispStrobe/legospike_turbowarp_transpile.js'},
     // Opt-in hardware diagnostics: archive the four pre-consolidation drivers

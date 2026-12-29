@@ -750,3 +750,36 @@ test('PS/2 screen keyboard sends Set 2 frames and releases held keys on blur wit
         assert.deepEqual(serial, []);
     } finally { ui.restore(); }
 });
+
+test('AT Controller sends complete key events through the worker and releases on blur', () => {
+    const events = [];
+    const keyIn = Object.assign(() => assert.fail('unexpected raw byte'), {
+        keyEvent: event => { events.push(event); return true; }
+    });
+    const ui = harness({keyboardSet: 'at-set1', keyIn});
+    try {
+        ui.key('PrintScreen');
+        ui.key('PrintScreen', false);
+        ui.key('ControlRight');
+        ui.dispatch('blur');
+        assert.deepEqual(events, [
+            {code: 'PrintScreen', down: true}, {code: 'PrintScreen', down: false},
+            {code: 'ControlRight', down: true}, {code: 'ControlRight', down: false}
+        ]);
+    } finally { ui.unmount(); ui.restore(); }
+});
+
+test('a refused AT make does not create a ghost break or swallow the next press', () => {
+    const events = [];
+    const keyIn = Object.assign(() => false, {
+        keyEvent: event => { events.push(event.down); return events.length > 1; }
+    });
+    const ui = harness({keyboardSet: 'at-set1', keyIn});
+    try {
+        ui.key('ArrowLeft');
+        ui.key('ArrowLeft', false);
+        ui.key('ArrowLeft');
+        ui.key('ArrowLeft', false);
+        assert.deepEqual(events, [true, true, false]);
+    } finally { ui.unmount(); ui.restore(); }
+});

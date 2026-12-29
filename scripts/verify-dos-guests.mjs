@@ -348,6 +348,42 @@ function waitForGuestText ({wait, screen}, text, seconds = 12) {
     wait(() => screen().replace(/\s+/g, ' ').includes(text), text, seconds);
 }
 
+async function verifyRelayRoom (id, machine) {
+    const bench = await bootGuest(id);
+    waitForGuestText(bench, 'Read the lamp', 120);
+    for (const [command, response] of [
+        ['take jumper', 'Taken.'],
+        ['north', 'Two test posts'],
+        ['examine relay', 'The lamp is dark.'],
+        ['put jumper in relay', 'The relay clicks.'],
+        ['save', 'Default is'],
+        ['', 'Ok.']
+    ]) {
+        bench.send(command + '\r');
+        waitForGuestText(bench, response);
+    }
+    let saved;
+    bench.wait(() => {
+        saved = bench.disk().find(file => file.name === 'RELAY.QZL')?.bytes;
+        return saved?.length > 12;
+    }, 'the story save file', 10);
+    assert.equal(decoder.decode(saved.subarray(0, 4)), 'FORM');
+    assert.equal(decoder.decode(saved.subarray(8, 12)), 'IFZS');
+
+    const reopened = await reopenDosFloppy(`${id}-reopen`, machine, bench.captureFloppy());
+    waitForGuestText(reopened, 'Read the lamp', 120);
+    for (const [command, response] of [
+        ['restore', 'Default is'],
+        ['', 'Ok.'],
+        ['examine relay', 'The relay is closed.'],
+        ['inventory', 'empty handed.']
+    ]) {
+        reopened.send(command + '\r');
+        waitForGuestText(reopened, response);
+    }
+    return 'Frotz wrote a Quetzal save and restored the closed relay and inventory after reboot';
+}
+
 async function verifyEdrDos (id) {
     const prompt = 'A:\\>';
     const ready = bench => bench.screen().includes('Enhanced DR-DOS kernel 20260309') &&
@@ -604,41 +640,8 @@ const guests = new Map([
         wait(() => target.video()?.mode === 3 && screen().includes('A:\\>'), 'the returning DOS prompt', 12);
         return 'the guest rendered the uploaded HTML, followed a local link in both directions, decoded its GIF in CGA, and returned to DOS';
     }],
-    ['relay-room', async () => {
-        const bench = await bootGuest('relay-room-dos');
-        waitForGuestText(bench, 'Read the lamp', 120);
-        for (const [command, response] of [
-            ['take jumper', 'Taken.'],
-            ['north', 'Two test posts'],
-            ['examine relay', 'The lamp is dark.'],
-            ['put jumper in relay', 'The relay clicks.'],
-            ['save', 'Default is'],
-            ['', 'Ok.']
-        ]) {
-            bench.send(command + '\r');
-            waitForGuestText(bench, response);
-        }
-        let saved;
-        bench.wait(() => {
-            saved = bench.disk().find(file => file.name === 'RELAY.QZL')?.bytes;
-            return saved?.length > 12;
-        }, 'the story save file', 10);
-        assert.equal(decoder.decode(saved.subarray(0, 4)), 'FORM');
-        assert.equal(decoder.decode(saved.subarray(8, 12)), 'IFZS');
-
-        const reopened = await reopenDosFloppy('relay-reopen', 'i8086', bench.captureFloppy());
-        waitForGuestText(reopened, 'Read the lamp', 120);
-        for (const [command, response] of [
-            ['restore', 'Default is'],
-            ['', 'Ok.'],
-            ['examine relay', 'The relay is closed.'],
-            ['inventory', 'empty handed.']
-        ]) {
-            reopened.send(command + '\r');
-            waitForGuestText(reopened, response);
-        }
-        return 'Frotz wrote a Quetzal save and restored the closed relay and inventory after reboot';
-    }],
+    ['relay-room', () => verifyRelayRoom('relay-room-dos', 'i8086')],
+    ['relay-room-at', () => verifyRelayRoom('relay-room-dos-at', 'i80386')],
     ['edrdos-xt', () => verifyEdrDos('edr-dos-xt')],
     ['edrdos-at', () => verifyEdrDos('edr-dos-at')],
     ['tinyasm', async () => {
@@ -717,9 +720,18 @@ const guests = new Map([
         return 'the original PCOMM guest listed and read its 728-byte README from the XT floppy';
     }],
     ['logo', async () => {
-        const {target, wait} = await bootGuest('berkeley-logo-dos', {editSource: source => source.replace('square 60', 'square 45')});
-        wait(() => logoSquare(target), 'the edited 45-unit square on CGA');
-        return 'edited Logo source drew a four-sided 45-unit square with a blank center';
+        const id = 'berkeley-logo-dos';
+        const edited = await bootGuest(id, {editSource: source => source.replace('square 60', 'square 45')});
+        edited.wait(() => logoSquare(edited.target), 'the edited 45-unit square on CGA');
+        const entry = libraryMedia.find(item => item.id === id);
+        const signal = AbortSignal.timeout(120_000);
+        const code = await entry.readGuestCode([new Blob([edited.captureFloppy()])], signal);
+        assert.equal(code.text, edited.source);
+        const reopened = await bootMedia(`${id}-reopen`, await code.rebuild(code.text, signal), signal);
+        reopened.wait(() => logoSquare(reopened.target), 'the 45-unit square from the reopened Logo source');
+        assert.equal(decoder.decode(reopened.disk().find(file => file.name === 'SQUARE.LGO')?.bytes)
+            .replace(/\r\n/g, '\n'), edited.source);
+        return 'edited Logo drew the expected CGA square, and the reopened floppy restored the exact source and drew it again';
     }],
     ['logo53', async () => {
         const archive = process.env.BW_LOGO53_ARCHIVE;

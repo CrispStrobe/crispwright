@@ -133,7 +133,7 @@
       "toolchain": "Emscripten 4.0.23"
     },
     "ackCompilerPackage": {
-      "revision": "16aa505c991035bd2c8b93430f09334e480988ba",
+      "revision": "1077fe4440f24fc694f3d86ba01e58833b19f83e",
       "path": "../ack-wasm-cpm/manifest.json"
     },
     "crisplogoCompiler": {
@@ -142,12 +142,12 @@
       "cmakeOption": "LOGO_ENABLE_CIRCUIT=ON"
     },
     "crispbasic": {
-      "revision": "f25b836e9954def641e01a9d3606935723a7bdb6",
+      "revision": "0c85aa5677b8212958f7887d6ae1e6a06c7b15f5",
       "simulationAbi": 4,
       "toolchain": "Emscripten 3.1.64"
     },
     "bwBoard": {
-      "revision": "50cba17bb65b085b00da85f4303e7c010ed62f9b"
+      "revision": "e0687320d7ad5126519b623668540f668f139913"
     }
   }
 }

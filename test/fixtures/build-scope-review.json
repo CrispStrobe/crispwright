@@ -1,0 +1,58 @@
+[
+  {
+    "before": "    outputs:\n      docs_only: ${{ steps.files.outputs.docs_only }}\n",
+    "after": "    outputs:\n      superseded: ${{ steps.check.outputs.superseded }}\n      guard_result: ${{ steps.check.outcome }}\n      docs_only: ${{ steps.files.outputs.docs_only }}\n"
+  },
+  {
+    "before": "      robotlab: ${{ steps.tier.outputs.robotlab }}\n      fpga: ${{ steps.tier.outputs.fpga }}\n",
+    "after": "      robotlab: ${{ steps.tier.outputs.robotlab }}\n      robotbench2: ${{ steps.tier.outputs.robotbench2 }}\n      fpga: ${{ steps.tier.outputs.fpga }}\n"
+  },
+  {
+    "before": "          NEED_LIGHTARTWORK: ${{ steps.files.outputs.scope_lightartwork }}\n          NEED_ROBOTVIEW: ${{ steps.files.outputs.scope_robotview }}\n",
+    "after": "          NEED_LIGHTARTWORK: ${{ steps.files.outputs.scope_lightartwork }}\n          NEED_ROBOTBENCH2: ${{ steps.files.outputs.scope_robotbench2 }}\n          NEED_ROBOT_OTHER: ${{ steps.files.outputs.scope_robot_other }}\n          NEED_ROBOTVIEW: ${{ steps.files.outputs.scope_robotview }}\n"
+  },
+  {
+    "before": "          if [ \"$NEED_ROBOTVIEW\" = \"true\" ]; then NEED_ROBOTLAB=true; fi\n          heavy=true; light=true; robotlab=true; fpga=true\n          if [ \"$EVENT\" = \"pull_request\" ]; then\n",
+    "after": "          if [ \"$NEED_ROBOTVIEW\" = \"true\" ]; then NEED_ROBOTLAB=true; fi\n          # A bench-only verifier selects just its own job. Shared Robot Lab\n          # files and all full runs still select the entire robot family.\n          if [ \"$NEED_ROBOT_OTHER\" = \"true\" ]; then NEED_ROBOTLAB=true; fi\n          heavy=true; light=true; robotlab=true; robotbench2=true; fpga=true\n          if [ \"$EVENT\" = \"pull_request\" ]; then\n"
+  },
+  {
+    "before": "            if [ \"$HAS_FULL\" = \"true\" ] || [ \"$HAS_BROWSER\" = \"true\" ]; then thorough=true; fi\n            if [ \"$HAS_FULL\" != \"true\" ] &&\n              [ \"$NEED_HEAVY$NEED_LIGHT$NEED_ROBOTLAB$NEED_FPGA\" != \"falsefalsefalsefalse\" ]; then\n              heavy=\"${NEED_HEAVY:-true}\"; light=\"${NEED_LIGHT:-true}\"; robotlab=\"${NEED_ROBOTLAB:-true}\"; fpga=\"${NEED_FPGA:-true}\"\n",
+    "after": "            if [ \"$HAS_FULL\" = \"true\" ] || [ \"$HAS_BROWSER\" = \"true\" ]; then thorough=true; fi\n            # With no positive match an explicit browser request runs everything.\n            if [ \"$HAS_FULL\" != \"true\" ] && {\n              [ \"$NEED_HEAVY\" = true ] || [ \"$NEED_LIGHT\" = true ] || [ \"$NEED_ROBOTLAB\" = true ] ||\n              [ \"$NEED_ROBOTBENCH2\" = true ] || [ \"$NEED_FPGA\" = true ]\n            }; then\n              robotbench2=\"${NEED_ROBOTBENCH2:-true}\"\n              heavy=\"${NEED_HEAVY:-true}\"; light=\"${NEED_LIGHT:-true}\"; robotlab=\"${NEED_ROBOTLAB:-true}\"; fpga=\"${NEED_FPGA:-true}\"\n"
+  },
+  {
+    "before": "          fi\n          if [ \"$thorough\" != \"true\" ]; then heavy=false; light=false; robotlab=false; fpga=false; fi\n          browser=false\n          if [ \"$heavy\" = \"true\" ] || [ \"$light\" = \"true\" ] || [ \"$robotlab\" = \"true\" ]; then browser=true; fi\n          echo \"fast=$fast thorough=$thorough docs_only=$DOCS_ONLY event=$EVENT/$ACTION shards: heavy=$heavy light=$light robotlab=$robotlab fpga=$fpga\"\n          { echo \"basic=$basic\"; echo \"fast=$fast\"; echo \"thorough=$thorough\"; echo \"full_label=$HAS_FULL\"\n            echo \"browser=$browser\"; echo \"heavy=$heavy\"; echo \"light=$light\"; echo \"robotlab=$robotlab\"; echo \"fpga=$fpga\"; } >> \"$GITHUB_OUTPUT\"\n\n",
+    "after": "          fi\n          if [ \"$thorough\" != \"true\" ]; then heavy=false; light=false; robotlab=false; robotbench2=false; fpga=false; fi\n          browser=false\n          if [ \"$heavy\" = \"true\" ] || [ \"$light\" = \"true\" ] || [ \"$robotlab\" = \"true\" ] || [ \"$robotbench2\" = \"true\" ]; then browser=true; fi\n          echo \"fast=$fast thorough=$thorough docs_only=$DOCS_ONLY event=$EVENT/$ACTION shards: heavy=$heavy light=$light robotlab=$robotlab robotbench2=$robotbench2 fpga=$fpga\"\n          { echo \"basic=$basic\"; echo \"fast=$fast\"; echo \"thorough=$thorough\"; echo \"full_label=$HAS_FULL\"\n            echo \"browser=$browser\"; echo \"heavy=$heavy\"; echo \"light=$light\"; echo \"robotlab=$robotlab\"; echo \"robotbench2=$robotbench2\"; echo \"fpga=$fpga\"; } >> \"$GITHUB_OUTPUT\"\n      # Share the scope checkout and runner. A newer main push can take over\n      # the heavy jobs only if it triggers Build. Docs-only advances keep them.\n      # PRs retain every selected check without consulting the main branch.\n      - id: check\n        env:\n          GH_TOKEN: ${{ github.token }}\n          EVENT: ${{ github.event_name }}\n          REF: ${{ github.ref }}\n          SHA: ${{ github.sha }}\n        run: |\n          set -euo pipefail\n          if [ \"$EVENT\" != \"push\" ] || [ \"$REF\" != \"refs/heads/main\" ]; then\n            echo \"not a main push — nothing to supersede\"\n            echo \"superseded=false\" >> \"$GITHUB_OUTPUT\"\n            exit 0\n          fi\n          node scripts/verify-vercel-main-checks.mjs \"$SHA\" --superseded >> \"$GITHUB_OUTPUT\"\n\n"
+  },
+  {
+    "before": "    if: \"${{ (always() && github.event_name == 'pull_request') && github.event.pull_request.draft != true }}\"\n    needs: [scope, guard, basic, build, unit, corpus, browser, fpga-surface, arcade-numeric-authoring]\n    runs-on: ubuntu-latest\n",
+    "after": "    if: \"${{ (always() && github.event_name == 'pull_request') && github.event.pull_request.draft != true }}\"\n    needs: [scope, basic, build, unit, corpus, browser, fpga-surface, arcade-numeric-authoring]\n    runs-on: ubuntu-latest\n"
+  },
+  {
+    "before": "          SCOPE_RESULT: ${{ needs.scope.result }}\n          GUARD_RESULT: ${{ needs.guard.result }}\n          BASIC_RESULT: ${{ needs.basic.result }}\n",
+    "after": "          SCOPE_RESULT: ${{ needs.scope.result }}\n          GUARD_RESULT: ${{ needs.scope.outputs.guard_result }}\n          BASIC_RESULT: ${{ needs.basic.result }}\n"
+  },
+  {
+    "before": "          exit 1\n\n  # SUPERSEDED MAIN COMMITS RUN CHEAP. Measured 2026-09-29: main took 100 commits\n  # in 24 h, each run is 6 jobs, and one run is ~36 min of job time (browser\n  # light 12, build 11, browser heavy 9, fpga 3, corpus 1). That is ~60 job-hours\n  # a day for main alone on a pool shared with cw-board and cw-circuit-ui, and on\n  # 2026-09-28 it produced 78 queued runs against ONE executing — every PR in the\n  # repo starved, and cw-board's CI with it, which in turn reddened lite through\n  # verify-cw-board-ci. Per-commit full verdicts are not merely expensive at this\n  # rate, they cannot be served.\n  #\n  # This guard never cancels active work. The workflow now coalesces pending\n  # main pushes in one group while allowing the active validation to finish.\n  #\n  # Instead: a commit that is no longer main's tip by the time its run starts\n  # still gets `build`, all eight `unit` shards and `corpus` (source and unit verdicts\n  # remain attributable to that commit), and skips the heavy tail —\n  # browser, fpga-surface, deploy, verify-gui — which the tip's own run re-covers\n  # anyway, unless main advanced only through excluded documentation (which has\n  # NO replacement Build). That case retains the full tail. ~24 of the ~36 min,\n  # while retaining the source verdicts from any active validation.\n  #\n  # PRs are never superseded by this: the check is main-only and defaults to\n  # running everything.\n  guard:\n    if: github.event.pull_request.draft != true\n    name: superseded check\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n    outputs:\n      superseded: ${{ steps.check.outputs.superseded }}\n    steps:\n      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0\n      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0\n        with: { node-version: 22 }\n      - id: check\n        env:\n          GH_TOKEN: ${{ github.token }}\n          EVENT: ${{ github.event_name }}\n          REF: ${{ github.ref }}\n          SHA: ${{ github.sha }}\n        run: |\n          set -euo pipefail\n          if [ \"$EVENT\" != \"push\" ] || [ \"$REF\" != \"refs/heads/main\" ]; then\n            echo \"not a main push — nothing to supersede\"\n            echo \"superseded=false\" >> \"$GITHUB_OUTPUT\"\n            exit 0\n          fi\n          node scripts/verify-vercel-main-checks.mjs \"$SHA\" --superseded >> \"$GITHUB_OUTPUT\"\n\n  # Each shard retains identical integrated prerequisites and its own audited\n",
+    "after": "          exit 1\n\n  # Each shard retains identical integrated prerequisites and its own audited\n"
+  },
+  {
+    "before": "  browser:\n    needs: [guard, scope]\n    if: \"${{ (needs.guard.outputs.superseded != 'true' && needs.scope.outputs.thorough == 'true' && needs.scope.outputs.browser == 'true') && github.event.pull_request.draft != true }}\"\n    # TWO SHARDS OF ONE BODY. The gates below took 13–15 min in series (two\n",
+    "after": "  browser:\n    needs: scope\n    if: \"${{ (needs.scope.outputs.superseded != 'true' && needs.scope.outputs.thorough == 'true' && needs.scope.outputs.browser == 'true') && github.event.pull_request.draft != true }}\"\n    # TWO SHARDS OF ONE BODY. The gates below took 13–15 min in series (two\n"
+  },
+  {
+    "before": "          - shard: ${{ needs.scope.outputs.robotlab != 'true' && 'robotlink2' || 'none' }}\n          - shard: ${{ needs.scope.outputs.robotlab != 'true' && 'robotbench2' || 'none' }}\n          - shard: ${{ needs.scope.outputs.robotlab != 'true' && 'robotdraw2' || 'none' }}\n",
+    "after": "          - shard: ${{ needs.scope.outputs.robotlab != 'true' && 'robotlink2' || 'none' }}\n          - shard: ${{ needs.scope.outputs.robotlab != 'true' && needs.scope.outputs.robotbench2 != 'true' && 'robotbench2' || 'none' }}\n          - shard: ${{ needs.scope.outputs.robotlab != 'true' && 'robotdraw2' || 'none' }}\n"
+  },
+  {
+    "before": "    name: fpga surface (flag-on)\n    needs: [guard, scope]\n    if: \"${{ (needs.guard.outputs.superseded != 'true' && needs.scope.outputs.thorough == 'true' && needs.scope.outputs.fpga == 'true') && github.event.pull_request.draft != true }}\"\n    runs-on: ubuntu-latest\n",
+    "after": "    name: fpga surface (flag-on)\n    needs: scope\n    if: \"${{ (needs.scope.outputs.superseded != 'true' && needs.scope.outputs.thorough == 'true' && needs.scope.outputs.fpga == 'true') && github.event.pull_request.draft != true }}\"\n    runs-on: ubuntu-latest\n"
+  },
+  {
+    "before": "  deploy:\n    needs: [build, unit, corpus, browser, fpga-surface, arcade-numeric-authoring, guard]\n    # TWO RATCHETS READ THESE EXACT CHARACTERS, so the line's shape is load-bearing\n",
+    "after": "  deploy:\n    needs: [build, unit, corpus, browser, fpga-surface, arcade-numeric-authoring, scope]\n    # TWO RATCHETS READ THESE EXACT CHARACTERS, so the line's shape is load-bearing\n"
+  },
+  {
+    "before": "    # the other keeps browser acceptance a hard requirement for publication.\n    if: \"${{ (github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.guard.outputs.superseded != 'true') && github.event.pull_request.draft != true }}\"\n    runs-on: ubuntu-latest\n",
+    "after": "    # the other keeps browser acceptance a hard requirement for publication.\n    if: \"${{ (github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.scope.outputs.superseded != 'true') && github.event.pull_request.draft != true }}\"\n    runs-on: ubuntu-latest\n"
+  }
+]

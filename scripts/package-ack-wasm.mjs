@@ -15,17 +15,19 @@ const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const revisionPattern = /^[a-f0-9]{40}$/;
 const assetNamePattern = /^[A-Za-z0-9_][A-Za-z0-9_.-]*$/;
 
-function readManifest (bytes) {
+function readManifest (bytes, allowTestOnly = false) {
     const manifest = JSON.parse(bytes.toString('utf8'));
     assert.equal(manifest.source.repository.replace(/\.git$/, ''), 'https://github.com/CrispStrobe/ack');
     assert.match(manifest.source.revision, revisionPattern);
     assert.equal(manifest.source.dirty, false);
+    assert.ok(allowTestOnly || !Object.hasOwn(manifest, 'testOnlyRuntimeOverride'),
+        'Test-only runtime cannot be installed as an ACK release');
     assert.ok(manifest.files.every(file => assetNamePattern.test(file.path) && file.path !== 'manifest.json'));
     return manifest;
 }
 
-export async function verifyAckPackage (directory) {
-    const manifest = readManifest(await readFile(join(directory, 'manifest.json')));
+export async function verifyAckPackage (directory, {allowTestOnly = false} = {}) {
+    const manifest = readManifest(await readFile(join(directory, 'manifest.json')), allowTestOnly);
     const files = await readdir(directory, {withFileTypes: true});
     assert.ok(files.every(entry => entry.isFile()), 'Each packaged ACK entry must be a regular file');
     assert.deepEqual(files.map(entry => entry.name).sort(), ['manifest.json', ...manifest.files.map(file => file.path)].sort());
@@ -75,7 +77,7 @@ function codeProfiles (manifest) {
 export async function extractAckRelease (release, revision, destination) {
     assert.match(revision, revisionPattern, 'Specify the complete ACK release revision');
     const names = ['ack-wasm.zip', 'manifest.json', 'build-receipt.json'];
-    const pascalReceipts = ['pascal-em44.json', 'pascal-provider.json'];
+    const pascalReceipts = ['pascal-em44.json', 'pascal-provider.json', 'pascal-replay-browser.json'];
     const checksums = (await readFile(join(release, 'SHA256SUMS'), 'utf8')).trimEnd().split(/\r?\n/);
     const expected = new Map();
     for (const line of checksums) {
@@ -101,6 +103,14 @@ export async function extractAckRelease (release, revision, destination) {
     assert.equal(receipt.manifestSha256, expected.get('manifest.json'));
     assert.equal(receipt.archive.sha256, expected.get('ack-wasm.zip'));
     assert.equal(receipt.archive.bytes, verified['ack-wasm.zip'].length);
+    if (verified['pascal-replay-browser.json']) {
+        const replay = JSON.parse(verified['pascal-replay-browser.json']);
+        const helper = manifest.files.find(file => file.path === 'pascal-debug-map.mjs');
+        assert.equal(replay.manifestSha256, receipt.manifestSha256);
+        assert.equal(replay.helper, 'package');
+        assert.equal(replay.helperSha256, helper?.sha256);
+        assert.ok(helper && replay.models?.em22 && replay.models?.em44, 'Missing bundled Pascal replay results');
+    }
 
     // Check the ZIP inventory before extraction. It contains only the flat
     // file names and byte counts in the checked manifest.

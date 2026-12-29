@@ -173,7 +173,14 @@ export function codeExampleLanguagesForMachine (example, machine) {
 }
 
 export function matchesCodeExampleScope (example, {machine, language, tags = [], basicProfile, runProfile,
-    riscvCompiler, includeBasicDialects = false}) {
+    riscvCompiler, includeBasicDialects = false, codeRun = false, routeAction}) {
+    // Robot Lab model picks load a scene and its program together. They are
+    // available from the full gallery, but do not belong to a Code Run route.
+    if (codeRun && example.origin === 'robots') return false;
+    // Alternate Run actions sharing a BASIC editor can run ordinary listings.
+    // A prepared resource or a listing with its own action belongs to that route.
+    if (routeAction && (example.resource ||
+        (example.runProfile && example.runProfile !== routeAction))) return false;
     const profile = codeExampleBasicProfile(example);
     if ((basicProfile && profile && profile !== basicProfile) ||
         (riscvCompiler && example.riscvCompiler && example.riscvCompiler !== riscvCompiler) ||

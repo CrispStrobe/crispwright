@@ -545,7 +545,15 @@ test('ACK Eater ROMs use the VIA machine and stop on completion in the debugger'
     const compiler = available ? createCompiler() : null;
     t.after(() => compiler?.dispose());
     for (const [language, file, source] of [
-        ['c', 'main.c', '#include <stdio.h>\nint main(void) { puts("ACK VIA C"); return 0; }'],
+        // A print inside main can succeed even when the startup corrupts the
+        // stack on return. Force a stack access from a registered exit handler.
+        ['c', 'main.c', `#include <stdio.h>
+#include <stdlib.h>
+static void done(void) {
+    volatile int value = 42;
+    if (value == 42) puts("ACK VIA C");
+}
+int main(void) { return atexit(done); }`],
         ['pascal', 'main.p', "program probe(output); begin writeln('ACK VIA PASCAL') end."]
     ]) {
         const route = ackRouteFor(language, 'eater6502', 'eater65c02');
@@ -1162,6 +1170,7 @@ function vdpShowsHello (widget) {
 for (const [id, widgetName, lit] of [
     ['eater6502-full-build', 'LCD', widget => widget.state.text?.includes('HI BRICKWRIGHT')],
     ['eater6502-vdp-hello', 'Video', vdpShowsHello],
+    ['w65c02-music-workstation', 'TMS9918 Screen', videoHasPixels],
     ['eater6502-crtc80', 'CRTC Screen', videoHasPixels],
     ['aurora65-workstation', 'vgaMonitor', videoHasPixels]
 ]) {
@@ -1315,4 +1324,61 @@ test('serial consoles share the Controller widget layout while retaining their l
     assert.equal(widget.layout.w, 300);
     assert.equal(widget.layout.h, 220);
     assert.equal(widget.layout.label, 'Pico UART');
+});
+
+test('the wired music workstation responds to Controller key events and releases on Stop', async t => {
+    const {bindWorkstationScreen} = await import('../overlay/scratch-gui/src/lib/bw-debug/workstation-keys.js');
+    const {runner, runtime, clock, original} = wiredRomFixture(t, 'eater6502', 'w65c02-music-workstation',
+        'wired6502Board', extract6502Machine);
+    const canvas = Object.assign(new EventTarget(), {
+        ownerDocument: Object.assign(new EventTarget(), {defaultView: new EventTarget()}),
+        setAttribute () {}, removeAttribute () {}
+    });
+    const dispose = bindWorkstationScreen(canvas, runtime, 'vdp1');
+    t.after(dispose);
+    const play = (type, key) => {
+        const event = Object.assign(new Event(type, {cancelable: true}), {key});
+        canvas.dispatchEvent(event);
+        return event.defaultPrevented;
+    };
+    const expectTone = hz => {
+        clock.advance();
+        const via = runner.peripheralState('via');
+        assert.equal(via.portB, hz === 440 ? 0x10 : hz === 568 ? 0x12 : 0x55);
+        assert.equal(via.portA & 15, hz === 440 ? 14 : hz === 568 ? 10 : 15);
+        assert.deepEqual(runner.audio().map(voice => voice.on ? voice.hz : 0), [hz, 0, 0]);
+    };
+    await runner.start();
+    assert.equal(runner.state().phase, 'running', runner.state().message);
+    assert.equal(runtime.bwRunBoard, original);
+    canvas.ownerDocument.defaultView.dispatchEvent(new Event('cw-board-ready'));
+    assert.equal(canvas.tabIndex, 0);
+    expectTone(0);
+    assert.ok(play('keydown', 'ArrowDown'));
+    expectTone(440);
+    assert.ok(play('keydown', 'D'));
+    expectTone(568);
+    assert.ok(play('keyup', 'd'));
+    expectTone(440);
+    canvas.dispatchEvent(new Event('blur'));
+    expectTone(0);
+    assert.ok(play('keydown', 's'));
+    expectTone(440);
+    runner.stop();
+    assert.equal(runtime.bwWorkstationKeys, undefined);
+    assert.equal(play('keydown', 's'), false);
+    await runner.start();
+    expectTone(0);
+    runner.stop();
+});
+
+test('the music workstation CLI distinguishes keyboard inputs from electrical overrides', async () => {
+    const {check6502Bench} = await import('../scripts/lib/circuit-retro-lessons.mjs');
+    const id = 'w65c02-music-workstation';
+    const {files, circuit} = bench(id);
+    circuit.setPower(true);
+    const result = await check6502Bench({id, rom: files.rom}, circuit, fileURLToPath(examples));
+    assert.deepEqual(result.checks.filter(check => !check.ok), []);
+    assert.deepEqual(result.checks.filter(check => check.check.startsWith('Electrical')).map(check => check.observed),
+        [0x55, 0x10]);
 });

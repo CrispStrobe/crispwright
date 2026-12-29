@@ -357,6 +357,26 @@ Raw results (per-shard JSONL, the re-run JSONL and `merge.py`, which applies re-
 over full run) were kept off the repository and deleted after this summary. Re-create
 them with the recipe above.
 
+#### December 27 route follow-up
+
+- The source inventory leaves the 153 Robot Lab packages in the Robots gallery and lists
+  `spike01-obstacle-avoid` on the SPIKE Blocks/Circuit row. The focused catalogue test
+  checks both scopes. The SPIKE lesson parses as a SPIKE project with the `spikeprime`
+  extension and no warnings. Its browser Run remains unverified.
+- The three compiled-Wasm actions now each list twelve SDL drawing examples. The
+  twelve SDL Arcade-only examples stay with their own run action. The matrix checks the
+  selected machine, profile and prepared source edition and starts both kinds of SDL
+  viewers before comparing canvas output. Electron and compiled-Wasm browser runs remain
+  unverified at this revision.
+- All twelve uBASIC listings and both Tcl branch examples produced their exact output on
+  the packaged DOS interpreters with cw-board `49c12b224af48b1c5599841867ff0e594b6da04a`.
+  The matrix now checks each uBASIC Controller console result and the Tcl branch output
+  `ready` directly. The browser delivery of these outputs remains unverified.
+- The twelve NQC starters compiled with the shipped toolchain and powered then stopped
+  the virtual RCX motors. The RCX and Stage entries share those sources. The Code Run
+  handoff has a focused cancellation check for an edit during model loading. Browser
+  execution through both entries remains unverified.
+
 ### December 12 production qualification
 
 The VPS production build was made from `a93d50a5ff01a1d8605705788755674eb92917ac`,

@@ -105,6 +105,82 @@ test('the graphics and PC lessons are circuits and only appear when the build ha
     });
 });
 
+test('the 386 timer is a searchable circuit, gated independently of COM1 and video', async () => {
+    const id = 'bw-mm-wired-386dx-irq-open';
+    await withManager({preferredMachine: 'i80386'}, root => {
+        assert.equal(root.findAllByProps({'data-testid': id}).length, 0);
+    });
+    for (const locale of ['en', 'de']) {
+        const calls = [];
+        await withManager({preferredMachine: 'i80386', locale,
+            onOpenWired386DXIRQ: signal => { calls.push(signal); return true; }
+        }, async (root, props) => {
+            const path = value => act(() => props('bw-mm-path-i80386').onChange({target: {value}}));
+            const query = value => act(() => root.findByProps({type: 'search'}).props.onChange({target: {value}}));
+            const count = () => root.findAllByProps({'data-testid': id}).length;
+            path('functional');
+            assert.equal(count(), 0);
+            path('circuit');
+            query('COM1');
+            assert.equal(count(), 0);
+            for (const value of ['IRQ0', '8254', '8259', 'PIT', 'PIC', 'timer']) {
+                query(value);
+                assert.equal(count(), 1, value);
+            }
+            await act(async () => props(id).onClick());
+            assert.equal(calls.length, 1);
+            assert.equal(calls[0].aborted, false);
+        });
+    }
+});
+
+test('wired PC adapter selection respects search, path and the chosen launch', async () => {
+    const opened = [];
+    await withManager({
+        preferredMachine: 'i80386',
+        onOpenWired386DXVGA: () => { opened.push('VGA'); return false; },
+        onOpenWired386DXPC: () => { opened.push('CGA'); return false; }
+    }, async (root, props) => {
+        const card = () => props('bw-mm-wired-386dx-card');
+        const launch = () => act(async () => props('bw-mm-wired-386dx-pc-open').onClick());
+        const query = value => act(() => root.findByProps({type: 'search'}).props.onChange({target: {value}}));
+        const path = value => act(() => props('bw-mm-path-i80386').onChange({target: {value}}));
+        path('functional');
+        assert.equal(root.findAllByProps({'data-testid': 'bw-mm-wired-386dx-card'}).length, 0);
+        path('circuit');
+        assert.equal(card().value, 'VGA');
+        await launch();
+        act(() => card().onChange({target: {value: 'CGA'}}));
+        await launch();
+        query('vga');
+        assert.equal(card().value, 'VGA');
+        assert.equal(card().disabled, true);
+        await launch();
+        query('');
+        assert.equal(card().value, 'CGA');
+        assert.deepEqual(opened, ['VGA', 'CGA', 'VGA']);
+    });
+});
+
+test('wired PC search can launch the NE2000 separately from plain VGA', async () => {
+    const opened = [];
+    await withManager({
+        preferredMachine: 'i80386',
+        onOpenWired386DXVGA: () => { opened.push('VGA'); return false; },
+        onOpenWired386DXNetwork: () => { opened.push('LAN'); return false; }
+    }, async (root, props) => {
+        const card = () => props('bw-mm-wired-386dx-card');
+        const query = value => act(() => root.findByProps({type: 'search'}).props.onChange({target: {value}}));
+        assert.equal(card().value, 'VGA');
+        query('ne2000');
+        assert.equal(card().value, 'VGA + NE2000');
+        await act(async () => props('bw-mm-wired-386dx-pc-open').onClick());
+        assert.deepEqual(opened, ['LAN']);
+        query('');
+        assert.equal(card().value, 'VGA');
+    });
+});
+
 test('Machines imports its own Export all backup atomically', async () => {
     const machines = [config('i8086', 'Guest A'), config('i80386', 'Guest B')];
     const store = createMemoryMachineStore(machines);
@@ -695,6 +771,10 @@ test('FreeDOS VGA action selects the named profile and keeps four local files in
         assert.equal(fetched.bytes.byteLength, files[slot === 'vga-rom' ? 'vgaRom' : slot].size);
         assert.equal(fetched.bytes[0], value);
     }
+    const workerToggle = renderer.root.findByProps({'data-testid': 'bw-mm-free386-worker'});
+    assert.equal(workerToggle.props.checked, false);
+    assert.equal(runs[0].opts.worker386, false);
+    await act(async () => { workerToggle.props.onChange({target: {checked: true}}); });
     const nativeToggle = renderer.root.findByProps({'data-testid': 'bw-mm-free386-native-blocks'});
     assert.equal(nativeToggle.props.checked, false);
     await act(async () => { nativeToggle.props.onChange({target: {checked: true}}); });
@@ -703,6 +783,7 @@ test('FreeDOS VGA action selects the named profile and keeps four local files in
     });
     assert.equal(runs[1].cfg.nativeBlocks, true);
     assert.equal(runs[1].cfg.machineConfig, 'freedos-vga');
+    assert.equal(runs[1].opts.worker386, true);
     renderer.unmount();
 });
 

@@ -9,6 +9,7 @@ import {chainRuntime, fileGetRuntime, hostStartupRuntime, hostValueRuntime, osPr
     webRunRuntime, webURLRuntime} from './os-runtime.mjs';
 import {prepareSource, SourceError} from '../source.mjs';
 import {compilerPlatform} from './platform.mjs';
+import {cstring} from './c-string.mjs';
 import {COMPILED_APP_HOST_HEADER, nativeAppRuntime, nativeAppEntry, validateNativeAppSource} from './app-host.mjs';
 import runtime, {fileIORuntime, debugRuntime, memoryProfilePrelude, memoryProfileRuntime} from './runtime.mjs';
 import {rawFileInput, rawMemoryRuntime, wasmStructSizeRuntime, wasmStructureViewRuntime, systemStringRuntime,
@@ -288,13 +289,23 @@ const keywords = [
     ])
 ].sort((a, b) => b.length - a.length);
 
+const keywordsByInitial = new Map();
+for (const word of keywords) {
+    const initial = word[0];
+    if (!keywordsByInitial.has(initial)) keywordsByInitial.set(initial, []);
+    keywordsByInitial.get(initial).push(word);
+}
+
 function keywordAt(text, index) {
-    return keywords.find(word => {
-        if (!text.startsWith(word, index)) return false;
+    const candidates = keywordsByInitial.get(text[index]);
+    if (!candidates) return undefined;
+    for (const word of candidates) {
+        if (!text.startsWith(word, index)) continue;
         const next = text[index + word.length] ?? '';
-        if (parenthesizedKeywords.has(word)) return next === '(';
-        return !delimitedKeywords.has(word) || !/[A-Za-z_0-9@`]/.test(next);
-    });
+        if (parenthesizedKeywords.has(word) ? next === '(' :
+            !delimitedKeywords.has(word) || !/[A-Za-z_0-9@`]/.test(next)) return word;
+    }
+    return undefined;
 }
 
 // Tokens after which the pinned tokenizer re-enters statement-start mode.
@@ -306,15 +317,30 @@ function starCommandPosition(previous) {
     return !previous || previous.kind === 'eol' || (previous.kind === 'operator' && previous.value === ':') ||
         (previous.kind === 'keyword' && starCommandKeywords.has(previous.value));
 }
+
+const numericMemberPattern = /[0-9][A-Za-z_0-9`]*(?:\$|%%|%|#|&)?/y;
+const hexPattern = /&[\da-fA-F]+/y;
+const binaryPattern = /%[01]+/y;
+const systemVariablePattern = /@[A-Za-z_][A-Za-z0-9_]*[%$&#]?/y;
+const routinePattern = /(?:PROC|FN)[A-Za-z_0-9`@]+(?:\$|%%|%|#|&)?/y;
+const namePattern = /[A-Za-z_`][A-Za-z_0-9`]*(?:\$|%%|%|#|&)?/y;
+const operatorPattern = /(?:>>>|>>|<<|<=|=<|>=|=>|<>|><|==|\+=|-=|\*=|\/=|\^=|[+\-*/^=<>(),:;~'!?\[\]$|@#{}.])/y;
+
+function lexemeAt(pattern, text, index) {
+    pattern.lastIndex = index;
+    return pattern.exec(text)?.[0];
+}
+
 // lowercase: lex as with *LOWERCASE ON (liston bit 3), where bbeval.c con()
 // also takes a lowercase e as the exponent. Only DATA expressions are lexed
 // so; program text records the literals whose reading the flag would change.
-function tokenize(prepared, {dataExpression = false, lowercase = false} = {}) {
+function tokenize(prepared, {dataExpression = false, lowercase = false, startOffset = 0, columnOffset = 0} = {}) {
     const result = [], delimiters = [];
     // In DATA, READ evaluates the text with con(), which takes the exponent
     // letter and its sign even without digits (1E is 1.0).
-    const numberPattern = new RegExp(`^(?:\\d+(?:\\.\\d*)?|\\.\\d${dataExpression ? '*' : '+'})(?:${lowercase ? '[Ee]' : 'E'}[+-]?\\d${dataExpression ? '*' : '+'})?`);
+    const numberPattern = new RegExp(`(?:\\d+(?:\\.\\d*)?|\\.\\d${dataExpression ? '*' : '+'})(?:${lowercase ? '[Ee]' : 'E'}[+-]?\\d${dataExpression ? '*' : '+'})?`, 'y');
     let pendingContinuation = null;
+    let hasContinuation = false;
     for (let recordIndex = 0; recordIndex < prepared.lines.length; recordIndex++) {
         const record = prepared.lines[recordIndex];
         const {text, line, basicLine} = record;
@@ -323,9 +349,9 @@ function tokenize(prepared, {dataExpression = false, lowercase = false} = {}) {
             result.push(...record.assemblyTokens, {kind: 'eol', value: '\n', line, basicLine, column: text.length + 1});
             continue;
         }
-        let i = 0;
+        let i = startOffset;
         const add = (kind, value, column) => {
-            result.push({kind, value, line, basicLine, column: column + 1});
+            result.push({kind, value, line, basicLine, column: columnOffset + column + 1});
             if (kind === 'operator') {
                 if (value === '(' || value === '{') delimiters.push(value);
                 else if (value === ')' && delimiters.at(-1) === '(') delimiters.pop();
@@ -348,6 +374,7 @@ function tokenize(prepared, {dataExpression = false, lowercase = false} = {}) {
             }
             const start = i,
                 ch = text[i];
+            const digit = ch >= '0' && ch <= '9';
             if (ch === '\\' && !dataExpression) {
                 const t = {line, basicLine, column: start + 1};
                 if (!text.slice(0, start).trim() && !continued)
@@ -360,6 +387,7 @@ function tokenize(prepared, {dataExpression = false, lowercase = false} = {}) {
                     throw new CompileError('a continued line must begin with a matching backslash',
                         t, prepared.filename, 'unsupported-continuation');
                 add('continuation', '\\', start);
+                hasContinuation = true;
                 pendingContinuation = t;
                 break;
             }
@@ -410,47 +438,45 @@ function tokenize(prepared, {dataExpression = false, lowercase = false} = {}) {
                 i++;
                 continue;
             }
-            if (!dataExpression && (delimiters.at(-1) === '{' ||
+            if (digit && !dataExpression && (delimiters.at(-1) === '{' ||
                 (previous?.numericMemberDot && adjacent))) {
-                const member = /^[0-9][A-Za-z_0-9`]*(?:\$|%%|%|#|&)?/.exec(text.slice(i));
-                if (member) {
-                    const tail = i + /^[0-9]+/.exec(member[0])[0].length;
-                    // The reference still tokenizes a keyword after the
-                    // leading digits: 0PI is invalid while 0PIx is a name.
-                    // Reuse ordinary keyword delimiters rather than accepting
-                    // tokenized keywords or PROC/FN names as member text.
-                    if (!keywordAt(text, tail)) {
-                        add('name', member[0], start);
-                        result.at(-1).numericMember = true;
-                        i += member[0].length;
-                        continue;
-                    }
+                const member = lexemeAt(numericMemberPattern, text, i);
+                const tail = i + /^[0-9]+/.exec(member)[0].length;
+                // The reference still tokenizes a keyword after the
+                // leading digits: 0PI is invalid while 0PIx is a name.
+                // Reuse ordinary keyword delimiters rather than accepting
+                // tokenized keywords or PROC/FN names as member text.
+                if (!keywordAt(text, tail)) {
+                    add('name', member, start);
+                    result.at(-1).numericMember = true;
+                    i += member.length;
+                    continue;
                 }
             }
-            const number = numberPattern.exec(text.slice(i));
+            const number = (digit || ch === '.') && lexemeAt(numberPattern, text, i);
             if (number) {
-                i += number[0].length;
-                add('number', number[0].replace('e', 'E'), start);
+                i += number.length;
+                add('number', number.replace('e', 'E'), start);
                 if (!dataExpression && text[i] === 'E') result.at(-1).incompleteExponent = true;
                 // bbeval.c con(): with *LOWERCASE ON this e is the exponent.
                 if (!lowercase && text[i] === 'e') result.at(-1).lowercaseExponent = true;
                 continue;
             }
             if (ch === '&' || (ch === '%' && /[01]/.test(text[i + 1] ?? ''))) {
-                const m = (ch === '&' ? /^&[\da-fA-F]+/ : /^%[01]+/).exec(text.slice(i));
+                const m = lexemeAt(ch === '&' ? hexPattern : binaryPattern, text, i);
                 if (!m)
                     throw new CompileError(
                         'invalid numeric literal',
-                        {line, basicLine, column: start + 1},
+                        {line, basicLine, column: columnOffset + start + 1},
                         prepared.filename,
                         'syntax'
                     );
                 // bbeval.c accumulates the digits in 64 bits (higher bits shift
                 // out) and, unless *HEX 64 is on, keeps the low 32 bits sign-
                 // extended. *HEX is refused, so the default always applies.
-                const value = BigInt((ch === '&' ? '0x' : '0b') + m[0].slice(1));
+                const value = BigInt((ch === '&' ? '0x' : '0b') + m.slice(1));
                 add('number', BigInt.asIntN(32, value).toString(), start);
-                i += m[0].length;
+                i += m.length;
                 continue;
             }
             if (ch === '@' && text[i + 1] === '%') {
@@ -460,19 +486,19 @@ function tokenize(prepared, {dataExpression = false, lowercase = false} = {}) {
             }
             // Named system variables are a separate namespace, never ordinary
             // variables. Structure forms such as @vdu.hf% start with @vdu.
-            const systemVariable = !dataExpression && ch === '@' && /^@[A-Za-z_][A-Za-z0-9_]*[%$&#]?/.exec(text.slice(i));
+            const systemVariable = !dataExpression && ch === '@' && lexemeAt(systemVariablePattern, text, i);
             if (systemVariable) {
-                add('sysvar', systemVariable[0], start);
-                i += systemVariable[0].length;
+                add('sysvar', systemVariable, start);
+                i += systemVariable.length;
                 continue;
             }
             if (/[A-Za-z_`]/.test(ch)) {
                 // '@' is a name character after the first (bbmain.c range1), so
                 // FN_listbox@dlg is one routine name, as libraries use it.
-                const fn = !dataExpression && /^(PROC|FN)([A-Za-z_0-9`@]+(?:\$|%%|%|#|&)?)/.exec(text.slice(i));
+                const fn = !dataExpression && (ch === 'P' || ch === 'F') && lexemeAt(routinePattern, text, i);
                 if (fn) {
-                    add('name', fn[0], start);
-                    i += fn[0].length;
+                    add('name', fn, start);
+                    i += fn.length;
                     continue;
                 }
                 const kw = !dataExpression && keywordAt(text, i);
@@ -501,7 +527,7 @@ function tokenize(prepared, {dataExpression = false, lowercase = false} = {}) {
                     }
                     continue;
                 }
-                const name = /^[A-Za-z_`][A-Za-z_0-9`]*(?:\$|%%|%|#|&)?/.exec(text.slice(i))[0];
+                const name = lexemeAt(namePattern, text, i);
                 add('name', name, start);
                 i += name.length;
                 continue;
@@ -523,9 +549,7 @@ function tokenize(prepared, {dataExpression = false, lowercase = false} = {}) {
                 i = text.length;
                 break;
             }
-            const op = /^(?:>>>|>>|<<|<=|=<|>=|=>|<>|><|==|\+=|-=|\*=|\/=|\^=|[+\-*/^=<>(),:;~'!?\[\]$|@#{}.])/.exec(
-                text.slice(i)
-            );
+            const op = lexemeAt(operatorPattern, text, i);
             if (!op && dataExpression) {
                 add('invalid', ch, start);
                 i++;
@@ -537,8 +561,8 @@ function tokenize(prepared, {dataExpression = false, lowercase = false} = {}) {
                     {line, basicLine, column: start + 1},
                     prepared.filename
                 );
-            add('operator', op[0], start);
-            i += op[0].length;
+            add('operator', op, start);
+            i += op.length;
         }
         if (!pendingContinuation) add('eol', '\n', text.length);
     }
@@ -549,19 +573,21 @@ function tokenize(prepared, {dataExpression = false, lowercase = false} = {}) {
         basicLine: prepared.lines.at(-1)?.basicLine ?? 1,
         column: 1
     });
-    if (dataExpression) return result;
+    if (!hasContinuation) return result;
     // Keep each token's original physical position. Conventional paired
     // expression continuations may also form a complete block-IF header or
     // an inline IF whose condition consumes every join. A chain ending in
     // ENDPROC may also join two guard lists immediately before an IF.
     const tokens = [], group = [];
+    const locateRecord = recordLocator(prepared.lines);
     const controls = new Set(['IF', 'THEN', 'ELSE', 'ENDIF', 'CASE', 'OF', 'WHEN',
         'OTHERWISE', 'ENDCASE', 'FOR', 'TO', 'STEP', 'NEXT', 'WHILE', 'ENDWHILE',
         'REPEAT', 'UNTIL', 'EXIT', 'DEF', 'ENDPROC', 'RETURN', 'END', 'QUIT',
         'ERROR', 'LOCAL', 'DATA', 'READ', 'RESTORE', 'INPUT', 'ON', 'GOTO', 'GOSUB']);
     const flush = () => {
-        const marker = group.find(t => t.kind === 'continuation');
-        if (marker) {
+        const markerIndex = group.findIndex(t => t.kind === 'continuation');
+        if (markerIndex !== -1) {
+            const marker = group[markerIndex];
             const exponent = group.find(t => t.incompleteExponent);
             if (exponent)
                 throw new CompileError('a decimal exponent must be complete before a continuation boundary',
@@ -570,13 +596,13 @@ function tokenize(prepared, {dataExpression = false, lowercase = false} = {}) {
             const blockIf = first.kind === 'keyword' && first.value === 'IF' &&
                 last?.kind === 'keyword' && last.value === 'THEN' &&
                 group.at(-1)?.kind === 'eol' &&
-                prepared.lines.find(record => record.line === last.line).text.length ===
+                prepared.lines[locateRecord(last.line)].text.length ===
                     last.column - 1 + last.value.length &&
                 !group.some(t => t.kind === 'operator' && t.value === ':') &&
                 !group.some(t => t.kind === 'keyword' && controls.has(t.value) &&
                     t !== first && t !== last);
             const startsWithIf = first.kind === 'keyword' && first.value === 'IF';
-            const afterMarker = group[group.indexOf(marker) + 1];
+            const afterMarker = group[markerIndex + 1];
             const endprocChain = startsWithIf && last?.kind === 'keyword' && last.value === 'ENDPROC' &&
                 afterMarker.kind === 'keyword' && afterMarker.value === 'IF' &&
                 !group.some(t => (t.kind === 'continuation' && t !== marker) ||
@@ -593,9 +619,9 @@ function tokenize(prepared, {dataExpression = false, lowercase = false} = {}) {
             // record's CR, and the statement loop then skips every record
             // that begins with the paired backslash. Joining is therefore
             // exact for the admitted statements below.
-            const markers = group.filter(t => t.kind === 'continuation');
-            const elseTail = !blockIf && !inlineIf && !endprocChain && markers.every(m => {
-                const before = group[group.indexOf(m) - 1];
+            const elseTail = !blockIf && !inlineIf && !endprocChain && group.every((t, index) => {
+                if (t.kind !== 'continuation') return true;
+                const before = group[index - 1];
                 return before?.kind === 'keyword' && before.value === 'ELSE';
             });
             const elseTailControl = (t, index) => {
@@ -620,7 +646,7 @@ function tokenize(prepared, {dataExpression = false, lowercase = false} = {}) {
             // finishes the list through nxt(), which joins records.
             const colon = group.findIndex(t => t.kind === 'operator' && t.value === ':');
             const whenList = !elseTail && first.kind === 'keyword' && first.value === 'WHEN' &&
-                markers.every(m => colon < 0 || group.indexOf(m) < colon);
+                (colon < 0 || !group.some((t, index) => index > colon && t.kind === 'continuation'));
             // A SYS call's arguments and TO join through nxt(). Every SYS is
             // refused by name, so admitting the join only reports that name.
             const sysCall = !elseTail && !whenList && first.kind === 'keyword' && first.value === 'SYS' &&
@@ -659,6 +685,7 @@ function tokenize(prepared, {dataExpression = false, lowercase = false} = {}) {
                     .map(t => t.basicLine))].map(basicLine => [basicLine, elseTail ? 'a continued ELSE clause'
                         : whenList ? 'a continued WHEN list' : untilJoin ? 'a continued UNTIL condition'
                             : operandJoin ? `a continued ${first.value} statement` : 'a continued SYS statement']);
+            let before, afterIndex = 0;
             for (let index = 0; index < group.length; index++) {
                 const t = group[index];
                 t.continued = true;
@@ -669,9 +696,16 @@ function tokenize(prepared, {dataExpression = false, lowercase = false} = {}) {
                 if ((inlineIf || endprocChain) && t.line !== first.line) t.continuedInlineIfPart = true;
                 if (endprocChain && t.kind === 'keyword' && (t.value === 'IF' || t === last))
                     t.continuedEndprocChain = marker;
-                if (t.kind !== 'continuation') continue;
-                const before = group.slice(0, index).findLast(t => t.kind !== 'continuation');
-                const after = group.slice(index + 1).find(t => t.kind !== 'continuation');
+                if (t.kind !== 'continuation') {
+                    before = t;
+                    continue;
+                }
+                // Consecutive joins can share the next real token.
+                if (afterIndex <= index) {
+                    afterIndex = index + 1;
+                    while (group[afterIndex]?.kind === 'continuation') afterIndex++;
+                }
+                const after = group[afterIndex];
                 if (before?.kind === 'keyword' && before.value === 'LET')
                     throw new CompileError('LET and its assignment target must begin on the same physical line',
                         t, prepared.filename, 'unsupported-continuation');
@@ -729,36 +763,41 @@ function browserRunOperands(node) {
 }
 const pinFns = {FNdigitalRead: [1, 'cb_pin_read'], FNmillis: [0, 'cb_millis']};
 
+const fixedExpressionTypes = new Map();
+for (const kind of ['string', 'report-string', 'time-string', 'wasm-byte-array-string'])
+    fixedExpressionTypes.set(kind, STRING_RESULT);
+for (const kind of ['number', 'constant', 'err-code', 'err-line', 'crc16-byte', 'circuit-call', 'circuit-named',
+    'calendar-days', 'ceildiv-call', 'gcd-call', 'bcd_decode-call', 'isqrt-call', 'popcount16-call', 'search-scalar',
+    'sort-scalar', 'crc8-byte', 'q8-mul', 'base64-call', 'base64_encode-call', 'hex_encode-call', 'ini-call',
+    'json-call', 'hex-pair', 'prng-next', 'graphics-width', 'file-open', 'memory-value', 'sys-address', 'sys-variable',
+    'vdu-pointer', 'vdu-address', 'struct-size', 'struct-value', 'struct-offset', 'struct-member-address',
+    'wasm-vdu-cursor', 'wasm-array-pointer', 'wasm-static-address', 'wasm-directory-address', 'wasm-accumulator-pair',
+    'web-window-marker', 'web-window-match', 'wasm-array-element-address', 'wasm-routine-text-address',
+    'wasm-key-queue-pointer', 'web-vdu-resource', 'web-key-expansion-active', 'wasm-low-word', 'wasm-string-address',
+    'array-query', 'struct-array-query', 'guest-call', 'raw-address', 'raw-ptr', 'routine-address', 'indirect-call'])
+    fixedExpressionTypes.set(kind, NUMBER_RESULT);
+
 // INPUT# into an indirection writes raw memory like a raw store.
 const isRawFileInput = node => node.kind === 'file-input' &&
     node.variables.some(variable => variable.kind === 'raw-peek' || variable.kind === 'wasm-byte-array-string');
 // Possible types of a successfully returned value. Zero is the recursive
 // bottom (no result established), not a guess that an FN returns a number.
 function expressionTypes(node, functionTypes = null) {
+    const fixed = fixedExpressionTypes.get(node.kind);
+    if (fixed !== undefined) return fixed;
     // EVAL's result type is the evaluated text's, known only at run time.
     if (node.kind === 'eval') return NUMBER_RESULT | STRING_RESULT;
-    if (['string', 'report-string', 'time-string', 'wasm-byte-array-string'].includes(node.kind) ||
-        (node.kind === 'file-query' && node.op === 'GET$')) return STRING_RESULT;
-    if (['number', 'constant', 'err-code', 'err-line', 'crc16-byte', 'circuit-call', 'circuit-named', 'calendar-days', 'ceildiv-call', 'gcd-call', 'bcd_decode-call', 'isqrt-call', 'popcount16-call', 'search-scalar', 'sort-scalar', 'crc8-byte', 'q8-mul', 'base64-call', 'base64_encode-call', 'hex_encode-call', 'ini-call', 'json-call', 'hex-pair', 'prng-next',
-        'graphics-width', 'file-open', 'file-query', 'memory-value',
-        'sys-address', 'sys-variable', 'vdu-pointer', 'vdu-address', 'struct-size', 'struct-value', 'struct-offset',
-        'struct-member-address', 'wasm-vdu-cursor', 'wasm-array-pointer', 'wasm-static-address', 'wasm-directory-address', 'wasm-accumulator-pair',
-        'web-window-marker', 'web-window-match', 'wasm-array-element-address', 'wasm-routine-text-address', 'wasm-key-queue-pointer',
-        'web-vdu-resource', 'web-key-expansion-active',
-        'wasm-low-word', 'wasm-string-address'].includes(node.kind)) return NUMBER_RESULT;
-    if (node.kind === 'array-query' || node.kind === 'struct-array-query') return NUMBER_RESULT;
-    if (node.kind === 'guest-call') return NUMBER_RESULT;
+    if (node.kind === 'file-query') return node.op === 'GET$' ? STRING_RESULT : NUMBER_RESULT;
     if (node.kind === 'raw-peek' || node.kind === 'guest-peek' || node.kind === 'web-vdu-field' ||
         node.kind === 'wasm-memory-value' || node.kind === 'web-palette-word')
         return node.type >= 128 ? STRING_RESULT : NUMBER_RESULT;
-    if (node.kind === 'raw-address' || node.kind === 'raw-ptr') return NUMBER_RESULT;
-    if (node.kind === 'routine-address' || node.kind === 'indirect-call') return NUMBER_RESULT;
     if (node.kind === 'array-reduce')
         return node.name === 'SUM' && node.variable.name.endsWith('$') ? STRING_RESULT : NUMBER_RESULT;
     if (['builtin', 'variable', 'struct-member', 'graphics-value', 'host-value'].includes(node.kind))
         return node.name.endsWith('$') ? STRING_RESULT : NUMBER_RESULT;
     if (node.kind === 'call') {
-        if (functionTypes?.has(routineKey(node))) return functionTypes.get(routineKey(node));
+        const type = functionTypes?.get(routineKey(node));
+        if (type !== undefined) return type;
         if (Object.hasOwn(pinFns, node.name)) return NUMBER_RESULT;
         // The discovery parse leaves calls unknown. In the final parse an
         // undefined FN retains the generator's existing undefined diagnostic.
@@ -785,22 +824,47 @@ function inferFunctionTypes(definitions) {
     const collect = (node, values) => {
         if (!node || typeof node !== 'object') return;
         if (node.kind === 'return') { if (node.value) values.push(node.value); return; }
-        for (const [key, value] of Object.entries(node)) if (key !== 't') collect(value, values);
+        for (const key of Object.keys(node)) if (key !== 't') collect(node[key], values);
     };
-    for (const def of definitions.filter(def => def.name.startsWith('FN'))) {
+    for (const def of definitions) {
+        if (!def.name.startsWith('FN')) continue;
         const values = [];
         collect(def.body, values);
         returns.set(routineKey(def), values);
     }
-    const types = new Map([...returns.keys()].map(name => [name, 0]));
-    let changed;
-    do {
-        changed = false;
-        for (const [name, values] of returns) {
-            const next = values.reduce((result, value) => result | expressionTypes(value, types), 0);
-            if (next !== types.get(name)) { types.set(name, next); changed = true; }
+
+    const dependents = new Map();
+    const recordDependency = (node, caller) => {
+        // Only direct calls and the operands of unary and binary expressions
+        // consult the inferred result types in expressionTypes().
+        if (node.kind === 'call') {
+            const callee = routineKey(node);
+            if (!returns.has(callee)) return;
+            if (!dependents.has(callee)) dependents.set(callee, new Set());
+            dependents.get(callee).add(caller);
+        } else if (node.kind === 'unary') recordDependency(node.value, caller);
+        else if (node.kind === 'binary') {
+            recordDependency(node.left, caller);
+            recordDependency(node.right, caller);
         }
-    } while (changed);
+    };
+    const types = new Map();
+    for (const [name, values] of returns) {
+        types.set(name, 0);
+        for (const value of values) recordDependency(value, name);
+    }
+
+    // Types grow from zero. Revisit only callers whose inputs changed,
+    // including recursive callers. Re-added entries go to the Set's tail.
+    const pending = new Set(returns.keys());
+    for (const name of pending) {
+        pending.delete(name);
+        let next = 0;
+        for (const value of returns.get(name)) next |= expressionTypes(value, types);
+        if (next === types.get(name)) continue;
+        types.set(name, next);
+        for (const caller of dependents.get(name) ?? []) pending.add(caller);
+    }
     return types;
 }
 
@@ -834,28 +898,66 @@ function endsInlineStatement(statement, terminalKinds) {
         statement.clauses.every(clause => endsInlineStatement(clause.findLast(s => s.kind !== 'noop'), terminalKinds));
 }
 
+function collectTokenInfo(tokens) {
+    let hasContinuations = false;
+    const lowercaseLiterals = [], wideNumericMembers = [];
+    const continuedBlockIfLines = new Set(), continuedInlineIfLines = new Set();
+    // Entering a later record of a guarded join directly makes the reference
+    // join forward. Keep its description for the resulting diagnostic.
+    const continuedEntryGuards = new Map();
+    for (const token of tokens) {
+        if (token.lowercaseExponent) lowercaseLiterals.push(token);
+        if (token.numericMember && token.value.endsWith('%%')) wideNumericMembers.push(token);
+        if (!token.continued) continue;
+        hasContinuations = true;
+        if (token.continuedBlockIfLines)
+            for (const line of token.continuedBlockIfLines) continuedBlockIfLines.add(line);
+        if (token.continuedInlineIfLines)
+            for (const line of token.continuedInlineIfLines) continuedInlineIfLines.add(line);
+        if (token.continuedEntryGuards)
+            for (const [line, description] of token.continuedEntryGuards) continuedEntryGuards.set(line, description);
+    }
+    return {hasContinuations, continuedBlockIfLines, continuedInlineIfLines, continuedEntryGuards,
+        lowercaseLiterals, wideNumericMembers};
+}
+
+function recordLocator(records) {
+    let positions;
+    return line => {
+        const position = line - 1;
+        if (line < LIBRARY_LINE_BASE && records[position]?.line === line) return position;
+        if (!positions) {
+            positions = new Map();
+            for (const [position, record] of records.entries())
+                if (!positions.has(record.line)) positions.set(record.line, position);
+        }
+        return positions.get(line) ?? -1;
+    };
+}
+
 class Parser {
     constructor(prepared, {dataExpression = false, functionTypes = null, allowFileIO = false, allowCrispLibCRC16 = false, allowCrispLibCircuit = false, circuitApi = null, allowCrispLibSearch = false, allowCrispLibCalendar = false, allowCrispLibCeildiv = false, allowCrispLibGcd = false, allowCrispLibIsqrt = false, allowCrispLibBcdDecode = false, allowCrispLibPopcount16 = false, allowCrispLibSort = false,
         allowCrispLibPrng = false, allowCrispLibHex = false, allowCrispLibJson = false, allowCrispLibIni = false, allowCrispLibBase64 = false, allowCrispLibBase64Encode = false, allowCrispLibHexEncode = false, allowCrispLibQ8 = false, allowCrispLibCRC8 = false,
         rejectDataStructures = false, memoryRefusal = defaultMemoryRefusal, sysRefusal = defaultSysRefusal, nativeHost = false,
-        chainRefusal = defaultChainRefusal, link = null, lowercase = false, wasmTarget = false, tokenizedProgram = null} = {}) {
-        // A linked program's tokens: the program's, then each library unit's,
-        // each stream ending in its own eof token.
-        this.tokens = link ? [tokenize(prepared, {dataExpression}),
-            ...link.units.map(unit => tokenize({...prepared, filename: unit.filename, lines: unit.records}))].flat()
-            : tokenize(prepared, {dataExpression, lowercase});
+        chainRefusal = defaultChainRefusal, link = null, lowercase = false, wasmTarget = false, tokenizedProgram = null,
+        tokens, tokenInfo, locateRecord} = {}) {
+        this.tokens = tokens ?? tokenize(prepared, {dataExpression, lowercase});
         this.link = link;
+        // Link retries and the two parser passes share the lexical records.
+        // Which tokens a pass skips belongs to that parser alone.
+        this.unlinkedTokens = link ? new Set() : null;
         // Index of the library unit being parsed, or null in the program.
         this.linkUnit = null;
         this.hasLibraries = !!link;
         this.shadowedDefinitions = 0;
-        if (link) prepared = {...prepared, lines: [...prepared.lines, ...link.units.flatMap(unit => unit.records)]};
-        this.hasContinuations = this.tokens.some(t => t.continued);
-        this.continuedBlockIfLines = new Set(this.tokens.flatMap(t => t.continuedBlockIfLines ?? []));
-        this.continuedInlineIfLines = new Set(this.tokens.flatMap(t => t.continuedInlineIfLines ?? []));
-        // BASIC line -> description for later records of ELSE-tail and WHEN
-        // joins. Entering one directly makes the reference join forward.
-        this.continuedEntryGuards = new Map(this.tokens.flatMap(t => t.continuedEntryGuards ?? []));
+        this.locateRecord = locateRecord;
+        const info = tokenInfo ?? collectTokenInfo(this.tokens);
+        this.hasContinuations = info.hasContinuations;
+        this.continuedBlockIfLines = info.continuedBlockIfLines;
+        this.continuedInlineIfLines = info.continuedInlineIfLines;
+        this.continuedEntryGuards = info.continuedEntryGuards;
+        this.lowercaseLiterals = info.lowercaseLiterals;
+        this.wideNumericMembers = info.wideNumericMembers;
         this.guest = !!prepared.assemblyLabels;
         this.dataExpression = dataExpression;
         this.tokenizedProgram = tokenizedProgram;
@@ -919,6 +1021,7 @@ class Parser {
         this.i = 0;
         this.filename = prepared.filename;
         this.definitions = [];
+        this.definitionsByKey = dataExpression ? null : new Map();
         this.dataEntries = [];
         this.numericDataRead = false;
         this.localizedArrays = new Set();
@@ -929,6 +1032,7 @@ class Parser {
         this.hasArrayExpressions = false;
         this.hasArrayRepoint = false;
         this.hasGosub = false;
+        this.hasJumpTargets = false;
         this.hasErrorTrapping = false;
         // Revision 5 event handlers: ON CLOSE/TIME/MOVE/MOUSE/SYS bodies.
         this.eventHandlers = [];
@@ -960,6 +1064,13 @@ class Parser {
     }
     error(message, token = this.token, code = 'unsupported-syntax') {
         throw new CompileError(message, token, this.filename, code);
+    }
+    recordPosition(line) {
+        this.locateRecord ??= recordLocator(this.prepared.lines);
+        return this.locateRecord(line);
+    }
+    recordAt(line) {
+        return this.prepared.lines[this.recordPosition(line)];
     }
     memoryProfile(t) {
         if ((!this.wasmTarget || this.guest) && this.memoryRefusal !== null)
@@ -2954,7 +3065,7 @@ class Parser {
         return out;
     }
     definition(t) {
-        const record = this.prepared.lines.find(line => line.line === t.line);
+        const record = this.recordAt(t.line);
         // A DEF that names no PROC or FN (a section marker such as
         // DEF __Menu_Handlers__) is never found by the reference's DEF scan.
         // Executing any DEF skips the rest of its record, so a marker at the
@@ -3053,19 +3164,23 @@ class Parser {
             }
         }
         this.context = null;
-        const existing = this.definitions.find(d => routineKey(d) === routineKey(def));
+        const key = routineKey(def);
+        const existing = this.definitionsByKey.get(key);
         if (existing) {
             // Every DEF scan (bbexec.c defscan) overwrites an entry it finds,
             // and the program is scanned after the library chain: within one
             // file the last DEF of a name wins, and the program's DEF wins
             // over any library's. The loser stays compiled but unreachable.
             const mine = libraryUnitOf(def.t.line), theirs = libraryUnitOf(existing.t.line);
-            if (mine === theirs || mine === -1) this.shadow(existing);
-            else if (theirs === -1) this.shadow(def);
+            if (mine === theirs || mine === -1) {
+                this.shadow(existing);
+                this.definitionsByKey.set(existing.key, existing);
+            } else if (theirs === -1) this.shadow(def);
             else this.error(`${def.name} is defined by both ${this.link.units[theirs].filename} and ${this.link.units[mine].filename}; ` +
                 'a call reaches the one INSTALLed last at run time, which the compiled linkage does not select', t, 'library-collision');
         }
         this.definitions.push(def);
+        this.definitionsByKey.set(routineKey(def), def);
         return {kind: 'noop', multilineDef: !isSingleLineDef, definition: def, t};
     }
     wasmUnavailableAndroidFunction() {
@@ -3123,8 +3238,11 @@ class Parser {
         // A numbered record after the result remains enterable by a jump,
         // including a blank or REM that simply falls into the shared body.
         // A computed destination can name any such record.
-        return !this.prepared.lines.some(({line, basicLine}) => line > result.t.line && line < this.token.line &&
-            (def.jumpLines.has(null) || def.jumpLines.has(basicLine)));
+        const first = this.recordPosition(result.t.line) + 1;
+        const end = this.recordPosition(this.token.line);
+        for (let position = first; position < end; position++)
+            if (def.jumpLines.has(null) || def.jumpLines.has(this.prepared.lines[position].basicLine)) return false;
+        return true;
     }
     fallIntoDefinition(def) {
         // A PROC body without ENDPROC runs into the next DEF line, which the
@@ -3133,7 +3251,7 @@ class Parser {
         // own parameters and its own DEF-line statements. The shared records
         // become a hidden parameterless PROC that every entry calls last, so
         // they are emitted once; ENDPROC there returns through each caller.
-        const defTok = this.token, nameTok = this.tokens[this.i + 1];
+        const defIndex = this.i, defTok = this.token, nameTok = this.tokens[defIndex + 1];
         // A linked PROC that runs into a library DEF the link did not
         // select: relink with that definition and parse again.
         if (this.linkUnit !== null && !this.link.selection.has(defTok.line)) throw new LinkRetry(defTok.line);
@@ -3145,37 +3263,40 @@ class Parser {
         this.context = null;
         const next = this.definition(defTok).definition;
         this.context = def;
-        const call = this.sharedBody(next);
+        const call = this.sharedBody(next, defIndex);
         // An FN entry returns the shared records' result.
         def.body.push(def.name.startsWith('FN') ? {kind: 'return', value: {...call, kind: 'call'}, t: call.t} : call);
     }
-    sharedBody(target) {
+    sharedBody(target, defIndex) {
         let hidden = target.sharedBody;
         if (!hidden) {
             const own = [], rest = [];
             for (const statement of target.body) (statement.t.line === target.t.line && !rest.length ? own : rest).push(statement);
             // The DEF record must hold only complete statements: entering
             // through the chain skips that record and nothing else.
-            const defIndex = this.tokens.indexOf(target.t);
-            let eol = defIndex;
-            while (this.tokens[eol].kind !== 'eol' && this.tokens[eol].kind !== 'eof') eol++;
-            const first = rest.length ? this.tokens.indexOf(rest[0].t) : this.tokens.indexOf(target.endTok);
-            if (this.tokens[eol].line !== target.t.line || first < eol ||
-                this.tokens.slice(eol, first).some(token => token.kind !== 'eol' && !(token.kind === 'operator' && token.value === ':')))
+            let end = defIndex;
+            while (this.tokens[end].kind !== 'eol' && this.tokens[end].kind !== 'eof') end++;
+            const entry = rest.length ? rest[0].t : target.endTok;
+            let first = end;
+            while (this.tokens[first] !== entry && (this.tokens[first].kind === 'eol' ||
+                (this.tokens[first].kind === 'operator' && this.tokens[first].value === ':'))) first++;
+            if (this.tokens[end].line !== target.t.line || this.tokens[first] !== entry)
                 this.error('a shared PROC or FN body requires its DEF record to end before the shared records begin', target.t, 'definition-fallthrough');
             if (target.endTok?.line === target.t.line)
                 this.error('a PROC body that runs into a single-record definition continues past its ENDPROC; this is outside the compiled subset', target.t, 'definition-fallthrough');
-            if (this.definitions.some(d => d.key === `${routineKey(target)}\u0000shared`))
+            const key = `${routineKey(target)}\u0000shared`;
+            if (this.definitionsByKey.has(key))
                 this.error('two definitions of one name both continue a shared PROC body; this is outside the compiled subset', target.t, 'definition-fallthrough');
-            hidden = {kind: 'definition', name: target.name, key: `${routineKey(target)}\u0000shared`, paren: false, params: [],
+            hidden = {kind: 'definition', name: target.name, key, paren: false, params: [],
                 body: rest, t: target.t, endTok: target.endTok, endLine: target.endLine, endLineEntry: target.endLineEntry, sharedRoutine: true};
             target.sharedBody = hidden;
-            const entry = {kind: target.name.startsWith('FN') ? 'call' : 'procedure', name: target.name, key: hidden.key, paren: false, args: [],
+            const sharedCall = {kind: target.name.startsWith('FN') ? 'call' : 'procedure', name: target.name, key: hidden.key, paren: false, args: [],
                 endLine: target.t.line, t: target.t};
-            target.body = [...own, target.name.startsWith('FN') ? {kind: 'return', value: entry, t: target.t} : entry];
+            target.body = [...own, target.name.startsWith('FN') ? {kind: 'return', value: sharedCall, t: target.t} : sharedCall];
             target.endLine = undefined;
             target.endLineEntry = undefined;
             this.definitions.push(hidden);
+            this.definitionsByKey.set(key, hidden);
         }
         return {kind: 'procedure', name: target.name, key: hidden.key, paren: false, args: [], endLine: target.t.line, t: target.t};
     }
@@ -3293,7 +3414,7 @@ class Parser {
     // When only a run-time OSCLI could set it, the flag stays unsupported and
     // that OSCLI refuses *LOWERCASE ON when it runs.
     checkLowercaseLiterals() {
-        const literal = this.tokens.find(t => t.lowercaseExponent && !t.unlinked);
+        const literal = this.lowercaseLiterals.find(t => !this.unlinkedTokens?.has(t));
         if (this.lowercaseCommand && literal)
             this.error(lowercaseLiteralRefusal, literal, 'unsupported-os-command');
         this.hasLowercase = !literal && !!(this.lowercaseCommand || this.lowercaseOSCLI);
@@ -3310,18 +3431,24 @@ class Parser {
         this.unitRestores = false;
         const records = this.link.units[unit].recordMap;
         while (this.token.kind !== 'eof') {
-            const t = this.token, previous = this.tokens[this.i - 1];
-            const recordStart = ['eol', 'eof'].includes(previous.kind) &&
-                !records.get(t.line).text.slice(0, t.column - 1).trim();
-            if (recordStart && t.kind === 'keyword' && t.value === 'DEF' && this.link.selection.has(t.line)) {
-                this.statement();
-                continue;
-            }
+            const t = this.token;
             if (t.kind === 'eol') { this.i++; continue; }
-            if (recordStart && t.kind === 'keyword' && t.value === 'DATA' && this.tokens[this.i + 1]?.kind === 'data')
-                this.unitData.push({...this.tokens[this.i + 1], t});
-            // Unlinked records take no part in route-level token checks.
-            while (!['eol', 'eof'].includes(this.token.kind)) this.token.unlinked = true, this.i++;
+            if (t.kind === 'keyword' && (t.value === 'DEF' || t.value === 'DATA')) {
+                const previous = this.tokens[this.i - 1];
+                const recordStart = (previous.kind === 'eol' || previous.kind === 'eof') &&
+                    !records.get(t.line).text.slice(0, t.column - 1).trim();
+                if (recordStart && t.value === 'DEF' && this.link.selection.has(t.line)) {
+                    this.statement();
+                    continue;
+                }
+                if (recordStart && t.value === 'DATA' && this.tokens[this.i + 1]?.kind === 'data')
+                    this.unitData.push({...this.tokens[this.i + 1], t});
+            }
+            // Track only skipped tokens that can enter route-level checks.
+            while (this.token.kind !== 'eol' && this.token.kind !== 'eof') {
+                const token = this.tokens[this.i++];
+                if (token.lowercaseExponent || token.numericMember) this.unlinkedTokens.add(token);
+            }
         }
         // Only RESTORE +n in the library's linked code can reach them.
         if (this.unitRestores) this.dataEntries.push(...this.unitData);
@@ -3580,7 +3707,7 @@ class Parser {
             if (raw.kind !== 'data') this.error('missing DATA source', t, 'syntax');
             // BBCSDL searches DATA only at the start of a BASIC line. DATA
             // encountered elsewhere still skips the rest of its source line.
-            const line = this.prepared.lines.find(record => record.line === t.line);
+            const line = this.recordAt(t.line);
             if (!line.text.slice(0, t.column - 1).trim()) (this.linkUnit !== null ? this.unitData : this.dataEntries).push({...raw, t});
             return {kind: 'noop', t};
         }
@@ -3606,7 +3733,7 @@ class Parser {
                 return {kind: 'restore-relative', count: this.expression(), t};
             }
             const first = this.token;
-            const source = this.prepared.lines.find(record => record.line === first.line)?.text.slice(first.column - 1) ?? '';
+            const source = this.recordAt(first.line)?.text.slice(first.column - 1) ?? '';
             if (/^-?\d+(?:\.\d*|E[+-]?\d+)/.test(source))
                 this.error('fractional or exponent RESTORE literals require parentheses', first);
             if ((first.kind === 'number' && /^0+$/.test(first.value) && /^0/.test(source)) ||
@@ -3669,6 +3796,7 @@ class Parser {
             }
             const selector = this.expression();
             if (this.take('GOTO') || this.take('GOSUB')) {
+                this.hasJumpTargets = true;
                 const mode = this.tokens[this.i - 1].value === 'GOTO' ? 'goto' : 'gosub';
                 if (mode === 'gosub') this.hasGosub = true;
                 const targets = [];
@@ -3704,6 +3832,7 @@ class Parser {
             return {kind: 'inline-if', clauses, t};
         }
         if (this.take('GOTO') || this.take('GOSUB')) {
+            this.hasJumpTargets = true;
             const kind = t.value === 'GOTO' ? 'goto' : 'gosub';
             if (kind === 'gosub') this.hasGosub = true;
             return {kind, target: this.expression(), t};
@@ -3713,7 +3842,9 @@ class Parser {
             // statement sequence; the handler compiles as a C function.
             if (this.inEventHandler && this.endStatement()) return {kind: 'event-return', t};
             this.hasGosub = true;
-            return {kind: 'gosub-return', target: this.endStatement() ? null : this.expression(), t};
+            const target = this.endStatement() ? null : this.expression();
+            if (target) this.hasJumpTargets = true;
+            return {kind: 'gosub-return', target, t};
         }
         if (this.take('WAIT')) {
             this.graphics(t);
@@ -4123,7 +4254,7 @@ class Parser {
             if (hasThen && this.token.kind === 'eol') {
                 if (this.inInlineElse)
                     this.error('multiline IF ... THEN after single-line ELSE is outside the compiled subset', t);
-                const record = this.prepared.lines.find(line => line.line === hasThen.line);
+                const record = this.recordAt(hasThen.line);
                 const last = thenSemicolon ?? hasThen;
                 const physicalEmptyThen = record.text.length > last.column - 1 + last.value.length;
                 if (physicalEmptyThen && thenSemicolon)
@@ -4302,6 +4433,7 @@ class Parser {
         }
         if (this.inInlineIf && t.kind === 'number' && /^\d+$/.test(t.value)) {
             this.i++;
+            this.hasJumpTargets = true;
             return {kind: 'goto', target: {kind: 'number', value: t.value, t}, t};
         }
         if (this.is('TRACE') && this.tokens[this.i + 1]?.kind === 'keyword' && this.tokens[this.i + 1].value === 'OFF') {
@@ -4354,11 +4486,6 @@ class Parser {
     }
 }
 
-function cstring(value) {
-    return (
-        '"' + Array.from(value, (ch) => `\\${ch.charCodeAt(0).toString(8).padStart(3, '0')}`).join('') + '"'
-    );
-}
 function literalInteger(expression) {
     if (expression?.kind === 'number' && /^-?\d+$/.test(expression.value))
         return BigInt(expression.value);
@@ -4431,6 +4558,8 @@ function hasDeferredDataError(node) {
 // source cursor transitions now; generated C never parses BASIC at run time.
 function dataStates(parser) {
     const records = parser.dataEntries, states = [], indices = new Map();
+    const plainLexed = [], lowercaseLexed = [];
+    const tokenInfo = collectTokenInfo([]);
     const at = (record, offset = 0, invalid = false) => {
         if (record >= records.length) return -1;
         const key = `${record}:${offset}:${invalid}`;
@@ -4479,15 +4608,33 @@ function dataStates(parser) {
             state.string = text.slice(cursor, end < 0 ? text.length : end);
             state.stringNext = end < 0 ? next(state.record) : at(state.record, end + 1);
         }
-        const column = record.column + state.offset;
+        const prepared = {filename: parser.filename, lines: [{line: record.line, basicLine: record.basicLine, text}]};
         // READ evaluates the item with exprn() each time; while *LOWERCASE ON
         // is in effect con() also reads a lowercase e exponent. When that
         // changes the item, the state has a second reading for the flag.
         const read = lowercase => {
-            const expressionParser = new Parser({filename: parser.filename, lines: [{
-                line: record.line, basicLine: record.basicLine,
-                text: ' '.repeat(column - 1) + text.slice(state.offset)
-            }]}, {dataExpression: true, rejectDataStructures: parser.numericDataRead, lowercase});
+            const cache = lowercase ? lowercaseLexed : plainLexed;
+            const cached = cache[state.record];
+            const start = cached?.starts.get(state.offset);
+            let tokens, lastExponent = -1;
+            if (start !== undefined) {
+                ({tokens, lastExponent} = cached);
+            } else {
+                tokens = tokenize(prepared, {dataExpression: true, lowercase, startOffset: state.offset,
+                    columnOffset: record.column - 1});
+                const starts = state.offset === 0 ? new Map([[0, 0]]) : null;
+                for (const [index, token] of tokens.entries()) {
+                    if (token.lowercaseExponent) lastExponent = index;
+                    if (starts && token.kind === 'operator' && token.value === ',')
+                        starts.set(token.column - record.column + 1, index + 1);
+                }
+                // A comma inside a string token has no entry. If a string
+                // READ can start there, lex afresh from its actual offset.
+                if (starts) cache[state.record] = {tokens, starts, lastExponent};
+            }
+            const expressionParser = new Parser(prepared, {dataExpression: true, rejectDataStructures: parser.numericDataRead,
+                tokens, tokenInfo});
+            expressionParser.i = start ?? 0;
             let expression = null, numericNext;
             try {
                 const parsed = expressionParser.expression();
@@ -4498,7 +4645,7 @@ function dataStates(parser) {
             }
             if (parser.numericDataRead && expressionParser.token.value === '\\')
                 parser.error('numeric DATA line continuation is outside the compiled subset; quote literal string data', expressionParser.token);
-            return {expression, numericNext, differs: expressionParser.tokens.some(t => t.lowercaseExponent)};
+            return {expression, numericNext, differs: lastExponent >= (start ?? 0)};
         };
         const plain = read(false);
         state.expression = plain.expression;
@@ -4542,6 +4689,7 @@ class Generator {
         this.serial = 0;
         this.lines = [];
         this.outlinedStatements = [];
+        this.indentation = [''];
         this.indent = 0;
         this.loops = [];
         this.caseValues = [];
@@ -4549,6 +4697,8 @@ class Generator {
         this.frameInfo = null;
         // Routines whose list entry or DEF pointer the program can obtain.
         this.routines = [];
+        this.routineIndices = new Map();
+        this.definitionIndices = new Map(parser.definitions.map((definition, index) => [definition, index]));
     }
     routineKeyOf(def) { return routineKey(def); }
     routineUnit(def) { return libraryUnitOf(def.t.line); }
@@ -4557,19 +4707,22 @@ class Generator {
         throw new CompileError(message, t, this.prepared.filename, code);
     }
     emit(line = '') {
-        // Library records have line number 0 in the reference; the encoded
-        // record number stays in cb_basic_line for ERL and REPORT$.
-        if (this.parser.hasLibraries)
-            line = line.replace(/\bcb_line = (\d+);/g, (match, number) => Number(number) >= LIBRARY_LINE_BASE ? 'cb_line = 0;' : match);
-        this.lines.push('    '.repeat(this.indent) + line);
+        const padding = this.indentation[this.indent] ??= '    '.repeat(this.indent);
+        this.lines.push(padding + line);
     }
     binaryOperator(op) {
         if (op === '^') this.usesPower = true;
         return cstring(op);
     }
+    emitPhysicalLine(line, prefix = '') {
+        // The reference reports physical line 0 inside an INSTALLed library.
+        // Keep its encoded record number in cb_basic_line for ERL and REPORT$.
+        const reported = this.parser.hasLibraries && line >= LIBRARY_LINE_BASE ? 0 : line;
+        this.emit(`${prefix}cb_line = ${reported};`);
+    }
     sourceLine(line, condition = null) {
         const prefix = condition === null ? '' : `if (${condition}) `;
-        this.emit(`${prefix}cb_line = ${line};`);
+        this.emitPhysicalLine(line, prefix);
         // Expression lookahead and argument evaluation already select the
         // physical cursor. ERL must follow the same cursor in numbered source.
         if (this.parser.hasErrorTrapping)
@@ -4596,23 +4749,25 @@ class Generator {
         this.emit(`cb_value ${name} = ${code};`);
         return name;
     }
-    mayInput(node, seen = new Set()) {
+    // These reachability checks can visit each routine body once per query.
+    // The arguments still belong to the individual call site.
+    mayInput(node, visited = new Set()) {
         if (!node || typeof node !== 'object') return false;
-        if (Array.isArray(node)) return node.some((value) => this.mayInput(value, seen));
+        if (Array.isArray(node)) return node.some(value => this.mayInput(value, visited));
         if (node.kind === 'input' || isIndirectNode(node)) return true;
-        if (['call', 'procedure'].includes(node.kind) && !seen.has(routineKey(node))) {
-            const definition = this.parser.definitions.find((d) => routineKey(d) === routineKey(node));
-            if (definition) {
-                const next = new Set(seen);
-                next.add(routineKey(node));
-                if (this.mayInput(definition.body, next)) return true;
+        if (node.kind === 'call' || node.kind === 'procedure') {
+            const key = routineKey(node);
+            if (!visited.has(key)) {
+                visited.add(key);
+                const definition = this.parser.definitionsByKey.get(key);
+                if (definition && this.mayInput(definition.body, visited)) return true;
             }
         }
-        return Object.entries(node).some(([key, value]) => key !== 't' && this.mayInput(value, seen));
+        return Object.keys(node).some(key => key !== 't' && this.mayInput(node[key], visited));
     }
-    mayWriteString(node, seen = new Set()) {
+    mayWriteString(node, visited = new Set()) {
         if (!node || typeof node !== 'object') return false;
-        if (Array.isArray(node)) return node.some(value => this.mayWriteString(value, seen));
+        if (Array.isArray(node)) return node.some(value => this.mayWriteString(value, visited));
         // A raw store can decode into any variable whose address was taken.
         if (['raw-store', 'raw-local', 'raw-dim'].includes(node.kind) || isRawFileInput(node)) return true;
         const writes = ['assign', 'array-assign', 'array-expression-assign'].includes(node.kind) ? [node.variable]
@@ -4620,52 +4775,52 @@ class Generator {
             : node.kind === 'swap' ? [node.left, node.right]
             : ['local', 'private', 'dim', 'read', 'input', 'file-input'].includes(node.kind) ? node.variables : [];
         if (writes.some(variable => variable?.name?.endsWith('$')) || isIndirectNode(node)) return true;
-        if (['call', 'procedure'].includes(node.kind) && !seen.has(routineKey(node))) {
-            const definition = this.parser.definitions.find(def => routineKey(def) === routineKey(node));
-            if (definition) {
+        if (node.kind === 'call' || node.kind === 'procedure') {
+            const key = routineKey(node);
+            if (!visited.has(key)) {
+                visited.add(key);
+                const definition = this.parser.definitionsByKey.get(key);
                 // Parameter binding is itself a dynamically scoped write.
-                if (definition.params.some(parameter => parameter.name.endsWith('$'))) return true;
-                const next = new Set(seen);
-                next.add(routineKey(node));
-                if (this.mayWriteString(definition.body, next)) return true;
+                if (definition && (definition.params.some(parameter => parameter.name.endsWith('$')) ||
+                    this.mayWriteString(definition.body, visited))) return true;
             }
         }
-        return Object.entries(node).some(([key, value]) => key !== 't' && this.mayWriteString(value, seen));
+        return Object.keys(node).some(key => key !== 't' && this.mayWriteString(node[key], visited));
     }
     callsRoutine(node) {
         if (!node || typeof node !== 'object') return false;
         if (Array.isArray(node)) return node.some(value => this.callsRoutine(value));
         if (isIndirectNode(node)) return true;
         if (['call', 'procedure'].includes(node.kind) &&
-            this.parser.definitions.some(def => routineKey(def) === routineKey(node))) return true;
+            this.parser.definitionsByKey.has(routineKey(node))) return true;
         return Object.entries(node).some(([key, value]) => key !== 't' && this.callsRoutine(value));
     }
-    mayTouchMemory(node, seen = new Set(), programOnly = false) {
+    mayTouchMemory(node, visited = new Set(), programOnly = false) {
         // Raw memory writes (indirection, SYS, CALL) could reach any string's
         // storage. Follow user calls conservatively. programOnly: stores and
         // LOCALs of a VDU member (@vdu.l.x%) write renderer memory, never this
         // program's strings.
         if (!node || typeof node !== 'object') return false;
-        if (Array.isArray(node)) return node.some(value => this.mayTouchMemory(value, seen, programOnly));
+        if (Array.isArray(node)) return node.some(value => this.mayTouchMemory(value, visited, programOnly));
         if (programOnly && ['raw-store', 'raw-local'].includes(node.kind) &&
             (node.target?.kind === 'web-vdu-field' || node.target?.kind === 'raw-peek' &&
                 !node.target.base && node.target.address?.kind === 'vdu-address'))
-            return this.mayTouchMemory(node.kind === 'raw-store' ? node.value : null, seen, programOnly);
+            return this.mayTouchMemory(node.kind === 'raw-store' ? node.value : null, visited, programOnly);
         if (typeof node.kind === 'string' && /indirect|poke|^sys|machine|memory-(?:store|write|assign)/.test(node.kind)) return true;
         // Hosted memory profile 1: indirection stores (? ! | ] $ $$ and op=),
         // LOCAL of an indirection (restored by byte copy at ENDPROC/ENDFN or
         // unwind) and DIM blocks (DIM LOCAL release, heap growth) all write
         // raw bytes that decode back into any variable whose image they touch.
         if (['raw-store', 'raw-local', 'raw-dim'].includes(node.kind) || isRawFileInput(node)) return true;
-        if (['call', 'procedure'].includes(node.kind) && !seen.has(routineKey(node))) {
-            const definition = this.parser.definitions.find(def => routineKey(def) === routineKey(node));
-            if (definition) {
-                const next = new Set(seen);
-                next.add(routineKey(node));
-                if (this.mayTouchMemory(definition.body, next, programOnly)) return true;
+        if (node.kind === 'call' || node.kind === 'procedure') {
+            const key = routineKey(node);
+            if (!visited.has(key)) {
+                visited.add(key);
+                const definition = this.parser.definitionsByKey.get(key);
+                if (definition && this.mayTouchMemory(definition.body, visited, programOnly)) return true;
             }
         }
-        return Object.entries(node).some(([key, value]) => key !== 't' && this.mayTouchMemory(value, seen, programOnly));
+        return Object.keys(node).some(key => key !== 't' && this.mayTouchMemory(node[key], visited, programOnly));
     }
     // restoredFormals: a call whose routine has its own value formal of this
     // name leaves the variable as it found it when it returns. Binding saves
@@ -4685,7 +4840,7 @@ class Generator {
             : ['local', 'private', 'read', 'input', 'file-input', 'graphics-mouse', 'graphics-command', 'sys-call'].includes(node.kind) ? node.variables ?? [] : [];
         if (writes.some(same) || isIndirectNode(node)) return true;
         if (['call', 'procedure'].includes(node.kind) && !seen.has(routineKey(node))) {
-            const definition = this.parser.definitions.find(def => routineKey(def) === routineKey(node));
+            const definition = this.parser.definitionsByKey.get(routineKey(node));
             if (definition) {
                 // Binding and RETURN copyback can also change a dynamically
                 // visible name. Follow known helper calls conservatively.
@@ -5170,7 +5325,7 @@ class Generator {
                 // Resolve the binding before evaluating the axis. Copy only its
                 // shape into automatic storage: axis functions can localize the
                 // array or throw, without leaving a retained array/string tree.
-                this.emit(`cb_line = ${e.operand.line};`);
+                this.emitPhysicalLine(e.operand.line);
                 if (this.parser.hasErrorTrapping) this.emit(`cb_basic_line = ${e.operand.basicLine};`);
                 this.emit(`const cb_struct_array *${snap} = cb_struct_array_query_array(&${sa});`);
                 const dimensions = this.fresh('sa_dimensions');
@@ -5186,7 +5341,7 @@ class Generator {
                 this.emit(`if (${dimensions} > ${capacity}u) cb_fail("invalid structure array query rank");`);
                 this.emit(`memcpy(${bounds}, ${snap}->bounds, ${dimensions} * sizeof(size_t));`);
                 const axis = this.expression(e.axis);
-                this.emit(`cb_line = ${e.endLine};`);
+                this.emitPhysicalLine(e.endLine);
                 if (this.parser.hasErrorTrapping) this.emit(`cb_basic_line = ${e.endBasicLine};`);
                 return this.temp(`cb_struct_array_query_bound(${dimensions}, ${bounds}, ${axis})`);
             }
@@ -5387,7 +5542,7 @@ class Generator {
             PROCmatrixClear: [0, 'crispbasic_microbit_matrix_clear']
         } : {};
         const builtin = (e.kind === 'procedure' ? {...pinProcs, ...matrixProcs} : pinFns)[e.name];
-        const def = this.parser.definitions.find((d) => routineKey(d) === routineKey(e));
+        const def = this.parser.definitionsByKey.get(routineKey(e));
         // The same name with the other parenthesis form is a different
         // routine in the reference (No such FN/PROC); keep the arity refusal.
         const sibling = def ? null : this.parser.definitions.find(d => d.name === e.name && !d.key);
@@ -5546,9 +5701,10 @@ class Generator {
                     this.error(`${argument.name}() is a routine reference; only a RETURN scalar parameter can receive it`,
                         argument.t, 'unsupported-return-argument');
                 admitRoutine(this.parser, argument.t, 'a routine reference');
-                const routine = this.routines.indexOf(this.parser.definitions.find(d =>
-                    this.routineKeyOf(d) === argument.name + '('));
-                if (routine < 0) this.error(`${argument.name}() names no routine with parameters (No such FN/PROC)`, argument.t, 'undefined-procedure');
+                const definition = this.parser.definitionsByKey.get(argument.name + '(');
+                const routine = this.routineIndices.get(definition);
+                if (routine === undefined)
+                    this.error(`${argument.name}() names no routine with parameters (No such FN/PROC)`, argument.t, 'undefined-procedure');
                 const cell = this.fresh('routine_cell'), target = this.fresh('return_target'), loaded = this.fresh('routine_loaded');
                 this.emit(`int64_t ${loaded} = cb_routine_value(${routine});`);
                 if (parameter.name.endsWith('$'))
@@ -5602,7 +5758,7 @@ class Generator {
         });
         if (def && this.parser.hasContinuations) this.sourceLine(e.endLine);
         const arguments_ = values.flatMap((value, index) => returned.has(index) ? [value, returned.get(index)] : [value]);
-        const call = `${def ? `cb_function_${this.parser.definitions.indexOf(def)}` : builtin[1]}(${(def ? [scope, ...arguments_] : values).join(', ')})`;
+        const call = `${def ? `cb_function_${this.definitionIndices.get(def)}` : builtin[1]}(${(def ? [scope, ...arguments_] : values).join(', ')})`;
         const repoint = () => {
             for (const {array, cell, kind} of arrayPointers)
                 this.emit(`${this.parser.wasmTarget ? 'cb_wasm' : 'cb_raw'}_array_repoint(&${array}, ${kind}, cb_get(&${cell})); cb_release(${cell}.value);`);
@@ -5630,68 +5786,72 @@ class Generator {
     analyzeFrame(body, def = null) {
         const frameId = ++this.serial;
         const lines = new Map(), hoisted = [], errFrames = [], jumps = [];
+        const canOutline = this.parser.wasmTarget && !this.debug && !this.parser.recover;
         let hasLineJumps = false, hasGosub = false, hasDynamicJump = false;
         let outlinable = 0;
-        const registerLine = (lineEntry, forStack, caseStack) => {
-            if (lineEntry !== undefined && !lines.has(lineEntry))
-                lines.set(lineEntry, {forStack: [...forStack], caseStack: [...caseStack]});
+        // Nested FOR and CASE statements create new scopes. Line entries in
+        // the same scope can share its stacks throughout jump validation.
+        const registerLine = (lineEntry, scope) => {
+            if (this.parser.hasJumpTargets && lineEntry !== undefined && !lines.has(lineEntry))
+                lines.set(lineEntry, scope);
         };
-        const walk = (nodes, forStack, caseStack) => {
+        const walk = (nodes, scope) => {
             for (const s of nodes) {
                 if (!s) continue;
-                if (this.canOutlineStatement(s, def)) outlinable++;
-                if (!s.multilineDef) registerLine(s.lineEntry, forStack, caseStack);
+                if (canOutline && outlinable < 64 && this.canOutlineStatement(s, def)) outlinable++;
+                if (!s.multilineDef) registerLine(s.lineEntry, scope);
                 if (s.kind === 'goto' || s.kind === 'gosub' || (s.kind === 'gosub-return' && s.target)) {
                     hasLineJumps = true;
                     if (s.kind !== 'goto') hasGosub = true;
-                    jumps.push({target: s.target, forStack: [...forStack], caseStack: [...caseStack]});
+                    jumps.push({target: s.target, scope});
                 } else if (s.kind === 'gosub-return') {
                     hasLineJumps = true;
                     hasGosub = true;
                 } else if (s.kind === 'on-error') {
                     s._errFrame = this.fresh('ef');
                     errFrames.push(s._errFrame);
-                    walk(s.handler, forStack, caseStack);
+                    walk(s.handler, scope);
                 } else if (s.kind === 'on-jump') {
                     hasLineJumps = true;
                     if (s.mode === 'gosub') hasGosub = true;
                     for (const target of s.targets)
-                        jumps.push({target, forStack: [...forStack], caseStack: [...caseStack]});
+                        jumps.push({target, scope});
                 } else if (s.kind === 'if') {
-                    walk(s.yes, forStack, caseStack);
-                    walk(s.no, forStack, caseStack);
-                    registerLine(s.elseLineEntry, forStack, caseStack);
-                    registerLine(s.endifLineEntry, forStack, caseStack);
+                    walk(s.yes, scope);
+                    walk(s.no, scope);
+                    registerLine(s.elseLineEntry, scope);
+                    registerLine(s.endifLineEntry, scope);
                 } else if (s.kind === 'inline-if') {
-                    for (const clause of s.clauses) walk(clause, forStack, caseStack);
+                    for (const clause of s.clauses) walk(clause, scope);
                 } else if (s.kind === 'for') {
                     s._forId = ++this.serial;
                     s._forEnd = this.fresh('for_end');
                     s._forStep = this.fresh('for_step');
-                    const innerFor = [...forStack, s._forId];
-                    walk(s.body, innerFor, caseStack);
-                    registerLine(s.nextLineEntry, innerFor, caseStack);
+                    const inner = {...scope, forStack: [...scope.forStack, s._forId]};
+                    walk(s.body, inner);
+                    registerLine(s.nextLineEntry, inner);
                     hoisted.push(`cb_value ${s._forEnd} = {0}, ${s._forStep} = {0};`);
                 } else if (s.kind === 'while') {
-                    walk(s.body, forStack, caseStack);
-                    registerLine(s.endwhileLineEntry, forStack, caseStack);
+                    walk(s.body, scope);
+                    registerLine(s.endwhileLineEntry, scope);
                 } else if (s.kind === 'repeat') {
-                    walk(s.body, forStack, caseStack);
-                    registerLine(s.untilLineEntry, forStack, caseStack);
+                    walk(s.body, scope);
+                    registerLine(s.untilLineEntry, scope);
                 } else if (s.kind === 'case') {
                     s._caseId = ++this.serial;
                     s._caseSlot = this.fresh('case_val');
                     s._caseMatched = this.fresh('case_matched');
-                    const innerCase = [...caseStack, {id: s._caseId, slot: s._caseSlot}];
-                    for (const branch of s.branches) walk(branch.body, forStack, innerCase);
-                    walk(s.otherwise, forStack, innerCase);
-                    registerLine(s.endcaseLineEntry, forStack, innerCase);
+                    const inner = {...scope, caseStack: [...scope.caseStack, {id: s._caseId, slot: s._caseSlot}]};
+                    for (const branch of s.branches) walk(branch.body, inner);
+                    walk(s.otherwise, inner);
+                    registerLine(s.endcaseLineEntry, inner);
                     hoisted.push(`cb_value ${s._caseSlot} = {0}; int ${s._caseMatched} = 0;`);
                 }
             }
         };
-        walk(body, [], []);
-        if (def?.endLineEntry !== undefined) registerLine(def.endLineEntry, [], []);
+        const root = {forStack: [], caseStack: []};
+        walk(body, root);
+        registerLine(def?.endLineEntry, root);
         const targets = new Set(), dynamicTargets = [];
         if (hasLineJumps) {
             for (const jump of jumps) {
@@ -5704,8 +5864,8 @@ class Generator {
                             this.error('cannot jump across PROC/FN boundaries or into the middle of a continued line', jump.target.t, 'unsupported-jump');
                         this.error(`target BASIC line ${num} does not exist`, jump.target.t, 'no-such-line');
                     }
-                    if (dst.forStack.some(id => !jump.forStack.includes(id)) ||
-                        dst.caseStack.some(item => !jump.caseStack.some(c => c.id === item.id)))
+                    if (dst.forStack.some(id => !jump.scope.forStack.includes(id)) ||
+                        dst.caseStack.some(item => !jump.scope.caseStack.some(c => c.id === item.id)))
                         this.error('jumping into the interior of a FOR or CASE block is outside the compiled subset', jump.target.t, 'unsupported-jump');
                     targets.add(num);
                 } else {
@@ -5724,7 +5884,7 @@ class Generator {
         // Wasm SjLj needs an exception edge for calls in a function that
         // contains setjmp. Large editor frames otherwise put thousands of
         // such edges in the same function, even for simple assignments.
-        const outline = this.parser.wasmTarget && !this.debug && !this.parser.recover && errFrames.length > 0 && outlinable >= 64;
+        const outline = canOutline && errFrames.length > 0 && outlinable >= 64;
         return {frameId, lines, targets, dynamicTargets, hasLineJumps, hasGosub, hasDynamicJump, hoisted, errFrames,
             outline, gosubReturns: []};
     }
@@ -6047,7 +6207,7 @@ class Generator {
         // Inline IF bodies intentionally omit BBC event delivery, but host
         // cancellation must still reach every executed statement boundary.
         else this.appCancelPoint();
-        this.emit(`cb_line = ${s.t.line};`);
+        this.emitPhysicalLine(s.t.line);
         if (this.parser.hasErrorTrapping && s.t.basicLine !== undefined)
             this.emit(`cb_basic_line = ${s.t.basicLine};`);
         if (this.parser.hasStructViews && s.kind !== 'noop') this.emit('cb_view_flush();');
@@ -6485,8 +6645,8 @@ class Generator {
                 break;
             }
             case 'restore-relative': {
-                const n = this.fresh('restore_count'), data = dataStates(this.parser);
-                const here = this.prepared.lines.findIndex(record => record.line === s.t.line);
+                const n = this.fresh('restore_count'), data = this.data ??= dataStates(this.parser);
+                const here = this.parser.recordPosition(s.t.line);
                 this.emit(`int32_t ${n} = cb_integer_operand(${this.expression(s.count)});`);
                 this.emit(`if (${n} <= 0) ${n} = 1;`);
                 // Each DATA record after this one serves every count that
@@ -6496,15 +6656,16 @@ class Generator {
                 // program's records or one library's.
                 let branch = 'if';
                 const unit = libraryUnitOf(s.t.line);
-                const own = data.records.map((record, index) => ({record, index}))
-                    .filter(({record}) => libraryUnitOf(record.line) === unit);
-                own.forEach(({record, index}, k) => {
-                    const at = this.prepared.lines.findIndex(line => line.line === record.line);
-                    const previous = k ? this.prepared.lines.findIndex(line => line.line === own[k - 1].record.line) : -1;
-                    if (at <= here || (previous > here && previous === at)) return;
+                let previous = -1;
+                for (const [index, record] of data.records.entries()) {
+                    if (libraryUnitOf(record.line) !== unit) continue;
+                    const at = this.parser.recordPosition(record.line);
+                    const duplicate = previous === at;
+                    previous = at;
+                    if (at <= here || duplicate) continue;
                     this.emit(`${branch} (${n} <= ${at - here}) cb_data_pos = ${data.starts[index]};`);
                     branch = 'else if';
-                });
+                }
                 this.emit(`${branch === 'if' ? '' : 'else '}cb_data_pos = SIZE_MAX;`);
                 break;
             }
@@ -6934,7 +7095,7 @@ class Generator {
                     // The handler's statements before its block IF, then the
                     // condition. Normal flow enters the first branch.
                     this.block(s.handler.slice(0, -1));
-                    this.emit(`cb_line = ${tail.t.line};`);
+                    this.emitPhysicalLine(tail.t.line);
                     if (this.parser.hasErrorTrapping && tail.t.basicLine !== undefined)
                         this.emit(`cb_basic_line = ${tail.t.basicLine};`);
                     const v = this.expression(tail.condition);
@@ -7374,7 +7535,7 @@ class Generator {
                 this.loops.pop();
                 this.emitLineLabel(s.nextLineEntry);
                 this.eventPoint();
-                this.emit(`cb_line = ${s.nextLine};`);
+                this.emitPhysicalLine(s.nextLine);
                 this.emit(`if (!cb_for_next(${p}, ${end}, ${step})) break;`);
                 this.indent--;
                 this.emit('}');
@@ -7389,7 +7550,7 @@ class Generator {
                 this.emit('for (;;) {');
                 this.indent++;
                 if (s.kind === 'while') {
-                    this.emit(`cb_line = ${s.t.line};`);
+                    this.emitPhysicalLine(s.t.line);
                     this.emit(`if (!${this.condition(s.condition)}) break;`);
                 }
                 this.loops.push({kind: s.kind, label, depth: this.loops.length + 1});
@@ -7398,7 +7559,7 @@ class Generator {
                 if (s.kind === 'repeat') {
                     this.emitLineLabel(s.untilLineEntry);
                     this.eventPoint();
-                    this.emit(`cb_line = ${s.untilLine};`);
+                    this.emitPhysicalLine(s.untilLine);
                     this.emit(`if (${this.condition(s.condition)}) break;`);
                 } else {
                     this.emitLineLabel(s.endwhileLineEntry);
@@ -7618,7 +7779,7 @@ class Generator {
         this.definition = null;
         this.frameInfo = null;
         if (this.parser.hasEvents) this.buildEventHandlers();
-        const data = dataStates(this.parser);
+        const data = this.data ??= dataStates(this.parser);
         this.emit('static void cb_read_item(cb_var *target) {');
         this.indent++;
         this.emit('unsigned long saved_line = cb_line;');
@@ -7677,10 +7838,14 @@ class Generator {
         this.indent++;
         this.emit('switch (target) {');
         this.indent++;
+        // Target line numbers increase, so each rejected DATA record also
+        // fails every subsequent target. Keep the original DATA search order.
+        let next = 0;
         for (const line of this.prepared.lines) {
             if (line.line >= LIBRARY_LINE_BASE) continue;
-            const next = data.records.findIndex(record => libraryUnitOf(record.line) < 0 && record.basicLine >= line.basicLine);
-            this.emit(`case ${line.basicLine}: cb_data_pos = ${next < 0 ? 'SIZE_MAX' : data.starts[next]}; return;`);
+            while (next < data.records.length &&
+                (libraryUnitOf(data.records[next].line) >= 0 || data.records[next].basicLine < line.basicLine)) next++;
+            this.emit(`case ${line.basicLine}: cb_data_pos = ${next === data.records.length ? 'SIZE_MAX' : data.starts[next]}; return;`);
         }
         this.emit('default: cb_fail("no such line");');
         this.indent--;
@@ -7804,15 +7969,26 @@ export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO 
         if (libraries !== null) throw new TypeError('Guest assembly does not support linked libraries');
         prepareAssembly(prepared, tokenize, CompileError, assembler);
     }
-    const link = linkLibraries(prepared, libraries, tokenize, {wasmTarget});
+    let mainTokens;
+    const link = linkLibraries(prepared, libraries, unit => {
+        const tokens = tokenize(unit);
+        if (unit === prepared) mainTokens = tokens;
+        return tokens;
+    }, {wasmTarget});
     linkContext = link;
     const parserOptions = {allowFileIO, allowCrispLibCRC16, allowCrispLibCircuit,
         circuitApi: circuitApiSignatures(circuitApi, allowCrispLibCircuit), allowCrispLibSearch, allowCrispLibCalendar, allowCrispLibCeildiv, allowCrispLibGcd, allowCrispLibIsqrt, allowCrispLibBcdDecode, allowCrispLibPopcount16, allowCrispLibSort,
         allowCrispLibPrng, allowCrispLibHex, allowCrispLibJson, allowCrispLibIni, allowCrispLibBase64, allowCrispLibBase64Encode, allowCrispLibHexEncode, allowCrispLibQ8, allowCrispLibCRC8, memoryRefusal, sysRefusal, chainRefusal, nativeHost, link, wasmTarget, tokenizedProgram};
+    // Each unit retains its EOF marker so the parser can step through the link.
+    parserOptions.tokens = link ? link.mainTokens.concat(...link.units.map(unit => unit.tokens))
+        : mainTokens ?? tokenize(prepared);
+    parserOptions.tokenInfo = collectTokenInfo(parserOptions.tokens);
+    const linked = link ? {...prepared, lines: [...prepared.lines, ...link.units.flatMap(unit => unit.records)]} : prepared;
+    parserOptions.locateRecord = recordLocator(linked.lines);
     const forced = new Set();
     for (;;) {
         try {
-            const discovery = new Parser(prepared, parserOptions);
+            const discovery = new Parser(linked, parserOptions);
             discovery.parseProgram(false);
             const reserved = discovery.definitions.find(def =>
                 (allowCrispLibCRC16 && def.name === 'FNclcrc16') ||
@@ -7837,7 +8013,7 @@ export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO 
                 (allowCrispLibSearch && (def.name === 'FNclsearchmid' || def.name === 'FNclsearchstep')));
             if (reserved) discovery.error(`${reserved.name} is supplied by CrispLib`, reserved.t, 'duplicate-definition');
             const functionTypes = inferFunctionTypes(discovery.definitions);
-            const parser = new Parser(prepared, {...parserOptions, functionTypes}),
+            const parser = new Parser(linked, {...parserOptions, functionTypes}),
                 main = parser.parseProgram();
             const checkedTypes = inferFunctionTypes(parser.definitions);
             for (const def of parser.definitions)
@@ -7848,7 +8024,7 @@ export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO 
         } catch (error) {
             if (!(error instanceof LinkRetry) || forced.has(error.line)) throw error;
             forced.add(error.line);
-            link.selection = selectSegments(link.units, link.programKeys, link.mainTokens, forced);
+            link.selection = selectSegments(link, forced);
         }
     }
 }
@@ -7954,7 +8130,7 @@ function compileLinkedSource(
         parser.error('debug sessions do not cover linked libraries', main.find(statement => statement.kind === 'install')?.t ?? parser.tokens[0],
             'unsupported-install');
     const wideRefusal = wideIntegerRefusalFor(target, numericProfile),
-        wideNumericMember = wideRefusal && parser.tokens.find(token => !token.unlinked && token.numericMember && token.value.endsWith('%%'));
+        wideNumericMember = wideRefusal && parser.wideNumericMembers.find(token => !parser.unlinkedTokens?.has(token));
     if (wideNumericMember) parser.error(wideRefusal, wideNumericMember, 'target-precision');
     if (parser.timeStringToken && target !== 'native')
         parser.error('TIME$ requires a hosted native target with a wall clock', parser.timeStringToken, 'unsupported-syntax');

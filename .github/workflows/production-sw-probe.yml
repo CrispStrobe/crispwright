@@ -65,11 +65,11 @@ jobs:
           [ -n "$prev" ] && gh run download "$prev" -R "$GITHUB_REPOSITORY" -n sw-profiles -D prev 2>/dev/null || echo "no previous seed: this run only seeds"
           probe() { node "$RUNNER_TEMP/probe/probe-production-sw.mjs" "$@"; }
           fail=0
-          for t in vercel=https://brickwright.vercel.app/ pages=https://crispstrobe.github.io/brickwright/; do
+          for t in vercel=https://brickwright.vercel.app/ pages=https://crispstrobe.github.io/crispwright/; do
             name=${t%%=*} url=${t#*=}
             if [ "$name" = pages ] && ! curl -fsS --max-time 15 "${url}brickwright-pages.json" \
               | jq -e '.repositoryId == 1291854269 and .repository == "CrispStrobe/crispwright"' >/dev/null; then
-              echo "::notice::Pages probe skipped until the Brickwright deployment is available at $url"
+              echo "::notice::Pages probe skipped until the CrispWright deployment is available at $url"
               continue
             fi
             if [ -f "prev/next/$name/probe-seed.json" ] && \

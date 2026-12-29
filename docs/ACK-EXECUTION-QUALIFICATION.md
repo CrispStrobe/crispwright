@@ -369,14 +369,20 @@ output and normal guest exit in CrispWright's 8086 bench.
 
 ## Stage a released compiler package
 
-ACK's **CrispWright ACK Wasm package** workflow builds the compiler with its
+The ACK Wasm packaging workflow builds the compiler with its
 pinned SDK. It verifies four CP/M source languages offline and checks recursive
 C firmware on all five 8051 targets at both optimization levels. It also checks
 that MINIX68K programs using `execn` and `execnl` link at both levels.
+For Eater 65C02 it compares C and Pascal ROMs against the native SDK
+and boots each image twice on Py65. The C program prints from an exit
+handler so a bad stack adjustment on return from `main` is visible.
+
 The prerelease tag is `brickwright-wasm-<full ACK revision>`. Download
 `ack-wasm.zip`, `manifest.json`, `build-receipt.json`, and `SHA256SUMS`
-from that release into one directory. Also download `pascal-em44.json`
-and `pascal-provider.json` when the sums list them.
+from that release into one directory. Also download `pascal-em44.json`,
+`pascal-provider.json` and `pascal-replay-browser.json` when the sums list
+them. The replay receipt identifies the manifest and bundled helper used
+in the EM22 and EM44 tests.
 
 ```sh
 node scripts/package-ack-wasm.mjs --stage-release /path/to/release FULL_ACK_REVISION
@@ -385,9 +391,29 @@ node scripts/package-ack-wasm.mjs --check
 
 Staging checks the receipt, source revision, archive inventory, and each
 file's SHA-256 before replacing the packaged compiler and its generated
-profile registry. Before staging, you can qualify an extracted candidate
-against CrispWright's shipped profiles and machine loaders. To qualify
-Code routes and gallery examples for newly available targets, stage the
+profile registry. The importer refuses a `testOnlyRuntimeOverride` even
+if the package checksums match. Only the test helper accepts that marker
+when an explicit candidate and revision are supplied. Before staging,
+[compare candidate ROMs in Chromium](https://github.com/CrispStrobe/ack/blob/dca0891d101e7bb0589fc38d6d3f12b7b28d75c5/plat/eater65c02/tests/README.md#test-a-code-package-in-chromium)
+and check Code's Pascal debugger with the extracted candidate and an
+installed Chromium. Pass the upstream Pascal fixture as
+`ACK_PARAMETERS_FIXTURE`. The check reads parameters in both models,
+releases an active read and restarts the session.
+
+```sh
+node scripts/verify-code-pascal-replay.mjs "$EXTRACTED_ACK_PACKAGE" "$ACK_PARAMETERS_FIXTURE"
+```
+
+For the Eater ROM check, repeat the command with both environment
+variables unset after installation.
+
+```sh
+BW_ACK_WASM_PACKAGE=/path/to/extracted-package BW_ACK_WASM_REVISION=FULL_ACK_REVISION \
+  node --test --test-name-pattern='ACK Eater ROMs' \
+  --import ./scripts/lib/register-gui-scope.mjs test/retro-6502-workbench.test.mjs
+```
+
+To qualify Code routes and gallery examples for newly available targets, stage the
 release first, then run the gallery tests using the bundled package.
 
 ```sh
