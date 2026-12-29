@@ -349,13 +349,6 @@ const CENSUS = [
     nativeBenchmarkFetchPin(ROOT, new Set(trackedFiles()), DETECTORS),
     ...cadSdkFetchPins(ROOT, new Set(trackedFiles()), DETECTORS),
     {
-        file: 'scripts/package-processor-lab.mjs', kind: 'raw',
-        text: readFileSync(path.join(ROOT, 'scripts/package-processor-lab.mjs'), 'utf8')
-            .match(/^const source = 'https:\/\/(raw\.githubusercontent\.com\/CrispStrobe\/CrispEmu\/[0-9a-f]{40}\/)';$/m)[1],
-        class: 'sha-const',
-        why: 'The independently released CPU cores use an immutable CrispEmu revision and verify every file against its pinned SHA-256 before staging.'
-    },
-    {
         file: 'scripts/package-portable-cpu.mjs', kind: 'raw',
         text: readFileSync(path.join(ROOT, 'scripts/package-portable-cpu.mjs'), 'utf8')
             .match(/^const source = 'https:\/\/(raw\.githubusercontent\.com\/CrispStrobe\/cw-board\/[0-9a-f]{40}\/)';$/m)[1],

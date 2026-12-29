@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import {readInstalled, retireNotices, stageInstalled} from './lib/installed-emulator.mjs';
 import {resolve} from 'node:path';
-import {fileURLToPath, pathToFileURL} from 'node:url';
+import {pathToFileURL} from 'node:url';
 import {stagePinnedBrowserAssets} from './lib/stage-pinned-browser-assets.mjs';
 
 // @crispstrobe/cpu-cores 0.4.0, independent of the app's cw-board engine pin.
@@ -42,5 +42,6 @@ export async function packagePortableCpu(target, fetchAsset, directory = process
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-    await packagePortableCpu(fileURLToPath(new URL('../packages/scratch-gui/static/portable-cpu', import.meta.url)));
+    if (!process.argv[2]) throw Error('Specify an output directory for standalone verification');
+    await packagePortableCpu(resolve(process.argv[2]));
 }
