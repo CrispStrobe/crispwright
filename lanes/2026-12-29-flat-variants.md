@@ -22,3 +22,8 @@ The full drawing audit still needs the Z80 bank clearance fix upstream.
 Synced sb3-creator #335 at 58f3969a. Only the default flat Serial Pot
 bench changed in the gallery. The packed Uno and Mega test passed, as
 did the SPIKE round trip and live SB3 pin history check.
+
+The same gallery and supplier pin now include sb3-creator #336 at
+5a6146d0. It restores the program names of 1,032 parts in 348 board-free
+files. The calculator regression compares all 17 key declarations in
+both layouts, including the key used to clear the display.

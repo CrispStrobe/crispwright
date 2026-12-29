@@ -58,3 +58,15 @@ test('packed Serial Pot keeps the selected MCU when switching breadboard layouts
     }
     assert.equal(calls, 1);
 });
+
+test('Pocket Calculator exposes the same 17 program keys with or without the breadboard', () => {
+    const keys = file => {
+        const {parts} = JSON.parse(readFileSync(join(root, gallery, '70-calculator', file)));
+        return new Map(parts.filter(part => part.kind === 'button').map(part => [part.id, part.declName]));
+    };
+    const seated = keys('circuit.json');
+    assert.equal(seated.size, 17);
+    assert.equal(seated.get('k_bac'), 'bac');
+    assert.equal(seated.get('k_b9'), 'b9');
+    assert.deepEqual(keys('circuit-flat.json'), seated);
+});
