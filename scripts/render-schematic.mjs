@@ -2,7 +2,7 @@
 /** Render gallery circuits through the same pure schematic renderer as the UI.
  *
  * Examples:
- *   node scripts/render-schematic.mjs --example 01-blink
+ *   node scripts/render-schematic.mjs --example arduino-01-blink
  *   node scripts/render-schematic.mjs --example 08-led-chaser-595 --format both
  *   node scripts/render-schematic.mjs --circuit overlay/scratch-gui/examples/10-motor-speed/circuit.pico.json --format both
  *   node scripts/render-schematic.mjs --all-variants
@@ -18,6 +18,7 @@ import {renderSchematicSvg} from 'cw-circuit-ui/model/schematic-svg.js';
 import {Circuit} from 'cw-circuit-ui/model/circuit.js';
 import {setEngine} from 'cw-circuit-ui/engine.js';
 import {registerSidecar} from 'cw-circuit-ui/model/parts-registry.js';
+import {isCircuitFile} from './lib/circuit-terminal-audit.mjs';
 
 // Load circuits through the same normalization and breadboard-net resolution
 // as the interactive designer. A renderer that silently drops board-hole
@@ -69,7 +70,7 @@ if (circuitArg) {
     for (const dirent of await fs.readdir(examplesRoot, {withFileTypes: true})) {
         if (!dirent.isDirectory()) continue;
         for (const filename of await fs.readdir(path.join(examplesRoot, dirent.name))) {
-            if (/^circuit(?:\.[^.]+)*\.json$/i.test(filename)) {
+            if (isCircuitFile(filename)) {
                 const source = path.join(dirent.name, filename);
                 selected.push({id: source.replace(/\.json$/i, '').replace(/[^a-z0-9._-]+/gi, '-'), source});
             }

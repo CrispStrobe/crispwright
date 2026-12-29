@@ -1,0 +1,60 @@
+// SPDX-License-Identifier: BSD-3-Clause
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {fetchExampleFile} from '../overlay/scratch-gui/src/lib/example-files.js';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const gallery = 'overlay/scratch-gui/examples';
+
+test('--all-variants renders distinct seated and flat SVGs for default and device files', t => {
+    const cwd = mkdtempSync(join(tmpdir(), 'schematic-variants-'));
+    t.after(() => rmSync(cwd, {recursive: true, force: true}));
+    mkdirSync(join(cwd, 'scripts/lib'), {recursive: true});
+    for (const script of ['scripts/render-schematic.mjs', 'scripts/lib/circuit-terminal-audit.mjs']) {
+        copyFileSync(join(root, script), join(cwd, script));
+    }
+    symlinkSync(join(root, 'node_modules'), join(cwd, 'node_modules'), 'junction');
+    const dir = join(cwd, gallery, 'blink');
+    mkdirSync(dir, {recursive: true});
+    writeFileSync(join(cwd, gallery, 'index.json'), '[]');
+    const names = ['circuit.json', 'circuit.pico.json', 'circuit-flat.json', 'circuit-flat.pico.json'];
+    for (const name of names) copyFileSync(join(root, gallery, 'arduino-01-blink/circuit.json'), join(dir, name));
+    for (const name of ['circuits.json', 'circuit-flat-extra.json', 'circuit-flat.pico.json.bak']) {
+        writeFileSync(join(dir, name), 'not a circuit');
+    }
+    execFileSync(process.execPath, ['scripts/render-schematic.mjs', '--all-variants', '--check', '--out', 'out'], {cwd});
+    const rows = JSON.parse(readFileSync(join(cwd, 'out/report.json')));
+    assert.deepEqual(rows.map(row => row.source).sort(), names.map(name => join('blink', name)).sort());
+    assert.equal(new Set(rows.map(row => row.id)).size, names.length);
+    for (const row of rows) assert.match(readFileSync(join(cwd, 'out', row.id + '.svg'), 'utf8'), /<svg/);
+});
+
+test('packed Serial Pot keeps the selected MCU when switching breadboard layouts', async () => {
+    const id = 'arduino-sk-p14-serial-pot';
+    const pack = {};
+    const expected = new Map();
+    let calls = 0;
+    const fetchPack = async url => {
+        assert.equal(url, 'examples/' + id + '/circuits.json');
+        calls++;
+        return Response.json(pack);
+    };
+    for (const [suffix, board] of [['', 'arduino_uno'], ['.arduino-mega', 'arduino_mega']]) {
+        for (const layout of ['', '-flat']) {
+            const file = 'circuit' + layout + suffix + '.json';
+            pack[file] = JSON.parse(readFileSync(join(root, gallery, id, file)));
+            expected.set(file, board);
+        }
+    }
+    for (const [name, board] of expected) {
+        const response = await fetchExampleFile(id + '/' + name, {}, fetchPack);
+        const {parts} = await response.json();
+        assert.equal(parts.find(part => part.id === 'MCU')?.kind, board, name);
+    }
+    assert.equal(calls, 1);
+});
