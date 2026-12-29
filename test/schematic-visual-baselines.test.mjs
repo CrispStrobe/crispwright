@@ -14,6 +14,7 @@ const cases = [
     ['overlay/scratch-gui/examples/lab-fibre-tone/circuit.json', 'lab-fibre-tone-circuit.svg'],
     ['overlay/scratch-gui/examples/pc25-relay-isolator/circuit.json', 'pc25-relay-isolator-circuit.svg'],
     ['overlay/scratch-gui/examples/pc38-relay-changeover/circuit.json', 'pc38-relay-changeover-circuit.svg'],
+    ['overlay/scratch-gui/examples/pc75-alarmgeber/circuit.json', 'pc75-alarmgeber-circuit.svg'],
     ['overlay/scratch-gui/examples/z80-pd-bench/circuit.json', 'z80-pd-bench-circuit.svg'],
 ];
 
