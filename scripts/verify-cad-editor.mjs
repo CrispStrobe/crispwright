@@ -234,8 +234,40 @@ try{
    assert.equal(download.suggestedFilename(),'Bolt pattern.svg');
    const svg=await readFile(await download.path(),'utf8');
    assert.match(svg,/>Detail A · 4:1<\/text>/);
-   assert.equal(svg.match(/<circle class="centerline"/g)?.length,2,'detail callout and bolt circle');
-   assert.match(svg,/<path class="center" /,'hole center marks');
+   const centerlineRadii=[...svg.matchAll(/<circle class="centerline" [^>]* r="([\d.]+)"\/>/g)]
+    .map(match=>Number(match[1])).sort((a,b)=>a-b);
+   assert.deepEqual(centerlineRadii,[2.5,10],'full centerline circles for the source callout and source bolt pattern');
+
+   const rim=svg.match(/<circle class="visible" cx="([\d.]+)" cy="([\d.]+)" r="10"\/>/);
+   assert.ok(rim,'10 mm detail rim');
+   const [cx,cy]=rim.slice(1).map(Number);
+   // The crop intersects the pitch circle on both sides of 0 radians. The SVG path must contain one arc.
+   const pitchArc=svg.match(/<path class="centerline" d="M([\d.]+) ([\d.]+) A40 40 0 0 0 ([\d.]+) ([\d.]+)"\/>/);
+   assert.ok(pitchArc,'one seam-merged, 40 mm radius detail pitch arc');
+   const [x1,y1,x2,y2]=pitchArc.slice(1).map(Number);
+   // In detail coordinates the pitch center is 44 mm left of the rim center.
+   const near=(actual,expected,message)=>assert.ok(Math.abs(actual-expected)<0.0002,message);
+   for(const [x,y] of [[x1,y1],[x2,y2]]){
+    near(Math.hypot(x-cx,y-cy),10,'pitch arc endpoint on the detail rim');
+    near(Math.hypot(x-cx+44,y-cy),40,'pitch arc endpoint on the magnified bolt circle');
+   }
+   assert.ok(y1>cy&&y2<cy,'pitch arc crosses the radial line through the rightmost bore');
+
+   const centerMarkPath=svg.match(/<path class="center" d="([^"]+)"\/>/);
+   assert.ok(centerMarkPath,'hole center marks');
+   const segments=[...centerMarkPath[1].matchAll(/M([\d.]+) ([\d.]+) L([\d.]+) ([\d.]+)/g)]
+    .map(match=>match.slice(1).map(Number));
+   const cross=segments.filter(([x,y,u,v])=>
+    Math.hypot(x-cx,y-cy)<10.0002&&Math.hypot(u-cx,v-cy)<10.0002);
+   assert.equal(cross.length,2,'two center mark arms inside Detail A');
+   // The bore is 4 mm left of the rim center. Its 10 mm arms meet the rim on three sides.
+   const halfChord=Math.sqrt(10**2-4**2);
+   const expectedCross=[[cx-10,cy,cx+6,cy],[cx-4,cy+halfChord,cx-4,cy-halfChord]];
+   for(const [index,segment] of cross.entries()){
+    for(const [coordinate,actual] of segment.entries()){
+     near(actual,expectedCross[index][coordinate],'clipped detail cross endpoint');
+    }
+   }
    await activate(drawing.getByRole('button',{name:'Close drawing',exact:true}));
    await drawing.waitFor({state:'hidden'});
    assert.deepEqual(JSON.parse(await savedText()),saved);

@@ -1,7 +1,7 @@
 var gp = Object.defineProperty;
 var bp = (e, t, n) => t in e ? gp(e, t, { enumerable: !0, configurable: !0, writable: !0, value: n }) : e[t] = n;
 var Me = (e, t, n) => bp(e, typeof t != "symbol" ? t + "" : t, n);
-import { t as T, ev as vh, ew as yp, bo as Mp, ex as wl, Q as Do, ey as Ie, ez as jt, eA as wp, eB as xp, eC as ln, eD as $i, eE as Vt, eF as Ho, eG as Bt, eH as $h, eI as vp, eJ as $p, eK as or, eL as Uo, eM as za, eN as Dt, eO as Da, eP as an, eQ as Ep, eR as Sp, eS as Ap, eT as Tp, eU as af, eV as Ip, eW as Pp, eX as La, eY as Np, o as Xt, eZ as mc, e_ as Ps, e$ as pc, f0 as xl, e8 as Mn, f1 as ts, f2 as Ei, f3 as mo, f4 as _p, f5 as kp, f6 as Io, f7 as Ui, f8 as vl, f9 as cf, fa as Ba, fb as ti, fc as Qs, fd as Cp, fe as Hr, ff as qn, fg as ji, fh as $l, fi as Eh, fj as gc, fk as Wt, fl as Op, fm as Fp, fn as Rp, fo as ya, fp as Gs, fq as bo, fr as zp, fs as Dp, ft as ni, fu as Lp, fv as Bp, fw as Up, fx as jp, fy as Sh, fz as Ah, fA as Gp, fB as El, fC as Vp, fD as Xp, fE as _r, fF as Th, fG as Ih, fH as Ph, aO as kr, aM as Nh, K as Ma, fI as _h, dp as Hp, fJ as lf, fK as Cr, fL as ff, fM as Kp, dm as Wp, eu as qp, fN as wa, fO as Yp, bX as uf, fP as xa, bx as Qe, aR as Zp, c9 as gr, fQ as kh, aN as Jp, fR as br, dG as Qp, fS as Gi, fT as Kr, V as va, fU as Vi, fV as bc, fW as e1, fX as Ch, fY as t1, fZ as n1, c7 as o1, f_ as s1, aL as r1, f$ as Po, g0 as i1, g1 as hr, bZ as Xi, dd as Sl, g2 as a1, g3 as c1, g4 as l1, g5 as f1, g6 as Oh, g7 as hf, g8 as Ua, g9 as u1, ga as df, gb as h1, gc as Fh, gd as mf, ge as d1, gf as m1, gg as p1, gh as g1, gi as b1, gj as y1, gk as M1, ce as w1, gl as x1, U as yc, gm as v1, gn as $1, go as E1, gp as S1, gq as A1, gr as T1, bQ as yr, gs as I1, gt as P1, gu as Al, v as N1, ep as _1, e4 as k1, e6 as C1, dI as Tl, _ as ye, gv as Il, eo as O1, e1 as F1, gw as $a, cG as pf, gx as Rh, gy as gf, gz as R1, gA as z1, gB as bf, bJ as ja, L as jn, gC as oi, gD as D1, gE as L1, gF as B1, bY as U1, f as j1 } from "../geometry.worker-Djeeu-MS.js";
+import { t as T, ev as vh, ew as yp, bo as Mp, ex as wl, Q as Do, ey as Ie, ez as jt, eA as wp, eB as xp, eC as ln, eD as $i, eE as Vt, eF as Ho, eG as Bt, eH as $h, eI as vp, eJ as $p, eK as or, eL as Uo, eM as za, eN as Dt, eO as Da, eP as an, eQ as Ep, eR as Sp, eS as Ap, eT as Tp, eU as af, eV as Ip, eW as Pp, eX as La, eY as Np, o as Xt, eZ as mc, e_ as Ps, e$ as pc, f0 as xl, e8 as Mn, f1 as ts, f2 as Ei, f3 as mo, f4 as _p, f5 as kp, f6 as Io, f7 as Ui, f8 as vl, f9 as cf, fa as Ba, fb as ti, fc as Qs, fd as Cp, fe as Hr, ff as qn, fg as ji, fh as $l, fi as Eh, fj as gc, fk as Wt, fl as Op, fm as Fp, fn as Rp, fo as ya, fp as Gs, fq as bo, fr as zp, fs as Dp, ft as ni, fu as Lp, fv as Bp, fw as Up, fx as jp, fy as Sh, fz as Ah, fA as Gp, fB as El, fC as Vp, fD as Xp, fE as _r, fF as Th, fG as Ih, fH as Ph, aO as kr, aM as Nh, K as Ma, fI as _h, dp as Hp, fJ as lf, fK as Cr, fL as ff, fM as Kp, dm as Wp, eu as qp, fN as wa, fO as Yp, bX as uf, fP as xa, bx as Qe, aR as Zp, c9 as gr, fQ as kh, aN as Jp, fR as br, dG as Qp, fS as Gi, fT as Kr, V as va, fU as Vi, fV as bc, fW as e1, fX as Ch, fY as t1, fZ as n1, c7 as o1, f_ as s1, aL as r1, f$ as Po, g0 as i1, g1 as hr, bZ as Xi, dd as Sl, g2 as a1, g3 as c1, g4 as l1, g5 as f1, g6 as Oh, g7 as hf, g8 as Ua, g9 as u1, ga as df, gb as h1, gc as Fh, gd as mf, ge as d1, gf as m1, gg as p1, gh as g1, gi as b1, gj as y1, gk as M1, ce as w1, gl as x1, U as yc, gm as v1, gn as $1, go as E1, gp as S1, gq as A1, gr as T1, bQ as yr, gs as I1, gt as P1, gu as Al, v as N1, ep as _1, e4 as k1, e6 as C1, dI as Tl, _ as ye, gv as Il, eo as O1, e1 as F1, gw as $a, cG as pf, gx as Rh, gy as gf, gz as R1, gA as z1, gB as bf, bJ as ja, L as jn, gC as oi, gD as D1, gE as L1, gF as B1, bY as U1, f as j1 } from "../geometry.worker-DBNy5Kpp.js";
 const Nn = (e, t) => e[0] * t[0] + e[1] * t[1] + e[2] * t[2], sr = (e, t) => [e[0] - t[0], e[1] - t[1], e[2] - t[2]], fn = (e, t, n = 1) => [e[0] + n * t[0], e[1] + n * t[1], e[2] + n * t[2]], Mr = (e, t) => [e[0] * t, e[1] * t, e[2] * t], G1 = (e, t) => [e[1] * t[2] - e[2] * t[1], e[2] * t[0] - e[0] * t[2], e[0] * t[1] - e[1] * t[0]], Mc = (e) => Math.hypot(e[0], e[1], e[2]), ns = (e) => Mr(e, 1 / (Mc(e) || 1)), Pl = (e) => (e.surface === "cylinder" || e.surface === "cone") && !!e.axis;
 function V1(e, t, n) {
   const { m: o, d: s } = vh(e, t, n.face), r = n.at ?? [0, 0, 0];
@@ -4504,9 +4504,9 @@ async function Lb(e) {
   if (e.wasmBinary) return e.wasmBinary;
   const t = Db(), n = e.locateFile ? e.locateFile("smlibwasm.wasm", new URL(".", t).href) : t.href, o = !!globalThis.process?.versions?.node;
   if (n.startsWith("file:") || o && !/^[a-z]+:/i.test(n)) {
-    const { readFile: r } = await import("../geometry.worker-Djeeu-MS.js").then(function(a) {
+    const { readFile: r } = await import("../geometry.worker-DBNy5Kpp.js").then(function(a) {
       return a.gG;
-    }), { fileURLToPath: i } = await import("../geometry.worker-Djeeu-MS.js").then(function(a) {
+    }), { fileURLToPath: i } = await import("../geometry.worker-DBNy5Kpp.js").then(function(a) {
       return a.gG;
     });
     return r(n.startsWith("file:") ? i(n) : n);
@@ -15527,7 +15527,7 @@ function dp(e, t, n = e.maxMemoryBytes) {
 let xi;
 function mp(e = {}) {
   const { mesh: t, ...n } = e;
-  return xi ?? (xi = Promise.all([hy(n), t ?? import("../dist-C55vsgx2.js").then((o) => o.createGeometryKernel())]).then(([o, s]) => dp(o, s), (o) => {
+  return xi ?? (xi = Promise.all([hy(n), t ?? import("../dist-B406tBXl.js").then((o) => o.createGeometryKernel())]).then(([o, s]) => dp(o, s), (o) => {
     throw xi = void 0, o;
   })), xi;
 }

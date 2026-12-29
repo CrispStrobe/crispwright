@@ -3270,7 +3270,28 @@ const T0 = 120, K2 = 80, s7 = 81, C0 = 82, F5 = 83, a7 = 84, o7 = 85, l7 = 86, d
   "Allow 90° Z rotation for tighter packing": "90°-Z-Drehung für dichteres Packen erlauben",
   "Export plate {0} (.3mf)": "Platte {0} exportieren (.3mf)",
   "Exporting plate {0} (.3mf)…": "Platte {0} (.3mf) wird exportiert…",
-  "Exported plate {0} (.3mf).": "Platte {0} (.3mf) exportiert."
+  "Exported plate {0} (.3mf).": "Platte {0} (.3mf) exportiert.",
+  "Check static interference and clearance gaps between solid bodies; read-only": "Statische Durchdringungen und Abstände zwischen Volumenkörpern prüfen; nur lesend",
+  "Usage: clash [clearance <mm>] [min-volume <mm3>].": "Aufruf: clash [clearance <mm>] [min-volume <mm3>].",
+  "Clearance must be between 0 and 1000 mm.": "Der Mindestabstand muss zwischen 0 und 1000 mm liegen.",
+  "Minimum overlap volume must be non-negative.": "Das minimale Überschneidungsvolumen darf nicht negativ sein.",
+  "The interference check is not available in this host.": "Die Durchdringungsprüfung ist in dieser Umgebung nicht verfügbar.",
+  "No interference or clearance violations (< {0} mm) across {1} solid bodies.": "Keine Durchdringungen oder Abstandsverletzungen (< {0} mm) bei {1} Volumenkörpern.",
+  "No interference found across {0} solid bodies.": "Keine Durchdringungen bei {0} Volumenkörpern gefunden.",
+  "Interfering pairs ({0}):": "Sich durchdringende Paare ({0}):",
+  "  {0} ↔ {1}: {2} mm³ overlap": "  {0} ↔ {1}: {2} mm³ Überschneidung",
+  "Clearance violations ({0}):": "Abstandsverletzungen ({0}):",
+  "  {0} ↔ {1}: {2} mm gap": "  {0} ↔ {1}: {2} mm Abstand",
+  'Usage: face-sketch extrude <distance>|up-to <face> | cut <depth>|through|up-to <face> | split | sketch ["body"|id] --face <face> --rect <width>x<height>|--circle <diameter>|--slot <length>x<width>|--polygon <sides>x<across-flats>|--outline "X,Y X,Y …"|--sketch "name"|id [--at X,Y] [--angle <deg>] [--offset <mm>] [--on X,Y,Z on a curved face [--straight]] [--name "name"]; face-sketch edit <feature> [--distance <mm>|--depth <mm>|--through|--up-to <face> [--offset <mm>]] [--straight|--rolled] [--face <face> [--on X,Y,Z]]; face-sketch frame ["body"|id] --face <face> [--on X,Y,Z].': 'Aufruf: face-sketch extrude <Abstand>|up-to <Fläche> | cut <Tiefe>|through|up-to <Fläche> | split | sketch ["Körper"|ID] --face <Fläche> --rect <Breite>x<Höhe>|--circle <Durchmesser>|--slot <Länge>x<Breite>|--polygon <Seiten>x<Schlüsselweite>|--outline "X,Y X,Y …"|--sketch "Name"|ID [--at X,Y] [--angle <Grad>] [--offset <mm>] [--on X,Y,Z auf einer gekrümmten Fläche [--straight]] [--name "Name"]; face-sketch edit <Feature> [--distance <mm>|--depth <mm>|--through|--up-to <Fläche> [--offset <mm>]] [--straight|--rolled] [--face <Fläche> [--on X,Y,Z]]; face-sketch frame ["Körper"|ID] --face <Fläche> [--on X,Y,Z].',
+  "Give one shape: --rect, --circle, --slot, --polygon, --outline or --sketch.": "Gib genau eine Form an: --rect, --circle, --slot, --polygon, --outline oder --sketch.",
+  "Give a rotation angle between -360 and 360 degrees.": "Gib einen Drehwinkel zwischen -360 und 360 Grad an.",
+  "A sketch keeps its own place; --at and --angle are for --rect, --slot and --polygon.": "Eine Skizze behält ihre eigene Lage; --at und --angle gelten für --rect, --slot und --polygon.",
+  "A circle is rotationally symmetric; omit --angle.": "Ein Kreis ist rotationssymmetrisch; lasse --angle weg.",
+  "Give a slot as <length>x<width>.": "Gib ein Langloch als <Länge>x<Breite> an.",
+  "A slot needs width at least 0.02 mm and length at least its width.": "Ein Langloch braucht eine Breite von mindestens 0,02 mm und eine Länge mindestens so groß wie die Breite.",
+  "Give a regular polygon as <sides>x<across-flats>.": "Gib ein regelmäßiges Vieleck als <Seiten>x<Schlüsselweite> an.",
+  "A polygon needs an across-flats size of at least 0.02 mm.": "Ein Vieleck braucht eine Schlüsselweite von mindestens 0,02 mm.",
+  "An outline gives its points on the face; --at and --angle are for --rect, --slot and --polygon.": "Eine Kontur gibt ihre Punkte auf der Fläche an; --at und --angle gelten für --rect, --slot und --polygon."
 }, U7 = {
   "At most 64 boolean operands": "Höchstens 64 boolesche Operanden sind erlaubt",
   "Boolean operations need at least two shapes": "Boolesche Operationen benötigen mindestens zwei Formen",
@@ -13011,12 +13032,12 @@ function Dq(e) {
     }
     if (n[s] === '"') {
       const ge = s++;
-      let Q = !1;
+      let ee = !1;
       for (; s < n.length; ) {
         const Re = n[s++];
-        if (Re === '"' && !Q)
+        if (Re === '"' && !ee)
           break;
-        Re === "\\" && !Q ? Q = !0 : Q = !1;
+        Re === "\\" && !ee ? ee = !0 : ee = !1;
       }
       const fe = n.slice(ge, s);
       try {
@@ -13041,7 +13062,7 @@ function Dq(e) {
     return c4(D.text) || t(u("Expected a name"), D.at), D.text;
   };
   function A(D) {
-    const ge = x(), Q = [];
+    const ge = x(), ee = [];
     let fe = 0;
     for (; h < r.length; ) {
       const Re = f();
@@ -13052,9 +13073,9 @@ function Dq(e) {
           break;
         fe--;
       }
-      Q.push(w().text), fe > 32 && i(u("Expression nesting exceeds 32"), ge);
+      ee.push(w().text), fe > 32 && i(u("Expression nesting exceeds 32"), ge);
     }
-    return (!Q.length || fe !== 0) && t(u("Expected a complete dimensional expression"), ge), { text: n.slice(ge, r[h]?.at ?? n.length).trim(), at: ge };
+    return (!ee.length || fe !== 0) && t(u("Expected a complete dimensional expression"), ge), { text: n.slice(ge, r[h]?.at ?? n.length).trim(), at: ge };
   }
   function T() {
     k("[");
@@ -13067,94 +13088,94 @@ function Dq(e) {
     if (c4(ge.text) || t(u("Expected a shape function or named shape"), ge.at), f() !== "(")
       return { kind: "reference", name: ge.text, at: ge.at };
     k("(");
-    const Q = { kind: "call", name: ge.text, at: ge.at, scalars: [], shapes: [] };
-    if (a.push(Q), Q.name !== "empty") if (Q.name === "assertShape")
-      Q.scalars.push(A([","])), k(","), Q.shapes.push(I(D + 1));
-    else if (Q.name === "assertCode")
-      Q.scalars.push(A([","])), k(","), (f()?.startsWith('"') || f() === "formatText" || f() === "formatSCAD") && (Q.message = Ao({ peek: f, take: w, expect: k, scalar: A, fail: t, limited: i }), k(",")), Q.shapes.push(I(D + 1));
-    else if (Q.name === "choose")
-      Q.scalars.push(A([","])), k(","), Q.shapes.push(I(D + 1)), k(","), Q.shapes.push(I(D + 1));
-    else if (Q.name === "forRange" || Q.name === "forValues") {
-      if (Q.variable = y(), k(","), Q.name === "forRange")
+    const ee = { kind: "call", name: ge.text, at: ge.at, scalars: [], shapes: [] };
+    if (a.push(ee), ee.name !== "empty") if (ee.name === "assertShape")
+      ee.scalars.push(A([","])), k(","), ee.shapes.push(I(D + 1));
+    else if (ee.name === "assertCode")
+      ee.scalars.push(A([","])), k(","), (f()?.startsWith('"') || f() === "formatText" || f() === "formatSCAD") && (ee.message = Ao({ peek: f, take: w, expect: k, scalar: A, fail: t, limited: i }), k(",")), ee.shapes.push(I(D + 1));
+    else if (ee.name === "choose")
+      ee.scalars.push(A([","])), k(","), ee.shapes.push(I(D + 1)), k(","), ee.shapes.push(I(D + 1));
+    else if (ee.name === "forRange" || ee.name === "forValues") {
+      if (ee.variable = y(), k(","), ee.name === "forRange")
         for (let fe = 0; fe < 3; fe++)
-          Q.scalars.push(A([","])), k(",");
+          ee.scalars.push(A([","])), k(",");
       else {
-        for (k("["); f() !== "]" && (Q.scalars.push(A([",", "]"])), Q.scalars.length > 256 && i(u("Loop exceeds 256 values"), Q.at), f() === ","); )
+        for (k("["); f() !== "]" && (ee.scalars.push(A([",", "]"])), ee.scalars.length > 256 && i(u("Loop exceeds 256 values"), ee.at), f() === ","); )
           k(",");
         k("]"), k(",");
       }
-      Q.shapes.push(I(D + 1));
-    } else if (Q.name === "extrudeProfile" || Q.name === "revolve")
-      for (Q.name === "extrudeProfile" && (Q.scalars.push(A([","])), k(",")), Q.profile = Ot({ peek: f, take: w, expect: k, scalar: A, fail: t, limited: i }); f() === ","; )
-        k(","), Q.scalars.push(A([",", ")"])), Q.scalars.length > 5 && t(u("Unexpected profile arguments"), Q.at);
-    else if (Q.name === "sweep" || Q.name === "rib") {
-      for (Q.name === "rib" ? (g = !0, Q.shapes.push(I(D + 1))) : (m = !0, Q.profile = Ot({ peek: f, take: w, expect: k, scalar: A, fail: t, limited: i })), k(","), k("["), Q.path = []; f() !== "]"; ) {
+      ee.shapes.push(I(D + 1));
+    } else if (ee.name === "extrudeProfile" || ee.name === "revolve")
+      for (ee.name === "extrudeProfile" && (ee.scalars.push(A([","])), k(",")), ee.profile = Ot({ peek: f, take: w, expect: k, scalar: A, fail: t, limited: i }); f() === ","; )
+        k(","), ee.scalars.push(A([",", ")"])), ee.scalars.length > 5 && t(u("Unexpected profile arguments"), ee.at);
+    else if (ee.name === "sweep" || ee.name === "rib") {
+      for (ee.name === "rib" ? (g = !0, ee.shapes.push(I(D + 1))) : (m = !0, ee.profile = Ot({ peek: f, take: w, expect: k, scalar: A, fail: t, limited: i })), k(","), k("["), ee.path = []; f() !== "]"; ) {
         if (f() === "arc") {
           w(), k("(");
           const fe = T();
-          k(","), Q.path.push({ arc: !0, points: [fe, T()] }), k(")");
+          k(","), ee.path.push({ arc: !0, points: [fe, T()] }), k(")");
         } else
-          Q.path.push({ arc: !1, points: [T()] });
-        if (Q.path.length > Nh + 1 && i(u("The sweep path exceeds 256 segments"), Q.at), f() !== ",")
+          ee.path.push({ arc: !1, points: [T()] });
+        if (ee.path.length > Nh + 1 && i(u("The sweep path exceeds 256 segments"), ee.at), f() !== ",")
           break;
         k(",");
       }
-      if (k("]"), Q.name === "rib") {
-        if (k(","), Q.scalars.push(A([",", ")"])), f() === ",") {
-          for (k(","), k("{"), Q.ribOptions = {}; f() !== "}"; ) {
+      if (k("]"), ee.name === "rib") {
+        if (k(","), ee.scalars.push(A([",", ")"])), f() === ",") {
+          for (k(","), k("{"), ee.ribOptions = {}; f() !== "}"; ) {
             const fe = w();
-            if (fe.text !== "direction" && fe.text !== "draft" || Q.ribOptions[fe.text])
+            if (fe.text !== "direction" && fe.text !== "draft" || ee.ribOptions[fe.text])
               return t(u("Rib options are direction and draft"), fe.at);
-            if (k(":"), fe.text === "direction" ? Q.ribOptions.direction = T() : Q.ribOptions.draft = A([",", "}"]), f() !== ",")
+            if (k(":"), fe.text === "direction" ? ee.ribOptions.direction = T() : ee.ribOptions.draft = A([",", "}"]), f() !== ",")
               break;
             k(",");
           }
           k("}");
         }
       } else if (f() === ",") {
-        for (k(","), k("{"), Q.sweepOptions = {}; f() !== "}"; ) {
+        for (k(","), k("{"), ee.sweepOptions = {}; f() !== "}"; ) {
           const fe = w();
-          if (fe.text !== "twist" && fe.text !== "scale" && fe.text !== "segments" || Q.sweepOptions[fe.text])
+          if (fe.text !== "twist" && fe.text !== "scale" && fe.text !== "segments" || ee.sweepOptions[fe.text])
             return t(u("Sweep options are twist, scale and segments"), fe.at);
-          if (k(":"), Q.sweepOptions[fe.text] = A([",", "}"]), f() !== ",")
+          if (k(":"), ee.sweepOptions[fe.text] = A([",", "}"]), f() !== ",")
             break;
           k(",");
         }
         k("}");
       }
-    } else if (Q.name === "thread" || Q.name === "coil") {
+    } else if (ee.name === "thread" || ee.name === "coil") {
       p = !0;
-      const fe = Q.name === "coil", Re = fe ? { hand: ["right", "left"] } : { type: ["external", "internal"], hand: ["right", "left"], ends: ["both", "start", "end", "none"] }, xn = fe ? ["endRadius", "segments"] : ["clearance", "angle", "segments"];
-      fe ? Q.profile = Ot({ peek: f, take: w, expect: k, scalar: A, fail: t, limited: i }) : Q.scalars.push(A([","]));
+      const fe = ee.name === "coil", Re = fe ? { hand: ["right", "left"] } : { type: ["external", "internal"], hand: ["right", "left"], ends: ["both", "start", "end", "none"] }, xn = fe ? ["endRadius", "segments"] : ["clearance", "angle", "segments"];
+      fe ? ee.profile = Ot({ peek: f, take: w, expect: k, scalar: A, fail: t, limited: i }) : ee.scalars.push(A([","]));
       for (let Ve = fe ? 0 : 1; Ve < 3; Ve++)
-        k(","), Q.scalars.push(A([",", ")"]));
+        k(","), ee.scalars.push(A([",", ")"]));
       if (f() === ",") {
-        for (k(","), k("{"), Q.helixOptions = /* @__PURE__ */ Object.create(null); f() !== "}"; ) {
+        for (k(","), k("{"), ee.helixOptions = /* @__PURE__ */ Object.create(null); f() !== "}"; ) {
           const Ve = w(), Cn = Object.hasOwn(Re, Ve.text) ? Re[Ve.text] : void 0;
-          if (!Cn && !xn.includes(Ve.text) || Q.helixOptions[Ve.text])
+          if (!Cn && !xn.includes(Ve.text) || ee.helixOptions[Ve.text])
             return t(u(fe ? "Coil options are endRadius, hand and segments" : "Thread options are type, hand, clearance, ends, angle and segments"), Ve.at);
           if (k(":"), !fe && Ve.text === "angle" && (b = !0), Cn) {
             const kn = w(), me = kn.text.startsWith('"') ? JSON.parse(kn.text) : "";
             if (!Cn.includes(me))
               return t(u`${Ve.text} must be one of ${Cn.map((_e) => `"${_e}"`).join(", ")}`, kn.at);
-            Q.helixOptions[Ve.text] = { text: kn.text, at: kn.at, word: me };
+            ee.helixOptions[Ve.text] = { text: kn.text, at: kn.at, word: me };
           } else
-            Q.helixOptions[Ve.text] = A([",", "}"]);
+            ee.helixOptions[Ve.text] = A([",", "}"]);
           if (f() !== ",")
             break;
           k(",");
         }
         k("}");
       }
-    } else if (Q.name === "loft" || Q.name === "smoothLoft") {
-      Q.name === "loft" ? d = !0 : l = !0, k("["), Q.sections = [];
+    } else if (ee.name === "loft" || ee.name === "smoothLoft") {
+      ee.name === "loft" ? d = !0 : l = !0, k("["), ee.sections = [];
       let fe = 0;
       for (; f() !== "]"; ) {
         k("[");
         const Re = [];
-        for (; f() !== "]" && (Re.push(T()), fe++, (Re.length > 256 || fe > 4096) && i(u("Loft exceeds the section or vertex budget"), Q.at), f() === ","); )
+        for (; f() !== "]" && (Re.push(T()), fe++, (Re.length > 256 || fe > 4096) && i(u("Loft exceeds the section or vertex budget"), ee.at), f() === ","); )
           k(",");
-        if (k("]"), Q.sections.push(Re), Q.sections.length > 128 && i(u("Loft exceeds the section or vertex budget"), Q.at), f() !== ",")
+        if (k("]"), ee.sections.push(Re), ee.sections.length > 128 && i(u("Loft exceeds the section or vertex budget"), ee.at), f() !== ",")
           break;
         k(",");
       }
@@ -13163,60 +13184,60 @@ function Dq(e) {
         const Re = w();
         Re.text !== "pairing" && t(u("Loft options take only pairing"), Re.at), k(":");
         const xn = w(), Ve = xn.text.startsWith('"') ? JSON.parse(xn.text) : void 0;
-        Ve !== "authored" && Ve !== "closest" && t(u('Loft pairing must be "authored" or "closest"'), xn.at), Q.pairing = Ve, f() === "," && k(","), f() !== "}" && t(u("Loft options take only pairing"), x()), k("}");
+        Ve !== "authored" && Ve !== "closest" && t(u('Loft pairing must be "authored" or "closest"'), xn.at), ee.pairing = Ve, f() === "," && k(","), f() !== "}" && t(u("Loft options take only pairing"), x()), k("}");
       }
-    } else if (Q.name === "polyhedron") {
+    } else if (ee.name === "polyhedron") {
       const fe = (Re) => {
         k("[");
         const xn = [];
         for (; f() !== "]"; ) {
           k("[");
           const Ve = [];
-          for (; f() !== "]" && (Ve.push(A([",", "]"])), Ve.length > 64 && i(u("Polyhedron face budget exceeded"), Q.at), f() === ","); )
+          for (; f() !== "]" && (Ve.push(A([",", "]"])), Ve.length > 64 && i(u("Polyhedron face budget exceeded"), ee.at), f() === ","); )
             k(",");
-          if (k("]"), Re && Ve.length !== Re && t(u("Polyhedron points need three coordinates"), Q.at), xn.push(Ve), xn.length > 512 && i(u("Polyhedron point or face budget exceeded"), Q.at), f() !== ",")
+          if (k("]"), Re && Ve.length !== Re && t(u("Polyhedron points need three coordinates"), ee.at), xn.push(Ve), xn.length > 512 && i(u("Polyhedron point or face budget exceeded"), ee.at), f() !== ",")
             break;
           k(",");
         }
         return k("]"), xn;
       };
-      Q.points = fe(3), k(","), Q.faces = fe(void 0);
-    } else if (Q.name === "extrude") {
-      for (Q.scalars.push(A([","])), k(","), k("["), Q.points = []; f() !== "]" && (k("["), Q.points.push([A([","]), ...(k(","), [A(["]"])])]), k("]"), Q.points.length > 256 && i(u("Extrusion profile exceeds 256 points"), Q.at), f() === ","); )
+      ee.points = fe(3), k(","), ee.faces = fe(void 0);
+    } else if (ee.name === "extrude") {
+      for (ee.scalars.push(A([","])), k(","), k("["), ee.points = []; f() !== "]" && (k("["), ee.points.push([A([","]), ...(k(","), [A(["]"])])]), k("]"), ee.points.length > 256 && i(u("Extrusion profile exceeds 256 points"), ee.at), f() === ","); )
         k(",");
       k("]");
-    } else if (["box", "cylinder", "sphere", "frustum", "ellipticFrustum", "torus", "ellipsoid", "roundedCylinder"].includes(Q.name))
-      for (; f() !== ")" && (Q.scalars.push(A([",", ")"])), f() === ","); )
+    } else if (["box", "cylinder", "sphere", "frustum", "ellipticFrustum", "torus", "ellipsoid", "roundedCylinder"].includes(ee.name))
+      for (; f() !== ")" && (ee.scalars.push(A([",", ")"])), f() === ","); )
         k(",");
-    else if (Q.name === "affine") {
+    else if (ee.name === "affine") {
       k("[");
       for (let fe = 0; fe < 12; fe++)
-        Q.scalars.push(A([",", "]"])), fe < 11 && k(",");
-      k("]"), k(","), Q.shapes.push(I(D + 1));
-    } else if (Q.name === "axisRotate")
-      Q.vector = T(), k(","), Q.scalars.push(A([","])), k(","), Q.shapes.push(I(D + 1));
-    else if (["move", "rotate", "scale", "mirror", "resize"].includes(Q.name))
-      Q.vector = T(), k(","), Q.name === "resize" && f() === "[" && (Q.scalars.push(...T()), k(",")), Q.shapes.push(I(D + 1));
-    else if (Q.name === "repeat")
-      Q.scalars.push(A([","])), k(","), Q.vector = T(), k(","), Q.shapes.push(I(D + 1));
-    else if (["fillet", "chamfer", "shell"].includes(Q.name)) {
-      if (q = !0, Q.name === "fillet" && f() === "[" ? (k("["), Q.scalars.push(A([","])), k(","), Q.scalars.push(A(["]"])), k("]")) : Q.scalars.push(A([","])), k(","), Q.shapes.push(I(D + 1)), f() === ",")
-        if (k(","), Q.name !== "shell" && f() === "[") {
-          for (k("["), Q.edgeIndexScalars = []; f() !== "]" && (Q.edgeIndexScalars.push(A([",", "]"])), f() === ","); )
+        ee.scalars.push(A([",", "]"])), fe < 11 && k(",");
+      k("]"), k(","), ee.shapes.push(I(D + 1));
+    } else if (ee.name === "axisRotate")
+      ee.vector = T(), k(","), ee.scalars.push(A([","])), k(","), ee.shapes.push(I(D + 1));
+    else if (["move", "rotate", "scale", "mirror", "resize"].includes(ee.name))
+      ee.vector = T(), k(","), ee.name === "resize" && f() === "[" && (ee.scalars.push(...T()), k(",")), ee.shapes.push(I(D + 1));
+    else if (ee.name === "repeat")
+      ee.scalars.push(A([","])), k(","), ee.vector = T(), k(","), ee.shapes.push(I(D + 1));
+    else if (["fillet", "chamfer", "shell"].includes(ee.name)) {
+      if (q = !0, ee.name === "fillet" && f() === "[" ? (k("["), ee.scalars.push(A([","])), k(","), ee.scalars.push(A(["]"])), k("]")) : ee.scalars.push(A([","])), k(","), ee.shapes.push(I(D + 1)), f() === ",")
+        if (k(","), ee.name !== "shell" && f() === "[") {
+          for (k("["), ee.edgeIndexScalars = []; f() !== "]" && (ee.edgeIndexScalars.push(A([",", "]"])), f() === ","); )
             k(",");
           k("]");
-        } else if (Q.name !== "shell" && !f().startsWith('"'))
-          Q.edgeIndexScalars = [A([")"])];
+        } else if (ee.name !== "shell" && !f().startsWith('"'))
+          ee.edgeIndexScalars = [A([")"])];
         else {
           const fe = w(), Re = fe.text.startsWith('"') ? JSON.parse(fe.text) : void 0;
-          ["top", "bottom", "front", "back", "left", "right"].includes(Re) || t(u('Face selector must be "top", "bottom", "front", "back", "left" or "right"'), fe.at), Q.face = Re;
+          ["top", "bottom", "front", "back", "left", "right"].includes(Re) || t(u('Face selector must be "top", "bottom", "front", "back", "left" or "right"'), fe.at), ee.face = Re;
         }
-    } else if (["union", "subtract", "intersect", "hull", "minkowski"].includes(Q.name))
-      for (; f() !== ")" && (Q.shapes.push(I(D + 1)), Q.shapes.length > 64 && i(u("At most 64 boolean operands"), Q.at), f() === ","); )
+    } else if (["union", "subtract", "intersect", "hull", "minkowski"].includes(ee.name))
+      for (; f() !== ")" && (ee.shapes.push(I(D + 1)), ee.shapes.length > 64 && i(u("At most 64 boolean operands"), ee.at), f() === ","); )
         k(",");
     else
-      t(u`Unknown modeling function “${Q.name}”`, Q.at);
-    return d4.set(Q, k(")").at + 1), Q;
+      t(u`Unknown modeling function “${ee.name}”`, ee.at);
+    return d4.set(ee, k(")").at + 1), ee;
   }
   const _ = /* @__PURE__ */ Object.create(null), E = /* @__PURE__ */ Object.create(null), j = /* @__PURE__ */ Object.create(null), W = /* @__PURE__ */ new Map(), V = /* @__PURE__ */ new Map(), X = /* @__PURE__ */ new Map();
   let $, he = 0;
@@ -13226,11 +13247,11 @@ function Dq(e) {
     if ($ && t(u("Return must be the final statement"), D.at), D.text === "param" || D.text === "const") {
       const ge = y();
       (Object.hasOwn(E, ge) || Object.hasOwn(j, ge) || V.has(ge) || X.has(ge)) && t(u`Duplicate name “${ge}”`, D.at);
-      let Q;
+      let ee;
       if (D.text === "param" || f() === ":") {
         k(":");
         const Re = w();
-        ["mm", "deg", "scalar"].includes(Re.text) || t(u("Parameter unit must be mm, deg or scalar"), Re.at), Q = Re.text;
+        ["mm", "deg", "scalar"].includes(Re.text) || t(u("Parameter unit must be mm, deg or scalar"), Re.at), ee = Re.text;
       }
       k("=");
       const fe = A(D.text === "param" ? [";", "fit"] : [";"]);
@@ -13239,14 +13260,14 @@ function Dq(e) {
         const Re = w();
         (!Re || Re.text[0] !== '"') && t(u('A fit is named in quotes: fit "Brick stud"'), Re?.at ?? x());
         const xn = JSON.parse(Re.text);
-        (!xn.trim() || xn.length > 80) && t(u('A fit is named in quotes: fit "Brick stud"'), Re.at), Q !== "mm" && t(u("Only a parameter in mm can name a fit"), Re.at), _[ge] = xn;
+        (!xn.trim() || xn.length > 80) && t(u('A fit is named in quotes: fit "Brick stud"'), Re.at), ee !== "mm" && t(u("Only a parameter in mm can name a fit"), Re.at), _[ge] = xn;
       }
-      D.text === "param" ? E[ge] = { unit: Q, expression: fe.text } : j[ge] = { unit: Q, expression: fe.text }, Object.keys(E).length > 64 && i(u("at most 64 named parameters are supported"), D.at), W.set(ge, fe.at), o.push({ kind: D.text, name: ge, ...Q ? { unit: Q } : {}, at: D.at, value: { text: fe.text, at: fe.at } });
+      D.text === "param" ? E[ge] = { unit: ee, expression: fe.text } : j[ge] = { unit: ee, expression: fe.text }, Object.keys(E).length > 64 && i(u("at most 64 named parameters are supported"), D.at), W.set(ge, fe.at), o.push({ kind: D.text, name: ge, ...ee ? { unit: ee } : {}, at: D.at, value: { text: fe.text, at: fe.at } });
     } else if (D.text === "let") {
       const ge = y();
       (V.has(ge) || X.has(ge) || Object.hasOwn(E, ge) || Object.hasOwn(j, ge)) && t(u`Duplicate name “${ge}”`, D.at), k("=");
-      const Q = f();
-      Q && (Qc.has(Q) || r[h + 1]?.text !== "(" && X.has(Q)) ? X.set(ge, Ot({ peek: f, take: w, expect: k, scalar: A, fail: t, limited: i })) : V.set(ge, I());
+      const ee = f();
+      ee && (Qc.has(ee) || r[h + 1]?.text !== "(" && X.has(ee)) ? X.set(ge, Ot({ peek: f, take: w, expect: k, scalar: A, fail: t, limited: i })) : V.set(ge, I());
     } else D.text === "return" ? $ = I() : t(u("Expected param, const, let or return"), D.at);
     k(";");
   }
@@ -13264,8 +13285,8 @@ function Dq(e) {
       return C.get(D);
     if (Object.hasOwn(K, D))
       return K[D];
-    const Q = ie[D];
-    if (!Q)
+    const ee = ie[D];
+    if (!ee)
       throw new Error(u`Unknown parameter “${D}”`);
     ++ce > 65536 && i(u("Code evaluation budget exceeded"), W.get(D)), se.has(D) && t(u`dependency cycle at “${D}”`, W.get(D)), se.size >= 32 && i(u("Dependency depth exceeds 32"), W.get(D));
     let fe = U.get(C);
@@ -13275,7 +13296,7 @@ function Dq(e) {
       return xn;
     se.add(D);
     try {
-      const Ve = H1(Q.expression, pe, { bindings: ge }), Cn = Q.unit;
+      const Ve = H1(ee.expression, pe, { bindings: ge }), Cn = ee.unit;
       let kn = Ve;
       if (Cn !== void 0) {
         const me = Cn === "mm" ? 1 : 0, _e = Cn === "deg" ? 1 : 0;
@@ -13296,7 +13317,7 @@ function Dq(e) {
       throw D;
     t(D instanceof Error ? D.message : String(D));
   }
-  function H(D, ge, Q, fe, Re = !1, xn = !1) {
+  function H(D, ge, ee, fe, Re = !1, xn = !1) {
     try {
       const Ve = H1(D.text, pe);
       if (Ve.boolean && !xn)
@@ -13304,8 +13325,8 @@ function Dq(e) {
       const Cn = ge === "mm" ? 1 : 0, kn = ge === "deg" ? 1 : 0;
       if ((Ve.length || Ve.angle) && (Ve.length !== Cn || Ve.angle !== kn))
         throw new Error(u`Expected ${ge}`);
-      if (Ve.value < Q || Ve.value > fe || Re && !Number.isInteger(Ve.value))
-        throw new Error(u`Expected ${u(Re ? "an integer" : "a value")} between ${Q} and ${fe}`);
+      if (Ve.value < ee || Ve.value > fe || Re && !Number.isInteger(Ve.value))
+        throw new Error(u`Expected ${u(Re ? "an integer" : "a value")} between ${ee} and ${fe}`);
       return Ve.value;
     } catch (Ve) {
       if (Ve instanceof Mt)
@@ -13315,7 +13336,7 @@ function Dq(e) {
   }
   const we = /* @__PURE__ */ new WeakMap(), Te = /* @__PURE__ */ new Set(), Be = /* @__PURE__ */ new WeakMap(), Oe = /* @__PURE__ */ new Set();
   function Ke(D, ge) {
-    const Q = () => {
+    const ee = () => {
       ++ne > 16384 && i(u("Code evaluation budget exceeded"), ge);
     }, fe = (Ve, Cn, kn) => {
       const me = C;
@@ -13336,22 +13357,22 @@ function Dq(e) {
       const me = X.get(Ve);
       me || (V.has(Ve) && t(u`“${Ve}” is a 3D shape, not a 2D profile`, Cn), t(u`Unknown profile “${Ve}”`, Cn)), Oe.size >= 32 && i(u("Dependency depth exceeds 32"), Cn), Oe.add(Ve);
       try {
-        const _e = yi(me, H, t, Q, fe, Re, xn);
+        const _e = yi(me, H, t, ee, fe, Re, xn);
         return kn.set(Ve, _e), _e;
       } finally {
         Oe.delete(Ve);
       }
     };
-    return yi(D, H, t, Q, fe, Re, xn);
+    return yi(D, H, t, ee, fe, Re, xn);
   }
   function je(D, ge = 0) {
-    const Q = vn(D, ge);
-    if (D.kind === "call" && D.name !== "forRange" && D.name !== "forValues" && !q4.has(Q)) {
-      q4.set(Q, D.at + G), h4.set(Q, { call: D, bindings: C, within: B });
+    const ee = vn(D, ge);
+    if (D.kind === "call" && D.name !== "forRange" && D.name !== "forValues" && !q4.has(ee)) {
+      q4.set(ee, D.at + G), h4.set(ee, { call: D, bindings: C, within: B });
       const fe = B, Re = L;
-      yq.set(Q, (xn) => `${fe}=${xn ? Sq(D, D.name === "hull") : D.name}${Re}`);
+      yq.set(ee, (xn) => `${fe}=${xn ? Sq(D, D.name === "hull") : D.name}${Re}`);
     }
-    return Q;
+    return ee;
   }
   function vn(D, ge = 0) {
     if (++ne > 16384)
@@ -13368,8 +13389,8 @@ function Dq(e) {
       const Ue = je(_e, ge + 1);
       return B = Ie, Te.delete(D.name), me.set(D.name, Ue), Ue;
     }
-    const Q = D.scalars.length, fe = (me, _e = me) => {
-      (Q < me || Q > _e) && t(u`${D.name} requires ${me}${_e === me ? "" : `–${_e}`} numeric arguments`, D.at);
+    const ee = D.scalars.length, fe = (me, _e = me) => {
+      (ee < me || ee > _e) && t(u`${D.name} requires ${me}${_e === me ? "" : `–${_e}`} numeric arguments`, D.at);
     }, Re = (me) => H(D.scalars[me], "mm", 0.01, 1e5), xn = (me, _e = 4, Ie = 4096) => D.scalars[me] ? H(D.scalars[me], "scalar", _e, Ie, !0) : 48;
     if (D.name === "empty")
       return fe(0), { kind: "empty" };
@@ -13582,46 +13603,46 @@ function Dq(e) {
       if (Ye.has(D.ref))
         return;
       tn.has(D.ref) && t(u`Profile dependency cycle at “${D.ref}”`, D.at);
-      const Q = X.get(D.ref);
-      Q || (V.has(D.ref) && t(u`“${D.ref}” is a 3D shape, not a 2D profile`, D.at), t(u`Unknown profile “${D.ref}”`, D.at)), tn.add(D.ref), fn(Q, ge + 1), tn.delete(D.ref), Ye.add(D.ref);
+      const ee = X.get(D.ref);
+      ee || (V.has(D.ref) && t(u`“${D.ref}” is a 3D shape, not a 2D profile`, D.at), t(u`Unknown profile “${D.ref}”`, D.at)), tn.add(D.ref), fn(ee, ge + 1), tn.delete(D.ref), Ye.add(D.ref);
     } else if (D.name === "choose2d") {
-      let Q;
+      let ee;
       try {
-        Q = H(D.scalars[0], "scalar", -1e9, 1e9, !1, !0);
+        ee = H(D.scalars[0], "scalar", -1e9, 1e9, !1, !0);
       } catch (fe) {
         if (fe instanceof Mt && fe.code === "resource-limit")
           throw fe;
         return;
       }
-      fn(D.profiles[Q !== 0 ? 0 : 1], ge);
-    } else D.name !== "forRange2d" && D.name !== "forValues2d" && D.profiles.forEach((Q) => fn(Q, ge));
+      fn(D.profiles[ee !== 0 ? 0 : 1], ge);
+    } else D.name !== "forRange2d" && D.name !== "forValues2d" && D.profiles.forEach((ee) => fn(ee, ge));
   }
   function gn(D, ge = 0) {
     if (ge > 32 && i(u("Dependency depth exceeds 32"), D.at), D.kind === "reference") {
       if (nn.has(D.name))
         return;
       Ce.has(D.name) && t(u`Shape dependency cycle at “${D.name}”`, D.at);
-      const Q = V.get(D.name);
-      Q || (X.has(D.name) && t(u`“${D.name}” is a 2D profile; pass it to extrudeProfile, revolve, sweep or coil`, D.at), t(u`Unknown shape “${D.name}”`, D.at)), Ce.add(D.name), gn(Q, ge + 1), Ce.delete(D.name), nn.add(D.name);
+      const ee = V.get(D.name);
+      ee || (X.has(D.name) && t(u`“${D.name}” is a 2D profile; pass it to extrudeProfile, revolve, sweep or coil`, D.at), t(u`Unknown shape “${D.name}”`, D.at)), Ce.add(D.name), gn(ee, ge + 1), Ce.delete(D.name), nn.add(D.name);
     } else if (D.name === "choose") {
-      let Q;
+      let ee;
       try {
-        Q = H(D.scalars[0], "scalar", -1e9, 1e9, !1, !0);
+        ee = H(D.scalars[0], "scalar", -1e9, 1e9, !1, !0);
       } catch (fe) {
         if (fe instanceof Mt && fe.code === "resource-limit")
           throw fe;
         return;
       }
-      gn(D.shapes[Q !== 0 ? 0 : 1], ge);
-    } else D.name !== "forRange" && D.name !== "forValues" && (D.profile && fn(D.profile, ge), D.shapes.forEach((Q) => gn(Q, ge)));
+      gn(D.shapes[ee !== 0 ? 0 : 1], ge);
+    } else D.name !== "forRange" && D.name !== "forValues" && (D.profile && fn(D.profile, ge), D.shapes.forEach((ee) => gn(ee, ge)));
   }
   for (const [D, ge] of X)
     fn({ name: "$ref", ref: D, at: ge.at, scalars: [], profiles: [] });
   for (const [D, ge] of V)
     gn({ kind: "reference", name: D, at: ge.at });
   let Sn = je($), zn = 0, Zn = 0;
-  function An(D, ge = 1, Q = 0) {
-    if (Q > 32 && i(u("Expanded dependency depth exceeds 32")), zn += ge, zn > dt.expandedNodes && i(u`Expanded shape budget exceeds ${dt.expandedNodes} nodes`), D.kind !== "empty") {
+  function An(D, ge = 1, ee = 0) {
+    if (ee > 32 && i(u("Expanded dependency depth exceeds 32")), zn += ge, zn > dt.expandedNodes && i(u`Expanded shape budget exceeds ${dt.expandedNodes} nodes`), D.kind !== "empty") {
       if (D.kind === "box")
         Zn += 12 * ge;
       else if (D.kind === "cylinder" || D.kind === "frustum")
@@ -13637,7 +13658,7 @@ function Dq(e) {
       else if (D.kind === "profile-extrude" || D.kind === "revolve" || D.kind === "sweep" || D.kind === "coil") {
         const fe = n5(D.profile);
         zn += fe.nodes * ge, zn > dt.expandedNodes && i(u`Expanded shape budget exceeds ${dt.expandedNodes} nodes`), Zn += 2 * fe.vertices * (D.kind === "coil" ? Math.ceil(D.coil.segments * D.coil.turns) + 2 : D.kind === "sweep" ? Zr(D.sweep).stations.length + 1 : D.kind === "revolve" ? D.segments + 1 : D.steps + 1) * ge;
-      } else "shapes" in D ? D.shapes.forEach((fe) => An(fe, ge, Q + 1)) : An(D.shape, ge * (D.kind === "repeat" ? D.count : 1), Q + 1);
+      } else "shapes" in D ? D.shapes.forEach((fe) => An(fe, ge, ee + 1)) : An(D.shape, ge * (D.kind === "repeat" ? D.count : 1), ee + 1);
       Zn > dt.estimatedFaces && i(u("Estimated mesh budget exceeds 200000 faces"));
     }
   }
@@ -13646,18 +13667,18 @@ function Dq(e) {
   } catch (D) {
     if (!(D instanceof Mt) || D.code !== "resource-limit" || !D.detail.includes(String(dt.expandedNodes)))
       throw D;
-    const ge = (Q) => {
-      if ("shapes" in Q) {
-        let fe = Q.shapes.map(ge);
-        return Q.kind === "intersect" && fe.some((Re) => Re.kind === "empty") || Q.kind === "subtract" && fe[0]?.kind === "empty" || Q.kind === "minkowski" && fe.some((Re) => Re.kind === "empty") ? { kind: "empty" } : (fe = fe.filter((Re) => Re.kind !== "empty"), Q.kind === "union" && (fe = fe.flatMap((Re) => Re.kind === "union" ? Re.shapes : [Re])), fe.length ? fe.length === 1 && Q.kind !== "hull" ? fe[0] : { ...Q, shapes: fe } : { kind: "empty" });
+    const ge = (ee) => {
+      if ("shapes" in ee) {
+        let fe = ee.shapes.map(ge);
+        return ee.kind === "intersect" && fe.some((Re) => Re.kind === "empty") || ee.kind === "subtract" && fe[0]?.kind === "empty" || ee.kind === "minkowski" && fe.some((Re) => Re.kind === "empty") ? { kind: "empty" } : (fe = fe.filter((Re) => Re.kind !== "empty"), ee.kind === "union" && (fe = fe.flatMap((Re) => Re.kind === "union" ? Re.shapes : [Re])), fe.length ? fe.length === 1 && ee.kind !== "hull" ? fe[0] : { ...ee, shapes: fe } : { kind: "empty" });
       }
-      if ("profile" in Q)
-        return { ...Q, profile: t5(Q.profile) };
-      if ("shape" in Q) {
-        const fe = ge(Q.shape);
-        return fe.kind === "empty" || (Q.kind === "move" || Q.kind === "rotate" || Q.kind === "scale") && Q.vector.every((Re) => Re === (Q.kind === "scale" ? 1 : 0)) ? fe : { ...Q, shape: fe };
+      if ("profile" in ee)
+        return { ...ee, profile: t5(ee.profile) };
+      if ("shape" in ee) {
+        const fe = ge(ee.shape);
+        return fe.kind === "empty" || (ee.kind === "move" || ee.kind === "rotate" || ee.kind === "scale") && ee.vector.every((Re) => Re === (ee.kind === "scale" ? 1 : 0)) ? fe : { ...ee, shape: fe };
       }
-      return Q;
+      return ee;
     };
     Sn = ge(Sn), zn = Zn = 0, An(Sn);
   }
@@ -20643,119 +20664,120 @@ jscad primitives booleans transforms extrusions hulls geometries geom2 geom3 cub
   const n = e.map((o) => o[0]), t = e.map((o) => o[1]), i = Math.max(...n) - Math.min(...n), r = Math.max(...t) - Math.min(...t), s = (Math.max(...t) + Math.min(...t)) / 2, a = Math.max(i, r);
   return e.map(([o, h]) => [o / a, (h - s) / a]).reverse();
 })();
-const Up = 1, t0 = 200, ee = (e, n, t = {}) => ({ name: e, kind: n, ...t }), Er = (e) => ee(e, "point", { optional: !0, plane: "XY" }), i0 = [
-  { name: "help", aliases: ["?"], description: "Command help", usage: "help [command]", category: "terminal", editsModel: !1, arguments: [ee("command", "command", { optional: !0 })], headless: !0 },
+const Up = 1, t0 = 200, Q = (e, n, t = {}) => ({ name: e, kind: n, ...t }), Er = (e) => Q(e, "point", { optional: !0, plane: "XY" }), i0 = [
+  { name: "help", aliases: ["?"], description: "Command help", usage: "help [command]", category: "terminal", editsModel: !1, arguments: [Q("command", "command", { optional: !0 })], headless: !0 },
   { name: "list", aliases: ["ls"], description: "List objects and sketches", usage: "list", category: "terminal", editsModel: !1, arguments: [], headless: !0 },
   { name: "clear", aliases: ["cls"], description: "Clear the terminal transcript", usage: "clear", category: "terminal", editsModel: !1, arguments: [] },
-  { name: "alias", aliases: [], description: "List, inspect or define a custom command alias", usage: "alias [name [command]]", category: "terminal", editsModel: !1, arguments: [ee("name", "alias", { optional: !0 }), ee("command", "command", { optional: !0 })] },
-  { name: "unalias", aliases: [], description: "Remove a custom command alias", usage: "unalias <name>", category: "terminal", editsModel: !1, arguments: [ee("name", "alias")] },
+  { name: "alias", aliases: [], description: "List, inspect or define a custom command alias", usage: "alias [name [command]]", category: "terminal", editsModel: !1, arguments: [Q("name", "alias", { optional: !0 }), Q("command", "command", { optional: !0 })] },
+  { name: "unalias", aliases: [], description: "Remove a custom command alias", usage: "unalias <name>", category: "terminal", editsModel: !1, arguments: [Q("name", "alias")] },
   { name: "repeat", aliases: [], description: "Repeat the last command or script", usage: "repeat", category: "terminal", editsModel: !0, arguments: [] },
-  { name: "box", aliases: ["b"], description: "Create a box", usage: "box [width,depth,height] [center]", category: "create", editsModel: !0, arguments: [ee("size", "vector", { min: 0.01, max: 1e5 }), ee("center", "point", { optional: !0 })], headless: !0 },
-  { name: "sphere", aliases: ["sp"], description: "Create a sphere", usage: "sphere [radius] [center]", category: "create", editsModel: !0, arguments: [ee("radius", "number", { min: 0.01, max: 5e4 }), ee("center", "point", { optional: !0 })], headless: !0 },
-  { name: "cylinder", aliases: ["cyl"], description: "Create a cylinder", usage: "cylinder [radius] [height] [center]", category: "create", editsModel: !0, arguments: [ee("radius", "number", { min: 0.01, max: 5e4 }), ee("height", "number", { min: 0.01, max: 1e5 }), ee("center", "point", { optional: !0 })], headless: !0 },
-  { name: "text", aliases: [], description: "Create extruded 3D text using the built-in font engine", usage: 'text "<label>" [size] [height] [--font sans|serif|mono] [--name "name"]', category: "create", editsModel: !0, arguments: [ee("label", "keyword"), ee("size", "number", { optional: !0, min: 0.5, max: 5e3 }), ee("height", "number", { optional: !0, min: 0.5, max: 5e3 })], headless: !0 },
-  { name: "convert-solid", aliases: ["mesh-to-solid"], description: "Convert a flat Z-prismatic imported triangle mesh into an editable sketch + extrusion solid", usage: 'convert-solid ["name"|id]', category: "feature", editsModel: !0, arguments: [ee("target", "bodies", { optional: !0 })], headless: !0 },
-  { name: "loft", aliases: [], description: "Loft a solid across two or more closed sketches at ascending Z heights", usage: 'loft "Sketch1" "Sketch2" ["Sketch3" …] [--step <mm> | --heights z0,z1,…] [--smooth] [--name "name"]', category: "feature", editsModel: !0, arguments: [ee("sketches", "sketch", { repeated: !0 })], headless: !0 },
-  { name: "loft-through", aliases: [], description: "Loft through closed sketches where they lie, along guide curves, square to the first and last sketch, or closed into a ring; the loft follows its sketches", usage: 'loft-through [edit "Loft"] "Sketch1" [--offset <mm>] "Sketch2" … [--guide "Path"] … [--start <strength>] [--end <strength>] [--straight] [--ring] [--name "name"]', category: "feature", editsModel: !0, arguments: [ee("sketches", "sketch", { repeated: !0 })], headless: !0, kernel: "exact" },
-  { name: "sweep-path", aliases: [], description: "Sweep a closed profile sketch along a path sketch into a solid", usage: 'sweep-path [edit "Sweep"] "ProfileSketch" "PathSketch" [--twist <deg>] [--scale <factor>] [--name "name"]', category: "feature", editsModel: !0, arguments: [ee("profile", "sketch"), ee("path", "sketch")], headless: !0 },
-  { name: "pipe", aliases: [], description: "Make a round pipe or rod along a path sketch", usage: 'pipe [edit "Pipe"] "PathSketch" <diameter mm> [--wall <mm>] [--name "name"]', category: "feature", editsModel: !0, arguments: [ee("path", "sketch"), ee("diameter", "number", { min: 0.02, max: 1e5 })], headless: !0 },
-  { name: "thread", aliases: ["screw-thread"], description: "Model an ISO metric screw thread: a threaded rod, or the thread in a hole, with a gap for printing", usage: 'thread <M8|M8x1|8x1.25> <length|through <thickness>> [internal] [left] [gap <mm>] [ends both|start|end|none] [at X,Y,Z] [axis X,Y,Z] [in body] [--name "name"]', category: "create", editsModel: !0, arguments: [ee("size", "keyword"), ee("length", "number", { optional: !0, min: 0.05, max: 1e5 })], headless: !0 },
-  { name: "coil", aliases: ["helix", "spring"], description: "Make a spring: a round or flat wire wound about an axis, straight or tapered", usage: 'coil <radius> wire <mm|WxH> turns <n> pitch <mm>|height <mm> [end <radius>] [left] [at X,Y,Z] [axis X,Y,Z] [--name "name"]', category: "create", editsModel: !0, arguments: [ee("radius", "number", { min: 0.01, max: 1e5 })], headless: !0 },
-  { name: "rib", aliases: ["web", "gusset"], description: "Make a rib: a wall along an open sketch line that runs on to the walls of a body and becomes part of it", usage: 'rib ["body"|id] "Line sketch" <thickness> [back|front|left|right] [draft <degrees>] [--name "name"]', category: "feature", editsModel: !0, arguments: [ee("targets", "bodies", { optional: !0 }), ee("line", "sketch"), ee("thickness", "number", { min: 0.01, max: 1e5 }), ee("side", "keyword", { optional: !0, values: ["back", "front", "left", "right"] })], headless: !0 },
-  { name: "datum-plane", aliases: [], description: "Create, list or delete reusable offset/angled datum planes for sketches", usage: 'datum-plane add <XY|XZ|YZ> [--offset <mm>] [--tilt-x <deg>] [--tilt-y <deg>] [--tilt-z <deg>] [--name "name"] | datum-plane list | datum-plane delete <name|id>', category: "feature", editsModel: !0, arguments: [ee("action", "keyword")], headless: !0 },
-  { name: "step", aliases: [], description: "List, suppress/unsuppress, or reorder wrapper steps on a body feature timeline", usage: 'step list ["body"] | step suppress <stepId> | step unsuppress <stepId> | step move <stepId> <earlier|later|to <number>>', category: "feature", editsModel: !0, arguments: [ee("action", "keyword")], headless: !0 },
-  { name: "project-sketch", aliases: [], description: "Project a closed master sketch onto another plane or datum plane with optional clearance offset", usage: 'project-sketch <sketch> <XY|XZ|YZ|datum> [--offset <mm>] [--extrude <mm>] [--name "name"]', category: "feature", editsModel: !0, arguments: [ee("sketch", "sketch"), ee("plane", "keyword")], headless: !0 },
-  { name: "extrude-sketch", aliases: [], description: "Create a new extrusion body sharing an existing master sketch", usage: "extrude-sketch <sketch> <distance> [--symmetric]", category: "feature", editsModel: !0, arguments: [ee("sketch", "sketch"), ee("distance", "number")], headless: !0 },
+  { name: "box", aliases: ["b"], description: "Create a box", usage: "box [width,depth,height] [center]", category: "create", editsModel: !0, arguments: [Q("size", "vector", { min: 0.01, max: 1e5 }), Q("center", "point", { optional: !0 })], headless: !0 },
+  { name: "sphere", aliases: ["sp"], description: "Create a sphere", usage: "sphere [radius] [center]", category: "create", editsModel: !0, arguments: [Q("radius", "number", { min: 0.01, max: 5e4 }), Q("center", "point", { optional: !0 })], headless: !0 },
+  { name: "cylinder", aliases: ["cyl"], description: "Create a cylinder", usage: "cylinder [radius] [height] [center]", category: "create", editsModel: !0, arguments: [Q("radius", "number", { min: 0.01, max: 5e4 }), Q("height", "number", { min: 0.01, max: 1e5 }), Q("center", "point", { optional: !0 })], headless: !0 },
+  { name: "text", aliases: [], description: "Create extruded 3D text using the built-in font engine", usage: 'text "<label>" [size] [height] [--font sans|serif|mono] [--name "name"]', category: "create", editsModel: !0, arguments: [Q("label", "keyword"), Q("size", "number", { optional: !0, min: 0.5, max: 5e3 }), Q("height", "number", { optional: !0, min: 0.5, max: 5e3 })], headless: !0 },
+  { name: "convert-solid", aliases: ["mesh-to-solid"], description: "Convert a flat Z-prismatic imported triangle mesh into an editable sketch + extrusion solid", usage: 'convert-solid ["name"|id]', category: "feature", editsModel: !0, arguments: [Q("target", "bodies", { optional: !0 })], headless: !0 },
+  { name: "loft", aliases: [], description: "Loft a solid across two or more closed sketches at ascending Z heights", usage: 'loft "Sketch1" "Sketch2" ["Sketch3" …] [--step <mm> | --heights z0,z1,…] [--smooth] [--name "name"]', category: "feature", editsModel: !0, arguments: [Q("sketches", "sketch", { repeated: !0 })], headless: !0 },
+  { name: "loft-through", aliases: [], description: "Loft through closed sketches where they lie, along guide curves, square to the first and last sketch, or closed into a ring; the loft follows its sketches", usage: 'loft-through [edit "Loft"] "Sketch1" [--offset <mm>] "Sketch2" … [--guide "Path"] … [--start <strength>] [--end <strength>] [--straight] [--ring] [--name "name"]', category: "feature", editsModel: !0, arguments: [Q("sketches", "sketch", { repeated: !0 })], headless: !0, kernel: "exact" },
+  { name: "sweep-path", aliases: [], description: "Sweep a closed profile sketch along a path sketch into a solid", usage: 'sweep-path [edit "Sweep"] "ProfileSketch" "PathSketch" [--twist <deg>] [--scale <factor>] [--name "name"]', category: "feature", editsModel: !0, arguments: [Q("profile", "sketch"), Q("path", "sketch")], headless: !0 },
+  { name: "pipe", aliases: [], description: "Make a round pipe or rod along a path sketch", usage: 'pipe [edit "Pipe"] "PathSketch" <diameter mm> [--wall <mm>] [--name "name"]', category: "feature", editsModel: !0, arguments: [Q("path", "sketch"), Q("diameter", "number", { min: 0.02, max: 1e5 })], headless: !0 },
+  { name: "thread", aliases: ["screw-thread"], description: "Model an ISO metric screw thread: a threaded rod, or the thread in a hole, with a gap for printing", usage: 'thread <M8|M8x1|8x1.25> <length|through <thickness>> [internal] [left] [gap <mm>] [ends both|start|end|none] [at X,Y,Z] [axis X,Y,Z] [in body] [--name "name"]', category: "create", editsModel: !0, arguments: [Q("size", "keyword"), Q("length", "number", { optional: !0, min: 0.05, max: 1e5 })], headless: !0 },
+  { name: "coil", aliases: ["helix", "spring"], description: "Make a spring: a round or flat wire wound about an axis, straight or tapered", usage: 'coil <radius> wire <mm|WxH> turns <n> pitch <mm>|height <mm> [end <radius>] [left] [at X,Y,Z] [axis X,Y,Z] [--name "name"]', category: "create", editsModel: !0, arguments: [Q("radius", "number", { min: 0.01, max: 1e5 })], headless: !0 },
+  { name: "rib", aliases: ["web", "gusset"], description: "Make a rib: a wall along an open sketch line that runs on to the walls of a body and becomes part of it", usage: 'rib ["body"|id] "Line sketch" <thickness> [back|front|left|right] [draft <degrees>] [--name "name"]', category: "feature", editsModel: !0, arguments: [Q("targets", "bodies", { optional: !0 }), Q("line", "sketch"), Q("thickness", "number", { min: 0.01, max: 1e5 }), Q("side", "keyword", { optional: !0, values: ["back", "front", "left", "right"] })], headless: !0 },
+  { name: "datum-plane", aliases: [], description: "Create, list or delete reusable offset/angled datum planes for sketches", usage: 'datum-plane add <XY|XZ|YZ> [--offset <mm>] [--tilt-x <deg>] [--tilt-y <deg>] [--tilt-z <deg>] [--name "name"] | datum-plane list | datum-plane delete <name|id>', category: "feature", editsModel: !0, arguments: [Q("action", "keyword")], headless: !0 },
+  { name: "step", aliases: [], description: "List, suppress/unsuppress, or reorder wrapper steps on a body feature timeline", usage: 'step list ["body"] | step suppress <stepId> | step unsuppress <stepId> | step move <stepId> <earlier|later|to <number>>', category: "feature", editsModel: !0, arguments: [Q("action", "keyword")], headless: !0 },
+  { name: "project-sketch", aliases: [], description: "Project a closed master sketch onto another plane or datum plane with optional clearance offset", usage: 'project-sketch <sketch> <XY|XZ|YZ|datum> [--offset <mm>] [--extrude <mm>] [--name "name"]', category: "feature", editsModel: !0, arguments: [Q("sketch", "sketch"), Q("plane", "keyword")], headless: !0 },
+  { name: "extrude-sketch", aliases: [], description: "Create a new extrusion body sharing an existing master sketch", usage: "extrude-sketch <sketch> <distance> [--symmetric]", category: "feature", editsModel: !0, arguments: [Q("sketch", "sketch"), Q("distance", "number")], headless: !0 },
   { name: "review", aliases: [], description: "Run a read-only structural health check of the current model (stale exact features, open sheets, meshes, suppressed steps, unused sketches/datums)", usage: "review", category: "analysis", editsModel: !1, arguments: [], headless: !0 },
   { name: "line", aliases: ["l"], description: "Draw an XY sketch line", usage: "line [start] [end]", category: "sketch", editsModel: !0, arguments: [{ ...Er("start"), optional: !1 }, { ...Er("end"), optional: !1 }], headless: !0 },
   { name: "rectangle", aliases: ["rect"], description: "Draw an XY sketch rectangle", usage: "rectangle [corner] [opposite]", category: "sketch", editsModel: !0, arguments: [{ ...Er("corner"), optional: !1 }, { ...Er("opposite"), optional: !1 }], headless: !0 },
-  { name: "circle", aliases: ["c"], description: "Draw an XY sketch circle", usage: "circle [center] [radius]", category: "sketch", editsModel: !0, arguments: [{ ...Er("center"), optional: !1 }, ee("radius", "number", { min: 0.01, max: 1e5 })], headless: !0 },
-  { name: "extrude", aliases: ["ex"], description: "Extrude a closed sketch", usage: 'extrude [sketch ID or "name"] [height]', category: "feature", editsModel: !0, arguments: [ee("sketch", "sketch"), ee("height", "number", { min: 0.01, max: 1e5 })], headless: !0 },
-  { name: "draw-curve", aliases: [], description: "Draw a curve through space from points X,Y,Z that are corners, rounded or smooth, give its points sizes and rules, lay the line of a sketch onto a body, or find the curves where two bodies meet; pipes, sweeps and lofts can follow it", usage: 'draw-curve new "name" [--plane XY|XZ|YZ|"datum"] [--smooth] [--closed] : X,Y,Z [smooth|radius <mm>] [way <dX,dY,dZ|x|y|z|-x|-y|-z>] [straight] ; … | draw-curve edit "curve" : <points> | draw-curve rules "curve" : length 1 2 <mm> ; x|y|z 1 2 <mm> ; angle 1 2 3 <deg> ; along 1 2 x|y|z ; equal|parallel|square 1 2 3 4 ; fix 1 | draw-curve show "curve" | draw-curve lay "sketch" on "body" [--below] [--replace "curve"] [--name "name"] | draw-curve meet "body" "body" [--replace "curve"] [--name "name"]', category: "feature", editsModel: !0, arguments: [ee("curve", "keyword"), ee("points", "keyword", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "draw-sketch", aliases: [], description: "Draw a sketch with lines, arcs, circles, curves, text and patterns, and give it sizes and rules; several steps with ; between them are solved together and saved as one Undo step. Points are named by place (X,Y), lines by a place on them (@X,Y)", usage: 'draw-sketch show <sketch> | draw-sketch new "name" [--plane XY|XZ|YZ|"datum"] [--face <face> [--body "body"] [--on X,Y,Z on a curved face]] : <steps> | draw-sketch <sketch> <steps>. Steps: point X,Y …; move-point <point> X,Y; line X,Y X,Y … [close]; arc from through to; circle X,Y <diameter>; rect X,Y X,Y; middle-rect; polygon; star; slot; ellipse; curve X,Y … [close]; text X,Y "words" [height] [angle] [font]; rows <line> … count <n> across <mm> [rows <n> up <mm>]; round <line> … about X,Y count <n> [angle]; edges all|@X,Y … [of "body"]; rule <rule> <points and lines>; size <value> <points and lines> [x|y]; set <size, pattern or text> …; fillet|chamfer <size> X,Y …; trim|split @X,Y …; offset <distance> <line>; mirror <axis> <line> …; move <dx>,<dy> <line> …; helper|apart|remove …', category: "sketch", editsModel: !0, arguments: [ee("sketch", "keyword"), ee("steps", "keyword", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "constraint", aliases: ["constraints"], description: "Add, list, remove or clear geometric constraints on a closed outline sketch (horizontal, vertical, length, parallel, perpendicular, equal, angle, concentric, midpoint, symmetric)", usage: "constraint list|clear <sketch> | constraint remove <sketch> <n> | constraint add <sketch> horizontal|vertical|length|parallel|perpendicular|equal|angle|concentric|midpoint|symmetric …", category: "sketch", editsModel: !0, arguments: [ee("action", "keyword", { values: ["add", "list", "remove", "clear"] }), ee("options", "keyword", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "rollback", aliases: [], description: "View a body as it was right after an earlier step (view state only, never saved), or return to the end", usage: "rollback <step name|id> | rollback end", category: "view", editsModel: !1, arguments: [ee("step", "keyword")], headless: !1 },
-  { name: "move", aliases: ["m"], description: "Move selected bodies between points", usage: "move [base] [destination]", category: "transform", editsModel: !0, arguments: [ee("base", "point", { optional: !0 }), ee("destination", "point")], headless: !0 },
-  { name: "rotate", aliases: ["ro"], description: "Rotate selected bodies by XYZ degrees", usage: "rotate [x,y,z]", category: "transform", editsModel: !0, arguments: [ee("degrees", "vector")], headless: !0 },
-  { name: "scale", aliases: ["sc"], description: "Scale selected bodies by XYZ factors", usage: "scale [x,y,z]", category: "transform", editsModel: !0, arguments: [ee("factors", "vector", { min: 0, max: 1e5 })], headless: !0 },
-  { name: "align", aliases: [], description: "Align two or more bodies to their collective min, center or max along X, Y or Z", usage: 'align <x|y|z> <min|center|max> [all|"name"|id ...]', category: "transform", editsModel: !0, arguments: [ee("axis", "keyword", { values: ["x", "y", "z"] }), ee("mode", "keyword", { values: ["min", "center", "max"] }), ee("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "distribute", aliases: [], description: "Distribute three or more bodies evenly along X, Y or Z (by equal gaps or centers)", usage: 'distribute <x|y|z> [gaps|centers] [all|"name"|id ...]', category: "transform", editsModel: !0, arguments: [ee("axis", "keyword", { values: ["x", "y", "z"] }), ee("mode", "keyword", { optional: !0, values: ["gaps", "centers"] }), ee("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "distance", aliases: ["dist", "ruler"], description: "Measure Euclidean distance and ΔX/ΔY/ΔZ between two 3D points or two bodies (read-only)", usage: 'distance <x1,y1,z1> <x2,y2,z2> | distance "bodyA" "bodyB"', category: "analysis", editsModel: !1, arguments: [ee("from", "keyword"), ee("to", "keyword")], headless: !0 },
-  { name: "select", aliases: ["sel"], description: "Select bodies by ID or exact name", usage: 'select [all|none|"name"|id ...]', category: "selection", editsModel: !1, arguments: [ee("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "circle", aliases: ["c"], description: "Draw an XY sketch circle", usage: "circle [center] [radius]", category: "sketch", editsModel: !0, arguments: [{ ...Er("center"), optional: !1 }, Q("radius", "number", { min: 0.01, max: 1e5 })], headless: !0 },
+  { name: "extrude", aliases: ["ex"], description: "Extrude a closed sketch", usage: 'extrude [sketch ID or "name"] [height]', category: "feature", editsModel: !0, arguments: [Q("sketch", "sketch"), Q("height", "number", { min: 0.01, max: 1e5 })], headless: !0 },
+  { name: "draw-curve", aliases: [], description: "Draw a curve through space from points X,Y,Z that are corners, rounded or smooth, give its points sizes and rules, lay the line of a sketch onto a body, or find the curves where two bodies meet; pipes, sweeps and lofts can follow it", usage: 'draw-curve new "name" [--plane XY|XZ|YZ|"datum"] [--smooth] [--closed] : X,Y,Z [smooth|radius <mm>] [way <dX,dY,dZ|x|y|z|-x|-y|-z>] [straight] ; … | draw-curve edit "curve" : <points> | draw-curve rules "curve" : length 1 2 <mm> ; x|y|z 1 2 <mm> ; angle 1 2 3 <deg> ; along 1 2 x|y|z ; equal|parallel|square 1 2 3 4 ; fix 1 | draw-curve show "curve" | draw-curve lay "sketch" on "body" [--below] [--replace "curve"] [--name "name"] | draw-curve meet "body" "body" [--replace "curve"] [--name "name"]', category: "feature", editsModel: !0, arguments: [Q("curve", "keyword"), Q("points", "keyword", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "draw-sketch", aliases: [], description: "Draw a sketch with lines, arcs, circles, curves, text and patterns, and give it sizes and rules; several steps with ; between them are solved together and saved as one Undo step. Points are named by place (X,Y), lines by a place on them (@X,Y)", usage: 'draw-sketch show <sketch> | draw-sketch new "name" [--plane XY|XZ|YZ|"datum"] [--face <face> [--body "body"] [--on X,Y,Z on a curved face]] : <steps> | draw-sketch <sketch> <steps>. Steps: point X,Y …; move-point <point> X,Y; line X,Y X,Y … [close]; arc from through to; circle X,Y <diameter>; rect X,Y X,Y; middle-rect; polygon; star; slot; ellipse; curve X,Y … [close]; text X,Y "words" [height] [angle] [font]; rows <line> … count <n> across <mm> [rows <n> up <mm>]; round <line> … about X,Y count <n> [angle]; edges all|@X,Y … [of "body"]; rule <rule> <points and lines>; size <value> <points and lines> [x|y]; set <size, pattern or text> …; fillet|chamfer <size> X,Y …; trim|split @X,Y …; offset <distance> <line>; mirror <axis> <line> …; move <dx>,<dy> <line> …; helper|apart|remove …', category: "sketch", editsModel: !0, arguments: [Q("sketch", "keyword"), Q("steps", "keyword", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "constraint", aliases: ["constraints"], description: "Add, list, remove or clear geometric constraints on a closed outline sketch (horizontal, vertical, length, parallel, perpendicular, equal, angle, concentric, midpoint, symmetric)", usage: "constraint list|clear <sketch> | constraint remove <sketch> <n> | constraint add <sketch> horizontal|vertical|length|parallel|perpendicular|equal|angle|concentric|midpoint|symmetric …", category: "sketch", editsModel: !0, arguments: [Q("action", "keyword", { values: ["add", "list", "remove", "clear"] }), Q("options", "keyword", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "rollback", aliases: [], description: "View a body as it was right after an earlier step (view state only, never saved), or return to the end", usage: "rollback <step name|id> | rollback end", category: "view", editsModel: !1, arguments: [Q("step", "keyword")], headless: !1 },
+  { name: "move", aliases: ["m"], description: "Move selected bodies between points", usage: "move [base] [destination]", category: "transform", editsModel: !0, arguments: [Q("base", "point", { optional: !0 }), Q("destination", "point")], headless: !0 },
+  { name: "rotate", aliases: ["ro"], description: "Rotate selected bodies by XYZ degrees", usage: "rotate [x,y,z]", category: "transform", editsModel: !0, arguments: [Q("degrees", "vector")], headless: !0 },
+  { name: "scale", aliases: ["sc"], description: "Scale selected bodies by XYZ factors", usage: "scale [x,y,z]", category: "transform", editsModel: !0, arguments: [Q("factors", "vector", { min: 0, max: 1e5 })], headless: !0 },
+  { name: "align", aliases: [], description: "Align two or more bodies to their collective min, center or max along X, Y or Z", usage: 'align <x|y|z> <min|center|max> [all|"name"|id ...]', category: "transform", editsModel: !0, arguments: [Q("axis", "keyword", { values: ["x", "y", "z"] }), Q("mode", "keyword", { values: ["min", "center", "max"] }), Q("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "distribute", aliases: [], description: "Distribute three or more bodies evenly along X, Y or Z (by equal gaps or centers)", usage: 'distribute <x|y|z> [gaps|centers] [all|"name"|id ...]', category: "transform", editsModel: !0, arguments: [Q("axis", "keyword", { values: ["x", "y", "z"] }), Q("mode", "keyword", { optional: !0, values: ["gaps", "centers"] }), Q("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "distance", aliases: ["dist", "ruler"], description: "Measure Euclidean distance and ΔX/ΔY/ΔZ between two 3D points or two bodies (read-only)", usage: 'distance <x1,y1,z1> <x2,y2,z2> | distance "bodyA" "bodyB"', category: "analysis", editsModel: !1, arguments: [Q("from", "keyword"), Q("to", "keyword")], headless: !0 },
+  { name: "select", aliases: ["sel"], description: "Select bodies by ID or exact name", usage: 'select [all|none|"name"|id ...]', category: "selection", editsModel: !1, arguments: [Q("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
   { name: "code", aliases: ["script"], description: "Open the persistent code workspace", usage: "code", category: "panel", editsModel: !1, arguments: [] },
   { name: "kcad", aliases: ["kernelcad"], description: "Open the kernelCAD script workspace", usage: "kcad", category: "panel", editsModel: !1, arguments: [] },
-  { name: "apply", aliases: [], description: "Replay a recorded model edit", usage: "apply <recorded JSON>", category: "replay", editsModel: !0, arguments: [ee("record", "json")], headless: !0 },
-  { name: "export", aliases: [], description: "Export geometry", usage: 'export [step|ldraw [all|"name"|id ...]]', category: "exchange", editsModel: !1, arguments: [ee("format", "keyword", { optional: !0, values: ["step", "ldraw"] }), ee("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
-  { name: "import", aliases: [], description: "Import a STEP or IGES file as exact bodies with the B-rep kernel (a STEP part with features recognised: add features), a FreeCAD file, a layerling project or an LDraw model", usage: "import step|iges|freecad|lyl|ldraw [file] [features]", category: "exchange", editsModel: !0, arguments: [ee("format", "keyword", { values: ["step", "iges", "freecad", "lyl", "ldraw"] }), ee("file", "file", { optional: !0 }), ee("features", "keyword", { optional: !0, values: ["features"] })], headless: !0, kernel: "exact" },
-  { name: "ldraw", aliases: [], description: "Insert an LDraw library part by number (for example 3001) as a reference body for fit checks", usage: "ldraw part <number> [--colour <code>] [--at X,Y,Z] [--solid] [--online] [--non-commercial]", category: "exchange", editsModel: !0, arguments: [ee("action", "keyword", { values: ["part"] }), ee("part", "keyword")], headless: !0 },
-  { name: "measure", aliases: [], description: "Measure volume, area and bounds exactly with the B-rep kernel", usage: 'measure exact [all|"name"|id ...]', category: "analysis", editsModel: !1, arguments: [ee("mode", "keyword", { values: ["exact"] }), ee("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
-  { name: "check", aliases: ["dfm"], description: "Check bodies for manufacturing (FDM, CNC milling, laser-cut sheet, injection moulding, bent sheet metal) on the exact B-rep where they have one; read-only", usage: 'check fdm|cnc|laser|molding|sheet-metal [all|"name"|id ...] [--tool <mm>] [--axes +z,+x] [--depth-ratio <n>] [--dogbones] [--pull +z] [--draft <deg>] [--min-wall <mm>] [--max-wall <mm>] [--variation <fraction>] [--nozzle <mm>] [--min-hole <mm>] [--min-radius <mm>] [--max-radius <mm>] [--edge-break none|external|internal|all] [--bend-ratio <n>] [--flange <n>] [--mesh]', category: "analysis", editsModel: !1, arguments: [ee("process", "keyword", { values: ["fdm", "cnc", "laser", "molding"] }), ee("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "faces", aliases: [], description: "List the exact faces of bodies with their stable names, optionally of one surface kind or nearest a point; read-only", usage: 'faces [all|"name"|id ...] [--kind plane|cylinder|cone|sphere|torus|…] [--near X,Y,Z]', category: "analysis", editsModel: !1, arguments: [ee("targets", "bodies", { optional: !0, repeated: !0 }), ee("kind", "keyword", { optional: !0, values: ["--kind"] }), ee("near", "keyword", { optional: !0, values: ["--near"] })], headless: !0, kernel: "exact" },
-  { name: "edges", aliases: [], description: "List the exact B-rep edges of bodies, numbered for fillet and chamfer", usage: 'edges ["name"|id ...]', category: "analysis", editsModel: !1, arguments: [ee("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
-  { name: "fillet", aliases: [], description: "Round edges exactly with the B-rep kernel", usage: 'fillet <radius> [all|"name"|id ...] [--face <normal>] [--end <mm>] | fillet <radius> "name"|id edges <number|reference> ... [--end <mm>] | fillet <radius> "name"|id group line|size <number|reference> [--end <mm>] | fillet <radius> "name"|id group around <face> [--end <mm>]', category: "feature", editsModel: !0, arguments: [ee("radius", "number", { min: 0.01, max: 1e4 }), ee("targets", "bodies", { optional: !0, repeated: !0 }), ee("face", "keyword", { optional: !0, values: ["--face"] }), ee("end", "keyword", { optional: !0, values: ["--end"] })], headless: !0, kernel: "exact" },
-  { name: "chamfer", aliases: [], description: "Bevel edges exactly with the B-rep kernel", usage: 'chamfer <distance> [all|"name"|id ...] [--face <normal>] [--distance2 <mm>|--angle <degrees> --on <normal>] | chamfer <distance> "name"|id edges <number|reference> ... | chamfer <distance> "name"|id group line|size <number|reference> | chamfer <distance> "name"|id group around <face>', category: "feature", editsModel: !0, arguments: [ee("distance", "number", { min: 0.01, max: 1e4 }), ee("targets", "bodies", { optional: !0, repeated: !0 }), ee("face", "keyword", { optional: !0, values: ["--face"] }), ee("leg", "keyword", { optional: !0, values: ["--distance2", "--angle", "--on"] })], headless: !0, kernel: "exact" },
-  { name: "shell", aliases: [], description: "Hollow a body to a wall thickness with open faces, exactly with the B-rep kernel", usage: 'shell <thickness> [all|"name"|id ...] --open <normal> [--open <normal> ...] [--outward] | shell <thickness> [all|"name"|id ...] --closed [--outward]', category: "feature", editsModel: !0, arguments: [ee("thickness", "number", { min: 0.01, max: 1e4 }), ee("targets", "bodies", { optional: !0, repeated: !0 }), ee("open", "keyword", { values: ["--open", "--closed", "--outward"], repeated: !0 })], headless: !0, kernel: "exact" },
-  { name: "draft", aliases: [], description: "Tilt faces by a draft angle so that a moulded part comes out of its mould, exactly with the B-rep kernel", usage: 'draft <angle> [all|"name"|id ...] --face <normal> [--face <normal> ...] [--keep <normal>]', category: "feature", editsModel: !0, arguments: [ee("angle", "number", { min: -89, max: 89 }), ee("targets", "bodies", { optional: !0, repeated: !0 }), ee("face", "keyword", { values: ["--face"], repeated: !0 }), ee("keep", "keyword", { optional: !0, values: ["--keep"] })], headless: !0, kernel: "exact" },
-  { name: "defeature", aliases: [], description: "Remove selected faces (holes, pockets, bosses) or fillets from a body and heal the surrounding exact B-rep", usage: 'defeature [all|"name"|id ...] --face <face> [--face <face> ...] | defeature [all|"name"|id ...] --fillets [--face <face> ...]', category: "feature", editsModel: !0, arguments: [ee("targets", "bodies", { optional: !0, repeated: !0 }), ee("face", "keyword", { optional: !0, values: ["--face"], repeated: !0 }), ee("fillets", "keyword", { optional: !0, values: ["--fillets"] })], headless: !0, kernel: "exact" },
-  { name: "offset-face", aliases: ["push-pull"], description: "Push or pull selected faces along their normals (positive outward, negative inward) on the exact B-rep", usage: 'offset-face <distance> [all|"name"|id ...] --face <face> [--face <face> ...]', category: "feature", editsModel: !0, arguments: [ee("distance", "number", { min: -1e4, max: 1e4 }), ee("targets", "bodies", { optional: !0, repeated: !0 }), ee("face", "keyword", { values: ["--face"], repeated: !0 })], headless: !0, kernel: "exact" },
-  { name: "offset-pull", aliases: [], description: "Offset the outer boundary of a flat face and pull it into a boss or recess in one step", usage: 'offset-pull <distance> ["name"|id] --face <face> --offset <mm>', category: "feature", editsModel: !0, arguments: [ee("distance", "keyword"), ee("body", "bodies", { optional: !0 }), ee("options", "keyword", { repeated: !0 })], headless: !0 },
-  { name: "move-faces", aliases: [], description: "Move and turn a hole, a pocket or a boss of a finished body: its faces by name, or one of them with --whole; what the body was closes behind it", usage: 'move-faces ["name"|id] --face <face> [--face <face> ...] [--whole] [--by X,Y,Z] [--turn <degrees> [--about x|y|z|X,Y,Z] [--through X,Y,Z]]', category: "feature", editsModel: !0, arguments: [ee("targets", "bodies", { optional: !0, repeated: !0 }), ee("face", "keyword", { values: ["--face"], repeated: !0 }), ee("whole", "keyword", { optional: !0, values: ["--whole"] }), ee("by", "keyword", { optional: !0, values: ["--by"] }), ee("turn", "keyword", { optional: !0, values: ["--turn", "--about", "--through"] })], headless: !0, kernel: "exact" },
-  { name: "replace-face", aliases: [], description: "Lay a flat face of a body on the plane of another face, also a slanted one: the body grows or shrinks until it ends there", usage: 'replace-face ["name"|id] --face <face> --to <face> [--beyond <mm>]', category: "feature", editsModel: !0, arguments: [ee("targets", "bodies", { optional: !0, repeated: !0 }), ee("face", "keyword", { values: ["--face"] }), ee("to", "keyword", { values: ["--to"] }), ee("beyond", "keyword", { optional: !0, values: ["--beyond"] })], headless: !0, kernel: "exact" },
-  { name: "sheetmetal", aliases: [], description: "Sheet metal: make a plate, add flanges, bends and cut-outs, change them, and unfold the part with its bend table and DXF for cutting", usage: 'sheetmetal plate <width>x<depth>x<thickness>|<thickness> --sketch "name"|"body" [--radius <mm>] [--k <0…1>|din6935] | sheetmetal flange <length> ["body"] [--angle <deg>] [--position inward|edge] [--radius <mm>] [--k <k>] edges <number|reference> ... | sheetmetal bend <angle> ["body"] --line X1,Y1,X2,Y2 [--on <face>] [--moves left|right] [--radius <mm>] [--k <k>] | sheetmetal cut ["body"] --circle <d>|--rect <w>x<h>|--sketch "name" [--at X,Y] [--turn <deg>] [--on <face>] | sheetmetal edit <feature> --length|--angle|--position|--radius|--k|--thickness|--line|--moves|--at|--size|--height|--turn <value> ... | sheetmetal list ["body"] | sheetmetal flat ["body"] [--dxf [--bend-lines]] [--k <k>]', category: "feature", editsModel: !0, arguments: [ee("action", "keyword", { values: ["plate", "flange", "bend", "cut", "edit", "list", "flat"] }), ee("options", "keyword", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
-  { name: "dome", aliases: [], description: "Raise flat faces to a dome, or hollow them with a negative height: a round face as part of a ball, a face between straight sides as one smooth hill", usage: 'dome <height> ["name"|id] --face <face> [--face <face> ...]', category: "feature", editsModel: !0, arguments: [ee("height", "number", { min: -1e4, max: 1e4 }), ee("targets", "bodies", { optional: !0, repeated: !0 }), ee("face", "keyword", { values: ["--face"] })], headless: !0, kernel: "exact" },
-  { name: "split-face", aliases: [], description: "Split faces in two along a plane parallel to a flat face, without changing the body; each piece can then be pulled, coloured or raised on its own. Along a sketch: face-sketch split", usage: 'split-face ["name"|id] --face <face> [--face <face> ...] --by <face> [--distance <mm>]', category: "feature", editsModel: !0, arguments: [ee("targets", "bodies", { optional: !0, repeated: !0 }), ee("face", "keyword", { values: ["--face"] }), ee("by", "keyword", { values: ["--by"] }), ee("distance", "keyword", { optional: !0, values: ["--distance"] })], headless: !0, kernel: "exact" },
-  { name: "face-sketch", aliases: ["onface"], description: "Sketch on a face of a body: extrude the sketch outward from the face, or cut it into the body to a depth or through, or split the face along it; on a curved face the sketch is rolled on or pushed straight on (emboss, engrave); it follows the face when the body changes", usage: 'face-sketch extrude <distance>|up-to <face> | cut <depth>|through|up-to <face> | split | sketch ["body"|id] --face <name|top|bottom|front|back|left|right> --rect <width>x<height>|--circle <diameter>|--outline "X,Y X,Y …"|--sketch "name"|id [--at X,Y] [--offset <mm>] [--on X,Y,Z on a curved face [--straight]]; face-sketch edit <feature> [--distance|--depth <mm>|--through|--up-to <face> [--offset <mm>]] [--straight|--rolled] [--face <face> [--on X,Y,Z]]; face-sketch frame ["body"|id] --face <face> [--on X,Y,Z]', category: "feature", editsModel: !0, arguments: [ee("action", "keyword", { values: ["extrude", "cut", "split", "sketch", "edit", "frame"] }), ee("options", "keyword", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
-  { name: "surface", aliases: [], description: "Surfaces: make a sheet through points, between or along curves or edges, filling a loop, a four-curve Coons patch, or a curve network; thicken, extend, fillet, trim, join sheets into a closed body, close flat openings, or cut a solid with a sheet", usage: 'surface grid "x,y,z …; …" | surface cloud "x,y,z …" [--controls <n>] [--smoothing <0…1>] [--tolerance <mm>] | surface between --line|--spline|--arc "x,y,z …" ×2 | surface between "body" edges <a> <b> | surface along <curve>|"body" edges <n> … --direction X,Y,Z --distance <mm> | surface fill <curve> …|"body" edges <n> … | surface coons <curve> ×4|"body" edges <e1> <e2> <e3> <e4> | surface network --u-line|--u-spline|--u-arc "…" ×2+ --v-line|--v-spline|--v-arc "…" ×2+ | surface thicken <mm> ["sheet"] [--both] | surface extend <mm> ["sheet"] [--side all|u0|u1|v0|v1] | surface join "sheet" "sheet" … [--close] [--gap <mm>] | surface close ["sheet"] | surface cut ["body"] --with "sheet" [--keep above|below|both] | surface edit <name> --thickness|--radius|--both|--gap|--keep|--side|--distance|--direction|--tolerance <value> | surface list', category: "feature", editsModel: !0, arguments: [ee("action", "keyword", { values: ["grid", "cloud", "between", "along", "fill", "coons", "network", "thicken", "extend", "join", "close", "cut", "fillet", "trim", "edit", "list"] }), ee("options", "keyword", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
-  { name: "recompute", aliases: [], description: "Recompute out-of-date exact fillets, chamfers, shells and drafts with the B-rep kernel", usage: 'recompute exact [all|"name"|id ...]', category: "feature", editsModel: !0, arguments: [ee("mode", "keyword", { values: ["exact"] }), ee("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
-  { name: "remove-feature", aliases: [], description: "Remove an exact fillet, chamfer, shell or draft; the body under it takes its place", usage: 'remove-feature ["name"|id]', category: "feature", editsModel: !0, arguments: [ee("feature", "keyword", { optional: !0 })], headless: !0, kernel: "exact" },
-  { name: "edge-group", aliases: [], description: "A fillet or chamfer that keeps the rule its edges were chosen by: say what the rule finds now; when that is another number of edges, take all of them or keep the edges chosen and drop the rule", usage: 'edge-group ["name"|id] [take|keep]', category: "feature", editsModel: !0, arguments: [ee("feature", "keyword", { optional: !0 }), ee("action", "keyword", { optional: !0, values: ["take", "keep"] })], headless: !0, kernel: "exact" },
-  { name: "script-number", aliases: ["code-number"], description: "Read and change the numbers inside a script body: list those of the script or of one face (with what each changes, or why it cannot be changed), and set one, naming the number expected there; a parameter's value changes the parameter. Comments and formatting stay; one Undo step", usage: 'script-number list ["body"|id] [--face <face>]; script-number set ["body"|id] <@offset|parameter> <old> <new> [--face <face>]', category: "edit", editsModel: !0, arguments: [ee("action", "keyword", { values: ["list", "set"] }), ee("options", "keyword", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "upgrade-lofts", aliases: [], description: "Rebuild triangulated lofts (CAD Script revision 1) as ruled surfaces in one Undo step", usage: 'upgrade-lofts [all|"name"|id ...]', category: "edit", editsModel: !0, arguments: [ee("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "hole", aliases: [], description: "Add a standard hole: ISO 273 clearance, tapped, counterbore, countersink or heat-set insert pocket", usage: 'hole <clearance|tapped|counterbore|countersink|heat-set> <M2…M20> [close|normal|loose] [fit "M3 loose"] [<depth>|through <thickness>] [at X,Y,Z] [axis X,Y,Z] [in "body"|id]', category: "feature", editsModel: !0, arguments: [ee("type", "keyword", { values: ["clearance", "tapped", "counterbore", "countersink", "heat-set"] }), ee("thread", "keyword", { values: ["M2", "M2.5", "M3", "M4", "M5", "M6", "M8", "M10", "M12", "M16", "M20"] }), ee("options", "keyword", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "fasten", aliases: [], description: "Place ISO fasteners in standard holes: the screw, washers and nut each hole needs", usage: "fasten [hole|body|M3 ...] [socket-head|button-head|countersunk|hex-bolt|heat-set-insert] [screw|bolt] [length <mm>] [envelope|threaded]", category: "feature", editsModel: !0, arguments: [ee("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "part", aliases: [], description: "Insert a standard part with ISO dimensions: screw, nut, washer or heat-set insert", usage: "part <socket-head|button-head|countersunk|hex-bolt|set-screw|hex-nut|washer|heat-set-insert> <M2…M20> [length] [at X,Y,Z] [axis X,Y,Z] [envelope|threaded]", category: "create", editsModel: !0, arguments: [ee("family", "keyword", { values: ["socket-head", "button-head", "countersunk", "hex-bolt", "set-screw", "hex-nut", "washer", "heat-set-insert"] }), ee("thread", "keyword"), ee("options", "keyword", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "fasteners", aliases: [], description: "List the ISO fastener tables: clearance holes, tap drills, heads, nuts, washers, inserts", usage: "fasteners [M2…M20]", category: "analysis", editsModel: !1, arguments: [ee("thread", "keyword", { optional: !0 })], headless: !0 },
-  { name: "split", aliases: [], description: "Split a body at a plane, or by another body, into two bodies (both kernels; the exact path cuts the B-rep)", usage: 'split ["name"|id] <x|y|z|-x|-y|-z|X,Y,Z> [offset] [both|positive|negative] | split ["name"|id] by "tool" [both|outside|inside] [--keep-tool]', category: "feature", editsModel: !0, arguments: [ee("targets", "bodies", { optional: !0 }), ee("normal", "keyword"), ee("offset", "number", { optional: !0, min: -1e5, max: 1e5 }), ee("keep", "keyword", { optional: !0, values: ["both", "positive", "negative"] })], headless: !0 },
-  { name: "repair", aliases: ["mend"], description: "Repair mesh bodies (STL, OBJ, PLY, 3MF): join corners a hair apart, remove triangles without area and doubled ones, split T-junctions, turn triangles and shells to face the right way, close openings and merge overlapping shells; lists every change, refuses what it cannot fix safely, one Undo step", usage: jp, category: "feature", editsModel: !0, arguments: [ee("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "lay-flat", aliases: ["face-down"], description: "Put a face of a body on the bed: turn the body about its middle so that the given direction (out of that face) points down, then drop it onto the bed; reports how much lies on the bed. One Undo step", usage: 'lay-flat ["name"|id] <x|-x|y|-y|z|-z|X,Y,Z>', category: "transform", editsModel: !0, arguments: [ee("targets", "bodies", { optional: !0 }), ee("direction", "keyword")], headless: !0 },
-  { name: "fit-bed", aliases: ["split-to-fit"], description: "Split a body that is too large for the bed into pieces that fit, with holes for alignment pins at every joint (at least two per pair of pieces) and the pins as bodies to print; one Undo step", usage: 'fit-bed ["name"|id] [bed X,Y,Z] [pin <diameter>] [pin-length <mm>] [clearance <mm>] [wall <mm>] [no-pins]', category: "feature", editsModel: !0, arguments: [ee("targets", "bodies", { optional: !0 })], headless: !0 },
-  { name: "arrange", aliases: ["pack-bed", "nest-bed"], description: "Drop printable bodies onto Z=0 and pack them onto one or more printer build plates with a clean gap and optional 90° Z turns; one Undo step", usage: "arrange [bodies…] [bed X,Y] [gap <mm>] [margin <mm>] [no-rotate]", category: "transform", editsModel: !0, arguments: [ee("targets", "bodies", { optional: !0 })], headless: !0 },
-  { name: "place", aliases: ["set-transform"], description: "Set absolute position, rotation, scale and/or colour of a named body in one idempotent step", usage: 'place <"name"|id> [at X,Y,Z] [rotate RX,RY,RZ] [scale SX,SY,SZ] [color #rrggbb]', category: "transform", editsModel: !0, arguments: [ee("target", "bodies")], headless: !0 },
-  { name: "estimate", aliases: ["filament", "print-time"], description: "Filament weight, length and print time as a slicer would print the bodies: walls, top and bottom skins and infill instead of solid bodies, with the range of the error measured against a slicer; time is far less certain than weight; read-only", usage: Gp, category: "analysis", editsModel: !1, arguments: [ee("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "materials", aliases: ["mass"], description: "Report the material, colour, volume and mass of each body, per material and per colour, and fused or overlapping materials; read-only", usage: 'materials [all|"name"|id ...] [--exact]', category: "analysis", editsModel: !1, arguments: [ee("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "blends", aliases: [], description: "Inspect the fillets, rounds, chamfers and freeform blends of bodies on their exact B-rep, with their radii and tangency; read-only", usage: 'blends [all|"name"|id ...]', category: "analysis", editsModel: !1, arguments: [ee("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
-  { name: "evidence", aliases: [], description: "STEP evidence: exact measures and a topology summary of a STEP file, or of the model's bodies written as STEP and read back; read-only", usage: 'evidence step [all|"name"|id ...] | evidence step --file <file.step>', category: "analysis", editsModel: !1, arguments: [ee("format", "keyword", { values: ["step"] }), ee("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
-  { name: "group", aliases: [], description: "Group top-level bodies under a name (an assembly)", usage: 'group "name" [bodies…] [in "group"]', category: "edit", editsModel: !0, arguments: [ee("name", "keyword"), ee("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "ungroup", aliases: [], description: "Dissolve a group; its bodies move to the parent group", usage: 'ungroup "group"', category: "edit", editsModel: !0, arguments: [ee("group", "keyword")], headless: !0 },
+  { name: "apply", aliases: [], description: "Replay a recorded model edit", usage: "apply <recorded JSON>", category: "replay", editsModel: !0, arguments: [Q("record", "json")], headless: !0 },
+  { name: "export", aliases: [], description: "Export geometry", usage: 'export [step|ldraw [all|"name"|id ...]]', category: "exchange", editsModel: !1, arguments: [Q("format", "keyword", { optional: !0, values: ["step", "ldraw"] }), Q("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
+  { name: "import", aliases: [], description: "Import a STEP or IGES file as exact bodies with the B-rep kernel (a STEP part with features recognised: add features), a FreeCAD file, a layerling project or an LDraw model", usage: "import step|iges|freecad|lyl|ldraw [file] [features]", category: "exchange", editsModel: !0, arguments: [Q("format", "keyword", { values: ["step", "iges", "freecad", "lyl", "ldraw"] }), Q("file", "file", { optional: !0 }), Q("features", "keyword", { optional: !0, values: ["features"] })], headless: !0, kernel: "exact" },
+  { name: "ldraw", aliases: [], description: "Insert an LDraw library part by number (for example 3001) as a reference body for fit checks", usage: "ldraw part <number> [--colour <code>] [--at X,Y,Z] [--solid] [--online] [--non-commercial]", category: "exchange", editsModel: !0, arguments: [Q("action", "keyword", { values: ["part"] }), Q("part", "keyword")], headless: !0 },
+  { name: "measure", aliases: [], description: "Measure volume, area and bounds exactly with the B-rep kernel", usage: 'measure exact [all|"name"|id ...]', category: "analysis", editsModel: !1, arguments: [Q("mode", "keyword", { values: ["exact"] }), Q("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
+  { name: "check", aliases: ["dfm"], description: "Check bodies for manufacturing (FDM, CNC milling, laser-cut sheet, injection moulding, bent sheet metal) on the exact B-rep where they have one; read-only", usage: 'check fdm|cnc|laser|molding|sheet-metal [all|"name"|id ...] [--tool <mm>] [--axes +z,+x] [--depth-ratio <n>] [--dogbones] [--pull +z] [--draft <deg>] [--min-wall <mm>] [--max-wall <mm>] [--variation <fraction>] [--nozzle <mm>] [--min-hole <mm>] [--min-radius <mm>] [--max-radius <mm>] [--edge-break none|external|internal|all] [--bend-ratio <n>] [--flange <n>] [--mesh]', category: "analysis", editsModel: !1, arguments: [Q("process", "keyword", { values: ["fdm", "cnc", "laser", "molding"] }), Q("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "faces", aliases: [], description: "List the exact faces of bodies with their stable names, optionally of one surface kind or nearest a point; read-only", usage: 'faces [all|"name"|id ...] [--kind plane|cylinder|cone|sphere|torus|…] [--near X,Y,Z]', category: "analysis", editsModel: !1, arguments: [Q("targets", "bodies", { optional: !0, repeated: !0 }), Q("kind", "keyword", { optional: !0, values: ["--kind"] }), Q("near", "keyword", { optional: !0, values: ["--near"] })], headless: !0, kernel: "exact" },
+  { name: "edges", aliases: [], description: "List the exact B-rep edges of bodies, numbered for fillet and chamfer", usage: 'edges ["name"|id ...]', category: "analysis", editsModel: !1, arguments: [Q("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
+  { name: "fillet", aliases: [], description: "Round edges exactly with the B-rep kernel", usage: 'fillet <radius> [all|"name"|id ...] [--face <normal>] [--end <mm>] | fillet <radius> "name"|id edges <number|reference> ... [--end <mm>] | fillet <radius> "name"|id group line|size <number|reference> [--end <mm>] | fillet <radius> "name"|id group around <face> [--end <mm>]', category: "feature", editsModel: !0, arguments: [Q("radius", "number", { min: 0.01, max: 1e4 }), Q("targets", "bodies", { optional: !0, repeated: !0 }), Q("face", "keyword", { optional: !0, values: ["--face"] }), Q("end", "keyword", { optional: !0, values: ["--end"] })], headless: !0, kernel: "exact" },
+  { name: "chamfer", aliases: [], description: "Bevel edges exactly with the B-rep kernel", usage: 'chamfer <distance> [all|"name"|id ...] [--face <normal>] [--distance2 <mm>|--angle <degrees> --on <normal>] | chamfer <distance> "name"|id edges <number|reference> ... | chamfer <distance> "name"|id group line|size <number|reference> | chamfer <distance> "name"|id group around <face>', category: "feature", editsModel: !0, arguments: [Q("distance", "number", { min: 0.01, max: 1e4 }), Q("targets", "bodies", { optional: !0, repeated: !0 }), Q("face", "keyword", { optional: !0, values: ["--face"] }), Q("leg", "keyword", { optional: !0, values: ["--distance2", "--angle", "--on"] })], headless: !0, kernel: "exact" },
+  { name: "shell", aliases: [], description: "Hollow a body to a wall thickness with open faces, exactly with the B-rep kernel", usage: 'shell <thickness> [all|"name"|id ...] --open <normal> [--open <normal> ...] [--outward] | shell <thickness> [all|"name"|id ...] --closed [--outward]', category: "feature", editsModel: !0, arguments: [Q("thickness", "number", { min: 0.01, max: 1e4 }), Q("targets", "bodies", { optional: !0, repeated: !0 }), Q("open", "keyword", { values: ["--open", "--closed", "--outward"], repeated: !0 })], headless: !0, kernel: "exact" },
+  { name: "draft", aliases: [], description: "Tilt faces by a draft angle so that a moulded part comes out of its mould, exactly with the B-rep kernel", usage: 'draft <angle> [all|"name"|id ...] --face <normal> [--face <normal> ...] [--keep <normal>]', category: "feature", editsModel: !0, arguments: [Q("angle", "number", { min: -89, max: 89 }), Q("targets", "bodies", { optional: !0, repeated: !0 }), Q("face", "keyword", { values: ["--face"], repeated: !0 }), Q("keep", "keyword", { optional: !0, values: ["--keep"] })], headless: !0, kernel: "exact" },
+  { name: "defeature", aliases: [], description: "Remove selected faces (holes, pockets, bosses) or fillets from a body and heal the surrounding exact B-rep", usage: 'defeature [all|"name"|id ...] --face <face> [--face <face> ...] | defeature [all|"name"|id ...] --fillets [--face <face> ...]', category: "feature", editsModel: !0, arguments: [Q("targets", "bodies", { optional: !0, repeated: !0 }), Q("face", "keyword", { optional: !0, values: ["--face"], repeated: !0 }), Q("fillets", "keyword", { optional: !0, values: ["--fillets"] })], headless: !0, kernel: "exact" },
+  { name: "offset-face", aliases: ["push-pull"], description: "Push or pull selected faces along their normals (positive outward, negative inward) on the exact B-rep", usage: 'offset-face <distance> [all|"name"|id ...] --face <face> [--face <face> ...]', category: "feature", editsModel: !0, arguments: [Q("distance", "number", { min: -1e4, max: 1e4 }), Q("targets", "bodies", { optional: !0, repeated: !0 }), Q("face", "keyword", { values: ["--face"], repeated: !0 })], headless: !0, kernel: "exact" },
+  { name: "offset-pull", aliases: [], description: "Offset the outer boundary of a flat face and pull it into a boss or recess in one step", usage: 'offset-pull <distance> ["name"|id] --face <face> --offset <mm>', category: "feature", editsModel: !0, arguments: [Q("distance", "keyword"), Q("body", "bodies", { optional: !0 }), Q("options", "keyword", { repeated: !0 })], headless: !0 },
+  { name: "move-faces", aliases: [], description: "Move and turn a hole, a pocket or a boss of a finished body: its faces by name, or one of them with --whole; what the body was closes behind it", usage: 'move-faces ["name"|id] --face <face> [--face <face> ...] [--whole] [--by X,Y,Z] [--turn <degrees> [--about x|y|z|X,Y,Z] [--through X,Y,Z]]', category: "feature", editsModel: !0, arguments: [Q("targets", "bodies", { optional: !0, repeated: !0 }), Q("face", "keyword", { values: ["--face"], repeated: !0 }), Q("whole", "keyword", { optional: !0, values: ["--whole"] }), Q("by", "keyword", { optional: !0, values: ["--by"] }), Q("turn", "keyword", { optional: !0, values: ["--turn", "--about", "--through"] })], headless: !0, kernel: "exact" },
+  { name: "replace-face", aliases: [], description: "Lay a flat face of a body on the plane of another face, also a slanted one: the body grows or shrinks until it ends there", usage: 'replace-face ["name"|id] --face <face> --to <face> [--beyond <mm>]', category: "feature", editsModel: !0, arguments: [Q("targets", "bodies", { optional: !0, repeated: !0 }), Q("face", "keyword", { values: ["--face"] }), Q("to", "keyword", { values: ["--to"] }), Q("beyond", "keyword", { optional: !0, values: ["--beyond"] })], headless: !0, kernel: "exact" },
+  { name: "sheetmetal", aliases: [], description: "Sheet metal: make a plate, add flanges, bends and cut-outs, change them, and unfold the part with its bend table and DXF for cutting", usage: 'sheetmetal plate <width>x<depth>x<thickness>|<thickness> --sketch "name"|"body" [--radius <mm>] [--k <0…1>|din6935] | sheetmetal flange <length> ["body"] [--angle <deg>] [--position inward|edge] [--radius <mm>] [--k <k>] edges <number|reference> ... | sheetmetal bend <angle> ["body"] --line X1,Y1,X2,Y2 [--on <face>] [--moves left|right] [--radius <mm>] [--k <k>] | sheetmetal cut ["body"] --circle <d>|--rect <w>x<h>|--sketch "name" [--at X,Y] [--turn <deg>] [--on <face>] | sheetmetal edit <feature> --length|--angle|--position|--radius|--k|--thickness|--line|--moves|--at|--size|--height|--turn <value> ... | sheetmetal list ["body"] | sheetmetal flat ["body"] [--dxf [--bend-lines]] [--k <k>]', category: "feature", editsModel: !0, arguments: [Q("action", "keyword", { values: ["plate", "flange", "bend", "cut", "edit", "list", "flat"] }), Q("options", "keyword", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
+  { name: "dome", aliases: [], description: "Raise flat faces to a dome, or hollow them with a negative height: a round face as part of a ball, a face between straight sides as one smooth hill", usage: 'dome <height> ["name"|id] --face <face> [--face <face> ...]', category: "feature", editsModel: !0, arguments: [Q("height", "number", { min: -1e4, max: 1e4 }), Q("targets", "bodies", { optional: !0, repeated: !0 }), Q("face", "keyword", { values: ["--face"] })], headless: !0, kernel: "exact" },
+  { name: "split-face", aliases: [], description: "Split faces in two along a plane parallel to a flat face, without changing the body; each piece can then be pulled, coloured or raised on its own. Along a sketch: face-sketch split", usage: 'split-face ["name"|id] --face <face> [--face <face> ...] --by <face> [--distance <mm>]', category: "feature", editsModel: !0, arguments: [Q("targets", "bodies", { optional: !0, repeated: !0 }), Q("face", "keyword", { values: ["--face"] }), Q("by", "keyword", { values: ["--by"] }), Q("distance", "keyword", { optional: !0, values: ["--distance"] })], headless: !0, kernel: "exact" },
+  { name: "face-sketch", aliases: ["onface"], description: "Sketch on a face of a body: extrude the sketch outward from the face, or cut it into the body to a depth or through, or split the face along it; on a curved face the sketch is rolled on or pushed straight on (emboss, engrave); it follows the face when the body changes", usage: 'face-sketch extrude <distance>|up-to <face> | cut <depth>|through|up-to <face> | split | sketch ["body"|id] --face <name|top|bottom|front|back|left|right> --rect <width>x<height>|--circle <diameter>|--slot <length>x<width>|--polygon <sides>x<across-flats>|--outline "X,Y X,Y …"|--sketch "name"|id [--at X,Y] [--angle <deg>] [--offset <mm>] [--on X,Y,Z on a curved face [--straight]]; face-sketch edit <feature> [--distance|--depth <mm>|--through|--up-to <face> [--offset <mm>]] [--straight|--rolled] [--face <face> [--on X,Y,Z]]; face-sketch frame ["body"|id] --face <face> [--on X,Y,Z]', category: "feature", editsModel: !0, arguments: [Q("action", "keyword", { values: ["extrude", "cut", "split", "sketch", "edit", "frame"] }), Q("options", "keyword", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
+  { name: "surface", aliases: [], description: "Surfaces: make a sheet through points, between or along curves or edges, filling a loop, a four-curve Coons patch, or a curve network; thicken, extend, fillet, trim, join sheets into a closed body, close flat openings, or cut a solid with a sheet", usage: 'surface grid "x,y,z …; …" | surface cloud "x,y,z …" [--controls <n>] [--smoothing <0…1>] [--tolerance <mm>] | surface between --line|--spline|--arc "x,y,z …" ×2 | surface between "body" edges <a> <b> | surface along <curve>|"body" edges <n> … --direction X,Y,Z --distance <mm> | surface fill <curve> …|"body" edges <n> … | surface coons <curve> ×4|"body" edges <e1> <e2> <e3> <e4> | surface network --u-line|--u-spline|--u-arc "…" ×2+ --v-line|--v-spline|--v-arc "…" ×2+ | surface thicken <mm> ["sheet"] [--both] | surface extend <mm> ["sheet"] [--side all|u0|u1|v0|v1] | surface join "sheet" "sheet" … [--close] [--gap <mm>] | surface close ["sheet"] | surface cut ["body"] --with "sheet" [--keep above|below|both] | surface edit <name> --thickness|--radius|--both|--gap|--keep|--side|--distance|--direction|--tolerance <value> | surface list', category: "feature", editsModel: !0, arguments: [Q("action", "keyword", { values: ["grid", "cloud", "between", "along", "fill", "coons", "network", "thicken", "extend", "join", "close", "cut", "fillet", "trim", "edit", "list"] }), Q("options", "keyword", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
+  { name: "recompute", aliases: [], description: "Recompute out-of-date exact fillets, chamfers, shells and drafts with the B-rep kernel", usage: 'recompute exact [all|"name"|id ...]', category: "feature", editsModel: !0, arguments: [Q("mode", "keyword", { values: ["exact"] }), Q("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
+  { name: "remove-feature", aliases: [], description: "Remove an exact fillet, chamfer, shell or draft; the body under it takes its place", usage: 'remove-feature ["name"|id]', category: "feature", editsModel: !0, arguments: [Q("feature", "keyword", { optional: !0 })], headless: !0, kernel: "exact" },
+  { name: "edge-group", aliases: [], description: "A fillet or chamfer that keeps the rule its edges were chosen by: say what the rule finds now; when that is another number of edges, take all of them or keep the edges chosen and drop the rule", usage: 'edge-group ["name"|id] [take|keep]', category: "feature", editsModel: !0, arguments: [Q("feature", "keyword", { optional: !0 }), Q("action", "keyword", { optional: !0, values: ["take", "keep"] })], headless: !0, kernel: "exact" },
+  { name: "script-number", aliases: ["code-number"], description: "Read and change the numbers inside a script body: list those of the script or of one face (with what each changes, or why it cannot be changed), and set one, naming the number expected there; a parameter's value changes the parameter. Comments and formatting stay; one Undo step", usage: 'script-number list ["body"|id] [--face <face>]; script-number set ["body"|id] <@offset|parameter> <old> <new> [--face <face>]', category: "edit", editsModel: !0, arguments: [Q("action", "keyword", { values: ["list", "set"] }), Q("options", "keyword", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "upgrade-lofts", aliases: [], description: "Rebuild triangulated lofts (CAD Script revision 1) as ruled surfaces in one Undo step", usage: 'upgrade-lofts [all|"name"|id ...]', category: "edit", editsModel: !0, arguments: [Q("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "hole", aliases: [], description: "Add a standard hole: ISO 273 clearance, tapped, counterbore, countersink or heat-set insert pocket", usage: 'hole <clearance|tapped|counterbore|countersink|heat-set> <M2…M20> [close|normal|loose] [fit "M3 loose"] [<depth>|through <thickness>] [at X,Y,Z] [axis X,Y,Z] [in "body"|id]', category: "feature", editsModel: !0, arguments: [Q("type", "keyword", { values: ["clearance", "tapped", "counterbore", "countersink", "heat-set"] }), Q("thread", "keyword", { values: ["M2", "M2.5", "M3", "M4", "M5", "M6", "M8", "M10", "M12", "M16", "M20"] }), Q("options", "keyword", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "fasten", aliases: [], description: "Place ISO fasteners in standard holes: the screw, washers and nut each hole needs", usage: "fasten [hole|body|M3 ...] [socket-head|button-head|countersunk|hex-bolt|heat-set-insert] [screw|bolt] [length <mm>] [envelope|threaded]", category: "feature", editsModel: !0, arguments: [Q("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "part", aliases: [], description: "Insert a standard part with ISO dimensions: screw, nut, washer or heat-set insert", usage: "part <socket-head|button-head|countersunk|hex-bolt|set-screw|hex-nut|washer|heat-set-insert> <M2…M20> [length] [at X,Y,Z] [axis X,Y,Z] [envelope|threaded]", category: "create", editsModel: !0, arguments: [Q("family", "keyword", { values: ["socket-head", "button-head", "countersunk", "hex-bolt", "set-screw", "hex-nut", "washer", "heat-set-insert"] }), Q("thread", "keyword"), Q("options", "keyword", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "fasteners", aliases: [], description: "List the ISO fastener tables: clearance holes, tap drills, heads, nuts, washers, inserts", usage: "fasteners [M2…M20]", category: "analysis", editsModel: !1, arguments: [Q("thread", "keyword", { optional: !0 })], headless: !0 },
+  { name: "split", aliases: [], description: "Split a body at a plane, or by another body, into two bodies (both kernels; the exact path cuts the B-rep)", usage: 'split ["name"|id] <x|y|z|-x|-y|-z|X,Y,Z> [offset] [both|positive|negative] | split ["name"|id] by "tool" [both|outside|inside] [--keep-tool]', category: "feature", editsModel: !0, arguments: [Q("targets", "bodies", { optional: !0 }), Q("normal", "keyword"), Q("offset", "number", { optional: !0, min: -1e5, max: 1e5 }), Q("keep", "keyword", { optional: !0, values: ["both", "positive", "negative"] })], headless: !0 },
+  { name: "repair", aliases: ["mend"], description: "Repair mesh bodies (STL, OBJ, PLY, 3MF): join corners a hair apart, remove triangles without area and doubled ones, split T-junctions, turn triangles and shells to face the right way, close openings and merge overlapping shells; lists every change, refuses what it cannot fix safely, one Undo step", usage: jp, category: "feature", editsModel: !0, arguments: [Q("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "lay-flat", aliases: ["face-down"], description: "Put a face of a body on the bed: turn the body about its middle so that the given direction (out of that face) points down, then drop it onto the bed; reports how much lies on the bed. One Undo step", usage: 'lay-flat ["name"|id] <x|-x|y|-y|z|-z|X,Y,Z>', category: "transform", editsModel: !0, arguments: [Q("targets", "bodies", { optional: !0 }), Q("direction", "keyword")], headless: !0 },
+  { name: "fit-bed", aliases: ["split-to-fit"], description: "Split a body that is too large for the bed into pieces that fit, with holes for alignment pins at every joint (at least two per pair of pieces) and the pins as bodies to print; one Undo step", usage: 'fit-bed ["name"|id] [bed X,Y,Z] [pin <diameter>] [pin-length <mm>] [clearance <mm>] [wall <mm>] [no-pins]', category: "feature", editsModel: !0, arguments: [Q("targets", "bodies", { optional: !0 })], headless: !0 },
+  { name: "arrange", aliases: ["pack-bed", "nest-bed"], description: "Drop printable bodies onto Z=0 and pack them onto one or more printer build plates with a clean gap and optional 90° Z turns; one Undo step", usage: "arrange [bodies…] [bed X,Y] [gap <mm>] [margin <mm>] [no-rotate]", category: "transform", editsModel: !0, arguments: [Q("targets", "bodies", { optional: !0 })], headless: !0 },
+  { name: "place", aliases: ["set-transform"], description: "Set absolute position, rotation, scale and/or colour of a named body in one idempotent step", usage: 'place <"name"|id> [at X,Y,Z] [rotate RX,RY,RZ] [scale SX,SY,SZ] [color #rrggbb]', category: "transform", editsModel: !0, arguments: [Q("target", "bodies")], headless: !0 },
+  { name: "estimate", aliases: ["filament", "print-time"], description: "Filament weight, length and print time as a slicer would print the bodies: walls, top and bottom skins and infill instead of solid bodies, with the range of the error measured against a slicer; time is far less certain than weight; read-only", usage: Gp, category: "analysis", editsModel: !1, arguments: [Q("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "materials", aliases: ["mass"], description: "Report the material, colour, volume and mass of each body, per material and per colour, and fused or overlapping materials; read-only", usage: 'materials [all|"name"|id ...] [--exact]', category: "analysis", editsModel: !1, arguments: [Q("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "blends", aliases: [], description: "Inspect the fillets, rounds, chamfers and freeform blends of bodies on their exact B-rep, with their radii and tangency; read-only", usage: 'blends [all|"name"|id ...]', category: "analysis", editsModel: !1, arguments: [Q("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
+  { name: "evidence", aliases: [], description: "STEP evidence: exact measures and a topology summary of a STEP file, or of the model's bodies written as STEP and read back; read-only", usage: 'evidence step [all|"name"|id ...] | evidence step --file <file.step>', category: "analysis", editsModel: !1, arguments: [Q("format", "keyword", { values: ["step"] }), Q("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
+  { name: "group", aliases: [], description: "Group top-level bodies under a name (an assembly)", usage: 'group "name" [bodies…] [in "group"]', category: "edit", editsModel: !0, arguments: [Q("name", "keyword"), Q("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "ungroup", aliases: [], description: "Dissolve a group; its bodies move to the parent group", usage: 'ungroup "group"', category: "edit", editsModel: !0, arguments: [Q("group", "keyword")], headless: !0 },
   { name: "groups", aliases: [], description: "List the assembly: groups, bodies, exploded views and configurations", usage: "groups", category: "analysis", editsModel: !1, arguments: [], headless: !0 },
-  { name: "suppress", aliases: [], description: "Leave bodies out of the model (not built, exported, simulated or drawn) until unsuppressed", usage: "suppress [bodies…]", category: "edit", editsModel: !0, arguments: [ee("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "unsuppress", aliases: [], description: "Put suppressed bodies back into the model", usage: "unsuppress [bodies…|all]", category: "edit", editsModel: !0, arguments: [ee("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "config", aliases: ["configuration"], description: "Configurations: named parameter values and suppressed bodies, saved and switched in one Undo step", usage: 'config [save|use|delete "name"]', category: "edit", editsModel: !0, arguments: [ee("action", "keyword", { optional: !0, values: ["save", "use", "delete"] }), ee("name", "keyword", { optional: !0 })], headless: !0 },
-  { name: "explode", aliases: [], description: "Exploded views: plan one from the bodies, list or delete them (the model does not move)", usage: 'explode [auto [axis|radial] [+z|X,Y,Z] [spacing <mm>] [group "name"] [name "view"] | delete "view"]', category: "edit", editsModel: !0, arguments: [ee("action", "keyword", { optional: !0, values: ["auto", "delete"] })], headless: !0 },
-  { name: "bom", aliases: [], description: "Bill of materials: every part with quantity, material and mass; as text, CSV or a Markdown table; read-only", usage: "bom [csv|md]", category: "analysis", editsModel: !1, arguments: [ee("format", "keyword", { optional: !0, values: ["csv", "md"] })], headless: !0 },
-  { name: "mechanism", aliases: [], description: "Sweep a joint (and the gears it drives) through its range and report collisions at every sampled pose; read-only (mechanism range <joint> ... [apply] suggests or applies safe limits)", usage: "mechanism [range] [joint] [range <from> <to>] [steps <n>] [clearance <mm>] [margin <v>] [apply]", category: "analysis", editsModel: !1, arguments: [ee("joint", "keyword", { optional: !0 })], headless: !0 },
-  { name: "instance", aliases: ["link"], description: "Place linked instances of a body: copies that share its definition, so editing the part changes every instance", usage: 'instance "body" [count <n>] [step X,Y,Z] [rotate X,Y,Z]', category: "edit", editsModel: !0, arguments: [ee("targets", "bodies")], headless: !0 },
-  { name: "unlink", aliases: [], description: "Make linked instances independent copies of their part", usage: "unlink [instances…]", category: "edit", editsModel: !0, arguments: [ee("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "mate", aliases: ["mates"], description: "Fit bodies with mates, define named face and edge connectors, and add limited revolute or slider motion", usage: 'mate [connector ... | revolute|slider <min>..<max> "A" <connector> "B" <connector> | coincident|concentric "A" <face> "B" <face> [aligned] | faces "body" | solve | delete <number>]', category: "edit", editsModel: !0, arguments: [ee("action", "keyword", { optional: !0, values: ["connector", "revolute", "slider", "coincident", "concentric", "distance", "angle", "edge-coincident", "symmetric", "tangent", "faces", "ground", "solve", "delete"] })], headless: !0 },
+  { name: "suppress", aliases: [], description: "Leave bodies out of the model (not built, exported, simulated or drawn) until unsuppressed", usage: "suppress [bodies…]", category: "edit", editsModel: !0, arguments: [Q("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "unsuppress", aliases: [], description: "Put suppressed bodies back into the model", usage: "unsuppress [bodies…|all]", category: "edit", editsModel: !0, arguments: [Q("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "config", aliases: ["configuration"], description: "Configurations: named parameter values and suppressed bodies, saved and switched in one Undo step", usage: 'config [save|use|delete "name"]', category: "edit", editsModel: !0, arguments: [Q("action", "keyword", { optional: !0, values: ["save", "use", "delete"] }), Q("name", "keyword", { optional: !0 })], headless: !0 },
+  { name: "explode", aliases: [], description: "Exploded views: plan one from the bodies, list or delete them (the model does not move)", usage: 'explode [auto [axis|radial] [+z|X,Y,Z] [spacing <mm>] [group "name"] [name "view"] | delete "view"]', category: "edit", editsModel: !0, arguments: [Q("action", "keyword", { optional: !0, values: ["auto", "delete"] })], headless: !0 },
+  { name: "bom", aliases: [], description: "Bill of materials: every part with quantity, material and mass; as text, CSV or a Markdown table; read-only", usage: "bom [csv|md]", category: "analysis", editsModel: !1, arguments: [Q("format", "keyword", { optional: !0, values: ["csv", "md"] })], headless: !0 },
+  { name: "mechanism", aliases: [], description: "Sweep a joint (and the gears it drives) through its range and report collisions at every sampled pose; read-only (mechanism range <joint> ... [apply] suggests or applies safe limits)", usage: "mechanism [range] [joint] [range <from> <to>] [steps <n>] [clearance <mm>] [margin <v>] [apply]", category: "analysis", editsModel: !1, arguments: [Q("joint", "keyword", { optional: !0 })], headless: !0 },
+  { name: "instance", aliases: ["link"], description: "Place linked instances of a body: copies that share its definition, so editing the part changes every instance", usage: 'instance "body" [count <n>] [step X,Y,Z] [rotate X,Y,Z]', category: "edit", editsModel: !0, arguments: [Q("targets", "bodies")], headless: !0 },
+  { name: "unlink", aliases: [], description: "Make linked instances independent copies of their part", usage: "unlink [instances…]", category: "edit", editsModel: !0, arguments: [Q("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "mate", aliases: ["mates"], description: "Fit bodies with mates, define named face and edge connectors, and add limited revolute or slider motion", usage: 'mate [connector ... | revolute|slider <min>..<max> "A" <connector> "B" <connector> | coincident|concentric "A" <face> "B" <face> [aligned] | faces "body" | solve | delete <number>]', category: "edit", editsModel: !0, arguments: [Q("action", "keyword", { optional: !0, values: ["connector", "revolute", "slider", "coincident", "concentric", "distance", "angle", "edge-coincident", "symmetric", "tangent", "faces", "ground", "solve", "delete"] })], headless: !0 },
   { name: "planetary", aliases: [], description: "Insert a planetary gear set: sun, planets and ring gear on hinges with gear meshes; the carrier is held, or turns with the ring or the sun fixed", usage: "planetary [sun <teeth>] [planet <teeth>] [planets <n>] [module <mm>] [width <mm>] [backlash <mm>] [fixed carrier|ring|sun]", category: "create", editsModel: !0, arguments: [], headless: !0 },
-  { name: "drawing", aliases: ["drawings", "sheet"], description: "Create, change, list or remove drawing sheets of the assembly or of a sketch extrusion, and place dimensions on them", usage: 'drawing [list] | drawing "sheet" | drawing new assembly|<body> [title "T"] [scale 1:2] [hidden on|off] [zones on|off] [number|revision|drawn-by "text"|none] [section x|y <mm> [jog <at> <mm>]…|off] [parts-list on|off] [exact on|off] [auto-dimensions on|off] [explode "view"|off] | drawing set "sheet" [options] [source <body>] | drawing remove "sheet" | drawing anchors "sheet" [body <body>] [view top|front|right] [kind edge|circle] [near X,Y[,Z]] [limit <n>] | drawing dimension "sheet" <kind> <from> [<to>] at X,Y | drawing dimension "sheet" ordinate|baseline x|y <origin> <anchor> [<anchor>…] at X,Y | drawing dimension "sheet" delete <number|id> | drawing dimension "sheet" delete set <number>', category: "edit", editsModel: !0, arguments: [ee("action", "keyword", { optional: !0, values: ["list", "new", "set", "remove", "anchors", "dimension"] })], headless: !0 },
-  { name: "datum", aliases: ["datums"], description: "Place a datum feature symbol on a face or edge of a saved exact drawing sheet, remove one, or list the datums and tolerances", usage: 'datum ["sheet"] | datum "sheet" <letter> <face|edge> [top|front|right] [at X,Y] | datum delete|confirm "sheet" <letter>', category: "edit", editsModel: !0, arguments: [ee("sheet", "keyword", { optional: !0 })], headless: !0 },
-  { name: "tolerance", aliases: ["tolerances", "fcf"], description: "Place a geometric tolerance frame on a face or edge of a saved exact drawing sheet, remove one, or list them", usage: 'tolerance ["sheet"] | tolerance "sheet" <characteristic> <mm> [diameter] [M|L] [datums A,B,C] <face|edge> [top|front|right] [at X,Y] | tolerance delete|confirm "sheet" <number|id>', category: "edit", editsModel: !0, arguments: [ee("sheet", "keyword", { optional: !0 })], headless: !0 },
-  { name: "licence", aliases: ["license"], description: "Record or list where bodies come from and their licence", usage: 'licence [list] | licence [all|"name"|id ...] <licence|none> [--title <text>] [--author <name>] [--source <https address>]', category: "edit", editsModel: !0, arguments: [ee("targets", "bodies", { optional: !0 }), ee("licence", "keyword", { optional: !0 })], headless: !0 },
-  { name: "require", aliases: ["requirement", "requirements"], description: "Requirements kept in the model: at most or at least a size per axis, a volume, a mass, a clearance between two bodies, a hole diameter or a parameter; list, check, add, change and remove them", usage: ju, category: "analysis", editsModel: !0, arguments: [ee("action", "keyword", { optional: !0, values: ["list", "check", "size", "volume", "mass", "clearance", "hole", "param", "set", "remove"] })], headless: !0 },
-  { name: "steps", aliases: ["instructions"], description: "Building steps for instructions: list them, make them from the model order, put bodies into a step, move, join and remove steps", usage: "steps | steps new [--per body|group|all] | steps put <bodies…> in <n> | steps add <bodies…> [at <n>] | steps move <n> to <m> | steps merge <n> | steps remove <n> | steps clear", category: "edit", editsModel: !0, arguments: [ee("action", "keyword", { optional: !0, values: ["list", "new", "put", "add", "move", "merge", "remove", "clear"] })], headless: !0 },
-  { name: "joint", aliases: ["joints", "printed-joint"], description: "Joints for printed parts: snap fit, twist lock, print-in-place hinge and dovetail on a face of a body, with their few values, checks with numbers (strain, walls, overhangs, bridges, gaps) and a test piece; the play comes from the printer profile. One Undo step", usage: vm, category: "feature", editsModel: !0, arguments: [ee("action", "keyword", { optional: !0, values: ["kinds", "list", "add", "set", "check", "remove", "coupon"] })], headless: !0 },
-  { name: "printer", aliases: ["printers", "fits"], description: 'Printer profiles and fits by name: list, add and choose a profile, set or measure a fit, and make a test piece for it; scripts name a fit with param d: mm = 4.9 fit "Brick stud";', usage: Mm, category: "edit", editsModel: !0, arguments: [ee("action", "keyword", { optional: !0, values: ["list", "fits", "add", "use", "remove", "set", "coupon", "pick"] })], headless: !0 },
-  { name: "dependents", aliases: ["depends"], description: "Name what goes with bodies or breaks when they are deleted (roundings, holes, parts, mates, connectors, drawing sheets); read-only", usage: 'dependents [all|"name"|id ...]', category: "analysis", editsModel: !1, arguments: [ee("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "rename", aliases: [], description: "Rename a body", usage: 'rename ["name"|id] "new name"', category: "edit", editsModel: !0, arguments: [ee("target", "bodies", { optional: !0 }), ee("name", "keyword")], headless: !0 },
-  { name: "color", aliases: ["colour"], description: "Set the colour of bodies", usage: 'color [all|"name"|id ...] <#rrggbb>', category: "edit", editsModel: !0, arguments: [ee("targets", "bodies", { optional: !0, repeated: !0 }), ee("color", "keyword")], headless: !0 },
-  { name: "paint", aliases: ["finish"], description: "Colour and finish (satin, matt, gloss, metal, glass) of a body, or of single faces of it that keep it when the body changes", usage: 'paint "Body" [top|bottom|left|right|front|back|<face name> …] [<#rrggbb>] [satin|matt|gloss|metal|glass] | paint "Body" [faces] none', category: "edit", editsModel: !0, arguments: [ee("target", "bodies"), ee("look", "keyword", { repeated: !0, values: ["top", "bottom", "left", "right", "front", "back", "satin", "matt", "gloss", "metal", "glass", "none"] })], headless: !0, kernel: "exact" },
-  { name: "material", aliases: [], description: "Apply a material preset (density, friction, restitution) to bodies", usage: 'material [all|"name"|id ...] <plastic|wood|steel|rubber|ice|foam>', category: "edit", editsModel: !0, arguments: [ee("targets", "bodies", { optional: !0, repeated: !0 }), ee("material", "keyword", { values: ["plastic", "wood", "steel", "rubber", "ice", "foam"] })], headless: !0 },
-  { name: "param", aliases: ["parameter"], description: "List, set or delete a named parameter", usage: "param [<name> <expression> [mm|deg|scalar] | delete <name> | drive <body> <property> <expression> | release <body> <property>]", category: "edit", editsModel: !0, arguments: [ee("name", "keyword", { optional: !0 }), ee("expression", "keyword", { optional: !0 }), ee("unit", "keyword", { optional: !0, values: ["mm", "deg", "scalar"] })], headless: !0 },
-  { name: "section", aliases: ["cross-section"], description: "Section probe: area, perimeter and loops of the bodies cut at a plane, and a stack scan for the thinnest section; read-only", usage: 'section <x|y|z|-x|-y|-z|X,Y,Z> [at <mm>] [scan [<planes>]] [all|"name"|id ...]', category: "analysis", editsModel: !1, arguments: [ee("normal", "keyword"), ee("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "sweep", aliases: ["variants"], description: "Parameter sweep: build the model over values of one or two parameters and report volume, area, box, mass and optional checks per value, without changing it; sweep apply commits values as one Undo step", usage: "sweep [<parameter> <values> [by <parameter> <values>] [interference [<clearance mm>]] [printability] | apply <parameter> <value> [by <parameter> <value>]]", category: "analysis", editsModel: !0, arguments: [ee("parameter", "keyword", { optional: !0 }), ee("values", "keyword", { optional: !0 })], headless: !0 },
-  { name: "diff", aliases: ["compare"], description: "Revision diff: added, removed and changed nodes, parameters, program sources and the volume and box of each body between an earlier state and the current model; read-only", usage: "diff [undo <n> | revision <serial>] [--no-geometry]", category: "analysis", editsModel: !1, arguments: [ee("reference", "keyword", { optional: !0, values: ["undo", "revision"] }), ee("n", "number", { optional: !0 })], headless: !0 },
-  { name: "journal", aliases: [], description: "Summarize or export the command journal", usage: "journal [export [cadscript|replay]]", category: "terminal", editsModel: !1, arguments: [ee("action", "keyword", { optional: !0, values: ["export"] }), ee("format", "keyword", { optional: !0, values: ["cadscript", "replay"] })], headless: !0 }
+  { name: "drawing", aliases: ["drawings", "sheet"], description: "Create, change, list or remove drawing sheets of the assembly or of a sketch extrusion, and place dimensions on them", usage: 'drawing [list] | drawing "sheet" | drawing new assembly|<body> [title "T"] [scale 1:2] [hidden on|off] [zones on|off] [number|revision|drawn-by "text"|none] [section x|y <mm> [jog <at> <mm>]…|off] [parts-list on|off] [exact on|off] [auto-dimensions on|off] [explode "view"|off] | drawing set "sheet" [options] [source <body>] | drawing remove "sheet" | drawing anchors "sheet" [body <body>] [view top|front|right] [kind edge|circle] [near X,Y[,Z]] [limit <n>] | drawing dimension "sheet" <kind> <from> [<to>] at X,Y | drawing dimension "sheet" ordinate|baseline x|y <origin> <anchor> [<anchor>…] at X,Y | drawing dimension "sheet" delete <number|id> | drawing dimension "sheet" delete set <number>', category: "edit", editsModel: !0, arguments: [Q("action", "keyword", { optional: !0, values: ["list", "new", "set", "remove", "anchors", "dimension"] })], headless: !0 },
+  { name: "datum", aliases: ["datums"], description: "Place a datum feature symbol on a face or edge of a saved exact drawing sheet, remove one, or list the datums and tolerances", usage: 'datum ["sheet"] | datum "sheet" <letter> <face|edge> [top|front|right] [at X,Y] | datum delete|confirm "sheet" <letter>', category: "edit", editsModel: !0, arguments: [Q("sheet", "keyword", { optional: !0 })], headless: !0 },
+  { name: "tolerance", aliases: ["tolerances", "fcf"], description: "Place a geometric tolerance frame on a face or edge of a saved exact drawing sheet, remove one, or list them", usage: 'tolerance ["sheet"] | tolerance "sheet" <characteristic> <mm> [diameter] [M|L] [datums A,B,C] <face|edge> [top|front|right] [at X,Y] | tolerance delete|confirm "sheet" <number|id>', category: "edit", editsModel: !0, arguments: [Q("sheet", "keyword", { optional: !0 })], headless: !0 },
+  { name: "licence", aliases: ["license"], description: "Record or list where bodies come from and their licence", usage: 'licence [list] | licence [all|"name"|id ...] <licence|none> [--title <text>] [--author <name>] [--source <https address>]', category: "edit", editsModel: !0, arguments: [Q("targets", "bodies", { optional: !0 }), Q("licence", "keyword", { optional: !0 })], headless: !0 },
+  { name: "require", aliases: ["requirement", "requirements"], description: "Requirements kept in the model: at most or at least a size per axis, a volume, a mass, a clearance between two bodies, a hole diameter or a parameter; list, check, add, change and remove them", usage: ju, category: "analysis", editsModel: !0, arguments: [Q("action", "keyword", { optional: !0, values: ["list", "check", "size", "volume", "mass", "clearance", "hole", "param", "set", "remove"] })], headless: !0 },
+  { name: "steps", aliases: ["instructions"], description: "Building steps for instructions: list them, make them from the model order, put bodies into a step, move, join and remove steps", usage: "steps | steps new [--per body|group|all] | steps put <bodies…> in <n> | steps add <bodies…> [at <n>] | steps move <n> to <m> | steps merge <n> | steps remove <n> | steps clear", category: "edit", editsModel: !0, arguments: [Q("action", "keyword", { optional: !0, values: ["list", "new", "put", "add", "move", "merge", "remove", "clear"] })], headless: !0 },
+  { name: "joint", aliases: ["joints", "printed-joint"], description: "Joints for printed parts: snap fit, twist lock, print-in-place hinge and dovetail on a face of a body, with their few values, checks with numbers (strain, walls, overhangs, bridges, gaps) and a test piece; the play comes from the printer profile. One Undo step", usage: vm, category: "feature", editsModel: !0, arguments: [Q("action", "keyword", { optional: !0, values: ["kinds", "list", "add", "set", "check", "remove", "coupon"] })], headless: !0 },
+  { name: "printer", aliases: ["printers", "fits"], description: 'Printer profiles and fits by name: list, add and choose a profile, set or measure a fit, and make a test piece for it; scripts name a fit with param d: mm = 4.9 fit "Brick stud";', usage: Mm, category: "edit", editsModel: !0, arguments: [Q("action", "keyword", { optional: !0, values: ["list", "fits", "add", "use", "remove", "set", "coupon", "pick"] })], headless: !0 },
+  { name: "dependents", aliases: ["depends"], description: "Name what goes with bodies or breaks when they are deleted (roundings, holes, parts, mates, connectors, drawing sheets); read-only", usage: 'dependents [all|"name"|id ...]', category: "analysis", editsModel: !1, arguments: [Q("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "rename", aliases: [], description: "Rename a body", usage: 'rename ["name"|id] "new name"', category: "edit", editsModel: !0, arguments: [Q("target", "bodies", { optional: !0 }), Q("name", "keyword")], headless: !0 },
+  { name: "color", aliases: ["colour"], description: "Set the colour of bodies", usage: 'color [all|"name"|id ...] <#rrggbb>', category: "edit", editsModel: !0, arguments: [Q("targets", "bodies", { optional: !0, repeated: !0 }), Q("color", "keyword")], headless: !0 },
+  { name: "paint", aliases: ["finish"], description: "Colour and finish (satin, matt, gloss, metal, glass) of a body, or of single faces of it that keep it when the body changes", usage: 'paint "Body" [top|bottom|left|right|front|back|<face name> …] [<#rrggbb>] [satin|matt|gloss|metal|glass] | paint "Body" [faces] none', category: "edit", editsModel: !0, arguments: [Q("target", "bodies"), Q("look", "keyword", { repeated: !0, values: ["top", "bottom", "left", "right", "front", "back", "satin", "matt", "gloss", "metal", "glass", "none"] })], headless: !0, kernel: "exact" },
+  { name: "material", aliases: [], description: "Apply a material preset (density, friction, restitution) to bodies", usage: 'material [all|"name"|id ...] <plastic|wood|steel|rubber|ice|foam>', category: "edit", editsModel: !0, arguments: [Q("targets", "bodies", { optional: !0, repeated: !0 }), Q("material", "keyword", { values: ["plastic", "wood", "steel", "rubber", "ice", "foam"] })], headless: !0 },
+  { name: "param", aliases: ["parameter"], description: "List, set or delete a named parameter", usage: "param [<name> <expression> [mm|deg|scalar] | delete <name> | drive <body> <property> <expression> | release <body> <property>]", category: "edit", editsModel: !0, arguments: [Q("name", "keyword", { optional: !0 }), Q("expression", "keyword", { optional: !0 }), Q("unit", "keyword", { optional: !0, values: ["mm", "deg", "scalar"] })], headless: !0 },
+  { name: "section", aliases: ["cross-section"], description: "Section probe: area, perimeter and loops of the bodies cut at a plane, and a stack scan for the thinnest section; read-only", usage: 'section <x|y|z|-x|-y|-z|X,Y,Z> [at <mm>] [scan [<planes>]] [all|"name"|id ...]', category: "analysis", editsModel: !1, arguments: [Q("normal", "keyword"), Q("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "clash", aliases: ["overlaps"], description: "Check static interference and clearance gaps between solid bodies; read-only", usage: "clash [clearance <mm>] [min-volume <mm3>]", category: "analysis", editsModel: !1, arguments: [Q("option", "keyword", { optional: !0, values: ["clearance", "min-volume"] }), Q("value", "number", { optional: !0, min: 0 })], headless: !0 },
+  { name: "sweep", aliases: ["variants"], description: "Parameter sweep: build the model over values of one or two parameters and report volume, area, box, mass and optional checks per value, without changing it; sweep apply commits values as one Undo step", usage: "sweep [<parameter> <values> [by <parameter> <values>] [interference [<clearance mm>]] [printability] | apply <parameter> <value> [by <parameter> <value>]]", category: "analysis", editsModel: !0, arguments: [Q("parameter", "keyword", { optional: !0 }), Q("values", "keyword", { optional: !0 })], headless: !0 },
+  { name: "diff", aliases: ["compare"], description: "Revision diff: added, removed and changed nodes, parameters, program sources and the volume and box of each body between an earlier state and the current model; read-only", usage: "diff [undo <n> | revision <serial>] [--no-geometry]", category: "analysis", editsModel: !1, arguments: [Q("reference", "keyword", { optional: !0, values: ["undo", "revision"] }), Q("n", "number", { optional: !0 })], headless: !0 },
+  { name: "journal", aliases: [], description: "Summarize or export the command journal", usage: "journal [export [cadscript|replay]]", category: "terminal", editsModel: !1, arguments: [Q("action", "keyword", { optional: !0, values: ["export"] }), Q("format", "keyword", { optional: !0, values: ["cadscript", "replay"] })], headless: !0 }
 ], r0 = { sketch: ["push/pull", "press pull", "extrude", "pad", "boss", "Drücken/Ziehen", "Extrusion", "Extrudieren", "Aufpolsterung", "Austragung"], subtract: ["pocket", "cut extrude", "difference", "Tasche", "Differenz", "Abziehen"], union: ["group", "combine", "merge", "Gruppieren", "Vereinigen", "Kombinieren"], hole: ["hole tool", "hole wizard", "Bohrung", "Bohrungswerkzeug"], "round-edges": ["fillet", "round", "Verrundung", "Abrunden", "Rundung"], "bevel-edges": ["chamfer", "Fase", "Anfasen", "Abschrägen"], "hollow-body": ["shell", "Wandstärke", "Schale", "Aushöhlen"], "tilt-faces": ["draft", "taper", "Formschräge", "Entformungsschräge", "Auszugsschräge"], flange: ["flange", "edge flange", "Lasche", "Flansch"], revolve: ["revolve", "lathe", "Rotation", "Drehen"], mirror: ["mirror", "Spiegeln"], pattern: ["array", "pattern", "Muster", "Anordnung", "Reihe"], "split-body": ["split", "Trennen", "Teilen"], scale: ["resize", "Skalieren"] }, w5 = [
   { command: "shapes", label: "Find a shape", alias: "shape browser primitives" },
   { command: "model-library", label: "Model library", alias: "parts catalog" },
@@ -20884,16 +20906,16 @@ const Up = 1, t0 = 200, ee = (e, n, t = {}) => ({ name: e, kind: n, ...t }), Er 
   { command: "export", label: "Export geometry", alias: "STL 3MF", requires: "canExport" },
   { command: "slice-print", label: "Slice and print…", alias: "gcode kiri moto bambu lan printer slice", requires: "canExport" },
   { command: "open-in-slicer", label: "Open in slicer…", alias: "bambu studio orcaslicer prusaslicer cura 3mf", requires: "canExport" }
-], Zp = { undo: ["u"], redo: ["re"], delete: ["erase", "del"], duplicate: ["dup"], fit: ["zoom"], union: ["join"] }, Wp = { mirror: "feature", pattern: "feature", revolve: "feature", manufacturing: "analysis", interference: "analysis", "measure-mesh": "analysis", "section-probe": "analysis", "parameter-sweep": "analysis", "revision-diff": "analysis", "surface-blends": "analysis", "step-evidence": "analysis", "split-body": "feature", "split-by-body": "feature", "subtract-keep": "feature", "edit-split": "feature", "repair-mesh": "feature", "lay-flat": "transform", "fit-bed": "feature", "print-estimate": "analysis", undo: "history", redo: "history", copy: "edit", cut: "edit", paste: "edit", duplicate: "edit", delete: "edit", drop: "transform", union: "boolean", subtract: "boolean", intersect: "boolean", "select-all": "selection", deselect: "selection", fit: "view", home: "view", top: "view", front: "view", right: "view", back: "view", left: "view", bottom: "view", projection: "view", workplane: "view" }, Xp = /* @__PURE__ */ new Set(["undo", "redo", "duplicate", "delete", "union", "subtract", "intersect", "select-all", "deselect", "drop", "mirror", "pattern", "revolve"]), $p = /* @__PURE__ */ new Set(["undo", "redo", "cut", "paste", "duplicate", "delete", "drop", "union", "subtract", "intersect", "mirror", "pattern", "revolve"]), Xi = ee("targets", "bodies", { optional: !0, repeated: !0 }), s0 = {
+], Zp = { undo: ["u"], redo: ["re"], delete: ["erase", "del"], duplicate: ["dup"], fit: ["zoom"], union: ["join"] }, Wp = { mirror: "feature", pattern: "feature", revolve: "feature", manufacturing: "analysis", interference: "analysis", "measure-mesh": "analysis", "section-probe": "analysis", "parameter-sweep": "analysis", "revision-diff": "analysis", "surface-blends": "analysis", "step-evidence": "analysis", "split-body": "feature", "split-by-body": "feature", "subtract-keep": "feature", "edit-split": "feature", "repair-mesh": "feature", "lay-flat": "transform", "fit-bed": "feature", "print-estimate": "analysis", undo: "history", redo: "history", copy: "edit", cut: "edit", paste: "edit", duplicate: "edit", delete: "edit", drop: "transform", union: "boolean", subtract: "boolean", intersect: "boolean", "select-all": "selection", deselect: "selection", fit: "view", home: "view", top: "view", front: "view", right: "view", back: "view", left: "view", bottom: "view", projection: "view", workplane: "view" }, Xp = /* @__PURE__ */ new Set(["undo", "redo", "duplicate", "delete", "union", "subtract", "intersect", "select-all", "deselect", "drop", "mirror", "pattern", "revolve"]), $p = /* @__PURE__ */ new Set(["undo", "redo", "cut", "paste", "duplicate", "delete", "drop", "union", "subtract", "intersect", "mirror", "pattern", "revolve"]), Xi = Q("targets", "bodies", { optional: !0, repeated: !0 }), s0 = {
   union: { usage: 'union [all|"name"|id ...]', arguments: [Xi] },
   subtract: { usage: 'subtract ["base" "tool" ...] [--keep-tool]', arguments: [Xi] },
   intersect: { usage: 'intersect [all|"name"|id ...] [--keep-tool]', arguments: [Xi] },
   delete: { usage: 'delete [all|"name"|id ...]', arguments: [Xi] },
   duplicate: { usage: 'duplicate [all|"name"|id ...]', arguments: [Xi] },
   drop: { usage: 'drop [all|"name"|id ...]', arguments: [Xi] },
-  mirror: { usage: 'mirror ["name"|id] <yz|xz|xy> [offset]', arguments: [ee("target", "bodies", { optional: !0 }), ee("plane", "keyword", { values: ["yz", "xz", "xy"] }), ee("offset", "number", { optional: !0, min: -1e5, max: 1e5 })] },
-  pattern: { usage: 'pattern ["name"|id] linear <x|y|z> <count> <spacing> [grid <axis> <count> <spacing>] | pattern ["name"|id] circular <x|y|z> <count> [sweep <deg>] [center <a>,<b>] | pattern ["name"|id] path <"line"> <count> [spacing <mm>] [start <mm>] [reverse] [upright] | pattern ["name"|id] points <"sketch"> <all|point-id|X,Y> …', arguments: [ee("target", "bodies", { optional: !0 }), ee("mode", "keyword", { values: ["linear", "circular", "path", "points"] }), ee("axis or sketch", "keyword"), ee("options", "keyword", { repeated: !0 })] },
-  revolve: { usage: 'revolve <sketch ID or "name"> [angle] [axis <offset>|line [<curve ID or @X,Y>]]', arguments: [ee("sketch", "sketch"), ee("angle", "number", { optional: !0, min: -360, max: 360 }), ee("axis", "keyword", { optional: !0, values: ["axis", "line"] })] }
+  mirror: { usage: 'mirror ["name"|id] <yz|xz|xy> [offset]', arguments: [Q("target", "bodies", { optional: !0 }), Q("plane", "keyword", { values: ["yz", "xz", "xy"] }), Q("offset", "number", { optional: !0, min: -1e5, max: 1e5 })] },
+  pattern: { usage: 'pattern ["name"|id] linear <x|y|z> <count> <spacing> [grid <axis> <count> <spacing>] | pattern ["name"|id] circular <x|y|z> <count> [sweep <deg>] [center <a>,<b>] | pattern ["name"|id] path <"line"> <count> [spacing <mm>] [start <mm>] [reverse] [upright] | pattern ["name"|id] points <"sketch"> <all|point-id|X,Y> …', arguments: [Q("target", "bodies", { optional: !0 }), Q("mode", "keyword", { values: ["linear", "circular", "path", "points"] }), Q("axis or sketch", "keyword"), Q("options", "keyword", { repeated: !0 })] },
+  revolve: { usage: 'revolve <sketch ID or "name"> [angle] [axis <offset>|line [<curve ID or @X,Y>]]', arguments: [Q("sketch", "sketch"), Q("angle", "number", { optional: !0, min: -360, max: 360 }), Q("axis", "keyword", { optional: !0, values: ["axis", "line"] })] }
 }, Yp = /* @__PURE__ */ new Set(["terminal", "code-workspace", "kcad-workspace", "licences", "connect-agent", "first-steps"]), F6 = (e) => {
   Object.freeze(e);
   for (const n of Object.values(e))
@@ -21996,7 +22018,7 @@ async function Hg(e = {}) {
   }, ge = (v) => {
     throw new D(v);
   };
-  function Q(v, S, F = {}) {
+  function ee(v, S, F = {}) {
     var N = S.name;
     if (v || ge(`type "${N}" must have a positive integer typeid pointer`), zn.hasOwnProperty(v)) {
       if (F.ignoreDuplicateRegistrations)
@@ -22009,7 +22031,7 @@ async function Hg(e = {}) {
     }
   }
   function fe(v, S, F = {}) {
-    return Q(v, S, F);
+    return ee(v, S, F);
   }
   var Re = (v, S, F) => {
     switch (S) {
@@ -25344,14 +25366,14 @@ function S0(e) {
   return e.map((n) => Math.max(2e-3, n));
 }
 let z0, C2;
-const P2 = () => z0 ?? (z0 = import("./jolt-physics.wasm-compat-hfFMlYqh.js").then((e) => e.default()));
+const P2 = () => z0 ?? (z0 = import("./jolt-physics.wasm-compat-CYanmBzz.js").then((e) => e.default()));
 function $6(e) {
   if (!e)
     return P2();
   if (C2)
     return C2;
   const n = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 4, 1, 96, 0, 0, 3, 2, 1, 0, 10, 9, 1, 7, 0, 65, 0, 253, 15, 26, 11]);
-  return C2 = WebAssembly.validate(n) ? import("./jolt-physics.simd.wasm-compat-DhqA9xie.js").then((t) => t.default()).catch(P2) : P2();
+  return C2 = WebAssembly.validate(n) ? import("./jolt-physics.simd.wasm-compat-Bfq23UBB.js").then((t) => t.default()).catch(P2) : P2();
 }
 const Y6 = /* @__PURE__ */ new WeakMap(), H6 = /* @__PURE__ */ new WeakMap();
 function jb(e) {
@@ -25553,13 +25575,13 @@ async function Zb(e, n, t, i = {}) {
   [...Gn.values()].forEach((M, z) => M.forEach((R) => bn.set(R.id, z)));
   const ge = Gn.size;
   Bt && bn.set("ground", ge);
-  const Q = h ? c.map((M, z) => ({
+  const ee = h ? c.map((M, z) => ({
     id: M.id,
     sourceSHA256: m[z],
     positionsLength: M.positions.length,
     indicesLength: M.indices.length,
     bounds: [...M.bounds.min, ...M.bounds.max]
-  })) : void 0, fe = h?.mass, Re = fe && Q && fe.inputs.length === Q.length && Q.every(({ id: M, sourceSHA256: z, positionsLength: R, indicesLength: O, bounds: J }, te) => {
+  })) : void 0, fe = h?.mass, Re = fe && ee && fe.inputs.length === ee.length && ee.every(({ id: M, sourceSHA256: z, positionsLength: R, indicesLength: O, bounds: J }, te) => {
     const de = fe.inputs[te];
     return de.id === M && de.sourceSHA256 === z && de.positionsLength === R && de.indicesLength === O && de.bounds.length === J.length && J.every((re, be) => Object.is(re, de.bounds[be]));
   }), xn = Re ? fe.massById : new Map(c.map((M) => {
@@ -25569,7 +25591,7 @@ async function Zb(e, n, t, i = {}) {
     M,
     Pb(z.map((R) => xn.get(R.id)))
   ]));
-  h && Q && !Re && (h.mass = { inputs: Q, massById: xn, assemblyMass: Ve });
+  h && ee && !Re && (h.mass = { inputs: ee, massById: xn, assemblyMass: Ve });
   const Cn = (M, z) => M < z ? M + "\0" + z : z + "\0" + M;
   for (const M of d.joints ?? []) {
     const z = M.gearMesh && d.joints.find((R) => R.id === M.gearMesh.joint);
@@ -26790,7 +26812,7 @@ function Jb(e, n, t, i, r) {
   try {
     d = new Worker(new URL(
       /* @vite-ignore */
-      "" + new URL("collision-measurement.worker-DxWk3PKk.js", import.meta.url).href,
+      "" + new URL("collision-measurement.worker-BJrZMA69.js", import.meta.url).href,
       import.meta.url
     ), { type: "module" });
   } catch {

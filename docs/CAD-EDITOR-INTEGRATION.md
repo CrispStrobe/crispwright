@@ -162,6 +162,31 @@ runtime pin after this signing step and rebuild with that pin. The receipt's
 runtime-pin check covers the package before Apple's TestFlight re-signing;
 launching the installed TestFlight simulator was not tested in this delivery.
 
+## Clipped detail centerlines and face-sketch commands (29 December 2026)
+
+[CrispCAD 6ed490b5](https://github.com/CrispStrobe/CrispCAD/commit/6ed490b5c0ebc4b6e617687d0bde88f5d7c0139a)
+brings the clipped pitch arcs and center marks into Detail A. CAD commands
+can create slots and regular polygons on a face sketch and report body
+interference or clearance with the read-only clash command. The SDK
+supports document versions through 120.
+
+The production candidate included CrispWright main at dbab2cf59c and
+Circuit UI bb809fc254. Desktop and emulated iPad saved the v120 four-bore
+drawing, exported its SVG and restored the prior document with host Undo.
+The exported detail contained two clipped cross arms and one 40 mm
+pitch-radius arc spanning the curve's parameter seam.
+
+All 957 SDK assets matched the packaged digests. The 6,448-byte DWG
+fixture regenerated exactly with the updated shipping worker, and the 22
+robot archives reproduced from both the CAD factories and the embedded
+documents. All 80 SB3 version round-trips passed.
+
+The Circuit source and pin checks passed. The seven existing CAD
+browser variants and both v114 face-cut cases passed, as did the boot,
+service-worker and CAD-disabled checks. The pin gate caught 19 of 19
+mutations. Quasar, Titan and Cyclone all ran their original programs in
+the production build and passed Stop and Reset.
+
 ## Exact drawing details, named mates and construction guides (29 December 2026)
 
 [CrispCAD 01bcb89d](https://github.com/CrispStrobe/CrispCAD/commit/01bcb89d2f1750cb7a1dce95f0931886691f44eb)
