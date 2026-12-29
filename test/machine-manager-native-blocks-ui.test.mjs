@@ -2311,3 +2311,36 @@ test('restricted Machines keeps the PDP-11 disk picker and lets users retry a ba
         sessions[0].dispose();
     });
 });
+
+test('Machines emulator selector opens each local profile and Back disposes the iframe', async () => {
+    await withManager({}, async (root, props) => {
+        const profiles = ['i8085', 'cdp1802', 'i8086', 'i8088', 'rv32', '8051', 'stc12c5a60s2',
+            'stc12c5a16s2', 'stc15f2k60s2', 'stc15w408as', 'stc89c52', 'stc89c52rc'];
+        const targets = {
+            processorLab: 'portable-cpu/lab/lab.html', instructionTrace: 'portable-cpu/lab/trace.html',
+            pcRunner: 'portable-pc/player/index.html', cpuRunner: 'portable-cpu/demo/index.html',
+            ...Object.fromEntries(profiles.map(id => [id, 'portable-cpu/lab/lab.html#' + id]))
+        };
+        for (const [id, path] of Object.entries(targets)) {
+            const select = root.findByProps({'data-testid': 'bw-mm-players'});
+            const label = select.findByProps({value: id}).props.children;
+            act(() => props('bw-mm-players').onChange({target: {value: id}}));
+            const frame = root.findByType('iframe');
+            assert.equal(frame.props.src, './static/' + path);
+            assert.equal(frame.props.title, label);
+            act(() => root.findByProps({children: 'Back to machines'}).props.onClick());
+            assert.equal(root.findAllByType('iframe').length, 0);
+        }
+    });
+});
+
+test('Machines emulator selector respects a fixed target and German locale', async () => {
+    await withManager({preferredMachine: 'i80386'}, async root => {
+        assert.equal(root.findAllByProps({'data-testid': 'bw-mm-players'}).length, 0);
+    });
+    await withManager({locale: 'de'}, async (root, props) => {
+        assert.equal(props('bw-mm-players')['aria-label'], 'Emulatoren');
+        act(() => props('bw-mm-players').onChange({target: {value: 'processorLab'}}));
+        assert.equal(root.findByType('iframe').props.title, 'Prozessorlabor');
+    });
+});

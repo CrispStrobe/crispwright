@@ -34,7 +34,7 @@ async function fetchBytes(source, describe, fetchAsset, wait) {
     }
 }
 
-export async function stagePinnedBrowserAssets(target, {label, files, sourceUrl}, fetchAsset = fetch, wait = pause) {
+export async function stagePinnedBrowserAssets(target, {label, files, sourceUrl, prepare}, fetchAsset = fetch, wait = pause) {
     const entries = Object.entries(files);
     const updates = [];
     // Bound a clean build's request concurrency. Check every response before
@@ -46,7 +46,8 @@ export async function stagePinnedBrowserAssets(target, {label, files, sourceUrl}
                 throw error;
             });
             if (existing && digest(existing) === expected) return null;
-            const bytes = await fetchBytes(sourceUrl(name), `${label} asset ${name}`, fetchAsset, wait);
+            const source = await fetchBytes(sourceUrl(name), `${label} asset ${name}`, fetchAsset, wait);
+            const bytes = prepare ? prepare(name, source) : source;
             if (digest(bytes) !== expected) throw new Error(`${label} asset ${name}: SHA-256 mismatch`);
             return {name, bytes};
         }));

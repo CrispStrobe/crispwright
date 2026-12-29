@@ -2,6 +2,7 @@
 import {join, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {readInstalled, retireNotices, stageInstalled} from './lib/installed-emulator.mjs';
+import {packageProcessorLab} from './package-processor-lab.mjs';
 import {packagePortableCpu} from './package-portable-cpu.mjs';
 import {stagePinnedBrowserAssets} from './lib/stage-pinned-browser-assets.mjs';
 import pc from './portable-pc-player-pin.json' with {type: 'json'};
@@ -27,8 +28,11 @@ export async function packagePortablePc(target, fetchAsset, directory = process.
 }
 
 export async function packagePortablePlayers(staticDir) {
-    await packagePortableCpu(join(staticDir, 'portable-cpu'));
-    await packagePortablePc(join(staticDir, 'portable-pc'));
+    const root = process.env.CW_CRISPEMU_ROOT;
+    const cpu = join(staticDir, 'portable-cpu');
+    await packagePortableCpu(cpu, undefined, root ? join(root, 'cpu-cores') : undefined);
+    await packagePortablePc(join(staticDir, 'portable-pc'), undefined, root ? join(root, 'pc-emulator') : undefined);
+    await packageProcessorLab(join(cpu, 'lab'));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

@@ -1,0 +1,34 @@
+{
+  "files": {
+    "LICENSE": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04",
+    "index.html": "30807fc852d4d13dc3bd9c6e3fa8677b9e11b081f4c8f2bf227a468df1798f1e",
+    "view.js": "0b7b7e41b1eee48004b3efe39ee240ee9f77ce09f410357bd809521cf07f47c7",
+    "countdown.js": "87bbb1c537bcb8b77592b30728069e5c55c0d94152071771f6a034c5bdc14bca",
+    "lab.html": "9073820213c05a2b7e8aab696d359cb4178bf727c0237abfb9a07c247b68202a",
+    "lab.js": "4fd8182ec2ed028a8e90ed24c4cfb96df8ed317f713c95bf5c65860616bdafb4",
+    "lab-view.js": "d2ec3a03af7f1ee2bb56c8e12de766a0977537c1630adcd331d9048024759e1d",
+    "lab-worker.js": "b8b8072a844c3fc3016b8334429451ac9d9c18310f44aea3bcf9d755ca94b6da",
+    "trace.html": "a31d6791510ec97c28e522b596104fae2e5a2b5c9aec416a1870045f5d238ddf",
+    "trace.js": "2156c677967720a9dc4a1ca1b066b9a6817f0cb3ba8531641f90ed7ec02d30ec",
+    "trace-view.js": "10e2d4955db45247adc0d65b76e66137a8145cc57f61c060ffd77825a016a59b",
+    "cpu-cores/NOTICE.md": "4bf5c00e501c07fa792dfd8f294eae41eeb96e302c4479693fdcb62d851e97cd",
+    "cpu-cores/LICENSE-MIT": "e53c4e17a0971ca6cac5010a19876b77a896e3ce172b1f61d934dfd14c595d6d",
+    "engines/LICENSE-MIT": "e53c4e17a0971ca6cac5010a19876b77a896e3ce172b1f61d934dfd14c595d6d",
+    "engines/NOTICE.md": "75746051771f29015864e45b48404c37bdc052a85838ae61998d8d53d15a5254",
+    "engines/cdp1802.js": "595de0364ddd0ddd963aeac571a4051d9d4cfcaa5b145d55df8839c84d4a4af1",
+    "engines/i8085.js": "41bf87dd2f86819759c3d85433a2afd727e5fae2ce419828f06d902b54866b5b",
+    "engines/riscv32.js": "c837b0398a4e70b3392657068e1bb76a69961d14182bbf033991b3c058eace51",
+    "engines/stc/BUILD-INFO.md": "3e817cf91e83569d3e57a2126967720034d36a4f2788236b4754ffb0409c3ae1",
+    "engines/stc/LICENSE-8051": "3c05d81f8d97faa7f8acc73af3e1a41491d9cea7f7ed01e5b03ec5c4e9566751",
+    "engines/stc/LICENSE-EMSCRIPTEN": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86",
+    "engines/stc/emu8051.js": "99d371302bac871c8b269d503635bcf9a245a8892f7c4da6677595ed9e21f64b",
+    "engines/stc/emu8051.wasm": "013f7498fee877751be39ebe82129609916b1a57d39660905794bd392a3b0c7f",
+    "engines/stc/package.json": "eb5f3182658b0282ad147e535c62d2b788d2baabc44448b74fe5dc1f66821fad"
+  },
+  "rebased": {
+    "index.html": "690bac37dee36abfb93a314ea3090c6860ca5f577e800baafcc718082e59dec3",
+    "countdown.js": "4d0c4729c88993bac52593166f95e5e5636dafa858d827d921ceaf3a2567db32",
+    "lab.js": "a611009636eda30e7794500f475f37c2186ca2c7fedfe464c53e0edc4c1a090b",
+    "trace.js": "85f0fb2f817e194ad1feb38c764a76561815868ce494cef551ea89ccacc81d2d"
+  }
+}

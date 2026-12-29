@@ -57,7 +57,15 @@ import {
 } from '../../lib/bw-machines/kim1-cpm65.js';
 import {lessonMachines, lessonT} from '../../lib/bw-machines/lessons.js';
 
+const labProfiles = [
+    ['i8085', 'Intel 8085'], ['cdp1802', 'RCA CDP1802'], ['i8086', 'Intel 8086'], ['i8088', 'Intel 8088'],
+    ['rv32', 'RISC-V RV32IMA'], ['8051', '8051'], ['stc12c5a60s2', 'STC12C5A60S2'],
+    ['stc12c5a16s2', 'STC12C5A16S2'], ['stc15f2k60s2', 'STC15F2K60S2'], ['stc15w408as', 'STC15W408AS'],
+    ['stc89c52', 'STC89C52'], ['stc89c52rc', 'STC89C52RC']
+].map(([id, label]) => ({id, label, src: `./static/portable-cpu/lab/lab.html#${id}`}));
 const standalonePlayers = [
+    {id: 'processorLab', src: './static/portable-cpu/lab/lab.html'},
+    {id: 'instructionTrace', src: './static/portable-cpu/lab/trace.html'},
     {id: 'pcRunner', src: './static/portable-pc/player/index.html'},
     {id: 'cpuRunner', src: './static/portable-cpu/demo/index.html'}
 ];
@@ -152,6 +160,7 @@ const T = {
         diskImage: 'Disk image',
         zipFile: 'ZIP file',
         floppy: 'Floppy',
+        players: 'Emulators', processorLab: 'Processor lab', instructionTrace: 'Instruction trace',
         pcRunner: '386 PC player', cpuRunner: 'CPU ROM runner', backToMachines: 'Back to machines',
         title: 'Machines', empty: 'No machines yet — import one below.',
         runInController: 'Run in Controller', runtimeNotices: 'Runtime notices',
@@ -255,6 +264,7 @@ const T = {
         diskImage: 'Festplattenabbild',
         zipFile: 'ZIP-Datei',
         floppy: 'Diskette',
+        players: 'Emulatoren', processorLab: 'Prozessorlabor', instructionTrace: 'Befehlsprotokoll',
         pcRunner: '386-PC-Player', cpuRunner: 'CPU-ROM starten', backToMachines: 'Zurück zu Maschinen',
         title: 'Maschinen', empty: 'Noch keine Maschinen vorhanden.',
         runInController: 'Im Controller starten', runtimeNotices: 'Runtime-Lizenzen',
@@ -991,7 +1001,8 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
     });
 
     const xkimMediaDisabled = launching !== null && launching !== 'kim1-xkim';
-    const standalonePlayer = preferredMachine ? null : standalonePlayers.find(player => player.id === standalonePlayerId);
+    const standalonePlayer = preferredMachine ? null : standalonePlayers.concat(labProfiles).find(player => player.id === standalonePlayerId);
+    const playerTitle = standalonePlayer && (standalonePlayer.label || t(standalonePlayer.id));
     const showStandalonePlayer = Boolean(standalonePlayer);
     const libraryTitle = preferredMachine ? (/^de/i.test(locale) ? 'Firmware-Bibliothek' : 'Firmware library') : t('title');
     return (
@@ -1009,7 +1020,7 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
                 <div style={{display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap',
                     padding: '12px 16px', borderBottom: '1px solid #e2e8f0'}}>
                     <strong id="bw-mm-title" style={{fontSize: 15}}>
-                        {showStandalonePlayer ? t(standalonePlayer.id) : libraryTitle}
+                        {showStandalonePlayer ? playerTitle : libraryTitle}
                     </strong>
                     {showStandalonePlayer ? (
                         <button autoFocus onClick={() => setStandalonePlayerId(null)} style={btn}>{t('backToMachines')}</button>
@@ -1022,16 +1033,20 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
                         <input autoFocus type="search" aria-label={/^de/i.test(locale) ? 'Firmware suchen' : 'Search firmware'}
                             placeholder={/^de/i.test(locale) ? 'Suchen' : 'Search'} value={query}
                             style={{flex: '1 1 100px', minWidth: 80}} onChange={event => { setQuery(event.target.value); setOpenGroups({}); }} />
-                        {!preferredMachine && standalonePlayers.map(player => (
-                            <button key={player.id} onClick={() => setStandalonePlayerId(player.id)}
-                                disabled={launching !== null || lessonBusy !== null || dosPackageBusy}
-                                style={btn}>{t(player.id)}</button>
-                        ))}
+                        {!preferredMachine && <select aria-label={t('players')} data-testid="bw-mm-players" value=""
+                            disabled={launching !== null || lessonBusy !== null || dosPackageBusy}
+                            onChange={event => setStandalonePlayerId(event.target.value)}>
+                            <option value="" disabled>{t('players')}…</option>
+                            {standalonePlayers.map(player => <option key={player.id} value={player.id}>{t(player.id)}</option>)}
+                            <optgroup label={t('processorLab')}>
+                                {labProfiles.map(player => <option key={player.id} value={player.id}>{player.label}</option>)}
+                            </optgroup>
+                        </select>}
                     </>}
                     <button onClick={closeManager} style={btn} data-testid="bw-mm-close">{t('close')}</button>
                 </div>
 
-                {standalonePlayer && <iframe key={standalonePlayer.id} title={t(standalonePlayer.id)} src={standalonePlayer.src}
+                {standalonePlayer && <iframe key={standalonePlayer.id} title={playerTitle} src={standalonePlayer.src}
                     style={{width: '100%', height: '72vh', border: 0}} />}
 
                 <div hidden={showStandalonePlayer} style={{overflowY: 'auto', padding: '8px 16px', flex: 1}}>

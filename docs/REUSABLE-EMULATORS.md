@@ -7,6 +7,33 @@ consumer outside CrispWright, and a dependency graph that stands on its own.
 CrispWright should consume the same released artifact as those consumers.
 The Media Lab supplies versioned media manifests and source provenance.
 
+## CrispEmu in Machines
+
+Open **Machines → Emulators** without a machine filter. Choose a processor
+directly or open **Processor lab** to switch among the 8085, CDP1802, 8086,
+8088, RV32, 8051 and six STC profiles. The same menu opens the instruction
+trace, CPU ROM runner and functional 386 PC. Back removes the player frame
+and ends the session. These standalone tools leave the Code project and
+Controller wiring alone.
+
+For a clean offline build of these tools, use a full checkout of
+[CrispEmu preview-0.2.0](https://github.com/CrispStrobe/CrispEmu/tree/b053fc136645847aedd362a9215db8d78ada5fac)
+including the cpu-cores and pc-emulator directories. Run from CrispWright.
+
+```sh
+export CW_CRISPEMU_ROOT=/absolute/path/to/CrispEmu
+node scripts/package-portable-players.mjs
+node --test test/processor-lab.test.mjs
+```
+
+This root takes precedence over both individual package paths. Those paths
+alone still require a lab download on a cold cache. Without a local source,
+the build downloads missing or changed files from pinned commits.
+The lab in `static/portable-cpu/lab/` shares the installed CPU and PC assets.
+The build checks 24 source hashes and four additional hashes after rewriting
+import paths. Keep both sets in `scripts/processor-lab-pin.json` when updating
+the lab. The CPU and PC package versions stay independently pinned.
+
 ## Repository split
 
 Use one proposed **cw-emulators** supplier with separately installable
@@ -180,7 +207,7 @@ Version 0.4.0 adds the EMBED-9 static browser ROM runner for the
 same Worker. It ships built-in CPU demos, local ROM loading, step
 and batch run controls, reset, register and cycle output, and a RAM
 inspector. The installed page passed desktop and narrow viewport
-checks in macOS WebKit. CrispWright exposes this package in **Machines → CPU ROM runner**.
+checks in macOS WebKit. CrispWright exposes this package in **Machines → Emulators → CPU ROM runner**.
 The app stages the pinned static files during integration and GUI builds.
 After staging, the runner loads its Worker and ROM locally. The macOS WebKit
 smoke test exercised the staged runner in an iframe. Desktop installation and
@@ -281,7 +308,7 @@ Registry publishing and standalone binaries remain open.
 Version 0.2 adds a static 386 player to the installed package. It uses
 the functional Worker for local BIOS and disk boot, CGA/VGA display,
 keyboard input, serial output and floppy export. CrispWright opens the same player
-from **Machines → 386 PC player**. Integration and GUI builds stage its
+from **Machines → Emulators → 386 PC player**. Integration and GUI builds stage its
 digest-verified files from the exact cw-board revision. Once staged, the
 player loads its Worker and locally selected media without a network request.
 The windowless WebKit probe exercised the staged player in the rendered
@@ -558,7 +585,9 @@ it to the configured start time.
 Use the installed directory of `@crispstrobe/pc-emulator` 0.36.12 built
 from [cw-board 803521f5](https://github.com/CrispStrobe/cw-board/commit/803521f57f8afc0df9914810d8ebcf356425d839).
 It includes both WASM modules, C sources and their build records.
-Set both package directories to stage both players without network access.
+Set both package directories to verify the two players locally. The combined
+staging command also needs the processor lab. For a clean offline build,
+use the full distribution described above.
 
 ```sh
 export CW_PORTABLE_PC_PACKAGE=/absolute/path/to/node_modules/@crispstrobe/pc-emulator
@@ -568,7 +597,7 @@ node scripts/verify-portable-pc.mjs
 node scripts/package-portable-players.mjs
 ```
 
-The two pins are independent. Unset either variable to use its original
+With CW_CRISPEMU_ROOT unset, the two pins are independent. Unset either variable to use its original
 remote revision on the next staging run. Only files on the player list
 and supplemental notices are installed in the app. A failed local
 inventory check stops that player before staging.
