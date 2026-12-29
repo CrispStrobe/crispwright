@@ -4,13 +4,13 @@
   "packages": [
     {
       "name": "cw-board",
-      "commit": "470621d72f66f6f6586802117dc49fd4e725ef78",
+      "commit": "e0687320d7ad5126519b623668540f668f139913",
       "license": "MPL-2.0",
       "licenseFile": "cw-board.MPL-2.0.txt",
       "licenseSha256": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04",
-      "sourceTree": "https://github.com/CrispStrobe/cw-board/tree/470621d72f66f6f6586802117dc49fd4e725ef78",
-      "sourceArchive": "https://github.com/CrispStrobe/cw-board/archive/470621d72f66f6f6586802117dc49fd4e725ef78.tar.gz",
-      "upstreamLicense": "https://github.com/CrispStrobe/cw-board/blob/470621d72f66f6f6586802117dc49fd4e725ef78/LICENSE"
+      "sourceTree": "https://github.com/CrispStrobe/cw-board/tree/e0687320d7ad5126519b623668540f668f139913",
+      "sourceArchive": "https://github.com/CrispStrobe/cw-board/archive/e0687320d7ad5126519b623668540f668f139913.tar.gz",
+      "upstreamLicense": "https://github.com/CrispStrobe/cw-board/blob/e0687320d7ad5126519b623668540f668f139913/LICENSE"
     },
     {
       "name": "cw-circuit-ui",

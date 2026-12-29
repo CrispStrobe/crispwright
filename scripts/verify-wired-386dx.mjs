@@ -188,6 +188,62 @@ function ink (picture, column) {
     return false;
 }
 
+// A short diagnostic for the real CGA drawing. Put a loop in the unused
+// second text page. Pass one patches MOV AL,11h to MOV AL,5Ah. Pass two
+// writes Z to the second screen cell and to POST, then halts.
+function textProbeROM () {
+    const rom = engine.createI80386DXBootROM();
+    const loop = [
+        0xb0, 0x11,                      // mov al,11h
+        0xc6, 0x06, 1, 0x10, 0x5a,      // mov byte [1001h],5Ah
+        0xe2, 0xf7,                      // loop back to mov al
+        0xa2, 2, 0, 0xe6, 0x80, 0xf4    // mov [2],al / out 80h,al / hlt
+    ];
+    rom.set([
+        0xfa, 0xba, 0xd8, 3, 0xb0, 0x29, 0xee, // cli / CGA 80-column text
+        0xb8, 0, 0xb8, 0x8e, 0xd8,             // DS = B800h
+        ...loop.flatMap((byte, i) => [0xc6, 6, i, 0x10, byte]),
+        0xb9, 2, 0,                             // cx = 2
+        0x2e, 0x0f, 1, 0x16, 0x10, 2,           // lgdt cs:[210h]
+        0x66, 0xb8, 1, 0, 0, 0, 0x0f, 0x22, 0xc0, // CR0.PE = 1
+        0xea, 0, 0x10, 8, 0                     // jmp 8:1000h
+    ], 0x100);
+    rom.fill(0, 0x200, 0x208);
+    rom.set([0xff, 0xff, 0, 0x80, 0x0b, 0x9b, 0, 0], 0x208); // code at B8000h
+    rom.set([15, 0, 0, 2, 0x0f, 0], 0x210);
+    return rom;
+}
+
+function checkCGAText (doc) {
+    const session = createWired386DXSession(wired386DXProfile(doc.parts), createDisketteBox(), null);
+    let frame;
+    const detach = session.display.onPicture(picture => { frame = picture; });
+    const run = start(doc, {createCGAROM: textProbeROM, onPicture: session.publishPicture});
+    session.stop = run.stop;
+    try {
+        const state = run.until();
+        assert.equal(state.status, 'halted', state.error);
+        assert.equal(state.postByte, 0x5a, 'CGA code fetch missed a guest write');
+        assert.ok(ink(frame, 1), 'Controller missed the second character');
+        assert.ok(!ink(frame, 2));
+        // The slow bus path gives an independent check on the cached frame.
+        const clocked = start(doc, {createCGAROM: textProbeROM, clocked: true});
+        try {
+            assert.deepEqual(clocked.until(), state);
+            assert.deepEqual(clocked.picture, frame);
+        } finally {
+            clocked.stop();
+        }
+        let replay;
+        session.display.onPicture(picture => { replay = picture; })();
+        assert.ok(replay === frame, 'Controller lost the halted frame on remount');
+        console.log('CGA text, POST and Controller replay passed in', state.phases, 'phases');
+    } finally {
+        detach();
+        run.stop();
+    }
+}
+
 function checkPC (doc, vga) {
     const disks = createDisketteBox();
     const session = createWired386DXSession(wired386DXProfile(doc.parts), disks, {current: {}});
@@ -356,9 +412,14 @@ function checkLesson (doc, lesson) {
 }
 
 const requested = process.argv.slice(2);
+if (requested.length === 1 && requested[0] === '--cga-text') {
+    checkCGAText(await open(WIRED_386DX_CGA_LESSON));
+    process.exit(0);
+}
 for (const name of requested) assert.ok(lessons.includes(name), 'Unknown lesson ' + name);
 for (const lesson of requested.length ? requested : lessons) {
     const doc = await open(lesson);
+    if (lesson === WIRED_386DX_CGA_LESSON) checkCGAText(doc);
     const state = await checkLesson(doc, lesson);
     console.log(lesson, doc.parts.length, 'parts,', doc.wires.length, 'wires,', state.phases, 'phases,', state.status);
 }
