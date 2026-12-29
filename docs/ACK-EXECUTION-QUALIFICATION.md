@@ -1,11 +1,14 @@
 # ACK execution in CrispWright
 
-CrispWright ships [ACK Wasm revision `23e920745`](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-23e920745b21230ddbe432dd23f657b57e748837).
-Its archive SHA-256 is `3a5d9566986c2f08414b92c21ac60dbf3c98f3f76f230fce075f405f9934d02c`.
-CrispWright verifies the archive, package inventory and both Pascal provider
-receipts during intake. The package adds the Linux 68000 console target. It also carries ACK's EM
-source-stop fixes (em_int line stops, CrispStrobe/ack#174, #180), which Code's
-source debugger for the EM22/EM44 routes uses.
+CrispWright bundles [ACK Wasm revision `9c01dce59`](https://github.com/CrispStrobe/ack/commit/9c01dce597540f859ee290086f797a1bc15a7244).
+The source was the `brickwright-ack-wasm` artifact from
+[qualification run 52486438521](https://github.com/CrispStrobe/ack/actions/runs/52486438521).
+That run did not publish a release. The inner `ack-wasm.zip` SHA-256 is
+`f3d0ba33ef353b86cfbd0b88dfc71d17c16b7c5ced3e09b89ff329d935290868`.
+The importer verified the build receipt, the Pascal receipts and all 168
+packaged files. The generated profile registry keeps the same target and
+language combinations. The separate EM22 and EMVM runner packages retain
+their own revisions.
 
 CrispWright checks loop rotation, word wraparound, byte locals, volatile
 stores, and long shifts on the generic 8052 and STC15 at both optimization
@@ -377,7 +380,15 @@ For Eater 65C02 it compares C and Pascal ROMs against the native SDK
 and boots each image twice on Py65. The C program prints from an exit
 handler so a bad stack adjustment on return from `main` is visible.
 
-The prerelease tag is `brickwright-wasm-<full ACK revision>`. Download
+For the packaged revision above, download the verified workflow artifact
+while GitHub retains it. Run the staging command below with the extracted
+directory and the full revision from the manifest.
+
+```sh
+gh run download 52486438521 --repo CrispStrobe/ack --name brickwright-ack-wasm --dir ack-9c01dce59
+```
+
+For a published prerelease, the tag is `brickwright-wasm-<full ACK revision>`. Download
 `ack-wasm.zip`, `manifest.json`, `build-receipt.json`, and `SHA256SUMS`
 from that release into one directory. Also download `pascal-em44.json`,
 `pascal-provider.json` and `pascal-replay-browser.json` when the sums list
