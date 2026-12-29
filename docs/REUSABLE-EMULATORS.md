@@ -187,6 +187,34 @@ smoke test exercised the staged runner in an iframe. Desktop installation and
 additional browser engines remain open.
 [Package interface, CLI, Worker and browser runner](https://github.com/CrispStrobe/cw-board/blob/f19506a8648d6d8dbeed190ebde606b2a18267cc/docs/PORTABLE-CPU-PACKAGE.md)
 
+### Offline CPU ROM runner candidate
+
+To use the same local package as an external consumer, unpack
+`@crispstrobe/cpu-cores` 0.4.1 from
+[cw-board 803521f5](https://github.com/CrispStrobe/cw-board/commit/803521f57f8afc0df9914810d8ebcf356425d839)
+or point to its installed directory. Run from the app checkout.
+
+```sh
+export CW_PORTABLE_CPU_PACKAGE=/absolute/path/to/node_modules/@crispstrobe/cpu-cores
+node --test test/portable-cpu-machines.test.mjs
+node scripts/verify-portable-cpu.mjs
+node scripts/package-portable-cpu.mjs
+```
+
+The setting also applies to the CPU portion of the combined player build.
+It pins the digest of SHA256SUMS and checks every listed file before
+staging the browser subset, LICENSE, LICENSE-MIT and NOTICE.md. A missing
+or changed file stops staging even with a warm cache. No network fallback
+occurs in this mode. Other app assets still have their own sources.
+Unset the variable and rerun staging to restore the previous CPU pin.
+
+The verifier uses the staged worker through a Node message adapter and
+the verified package CLI. The eight-write countdown at $0200 writes
+8 through 1 to $4000, ends at $0208 and takes 25 instructions. The two
+6502 variants take 73 cycles and Z80 takes 234. Check incremental execution,
+a rejected oversized request, reset, whole-run state and CLI agreement.
+Rendered GUI and native packaging checks remain separate.
+
 The EMBED-5/6 CPU fixture now matches on Node and Deno and in relocated
 macOS arm64 standalone binaries built with both runtimes. This is the first
 target receipt for this fixture. Linux and Windows qualification remain open.
@@ -524,6 +552,35 @@ Version 0.36.11 accepts an explicit UTC guest clock at boot in the CLI
 and Worker API. The clock advances with simulated cycles, and Reset returns
 it to the configured start time.
 [Portable 386 clock options](https://github.com/CrispStrobe/cw-board/blob/d016175137a2897f5b8d02989307a3368a1cc45e/packages/pc-emulator/README.md)
+
+### Offline functional 386 player candidate
+
+Use the installed directory of `@crispstrobe/pc-emulator` 0.36.12 built
+from [cw-board 803521f5](https://github.com/CrispStrobe/cw-board/commit/803521f57f8afc0df9914810d8ebcf356425d839).
+It includes both WASM modules, C sources and their build records.
+Set both package directories to stage both players without network access.
+
+```sh
+export CW_PORTABLE_PC_PACKAGE=/absolute/path/to/node_modules/@crispstrobe/pc-emulator
+export CW_PORTABLE_CPU_PACKAGE=/absolute/path/to/node_modules/@crispstrobe/cpu-cores
+node --test --test-concurrency=1 test/portable-player-assets.test.mjs test/portable-cpu-machines.test.mjs
+node scripts/verify-portable-pc.mjs
+node scripts/package-portable-players.mjs
+```
+
+The two pins are independent. Unset either variable to use its original
+remote revision on the next staging run. Only files on the player list
+and supplemental notices are installed in the app. A failed local
+inventory check stops that player before staging.
+
+The verifier boots an original ROM through the staged browser worker
+entry in a Node thread. It echoes one serial byte, enters protected mode,
+maps RAM above 1 MiB and sums 1 through 100. It checks memory at 0x500,
+restarts with a different input, and compares cold-boot registers with
+the standalone CLI in interpreter and WASM modes. The accelerated run
+must execute at least one WASM instruction. Machine time continues across
+reset while the CPU and acceleration counters restart. This is a functional
+PC check. It covers neither rendered browser input nor wired bus timing.
 
 ## Licensing and release evidence
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {readInstalled, retireNotices, stageInstalled} from './lib/installed-emulator.mjs';
 import {resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {stagePinnedBrowserAssets} from './lib/stage-pinned-browser-assets.mjs';
@@ -17,8 +18,19 @@ const assets = {
     'src/nmos6502.js': '8fe97022e6289f2468714c564abccfacdf563a3a062cda7d838512e6a947acb7',
     'src/z80.js': '2a83493f98a5c227680bef50dbf38f388e0be4f560a2a015b03aa875458f9b01'
 };
-export function packagePortableCpu(target, fetchAsset) {
-    return stagePinnedBrowserAssets(target, {
+// cw-board 803521f57f8afc0df9914810d8ebcf356425d839, @crispstrobe/cpu-cores 0.4.1.
+// Pin the inventory independently of the supplied directory. npm tar metadata
+// can vary across hosts. Only the reviewed browser subset goes into the app.
+const offlineNotices = {
+    'LICENSE-MIT': assets.LICENSE,
+    'NOTICE.md': '4bf5c00e501c07fa792dfd8f294eae41eeb96e302c4479693fdcb62d851e97cd'
+};
+const inventoryHash = '955b3168603a98a7ea46470ab52fc1d50c9ab829c856afaa419dfc0ad8708f1c';
+export const readInstalledCpu = directory => readInstalled(directory, inventoryHash, 'CPU');
+
+export async function packagePortableCpu(target, fetchAsset, directory = process.env.CW_PORTABLE_CPU_PACKAGE) {
+    if (directory) return stageInstalled(target, await readInstalledCpu(directory), assets, offlineNotices);
+    await stagePinnedBrowserAssets(target, {
         label: 'CPU ROM runner',
         files: assets,
         sourceUrl(name) {
@@ -26,6 +38,7 @@ export function packagePortableCpu(target, fetchAsset) {
             return source + path;
         }
     }, fetchAsset);
+    await retireNotices(target, offlineNotices);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
