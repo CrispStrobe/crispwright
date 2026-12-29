@@ -118,21 +118,48 @@ export function buildWired386DXDocument (lesson, board, editor) {
     return editor.createI80386DXLesson(board.createI80386DXMemoryBoard, options);
 }
 
-export function createWired386DXCOM1Terminal (serial, {title, help}) {
+export function createWired386DXCOM1Terminal (serial, {title, help, batchOutput = false}) {
     const listeners = new Set();
     const decoder = new TextDecoder();
     const encoder = new TextEncoder();
     let text = '';
     let active = true;
-    const unsubscribe = serial.onSerial(byte => {
-        if (!active) return;
-        const chunk = decoder.decode(Uint8Array.of(byte), {stream: true});
+    const buffer = new Uint8Array(batchOutput ? 256 : 1);
+    let used = 0;
+    let scheduled = false;
+    let changed = false;
+    const decode = () => {
+        if (!used) return;
+        const chunk = decoder.decode(buffer.subarray(0, used), {stream: true});
+        used = 0;
         if (!chunk) return;
         text = (text + chunk).slice(-65536);
+        // Keep a complete Unicode character at the start of the scrollback.
+        if (text.charCodeAt(0) >= 0xdc00 && text.charCodeAt(0) <= 0xdfff) text = text.slice(1);
+        changed = true;
+    };
+    const flush = () => {
+        scheduled = false;
+        if (!active) return;
+        decode();
+        if (!changed) return;
+        changed = false;
         for (const listener of listeners) listener(text);
+    };
+    const unsubscribe = serial.onSerial(byte => {
+        if (!active) return;
+        buffer[used++] = byte;
+        if (!batchOutput) return flush();
+        if (used === buffer.length) decode();
+        if (!scheduled) {
+            scheduled = true;
+            queueMicrotask(flush);
+        }
     });
     return {
         title, help, focusOnOpen: true,
+        // The wired UART queue holds 256 bytes including the final LF.
+        maxInputBytes: 255,
         subscribe (listener) {
             if (!active) return () => {};
             listeners.add(listener);

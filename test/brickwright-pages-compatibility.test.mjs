@@ -5,7 +5,7 @@ import {join} from 'node:path';
 import {test} from 'node:test';
 import {runInNewContext} from 'node:vm';
 import {stageCompatibility} from '../scripts/stage-brickwright-pages-compatibility.mjs';
-import {assertBrickwrightRepository, BRICKWRIGHT_REPOSITORY_ID} from '../scripts/lib/brickwright-repository.mjs';
+import {assertBrickwrightRepository, BRICKWRIGHT_REPOSITORY_ID, BRICKWRIGHT_SLUG} from '../scripts/lib/brickwright-repository.mjs';
 
 const primary = 'CrispStrobe/brickwright';
 const prior = `${primary}-lite`;
@@ -55,3 +55,12 @@ test('a legacy repository or an existing editor file cannot be overwritten', asy
     await assert.rejects(stageCompatibility(site, {repository: prior, repositoryId: BRICKWRIGHT_REPOSITORY_ID}), /EEXIST/);
     assert.equal(await readFile(join(site, 'editor.html'), 'utf8'), 'existing editor');
 }));
+
+test('the returning-visitor probe checks the current Pages project and its ownership marker', async () => {
+    const workflow = await readFile(new URL('../.github/workflows/production-sw-probe.yml', import.meta.url), 'utf8');
+    const [owner, project] = BRICKWRIGHT_SLUG.toLowerCase().split('/');
+    const url = workflow.match(/\bpages=(https:\/\/[^;\s]+)/)?.[1];
+    assert.equal(url, `https://${owner}.github.io/${project}/`);
+    assert.ok(workflow.includes(`.repositoryId == ${BRICKWRIGHT_REPOSITORY_ID}`));
+    assert.ok(workflow.includes(`.repository == "${BRICKWRIGHT_SLUG}"`));
+});

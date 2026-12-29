@@ -300,6 +300,7 @@ test('Controller sends UTF-8 lines atomically, decodes the echo and releases ret
             return true;
         }
     }, {title: 'COM1', help: 'Run the circuit.'});
+    assert.equal(terminal.maxInputBytes, 255);
     assert.equal(terminal.send('Gö'), true);
     assert.deepEqual(sent, [[0x47, 0xc3, 0xb6, 10]]);
     accepting = false;
@@ -325,6 +326,7 @@ test('COM1 attaches separately from POST and releases on machine changes', () =>
     assert.match(gui, /onOpenWired386DXCOM1=\{wired386DXLessons\.includes\(WIRED_386DX_COM1_LESSON\) \? async signal =>/);
     assert.match(gui, /if \(!opened \|\| signal.aborted \|\| !isCurrent\(\)\) return false;[\s\S]*?setWiredCOM1Selected\(true\);[\s\S]*?setCircuitView\(\{fullWidth: false, dock: 'controller'\}\)/);
     assert.match(gui, /const onMachineChange = \(\) => \{\s+setWiredCOM1Selected\(false\)/);
+    assert.match(gui, /batchOutput: true,[\s\S]*?help: locale =>[\s\S]*?\[wiredCOM1Selected, wiredCOM1Port\]/);
     assert.match(gui, /<CircuitTab onWired386DXTerminal=\{setWiredCOM1Port\}/);
     assert.match(gui, /machineTerminal=\{wiredCOM1Selected \? wiredCOM1Terminal : machineTerminal\}/);
     const circuit = overlay('components/tw-pseudocode/circuit-tab.jsx');
@@ -404,4 +406,50 @@ test('Controller handles a busy drive, same-name local media, localization and d
     assert.deepEqual(display.disks().diskettes, [name]);
     assert.equal(display.reinsertDiskette(name), true);
     assert.deepEqual(called, [['insert', name], ['select', name]]);
+});
+
+test('Controller batches COM1 bursts, preserves partial UTF-8 and drops retired output', async () => {
+    let receive;
+    const terminal = createWired386DXCOM1Terminal({
+        onSerial (callback) {
+            receive = callback;
+            return () => {};
+        }
+    }, {batchOutput: true});
+    const updates = [];
+    terminal.subscribe(text => updates.push(text));
+    const bytes = new TextEncoder().encode('Grüße 🚀');
+    for (const byte of bytes.slice(0, -1)) receive(byte);
+    await Promise.resolve();
+    assert.deepEqual(updates, ['', 'Grüße ']);
+    receive(bytes.at(-1));
+    receive(10);
+    await Promise.resolve();
+    assert.deepEqual(updates, ['', 'Grüße ', 'Grüße 🚀\n']);
+    receive(65);
+    terminal.dispose();
+    await Promise.resolve();
+    assert.equal(updates.length, 3);
+});
+
+test('Controller COM1 batching releases a removed subscriber before delivery and bounds retained text', async () => {
+    let receive;
+    const terminal = createWired386DXCOM1Terminal({
+        onSerial (callback) {
+            receive = callback;
+            return () => {};
+        }
+    }, {batchOutput: true});
+    const updates = [];
+    const remove = terminal.subscribe(text => updates.push(text));
+    receive(65);
+    remove();
+    const replay = [];
+    terminal.subscribe(text => replay.push(text));
+    for (const byte of new TextEncoder().encode('🚀' + 'x'.repeat(65535))) receive(byte);
+    await Promise.resolve();
+    assert.deepEqual(updates, ['']);
+    assert.equal(replay.length, 2);
+    assert.ok(replay.at(-1) === 'x'.repeat(65535));
+    terminal.dispose();
 });
