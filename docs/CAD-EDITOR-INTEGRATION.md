@@ -162,6 +162,17 @@ runtime pin after this signing step and rebuild with that pin. The receipt's
 runtime-pin check covers the package before Apple's TestFlight re-signing;
 launching the installed TestFlight simulator was not tested in this delivery.
 
+## End an extrusion or cut at a face (29 December 2026)
+
+CrispCAD `cd826f7e` adds document version 114. A face sketch can
+extrude or cut up to a selected planar face, with an optional signed offset.
+The feature follows that target when its position changes.
+
+The host regression runs the embedded CAD terminal on desktop and emulated
+iPad. It cuts a 10 × 10 mm pocket from the top of a 40 × 30 × 20 mm block
+and leaves a 2 mm floor. The saved version is 114 and the remaining volume
+is 22,200 mm³. One host Undo restores the original block and saved document.
+
 ## Documents 111–113 and build plates (29 December 2026)
 
 The CAD tab uses [CrispCAD 6ffc8892](https://github.com/CrispStrobe/CrispCAD/commit/6ffc88929117eb5f13748aaa529df78fdbaf50d7).
