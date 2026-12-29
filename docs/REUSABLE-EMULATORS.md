@@ -553,6 +553,35 @@ and Worker API. The clock advances with simulated cycles, and Reset returns
 it to the configured start time.
 [Portable 386 clock options](https://github.com/CrispStrobe/cw-board/blob/d016175137a2897f5b8d02989307a3368a1cc45e/packages/pc-emulator/README.md)
 
+### Offline functional 386 player candidate
+
+Use the installed directory of `@crispstrobe/pc-emulator` 0.36.12 built
+from [cw-board 803521f5](https://github.com/CrispStrobe/cw-board/commit/803521f57f8afc0df9914810d8ebcf356425d839).
+It includes both WASM modules, C sources and their build records.
+Set both package directories to stage both players without network access.
+
+```sh
+export CW_PORTABLE_PC_PACKAGE=/absolute/path/to/node_modules/@crispstrobe/pc-emulator
+export CW_PORTABLE_CPU_PACKAGE=/absolute/path/to/node_modules/@crispstrobe/cpu-cores
+node --test --test-concurrency=1 test/portable-player-assets.test.mjs test/portable-cpu-machines.test.mjs
+node scripts/verify-portable-pc.mjs
+node scripts/package-portable-players.mjs
+```
+
+The two pins are independent. Unset either variable to use its original
+remote revision on the next staging run. Only files on the player list
+and supplemental notices are installed in the app. A failed local
+inventory check stops that player before staging.
+
+The verifier boots an original ROM through the staged browser worker
+entry in a Node thread. It echoes one serial byte, enters protected mode,
+maps RAM above 1 MiB and sums 1 through 100. It checks memory at 0x500,
+restarts with a different input, and compares cold-boot registers with
+the standalone CLI in interpreter and WASM modes. The accelerated run
+must execute at least one WASM instruction. Machine time continues across
+reset while the CPU and acceleration counters restart. This is a functional
+PC check. It covers neither rendered browser input nor wired bus timing.
+
 ## Licensing and release evidence
 
 Retain the existing license and notices on each file and track contributions

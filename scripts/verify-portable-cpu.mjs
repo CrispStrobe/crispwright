@@ -4,10 +4,11 @@
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
 import {execFileSync} from 'node:child_process';
-import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
+import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
-import {dirname, join} from 'node:path';
+import {join} from 'node:path';
 import {Worker} from 'node:worker_threads';
+import {writeVerified} from './lib/installed-emulator.mjs';
 import {packagePortableCpu, readInstalledCpu} from './package-portable-cpu.mjs';
 
 const directory = process.argv[2] || process.env.CW_PORTABLE_CPU_PACKAGE;
@@ -22,12 +23,7 @@ try {
         assert.deepEqual(await readFile(join(target, name)), verified.get(name));
     }
     await writeFile(join(root, 'package.json'), '{"type":"module"}');
-    const cliRoot = join(root, 'cli');
-    for (const [name, bytes] of verified) {
-        const file = join(cliRoot, name);
-        await mkdir(dirname(file), {recursive: true});
-        await writeFile(file, bytes);
-    }
+    await writeVerified(join(root, 'cli'), verified);
     await writeFile(join(root, 'bridge.mjs'), `
         import {parentPort} from 'node:worker_threads';
         globalThis.addEventListener = (name, fn) => parentPort.on(name, data => fn({data}));

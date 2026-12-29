@@ -1,7 +1,6 @@
 #!/usr/bin/env node
-import {createHash} from 'node:crypto';
-import {readFile, unlink} from 'node:fs/promises';
-import {join, resolve} from 'node:path';
+import {readInstalled, retireNotices, stageInstalled} from './lib/installed-emulator.mjs';
+import {resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {stagePinnedBrowserAssets} from './lib/stage-pinned-browser-assets.mjs';
 
@@ -27,34 +26,10 @@ const offlineNotices = {
     'NOTICE.md': '4bf5c00e501c07fa792dfd8f294eae41eeb96e302c4479693fdcb62d851e97cd'
 };
 const inventoryHash = '955b3168603a98a7ea46470ab52fc1d50c9ab829c856afaa419dfc0ad8708f1c';
-const digest = bytes => createHash('sha256').update(bytes).digest('hex');
-
-export async function readInstalledCpu(directory) {
-    const inventory = await readFile(join(directory, 'SHA256SUMS'));
-    if (digest(inventory) !== inventoryHash) throw new Error('Unrecognized CPU package inventory');
-    const verified = new Map();
-    for (const line of inventory.toString().trimEnd().split('\n')) {
-        const [expected, name] = line.split('  ');
-        const bytes = await readFile(join(directory, name));
-        if (digest(bytes) !== expected) throw new Error(`CPU package ${name}: SHA-256 mismatch`);
-        verified.set(name, bytes);
-    }
-    return verified;
-}
-
-async function packageInstalledCpu(target, directory) {
-    const verified = await readInstalledCpu(directory);
-    const files = {};
-    for (const name of [...Object.keys(assets), ...Object.keys(offlineNotices)]) {
-        files[name] = digest(verified.get(name));
-    }
-    await stagePinnedBrowserAssets(target, {
-        label: 'Offline CPU ROM runner', files, sourceUrl: name => name
-    }, async name => new Response(verified.get(name)));
-}
+export const readInstalledCpu = directory => readInstalled(directory, inventoryHash, 'CPU');
 
 export async function packagePortableCpu(target, fetchAsset, directory = process.env.CW_PORTABLE_CPU_PACKAGE) {
-    if (directory) return packageInstalledCpu(target, directory);
+    if (directory) return stageInstalled(target, await readInstalledCpu(directory), assets, offlineNotices);
     await stagePinnedBrowserAssets(target, {
         label: 'CPU ROM runner',
         files: assets,
@@ -63,16 +38,7 @@ export async function packagePortableCpu(target, fetchAsset, directory = process
             return source + path;
         }
     }, fetchAsset);
-    // Retire only our own 0.4.1 notices, and only after the pinned MIT
-    // release has been restored in full.
-    for (const [name, hash] of Object.entries(offlineNotices)) {
-        const path = join(target, name);
-        try {
-            if (digest(await readFile(path)) === hash) await unlink(path);
-        } catch (error) {
-            if (error.code !== 'ENOENT') throw error;
-        }
-    }
+    await retireNotices(target, offlineNotices);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
