@@ -320,3 +320,21 @@ The independent reader checks the new original bytes, canonical model joins,
 paired identities and mappings, source/units/gaps, coverage joins and signed
 work from the retained accepted fixed-step packets. It supplements the existing
 six-original reader; earlier successful originals are not replayed.
+
+## Run the focused browser measurement check
+
+Use a fresh qualification worktree with a production GUI build and the
+pinned model-source commit. Generate the same role-persistence report
+used by the hosted gate before running the browser check.
+
+```sh
+node scripts/verify-robot-role-persistence.mjs \
+  --source-ref 8ecbb4c116e4123fb9de18cdb71570c0dad2ceb9 \
+  --output artifacts/sim-lab/sim-lab-role-persistence.json
+node scripts/verify-sim-lab-browser.mjs --part=ui --ui-only=measurements
+```
+
+The report verifies the measurement bindings for all 60 pinned models.
+The browser reads it before checking live force readings and saved
+model comparisons. The generator creates the report once per fresh
+qualification worktree.

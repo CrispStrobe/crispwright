@@ -709,3 +709,34 @@ respectively. Targeting a common 6,400 or 12,800 Hz contact frequency made
 all 16 pairs agree, but both runs then used the same finest contact step.
 That experiment cannot establish convergence under independent refinement
 of the collision itself. The production comparison still uses up to 32 slices at each rate.
+
+## Qualification with CrispCAD document version 120
+
+The combined production build used CrispWright main at `dbab2cf59c`
+and the CAD SDK draft at `e1cddd7bb0`, which pins CrispCAD
+`6ed490b5c`. The built GUI preserved all 957 SDK file digests and all
+22 CAD robot project archives. All 210 tests in the 17 changed Robot Lab
+suites passed.
+
+Touch Chromium passed the forward and reverse gear-bench sequence,
+signed work, joint plots, collision previews and the whole excavator
+scan of 325 body pairs. In the crane replay, the right-front outrigger
+was highlighted at 341.7 ms in the recorded poses and 343.5 ms in the
+every-step comparison. Both runs exercised the 36 mm hoist limit and
+reversed to pay out the line.
+
+The browser measurement check exercised native slider and screw readings,
+accepted-step period and work, CSV download and project save and reopen.
+The independent reader verified the two-model SB3 and its source bindings,
+593 fixed-step samples and the coverage joins for 60 models and 493 role
+packs. See [the local measurement procedure](ROBOT-LAB-MEASUREMENTS.md#run-the-focused-browser-measurement-check).
+
+Desktop and touch Chromium passed the Robots blocker notice lifecycle,
+the switch from Robots through Code to CAD, the persisted CAD session
+and host Undo. Touch Chromium also reopened a saved version 120 drawing,
+exported the SVG detail and centre marks, and undid the edit.
+
+Quasar Press ran its default index, press and ejection cycle from the
+project controls through Circuit to the CAD joints, then passed Stop and
+Reset. A separate CAD-disabled production build passed the browser check
+with a saved CAD opt-in. The CAD tab, setting and SDK payload were absent.
