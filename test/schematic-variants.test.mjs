@@ -34,6 +34,26 @@ test('--all-variants renders distinct seated and flat SVGs for default and devic
     for (const row of rows) assert.match(readFileSync(join(cwd, 'out', row.id + '.svg'), 'utf8'), /<svg/);
 });
 
+test('Pocket Calculator exports the same Pico pins with and without a breadboard', t => {
+    const out = mkdtempSync(join(tmpdir(), 'calculator-schematic-'));
+    t.after(() => rmSync(out, {recursive: true, force: true}));
+    const render = suffix => {
+        const name = 'circuit' + suffix;
+        execFileSync(process.execPath, [
+            'scripts/render-schematic.mjs', '--circuit', join(gallery, '70-calculator', name + '.json'),
+            '--check', '--out', out
+        ], {cwd: root});
+        return readFileSync(join(out, '70-calculator-' + name + '.svg'), 'utf8');
+    };
+    // Only the flat file has explicit Pico terminals. Both must use the
+    // board model's order so changing the layout keeps the Pico pins in place.
+    const seated = render('');
+    const flat = render('-flat');
+    assert.match(flat, />gp0<\/text>/);
+    assert.match(flat, />gp1<\/text>/);
+    assert.ok(seated === flat, 'seating the calculator changed its exported schematic');
+});
+
 test('packed Serial Pot keeps the selected MCU when switching breadboard layouts', async () => {
     const id = 'arduino-sk-p14-serial-pot';
     const pack = {};

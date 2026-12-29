@@ -14,6 +14,8 @@ import path from 'node:path';
 import process from 'node:process';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {getDevice} from 'cw-board/devices.js';
+import {registerAllDevices} from 'cw-board/register-all.js';
 import {renderSchematicSvg} from 'cw-circuit-ui/model/schematic-svg.js';
 import {Circuit} from 'cw-circuit-ui/model/circuit.js';
 import {setEngine} from 'cw-circuit-ui/engine.js';
@@ -27,7 +29,15 @@ class AuditBoard {
     setNetlist () {}
     snapshot () { return null; }
 }
-setEngine({BoardImpl: AuditBoard, inferNetlist: () => ({}), checkWiring: () => []});
+// Match CircuitTab's terminal order when a seated part omits terminals.
+// STC models use the selected package's sidecar instead of the generic chip.
+registerAllDevices();
+setEngine({
+    BoardImpl: AuditBoard,
+    inferNetlist: () => ({}),
+    checkWiring: () => [],
+    getDevice: kind => kind === 'stc_mcu' ? null : getDevice(kind)
+});
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
