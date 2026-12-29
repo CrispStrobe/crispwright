@@ -9,6 +9,56 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Reuse compiler tokens across parser passes and index keyword matches by their first character.
+- Decode tokenized BASIC with fewer framing scans and direct lookups for tokens and literal tails.
+- Scan source characters in one pass and avoid temporary line records during source preparation.
+- Refuse changing compiler inputs and check locked SDLIDE and library sizes before reading their bytes.
+- Stop and reap PlatformIO subprocesses on timeout or cancellation in standalone POSIX SDK builds.
+- Stop and reap compact, legacy, AVR, WASM and SDK tooling through the shared compiler process runner.
+- Stop POSIX compiler subprocesses on cancellation, timeout or excessive logs before releasing their retained workspace.
+- Isolate concurrent builds that share a retained compiler workspace.
+- Isolate toolchain builds when scratch files would overlap the requested outputs in a retained build directory.
+- Roll back AVR, Pico, freestanding and legacy artifact sets when publication fails.
+- Restore SDK firmware companions when publication fails and retain recovery files when a rollback is blocked.
+- Stage SDK projects and firmware packages under fixed filenames, preserve validated bytes and refuse output aliases.
+- Publish validated compact and legacy artifacts from private staging and protect EM companions during rollback.
+- Publish the exact validated WASM, AVR and cross-compiler artifacts and recheck output aliases before replacing files.
+- Refuse overlapping compiler output paths before emitting C and hash staged native, Uno and Pico artifacts before publication.
+- Protect compiler input files before publishing generated C and support long output names.
+- Stream compiled app resource hashes and refuse inputs that change size during verification.
+- Publish bundles from private staging directories and support long native SDL output names.
+- Protect headless bundle inputs and build receipts from output aliases.
+- Check standalone SDL web output aliases before reading payloads and again before publication.
+- Check native SDL output aliases before reading payloads and again before publication.
+- Check native SDL archive path conflicts before reading payload files.
+- Resolve native SDL pack inputs once and keep launcher symlinks inside the pack.
+- Use native CRC32 for macOS app ZIPs when Node provides it.
+- Stream macOS app ZIPs to disk and publish signed archives in chunks after verification.
+- Compare macOS signed resources in chunks before and after ZIP extraction.
+- Check macOS app ZIP layout before signing without building an unsigned archive.
+- Check native SDL archive limits before reading runtime files and application assets.
+- Stream native SDL executable bundles and skip unused archive copies for macOS apps.
+- Index native SDL archive and macOS ZIP paths by file and directory.
+- Batch small HTML fragments when writing standalone SDL web bundles.
+- Validate SDL web asset paths without scanning every previous asset.
+- Count every embedded runtime asset alias against the standalone SDL web bundle limit.
+- Enforce standalone SDL bundle input limits before allocating file buffers.
+- Stream standalone SDL web bundle generation to its atomic output file.
+- Drop embedded Base64 assets from standalone SDL pages after decoding or cancellation.
+- Let standalone SDL web pages stream Wasm compilation from their embedded runtime blob.
+- Decode standalone SDL web assets directly to bytes on modern browsers and mount them without another copy.
+- Keep standalone SDL output available to download after a capture read fails.
+- Keep standalone SDL web pages responsive during large keyboard pastes.
+- Keep standalone SDL keyboard writes ordered and release pending input on Stop.
+- Release embedded SDL runtime URLs after Stop or startup failure and cancel pending script loads.
+- Preserve standalone SDL web completion and failure reported during startup.
+- Let standalone SDL web pages wait for renderer completion when capture is off.
+- Update the standalone SDL web capture preview with new bytes only.
+- Avoid a second copy of browser SDL workspace files when mounting or syncing them.
+- Avoid a duplicate copy of the program when SDLIDE Run launches a workspace file.
+- Let browser SDL CHAIN replace directories emptied by earlier CHAIN attempts.
+- Check all browser SDL CHAIN workspace paths before applying file edits.
+- Let browser SDL CHAIN sync a file that replaces a directory emptied by the compiled program.
 - Prevent compiled WASM file creation from introducing a file and directory path conflict.
 - Report conflicting file and directory paths before loading a browser SDL workspace.
 - Skip loading the browser SDL renderer when Stop cancels startup before its

@@ -1,30 +1,37 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Store-only ZIP32 with explicit POSIX modes. No host zip program is required.
+import {createReadStream} from 'node:fs';
 import {chmod, lstat, mkdir, mkdtemp, readFile, readlink, rm, symlink, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
+import * as zlib from 'node:zlib';
+import {createBundlePathIndex} from './bundle-paths.mjs';
 import {macOSSigningConfiguration, macOSSigningArguments, macOSNotaryArguments,
     runMacOSSigningTool, verifyMacOSDeveloperID} from './sdl-macos-signing.mjs';
-const table = Uint32Array.from({length: 256}, (_, value) => {
-    for (let bit = 0; bit < 8; bit++) value = value & 1 ? 0xedb88320 ^ value >>> 1 : value >>> 1;
-    return value >>> 0;
-});
-function crc32(bytes) {
-    let crc = 0xffffffff;
-    for (const byte of bytes) crc = table[(crc ^ byte) & 255] ^ crc >>> 8;
-    return (crc ^ 0xffffffff) >>> 0;
+const crc32 = zlib.crc32 ?? createCRC32Fallback();
+function createCRC32Fallback() {
+    const table = Uint32Array.from({length: 256}, (_, value) => {
+        for (let bit = 0; bit < 8; bit++) value = value & 1 ? 0xedb88320 ^ value >>> 1 : value >>> 1;
+        return value >>> 0;
+    });
+    return bytes => {
+        let crc = 0xffffffff;
+        for (let index = 0; index < bytes.length; index++)
+            crc = table[(crc ^ bytes[index]) & 255] ^ crc >>> 8;
+        return (crc ^ 0xffffffff) >>> 0;
+    };
 }
 function validateEntries(entries) {
     if (!Array.isArray(entries) || entries.length > 10000) throw new Error('SDL application exceeds ZIP entry limit');
-    const paths = new Map();
+    const paths = new Map(), addPath = createBundlePathIndex();
     for (const entry of entries) {
         if (typeof entry?.path !== 'string' || !entry.path || entry.path.startsWith('/') ||
             /[\\\x00-\x1f\x7f]/.test(entry.path) ||
             entry.path.split('/').some(part => !part || part === '.' || part === '..')) throw new Error('Invalid app archive path');
         const path = entry.path.normalize('NFC').toLowerCase();
-        if (paths.has(path)) throw new Error('Duplicate app archive path: ' + entry.path);
-        for (const existing of paths.keys()) if (existing.startsWith(path + '/') || path.startsWith(existing + '/'))
-            throw new Error('Conflicting app archive file and directory paths: ' + entry.path);
+        const conflict = addPath(path);
+        if (conflict === 'duplicate') throw new Error('Duplicate app archive path: ' + entry.path);
+        if (conflict) throw new Error('Conflicting app archive file and directory paths: ' + entry.path);
         paths.set(path, entry);
     }
     for (const entry of entries) if (Object.hasOwn(entry, 'symlink')) {
@@ -39,24 +46,52 @@ function validateEntries(entries) {
             throw new Error('Invalid internal SDL runtime symlink: ' + entry.path);
     }
 }
-const entryBytes = entry => Buffer.from(Object.hasOwn(entry, 'symlink') ? entry.symlink : entry.bytes);
-async function readEntry(root, entry) {
-    const path = join(root, entry.path), info = await lstat(path);
-    if (Object.hasOwn(entry, 'symlink')) {
-        if (!info.isSymbolicLink()) throw new Error('macOS runtime symlink was replaced: ' + entry.path);
-        return Buffer.from(await readlink(path));
-    }
-    if (!info.isFile() || info.isSymbolicLink()) throw new Error('macOS app file type changed: ' + entry.path);
-    return readFile(path);
-}
-export function createMacAppZip(entries) {
-    const chunks = [], directory = []; let offset = 0, centralSize = 0;
+const entryBytes = entry => {
+    const data = Object.hasOwn(entry, 'symlink') ? entry.symlink : entry.bytes;
+    return Buffer.isBuffer(data) ? data : Buffer.from(data);
+};
+const localHeaderSize = 30;
+const zipLimit = 512 * 1024 * 1024;
+function zipLayout(entries) {
     validateEntries(entries);
-    for (const entry of entries) {
+    let offset = 0;
+    const records = entries.map(entry => {
         const path = Buffer.from(entry.path), data = entryBytes(entry);
-        if (path.length > 65535 || data.length > 512 * 1024 * 1024 || offset + data.length > 512 * 1024 * 1024)
+        if (path.length > 65535 || data.length > zipLimit || offset + data.length > zipLimit)
             throw new Error('SDL application exceeds ZIP size limit');
-        const crc = crc32(data), header = Buffer.alloc(30), central = Buffer.alloc(46);
+        const record = {entry, path, data, offset};
+        offset += localHeaderSize + path.length + data.length;
+        return record;
+    });
+    return {records, centralOffset: offset};
+}
+async function regularAppFile(root, entry) {
+    const path = join(root, entry.path);
+    if (!(await lstat(path)).isFile()) throw new Error('macOS app file type changed: ' + entry.path);
+    return path;
+}
+async function verifyEntry(root, entry, message) {
+    const expected = entryBytes(entry);
+    const mismatch = () => new Error(message + entry.path);
+    if (Object.hasOwn(entry, 'symlink')) {
+        const path = join(root, entry.path);
+        if (!(await lstat(path)).isSymbolicLink()) throw new Error('macOS runtime symlink was replaced: ' + entry.path);
+        if (!(await readlink(path, {encoding: 'buffer'})).equals(expected)) throw mismatch();
+        return;
+    }
+    const path = await regularAppFile(root, entry);
+    let offset = 0;
+    for await (const chunk of createReadStream(path)) {
+        if (!chunk.equals(expected.subarray(offset, offset + chunk.length))) throw mismatch();
+        offset += chunk.length;
+    }
+    if (offset !== expected.length) throw mismatch();
+}
+export function* createMacAppZipChunks(entries) {
+    const {records, centralOffset} = zipLayout(entries);
+    const directory = []; let centralSize = 0;
+    for (const {entry, path, data, offset} of records) {
+        const crc = crc32(data), header = Buffer.alloc(localHeaderSize), central = Buffer.alloc(46);
         header.writeUInt32LE(0x04034b50); header.writeUInt16LE(20, 4); header.writeUInt16LE(0x800, 6);
         header.writeUInt16LE(0x21, 12); // Fixed 1980-01-01 timestamp.
         header.writeUInt32LE(crc, 14); header.writeUInt32LE(data.length, 18); header.writeUInt32LE(data.length, 22);
@@ -67,21 +102,30 @@ export function createMacAppZip(entries) {
         const mode = Object.hasOwn(entry, 'symlink') ? 0o120777 : entry.executable ? 0o100755 : 0o100644;
         central.writeUInt32LE((mode << 16) >>> 0, 38);
         central.writeUInt32LE(offset, 42);
-        chunks.push(header, path, data); directory.push(central, path);
-        offset += header.length + path.length + data.length; centralSize += central.length + path.length;
+        directory.push(central, path);
+        centralSize += central.length + path.length;
+        yield header;
+        yield path;
+        yield data;
     }
     const footer = Buffer.alloc(22); footer.writeUInt32LE(0x06054b50); footer.writeUInt16LE(entries.length, 8);
-    footer.writeUInt16LE(entries.length, 10); footer.writeUInt32LE(centralSize, 12); footer.writeUInt32LE(offset, 16);
-    return Buffer.concat([...chunks, ...directory, footer]);
+    footer.writeUInt16LE(entries.length, 10); footer.writeUInt32LE(centralSize, 12); footer.writeUInt32LE(centralOffset, 16);
+    yield* directory;
+    yield footer;
+}
+
+export function createMacAppZip(entries) {
+    return Buffer.concat([...createMacAppZipChunks(entries)]);
 }
 
 /** Seal the actual completed app, not the standalone launcher. Native signing
  * changes the main Mach-O signature and adds CodeResources. All other input
- * bytes (including the independently signed runtime) must survive intact. */
-export async function createSignedMacAppDistribution(entries, {configuration = macOSSigningConfiguration()} = {}) {
+ * bytes (including the independently signed runtime) must survive intact.
+ * The consumer reads the verified ZIP before its staging directory is removed. */
+export async function withSignedMacAppDistribution(entries, consume, {configuration = macOSSigningConfiguration()} = {}) {
     if (process.platform !== 'darwin') throw new Error('Signing the macOS app requires macOS');
     // Validate archive bounds and paths before creating staging files.
-    createMacAppZip(entries);
+    zipLayout(entries);
     const prefix = 'CrispBASIC.app/Contents/';
     const main = prefix + 'MacOS/launcher', seal = prefix + '_CodeSignature/CodeResources';
     const staging = await mkdtemp(join(tmpdir(), 'crispbasic-sign-'));
@@ -108,19 +152,21 @@ export async function createSignedMacAppDistribution(entries, {configuration = m
         if (configuration.mode === 'developer-id') verifyMacOSDeveloperID(app);
         const signed = [];
         for (const entry of entries) {
-            const bytes = await readEntry(staging, entry);
-            if (entry.path !== main && !bytes.equals(entryBytes(entry)))
-                throw new Error('macOS signing altered an unexpected payload: ' + entry.path);
-            signed.push(Object.hasOwn(entry, 'symlink') ? {...entry} : {...entry, bytes});
+            if (entry.path === main) {
+                signed.push({...entry, bytes: await readFile(await regularAppFile(staging, entry))});
+            } else {
+                await verifyEntry(staging, entry, 'macOS signing altered an unexpected payload: ');
+                signed.push(entry);
+            }
         }
         const sealBytes = await readFile(join(staging, seal));
         if (!sealBytes.length) throw new Error('macOS resource signature is missing');
         signed.push({path: seal, bytes: sealBytes});
-        let bytes = createMacAppZip(signed), notarization = null;
+        let notarization = null;
         const distribution = join(staging, 'distribution.zip');
         if (configuration.notarizationProfile) {
             const submission = join(staging, 'submission.zip');
-            await writeFile(submission, bytes, {flag: 'wx'});
+            await writeFile(submission, createMacAppZipChunks(signed), {flag: 'wx'});
             const response = runMacOSSigningTool('/usr/bin/xcrun', macOSNotaryArguments('submit', submission, configuration), {timeout: 21 * 60 * 1000});
             const accepted = JSON.parse(response.stdout.toString('utf8'));
             if (accepted.status !== 'Accepted' || !/^[a-f0-9-]{36}$/i.test(accepted.id ?? ''))
@@ -132,10 +178,9 @@ export async function createSignedMacAppDistribution(entries, {configuration = m
             // Apple tickets may use extended filesystem metadata. ditto keeps
             // that metadata; the deterministic ZIP writer deliberately does not.
             runMacOSSigningTool('/usr/bin/ditto', ['-c', '-k', '--sequesterRsrc', '--keepParent', app, distribution]);
-            bytes = await readFile(distribution);
-            if (bytes.length > 512 * 1024 * 1024) throw new Error('Notarized SDL application exceeds ZIP size limit');
+            if ((await lstat(distribution)).size > zipLimit) throw new Error('Notarized SDL application exceeds ZIP size limit');
             notarization = {id: accepted.id, status: accepted.status, stapled: true, log};
-        } else await writeFile(distribution, bytes, {flag: 'wx'});
+        } else await writeFile(distribution, createMacAppZipChunks(signed), {flag: 'wx'});
         // Verify the exact archive bytes that will be delivered. A valid
         // staging app alone does not establish that its resource seal or
         // extended-metadata ticket survived ZIP creation and extraction.
@@ -146,15 +191,23 @@ export async function createSignedMacAppDistribution(entries, {configuration = m
         sign(['--verify', '--strict', '--deep', restoredApp]);
         if (configuration.mode === 'developer-id') verifyMacOSDeveloperID(restoredApp);
         for (const entry of signed) {
-            if (!(await readEntry(extracted, entry)).equals(entryBytes(entry)))
-                throw new Error('macOS distribution archive altered a signed payload: ' + entry.path);
+            await verifyEntry(extracted, entry, 'macOS distribution archive altered a signed payload: ');
         }
         if (notarization) runMacOSSigningTool('/usr/bin/xcrun', ['stapler', 'validate', restoredApp]);
-        return {bytes, signing: {mode: configuration.mode, hardenedRuntime: configuration.mode === 'developer-id',
+        await consume(distribution);
+        return {signing: {mode: configuration.mode, hardenedRuntime: configuration.mode === 'developer-id',
             secureTimestamp: configuration.mode === 'developer-id'}, notarization,
             archiveVerification: {signatureVerified: true, payloadBytesVerified: true,
                 stapledTicketVerified: Boolean(notarization)}};
     } finally { await rm(staging, {recursive: true, force: true}); }
+}
+
+export async function createSignedMacAppDistribution(entries, options) {
+    let bytes;
+    const distribution = await withSignedMacAppDistribution(entries, async filename => {
+        bytes = await readFile(filename);
+    }, options);
+    return {bytes, ...distribution};
 }
 
 export async function createSignedMacAppZip(entries, options) {

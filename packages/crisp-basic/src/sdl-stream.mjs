@@ -70,9 +70,11 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
     if (signal?.aborted) throw error('cancelled', 'SDL stream startup was cancelled');
     if (!globalThis.crossOriginIsolated || typeof SharedArrayBuffer !== 'function')
         throw error('isolation-required', 'The SDL stream needs HTTP cross-origin isolation headers and SharedArrayBuffer');
-    const snapshot = workspace === undefined ? undefined : copyWorkspace(workspace);
-    const files = snapshot && Object.entries(snapshot);
-    if (files) {
+    const hasWorkspace = workspace !== undefined;
+    let files;
+    if (hasWorkspace) {
+        const snapshot = copyWorkspace(workspace);
+        files = Object.entries(snapshot);
         for (const [name] of files) {
             for (let slash = name.indexOf('/'); slash !== -1; slash = name.indexOf('/', slash + 1)) {
                 const parent = name.slice(0, slash);
@@ -139,6 +141,7 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
         if (transportWaiter) Atomics.notify(transportWaiter, 0, 1);
         signal?.removeEventListener('abort', abort);
         if (release) {
+            files = undefined;
             // A provider can call dispose() from its abort handler.
             const renderer = runtime;
             hostRequests.abort();
@@ -239,7 +242,7 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                     for (const [name, bytes] of files) {
                         const path = '/workspace/' + name;
                         module.FS.mkdirTree(path.slice(0, path.lastIndexOf('/')));
-                        module.FS.writeFile(path, bytes);
+                        module.FS.writeFile(path, bytes, {canOwn: true});
                     }
                     module.ENV.CRISP_BASIC_PROGRAM_PATH = '/workspace/program.bas';
                     module.ENV.CRISP_BASIC_CWD = '/workspace';
@@ -255,6 +258,7 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
             check();
             return createModule(moduleOptions);
         }).then(module => {
+            files = undefined;
             runtime = module;
             if (terminal()) shutdown();
             return module;
@@ -340,30 +344,71 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
         };
         const applyWorkspaceChanges = changes => {
             const fs = runtime.FS;
+            // Validate against the planned filesystem before touching any files.
+            const paths = new Map(), mutations = [];
+            const stage = (path, kind, commit) => {
+                paths.set(path, kind);
+                mutations.push(commit);
+            };
+            const kindAt = path => {
+                if (paths.has(path)) return paths.get(path);
+                const status = fs.analyzePath(path, true);
+                if (!status.exists) return null;
+                if (fs.isDir(status.object.mode)) return 'directory';
+                return fs.isFile(status.object.mode) ? 'file' : 'other';
+            };
+            const removeEmptyTree = path => {
+                for (const [name, kind] of paths) {
+                    if (kind === 'file' && name.startsWith(path + '/')) return false;
+                }
+                const directories = [path];
+                for (let index = 0; index < directories.length; index++) {
+                    const directory = directories[index];
+                    for (const entry of fs.readdir(directory)) {
+                        if (entry === '.' || entry === '..') continue;
+                        const child = directory + '/' + entry;
+                        const kind = kindAt(child);
+                        if (kind === null) continue;
+                        if (kind !== 'directory') return false;
+                        directories.push(child);
+                    }
+                }
+                // Every descendant is empty after planned file deletions.
+                for (const directory of directories.reverse())
+                    stage(directory, null, () => fs.rmdir(directory));
+                return true;
+            };
             const filePath = (name, create) => {
                 const parts = ['workspace', ...name.split('/')], leaf = parts.pop();
                 let directory = '';
                 for (const part of parts) {
                     directory += '/' + part;
-                    const status = fs.analyzePath(directory, true);
-                    if (!status.exists) {
+                    const kind = kindAt(directory);
+                    if (kind === null) {
                         if (!create) return null;
-                        fs.mkdir(directory);
-                    } else if (!fs.isDir(status.object.mode)) {
+                        const path = directory;
+                        stage(path, 'directory', () => fs.mkdir(path));
+                    } else if (kind !== 'directory') {
                         throw error('workspace-path', 'SDL workspace parent is not a directory');
                     }
                 }
-                const path = directory + '/' + leaf, status = fs.analyzePath(path, true);
-                if (status.exists && !fs.isFile(status.object.mode))
+                const path = directory + '/' + leaf, kind = kindAt(path);
+                if (kind !== null && kind !== 'file' &&
+                    !(create && kind === 'directory' && removeEmptyTree(path)))
                     throw error('workspace-path', 'SDL workspace destination is not a regular file');
-                return create || status.exists ? path : null;
+                return create || kind === 'file' ? path : null;
             };
+            const updates = Object.entries(changes.files);
             for (const name of changes.deleted) {
                 const path = filePath(name, false);
-                if (path !== null) fs.unlink(path);
+                if (path === null) continue;
+                stage(path, null, () => fs.unlink(path));
             }
-            for (const [name, bytes] of Object.entries(changes.files))
-                fs.writeFile(filePath(name, true), bytes);
+            for (const [name, bytes] of updates) {
+                const path = filePath(name, true);
+                stage(path, 'file', () => fs.writeFile(path, bytes, {canOwn: true}));
+            }
+            for (const commit of mutations) commit();
         };
 
         const stream = {
@@ -470,7 +515,7 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                     if ((workspaceChanges !== undefined || workspaceProgram !== undefined) && queuedWorkspaceUpdate)
                         throw error('queue-limit', 'Await the outstanding SDL workspace request');
                     if (workspaceChanges !== undefined) {
-                        if (operation !== GRAPHICS_OPERATIONS.WEB_CHAIN || files === undefined)
+                        if (operation !== GRAPHICS_OPERATIONS.WEB_CHAIN || !hasWorkspace)
                             throw error('workspace-path', 'Workspace changes require browser CHAIN and an initialized SDL workspace');
                         changes = copyWorkspaceChanges(workspaceChanges, true);
                     }

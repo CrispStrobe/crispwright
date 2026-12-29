@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Real AVR and standalone WASI builds; no host-executable fallback.
-import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {copyFile, mkdir, mkdtemp, readFile, realpath, rename, rm, stat} from 'node:fs/promises';
+import {chmod, copyFile, mkdir, mkdtemp, readFile, rm, stat, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {isEmscriptenCommand, resolveNativeTool, resolveToolCommand} from './toolchain-command.mjs';
 
 import {listExtendedCompilerTargets, resolveExtendedCompilerTarget} from './compiler-target-catalog.mjs';
 import {guestImportArity} from './assembler/guest.mjs';
 import {inspectCompiledWasmDeclarations} from './compiled-wasm.mjs';
+import {publishArtifact, publishArtifactSet} from './artifact-output.mjs';
+import {assertDistinctArtifactPaths} from './compiler-output-paths.mjs';
+import {runWorkspaceTool} from './compiler-workspace-tool.mjs';
 export {listExtendedCompilerTargets, resolveExtendedCompilerTarget};
 
 class ExtendedBuildError extends Error {
@@ -22,88 +24,27 @@ async function linkerPath(value, BuildError) {
 }
 const companion = output => path.join(path.dirname(output), `${path.parse(output).name}.elf`);
 
-async function runTool(executable, args, {cwd, timeoutMs, signal}, commands, BuildError) {
-    if (typeof executable !== 'string' || !executable || executable.includes('\0')) throw new TypeError('Compiler executable must be a nonempty executable name or path');
+async function runTool(executable, args, options, commands, BuildError) {
+    if (typeof executable !== 'string' || !executable || executable.includes('\0'))
+        throw new TypeError('Compiler executable must be a nonempty executable name or path');
     let command;
     try { command = resolveToolCommand(executable, args); }
     catch (error) { throw new BuildError('toolchain-unavailable', error.message); }
-    commands.push(command);
-    return new Promise((resolve, reject) => {
-        let done = false, stdout = '', stderr = '', bytes = 0, timer;
-        const finish = (error, result) => {
-            if (done) return;
-            done = true; clearTimeout(timer);
-            error ? reject(error) : resolve(result);
-        };
-        let child;
-        const processGroup = process.platform !== 'win32';
-        try {
-            child = spawn(command.executable, command.args, {
-                cwd, stdio: ['ignore', 'pipe', 'pipe'], signal, shell: false, detached: processGroup
-            });
-        } catch (error) { finish(new BuildError('toolchain-unavailable', `${executable}: ${error.message}`, {command})); return; }
-        const stopTool = () => {
-            // Clang and the linker inherit the driver's process group.
-            if (processGroup && child.pid) {
-                try { process.kill(-child.pid, 'SIGKILL'); return; }
-                catch (error) { if (error.code === 'ESRCH') return; }
-            }
-            child.kill('SIGKILL');
-        };
-        timer = setTimeout(() => {
-            stopTool();
-            finish(new BuildError('build-timeout', `${executable} exceeded ${timeoutMs} ms`, {command, stdout, stderr}));
-        }, timeoutMs);
-        const collect = stream => chunk => {
-            bytes += chunk.length;
-            if (bytes > 1024 * 1024) {
-                stopTool();
-                finish(new BuildError('build-output-limit', 'C toolchain output exceeded 1 MiB', {command}));
-            } else if (stream === 'stdout') stdout += chunk;
-            else stderr += chunk;
-        };
-        child.stdout.on('data', collect('stdout')); child.stderr.on('data', collect('stderr'));
-        child.once('error', error => {
-            if (error.name === 'AbortError') stopTool();
-            finish(new BuildError(error.name === 'AbortError' ? 'build-cancelled' : 'toolchain-unavailable',
-                `${executable}: ${error.message}`, {command, stdout, stderr}));
-        });
-        child.once('close', (code, signal) => code === 0 ? finish(null, {stdout, stderr}) : finish(new BuildError('build-failed',
-            `${executable} failed (${signal || code})${stderr ? `\n${stderr.trim()}` : ''}`, {command, stdout, stderr, exitCode: code})));
-    });
+    return runWorkspaceTool(command.executable, command.args, options, commands,
+        (code, message, details) => new BuildError(code, message, details));
 }
 
-async function canonicalPath(filename) {
-    try { return await realpath(filename); }
-    catch (error) {
-        if (error.code !== 'ENOENT') throw error;
-        const parent = path.dirname(filename);
-        if (parent === filename) throw error;
-        return path.join(await canonicalPath(parent), path.basename(filename));
-    }
-}
-
-async function protectSource(source, destinations) {
-    const sourceCanonical = await realpath(source), sourceStat = await stat(source);
-    const seen = new Set();
-    for (const destination of destinations) {
-        const canonical = await canonicalPath(destination);
-        let destinationStat;
-        try { destinationStat = await stat(destination); } catch (error) { if (error.code !== 'ENOENT') throw error; }
-        if (canonical === sourceCanonical || (destinationStat && destinationStat.dev === sourceStat.dev && destinationStat.ino === sourceStat.ino))
-            throw new TypeError('Compiler artifacts must not replace their generated C input');
-        if (seen.has(canonical)) throw new TypeError('Compiler artifact paths must be distinct');
-        seen.add(canonical);
-    }
-}
-
-async function publish(source, destination, format) {
-    const bytes = await readFile(source);
+function compilerProduct(source, bytes, destination, format) {
     if (!bytes.length) throw new ExtendedBuildError('invalid-artifact', `Compiler produced an empty ${format} artifact`);
-    const temporary = `${destination}.crispbasic-${process.pid}-${Math.random().toString(16).slice(2)}`;
-    try { await copyFile(source, temporary); await rename(temporary, destination); }
-    finally { await rm(temporary, {force: true}); }
-    return {path: destination, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'), format};
+    return {
+        destination,
+        async writeArtifact(artifact) {
+            const mode = (await stat(source)).mode & 0o777;
+            await writeFile(artifact, bytes, {flag: 'wx', mode});
+            await chmod(artifact, mode);
+            return {path: destination, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'), format};
+        }
+    };
 }
 
 const wasiImports = new Set(['args_get', 'args_sizes_get', 'environ_get', 'environ_sizes_get', 'clock_time_get',
@@ -181,7 +122,7 @@ function verifyIntelHex(bytes, BuildError) {
 export async function buildExtendedCompiledC({sourcePath, target: targetName, output, cc, buildDirectory,
     timeoutMs = 120000, signal, objcopy = process.env.AVR_OBJCOPY || 'avr-objcopy', size = process.env.AVR_SIZE || 'avr-size',
     wasiSdkPath = process.env.WASI_SDK_PATH, wasiSysroot = process.env.WASI_SYSROOT, wasmLd = process.env.WASM_LD,
-    memoryBytes = 16 * 1024 * 1024, stackBytes: requestedStack, debugLines = false} = {},
+    memoryBytes = 16 * 1024 * 1024, stackBytes: requestedStack, debugLines = false, additionalInputs = []} = {},
     {CompilerBuildError: BuildError = ExtendedBuildError} = {}) {
     const target = resolveExtendedCompilerTarget(targetName);
     if (!target) throw new TypeError(`Unknown extended compiler target ${JSON.stringify(targetName)}`);
@@ -191,7 +132,10 @@ export async function buildExtendedCompiledC({sourcePath, target: targetName, ou
     if (!destination.endsWith(wasm ? '.wasm' : '.hex')) throw new TypeError(`${target.id} output must use the ${wasm ? '.wasm' : '.hex'} extension`);
     if (!(await stat(source)).isFile()) throw new TypeError('Generated C source must be a regular file');
     const destinations = wasm ? [destination] : [destination, companion(destination)];
-    await protectSource(source, destinations);
+    const inputs = [source, ...additionalInputs.map(filename => path.resolve(filename))];
+    const checkOutput = () => assertDistinctArtifactPaths(inputs, destinations,
+        'Compiler artifacts must not replace their generated C input or other compiler inputs');
+    await checkOutput();
     if (wasm && requestedStack !== undefined && (!Number.isSafeInteger(requestedStack) ||
         requestedStack < 1024 || requestedStack % 16 || requestedStack >= memoryBytes))
         throw new TypeError('WASM stack must be a positive multiple of 16, at least 1024 bytes and smaller than memory');
@@ -202,9 +146,9 @@ export async function buildExtendedCompiledC({sourcePath, target: targetName, ou
     await mkdir(stagingRoot, {recursive: true});
     // Always isolate intermediates, including when a caller retains a build directory.
     const work = await mkdtemp(path.join(stagingRoot, '.crispbasic-build-'));
-    const commands = [], artifacts = [], runOptions = {cwd: work, timeoutMs, signal};
+    const commands = [], runOptions = {cwd: work, timeoutMs, signal};
     const run = (executable, args) => runTool(executable, args, runOptions, commands, BuildError);
-    let resources, abi;
+    let resources, abi, artifacts, retainedBackups = [];
     try {
         const stagedSource = path.join(work, 'program.c');
         await copyFile(source, stagedSource);
@@ -219,7 +163,9 @@ export async function buildExtendedCompiledC({sourcePath, target: targetName, ou
                     throw new BuildError('toolchain-incompatible', `${target.id} requires AVR GCC and avr-libc with binary64 (-mdouble=64 -mlong-double=64) support`, {command: error.command, stderr: error.stderr});
                 throw error;
             }
-            verifyAvrElf(await readFile(path.join(work, 'program.elf')), BuildError);
+            const elfPath = path.join(work, 'program.elf');
+            const elf = await readFile(elfPath);
+            verifyAvrElf(elf, BuildError);
             const report = await run(size, ['-A', 'program.elf']);
             const sections = Object.fromEntries([...report.stdout.matchAll(/^\s*(\.\S+)\s+(\d+)\s+/gm)].map(match => [match[1], Number(match[2])]));
             if (!Object.hasOwn(sections, '.text')) throw new BuildError('invalid-size-report', 'avr-size did not report an ELF .text section');
@@ -230,8 +176,12 @@ export async function buildExtendedCompiledC({sourcePath, target: targetName, ou
             if (resources.flashBytes > resources.flashLimitBytes || resources.staticRamBytes > resources.staticRamLimitBytes)
                 throw new BuildError('board-capacity', `${target.id} image exceeds its flash/SRAM budget (${resources.flashBytes}/${resources.flashLimitBytes} flash, ${resources.staticRamBytes}/${resources.staticRamLimitBytes} static RAM bytes)`, {resources});
             await run(objcopy, ['-O', 'ihex', '-R', '.eeprom', 'program.elf', 'program.hex']);
-            verifyIntelHex(await readFile(path.join(work, 'program.hex')), BuildError);
-            artifacts.push(await publish(path.join(work, 'program.hex'), destination, 'ihex'), await publish(path.join(work, 'program.elf'), companion(destination), 'elf'));
+            const hexPath = path.join(work, 'program.hex');
+            const hex = await readFile(hexPath);
+            verifyIntelHex(hex, BuildError);
+            const products = [compilerProduct(hexPath, hex, destination, 'ihex'),
+                compilerProduct(elfPath, elf, destinations[1], 'elf')];
+            ({artifacts, retainedBackups} = await publishArtifactSet(products, {checkOutput, signal}));
         } else {
             const compiler = cc || process.env.WASI_CC || (wasiSdkPath && path.join(wasiSdkPath, 'bin', 'clang')) || process.env.EMCC || 'emcc';
             const emscripten = isEmscriptenCommand(compiler);
@@ -258,13 +208,17 @@ export async function buildExtendedCompiledC({sourcePath, target: targetName, ou
             if (traps && !emscripten) flags.push('-mllvm', '-wasm-enable-sjlj', '-mexception-handling');
             await run(compiler, [...flags, 'program.c', '-lm', ...(traps && !emscripten ? ['-lsetjmp'] : []),
                 '-o', 'program.wasm']);
-            try { abi = verifyCompiledWasm(await readFile(path.join(work, 'program.wasm')), target.id, memoryBytes); }
+            const wasmPath = path.join(work, 'program.wasm');
+            const bytes = await readFile(wasmPath);
+            try { abi = verifyCompiledWasm(bytes, target.id, memoryBytes); }
             catch (error) { throw new BuildError('invalid-artifact', error.message); }
             resources = {linearMemoryBytes: memoryBytes, stackBytes, memoryGrowth: false, numericFormat: 'binary64'};
-            artifacts.push(await publish(path.join(work, 'program.wasm'), destination, 'wasm'));
+            const product = compilerProduct(wasmPath, bytes, destination, 'wasm');
+            artifacts = [await publishArtifact(destination, {overwrite: true, checkOutput}, product.writeArtifact)];
         }
         return {schemaVersion: 1, target: target.id, backend: 'c99', toolchain: target.toolchain, artifacts, resources,
-            ...(abi ? {abi} : {}), commands, ...(buildDirectory ? {buildDirectory: work} : {}),
+            ...(abi ? {abi} : {}), commands,
+            ...(retainedBackups.length ? {retainedOutputBackups: retainedBackups} : {}), ...(buildDirectory ? {buildDirectory: work} : {}),
             validation: {status: 'build-only', simulator: 'not-run', hardware: 'not-run'}};
     } finally { if (!buildDirectory) await rm(work, {recursive: true, force: true}); }
 }

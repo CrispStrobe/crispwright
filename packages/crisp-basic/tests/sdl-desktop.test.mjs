@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
-import {mkdtemp, mkdir, readFile, rm, writeFile} from 'node:fs/promises';
+import {mkdtemp, mkdir, open, readFile, readdir, rename, rm, symlink, unlink, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import test from 'node:test';
@@ -117,6 +117,8 @@ test('stored app ZIP has independent CRC anchor and executable POSIX mode',()=>{
     const central=zip.indexOf(Buffer.from([0x50,0x4b,0x01,0x02]));
     assert.equal(zip.readUInt32LE(central+38)>>>16,0o100755);
     assert.throws(()=>createMacAppZip([{path:'../bad',bytes:Buffer.alloc(0)}]),/Invalid app archive path/);
+    assert.throws(() => createMacAppZip([{path: 'é'.repeat(32768), bytes: Buffer.alloc(0)}]),
+        /SDL application exceeds ZIP size limit/);
 });
 for(const target of ['macos-x64','macos-arm64'])test(target+' packages a relocatable app and seals its resources on macOS',async t=>{
     const {directory,pack,binary}=await fixture(t,target,{realMac:true});
@@ -149,13 +151,36 @@ for(const target of ['macos-x64','macos-arm64'])test(target+' packages a relocat
         assert.equal(files['CrispBASIC.app/Contents/_CodeSignature/CodeResources'],undefined);
     }
     assert.equal(files['CrispBASIC.app/Contents/Resources/program/data.bin'].sha,digest(Buffer.from([0,13,10,255])));
-    assert.equal(result.sha256,digest(await readFile(result.path)));
+    const archive = await readFile(result.path);
+    assert.equal(result.bytes, archive.length);
+    assert.equal(result.sha256, digest(archive));
 });
 for(const target of ['windows-x64','windows-arm64'])test(target+' package preserves complete PE launcher and its exact binary resources',async t=>{
     const {directory,pack,binary}=await fixture(t,target);
-    const result=await bundleSDL('END',{filename:join(directory,'program.bas'),target,runtimePack:pack});
-    assert.ok(result.path.endsWith('.exe'));const bytes=await readFile(result.path);assert.deepEqual(bytes.subarray(0,binary.length),binary);
-    assert.equal(bytes.subarray(-32,-19).toString(),'CRISPSDLBNDL1');assert.equal(result.sha256,digest(bytes));
+    const data = Buffer.of(0, 13, 10, 255), asset = join(directory, 'input.bin');
+    await writeFile(asset, data);
+    const result = await bundleSDL('END', {filename: join(directory, 'program.bas'), target, runtimePack: pack,
+        assets: [{source: asset, path: 'input.bin'}]});
+    assert.ok(result.path.endsWith('.exe'));
+    const bytes = await readFile(result.path), footer = bytes.subarray(-32);
+    assert.deepEqual(bytes.subarray(0, binary.length), binary);
+    assert.equal(footer.subarray(0, 13).toString(), 'CRISPSDLBNDL1');
+    assert.equal(result.bytes, bytes.length);
+    assert.equal(result.sha256, digest(bytes));
+    const archiveSize = Number(footer.readBigUInt64LE(16)), metadataSize = Number(footer.readBigUInt64LE(24));
+    assert.equal(binary.length + archiveSize + metadataSize + footer.length, bytes.length);
+    let offset = binary.length + 4, embedded;
+    const entries = bytes.readUInt32LE(binary.length);
+    for (let index = 0; index < entries; index++) {
+        const nameSize = bytes.readUInt32LE(offset), dataSize = Number(bytes.readBigUInt64LE(offset + 8));
+        offset += 16;
+        const name = bytes.toString('utf8', offset, offset + nameSize);
+        offset += nameSize;
+        if (name === 'program/input.bin') embedded = bytes.subarray(offset, offset + dataSize);
+        offset += dataSize;
+    }
+    assert.equal(offset, binary.length + archiveSize);
+    assert.deepEqual(embedded, data);
 });
 test('desktop packs refuse altered launchers and incomplete static dependencies before output',async t=>{
     const {directory,pack,receipt}=await fixture(t,'macos-x64');
@@ -165,11 +190,141 @@ test('desktop packs refuse altered launchers and incomplete static dependencies 
     await writeFile(join(pack,'launcher'),Buffer.from('bad'));await assert.rejects(bundleSDL('END',options),/SHA-256 mismatch/);
 });
 
+test('native SDL publishes once when two bundles request the same output', async t => {
+    const {directory, pack} = await fixture(t, 'windows-x64');
+    const output = join(directory, 'program.exe');
+    const options = {filename: join(directory, 'program.bas'), output, target: 'windows-x64', runtimePack: pack};
+    const results = await Promise.allSettled([
+        bundleSDL('PRINT 1', options),
+        bundleSDL('PRINT 2', options)
+    ]);
+    const successes = results.filter(result => result.status === 'fulfilled');
+    assert.equal(successes.length, 1);
+    const failure = results.find(result => result.status === 'rejected').reason;
+    assert.equal(failure.code, 'EEXIST');
+    assert.match(failure.message, /Output already exists: .*use --force/);
+    assert.equal(digest(await readFile(output)), successes[0].value.sha256);
+    assert.ok(!(await readdir(directory)).some(path => path.startsWith('.crispbasic-output-')));
+});
+
+test('native SDL staging supports an output basename near the filesystem limit', {
+    skip: process.platform === 'win32' ? 'POSIX filename length fixture' : false
+}, async t => {
+    const {directory, pack} = await fixture(t, 'windows-x64');
+    const output = join(directory, 'a'.repeat(240) + '.exe');
+    const options = {filename: join(directory, 'program.bas'), output, target: 'windows-x64', runtimePack: pack};
+    const result = await bundleSDL('END', options);
+    assert.equal(digest(await readFile(output)), result.sha256);
+    assert.ok(!(await readdir(directory)).some(path => path.startsWith('.crispbasic-output-')));
+});
+
+test('native SDL resolves runtime aliases inside the selected pack', {
+    skip: process.platform === 'win32' ? 'POSIX symlink fixture' : false
+}, async t => {
+    const {directory, pack, config, binary} = await fixture(t, 'windows-x64');
+    const alias = join(directory, 'selected-pack'), launcher = join(pack, config.launcher);
+    await symlink(pack, alias, 'dir');
+    await rename(launcher, join(pack, 'internal-launcher'));
+    await symlink('internal-launcher', launcher);
+    const output = join(directory, 'program.exe');
+    const options = {filename: join(directory, 'program.bas'), output, overwrite: true,
+        target: 'windows-x64', runtimePack: alias};
+    const bundled = await bundleSDL('END', options);
+    await assert.rejects(bundleSDL('END', {...options, output: launcher}),
+        /Bundle output must differ from source, runtime, and asset inputs/);
+    await unlink(launcher);
+    const outside = join(directory, 'outside-launcher');
+    await writeFile(outside, binary);
+    await symlink(outside, launcher);
+    await assert.rejects(bundleSDL('END', options), /SDL launcher escapes runtime pack/);
+    assert.equal(digest(await readFile(output)), bundled.sha256);
+});
+
+test('native SDL rejects an asset over the remaining archive budget before reading it', async t => {
+    const {directory, pack} = await fixture(t, 'windows-x64');
+    const asset = join(directory, 'input.bin'), output = join(directory, 'program.exe');
+    await writeFile(asset, 'data');
+    await writeFile(output, 'keep');
+    const handle = await open(asset);
+    const identity = await handle.stat();
+    const prototype = Object.getPrototypeOf(handle);
+    await handle.close();
+    const stat = prototype.stat;
+    t.mock.method(prototype, 'stat', async function () {
+        const info = await stat.call(this);
+        if (info.ino === identity.ino && info.dev === identity.dev && info.size === identity.size)
+            info.size = 512 * 1024 * 1024 - 1;
+        return info;
+    });
+    const options = {filename: join(directory, 'program.bas'), output, overwrite: true,
+        target: 'windows-x64', runtimePack: pack};
+    await assert.rejects(bundleSDL('END', {...options, assets: [{source: asset, path: 'input.bin'}]}),
+        /Full SDL bundle payload exceeds 512 MiB/);
+    await assert.rejects(bundleSDL('END', {...options, assets: Array(10000).fill({source: asset, path: 'input.bin'})}),
+        /Full SDL archive exceeds 10000 files/);
+    assert.equal(await readFile(output, 'utf8'), 'keep');
+});
+
 
 test('desktop pack rejects case-folding resource aliases before writing a package',async t=>{
     const {directory,pack}=await fixture(t,'windows-x64');const asset=join(directory,'asset');await writeFile(asset,'a');
     await assert.rejects(bundleSDL('END',{filename:join(directory,'program.bas'),target:'windows-x64',runtimePack:pack,
         assets:[{source:asset,path:'Data/a.bin'},{source:asset,path:'data/A.BIN'}]}),/Duplicate SDL archive path/);
+    for (const paths of [['Data/caf\u00e9', 'data/cafe\u0301/child.bin'], ['data/cafe\u0301/child.bin', 'Data/caf\u00e9']]) {
+        await assert.rejects(bundleSDL('END', {filename: join(directory, 'program.bas'), target: 'windows-x64', runtimePack: pack,
+            assets: paths.map(path => ({source: asset, path}))}), /Conflicting SDL file and directory paths/);
+    }
+});
+test('native SDL detects conflicting archive paths before opening payload files', async t => {
+    const {directory, pack, config, receipt} = await fixture(t, 'windows-x64');
+    const output = join(directory, 'program.exe'), missing = join(directory, 'missing.bin');
+    await writeFile(output, 'keep');
+    const options = {filename: join(directory, 'program.bas'), output, overwrite: true,
+        target: 'windows-x64', runtimePack: pack};
+    await assert.rejects(bundleSDL('END', {...options, assets: [
+        {source: missing, path: 'data/cafe\u0301/child.bin'},
+        {source: missing, path: 'Data/caf\u00e9'}
+    ]}), /Conflicting SDL file and directory paths/);
+
+    receipt.files.push({...receipt.files[0]});
+    await writeFile(join(pack, 'runtime.json'), JSON.stringify(receipt));
+    await unlink(join(pack, config.runtime));
+    await assert.rejects(bundleSDL('END', options), /Duplicate SDL archive path/);
+    assert.equal(await readFile(output, 'utf8'), 'keep');
+});
+test('native SDL detects output aliases before opening payload files', async t => {
+    const {directory, pack, config} = await fixture(t, 'windows-x64');
+    const asset = join(directory, 'input.bin');
+    await writeFile(asset, 'keep');
+    await unlink(join(pack, config.runtime));
+    await assert.rejects(bundleSDL('END', {
+        filename: join(directory, 'program.bas'), output: asset, overwrite: true,
+        target: 'windows-x64', runtimePack: pack, assets: [{source: asset, path: 'input.bin'}]
+    }), /Bundle output must differ from source, runtime, and asset inputs/);
+    assert.equal(await readFile(asset, 'utf8'), 'keep');
+});
+test('native SDL rechecks output aliases that appear during packaging', {
+    skip: process.platform === 'win32' ? 'POSIX symlink fixture' : false
+}, async t => {
+    const {directory, pack} = await fixture(t, 'windows-x64');
+    const asset = join(directory, 'input.bin'), output = join(directory, 'program.exe');
+    const data = Buffer.from('retained input data');
+    await writeFile(asset, data);
+    const handle = await open(asset);
+    const prototype = Object.getPrototypeOf(handle);
+    await handle.close();
+    const read = prototype.read;
+    t.mock.method(prototype, 'read', async function (buffer, offset, length, position) {
+        if (buffer.length === data.length && position === 0) await symlink(asset, output);
+        return read.call(this, buffer, offset, length, position);
+    });
+    await assert.rejects(bundleSDL('END', {
+        filename: join(directory, 'program.bas'), output, overwrite: true,
+        target: 'windows-x64', runtimePack: pack, assets: [{source: asset, path: 'input.bin'}]
+    }), /Bundle output must differ from source, runtime, and asset inputs/);
+    assert.deepEqual(await readFile(output), data);
+    assert.deepEqual(await readFile(asset), data);
+    assert.ok(!(await readdir(directory)).some(path => path.startsWith('.crispbasic-output-')));
 });
 
 test('macOS enables Objective-C before configuring static SDL dependencies',async()=>{

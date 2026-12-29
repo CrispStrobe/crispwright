@@ -1,10 +1,14 @@
-import {readFile, writeFile, mkdir, rename, rm} from 'node:fs/promises';
+import {readFile, stat, writeFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
 import {parseArgs} from 'node:util';
 import {basename, dirname, extname, resolve, join} from 'node:path';
-import {createHash, randomUUID} from 'node:crypto';
+import {createHash} from 'node:crypto';
 import {CompileError, compileSource} from './compiler/index.mjs';
-import {buildCompiledC, listCompilerTargets, resolveCompilerTarget, validateCompilerOutputPaths} from './compiler-targets.mjs';
+import {buildCompiledC, CompilerBuildError, listCompilerTargets, resolveCompilerTarget, validateCompilerOutputPaths} from './compiler-targets.mjs';
 import {sourceFromFileBytes} from './file-source.mjs';
+import {SourceError} from './source.mjs';
+import {readFileSnapshot} from './file-snapshot.mjs';
+import {publishArtifact} from './artifact-output.mjs';
 
 const HELP = `Usage: crispbasic compile program.bas [options]
 
@@ -67,20 +71,32 @@ The compiled native pipe runner supports Linux, macOS and Windows.
 Firmware results are build-only until an actual simulator or hardware run.
 `;
 
-async function atomicWrite(path, text) {
-    await mkdir(dirname(path), {recursive: true});
-    const temporary = `${path}.${randomUUID()}.tmp`;
+async function readCompilerInput(filename, signal, checkLockedSize) {
     try {
-        await writeFile(temporary, text, {flag: 'wx'});
-        await rename(temporary, path);
-    } finally {
-        await rm(temporary, {force: true});
+        // Keep stream-backed paths (such as shell process substitution) on the
+        // existing reader. Regular files are read at their opened size.
+        if (!checkLockedSize && !(await stat(filename)).isFile()) return await readFile(filename, {signal});
+        return await readFileSnapshot(filename, {
+            signal, checkMetadata: true,
+            check(info) {
+                if (checkLockedSize) checkLockedSize(info);
+                if (!info.isFile()) throw new SourceError('expected a regular compiler input', {filename});
+                // Keep the byte ceiling of the previous fs.readFile path.
+                if (info.size > 0x7fffffff)
+                    throw new SourceError('compiler input exceeds the file reader limit', {filename, code: 'source-too-large'});
+            },
+            changed: () => new SourceError('compiler input changed while it was being read',
+                {filename, code: 'compiler-input-changed'})
+        });
+    } catch (error) {
+        if (signal?.aborted) throw new CompilerBuildError('build-cancelled', 'Compilation cancelled');
+        throw error;
     }
 }
 
 export async function runCompileCli(
     args,
-    {writeOut = (text) => process.stdout.write(text), writeError = (text) => process.stderr.write(text)} = {}
+    {writeOut = (text) => process.stdout.write(text), writeError = (text) => process.stderr.write(text), signal} = {}
 ) {
     let json = args.includes('--json');
     try {
@@ -201,21 +217,43 @@ export async function runCompileCli(
             throw new Error('Output would overwrite the BASIC source file.');
         if (!values['emit-c'] && output === cPath)
             throw new Error('Executable and C output paths must differ; use --emit-c for a .c output.');
-        await validateCompilerOutputPaths({
-            sourcePath: filename, generatedCPath: cPath, target, output,
-            buildDirectory: values['build-dir'], emitCOnly: !!values['emit-c']
-        });
-        const raw = await readFile(filename);
-        let source = sourceFromFileBytes(raw);
+        const circuitApiPath = values['crisplib-circuit-api'];
+        const libraryDirectory = values['library-dir'];
+        const ideLockPath = fileURLToPath(new URL('../ide/upstream.lock.json', import.meta.url));
+        const additionalInputs = circuitApiPath ? [circuitApiPath] : [];
+        if (values['readable-menus'] || libraryDirectory) additionalInputs.push(ideLockPath);
+        let libraryProvider, libraryLock;
+        if (libraryDirectory) {
+            const libraryLockPath = fileURLToPath(new URL('../ide/libraries.lock.json', import.meta.url));
+            libraryProvider = await import('./library-lock.mjs');
+            libraryLock = libraryProvider.readLibraryLock(libraryLockPath);
+            additionalInputs.push(libraryLockPath,
+                ...libraryLock.bbcSDL.libraries.map(entry => join(libraryDirectory, entry.install)));
+        }
+        const checkOutput = async () => {
+            if (signal?.aborted) throw new CompilerBuildError('build-cancelled', 'Compilation cancelled');
+            await validateCompilerOutputPaths({
+                sourcePath: filename, generatedCPath: cPath, target, output, additionalInputs,
+                buildDirectory: values['build-dir'], emitCOnly: !!values['emit-c'], emitProject: !!values['emit-project']
+            });
+        };
+        await checkOutput();
+        let source;
         if (values['readable-menus']) {
-            const lock = JSON.parse(await readFile(new URL('../ide/upstream.lock.json', import.meta.url), 'utf8'));
+            const lock = JSON.parse(await readFile(ideLockPath, 'utf8'));
             const entry = lock.bbcSDL.files.find(file => file.path === 'examples/tools/SDLIDE.bbc');
-            if (!(source instanceof Uint8Array) || raw.length !== entry?.bytes ||
-                createHash('sha256').update(raw).digest('hex') !== entry.sha256)
-                throw new Error('--readable-menus requires the locked SDLIDE.bbc file');
+            const needsLockedIDE = () => new Error('--readable-menus requires the locked SDLIDE.bbc file');
+            const raw = await readCompilerInput(filename, signal, info => {
+                if (!info.isFile() || info.size !== entry?.bytes) throw needsLockedIDE();
+            });
+            source = sourceFromFileBytes(raw);
+            if (!(source instanceof Uint8Array) || createHash('sha256').update(raw).digest('hex') !== entry.sha256)
+                throw needsLockedIDE();
             const {decodeInterpreterSource} = await import('./detokenize.mjs');
             const {fastSDLIDEMenus, readableSDLIDEMenus} = await import('./sdlide-menus.mjs');
             source = fastSDLIDEMenus(readableSDLIDEMenus(decodeInterpreterSource(source, {filename})), {browser: true});
+        } else {
+            source = sourceFromFileBytes(await readCompilerInput(filename, signal));
         }
         const tokenized = source instanceof Uint8Array;
         if (tokenized && !['wasm32-wasi', 'wasm32-brickwright'].includes(target)) {
@@ -247,8 +285,7 @@ export async function runCompileCli(
             allowCrispLibPopcount16: values['allow-crisplib-popcount16'] ?? false,
             allowCrispLibCRC16: values['allow-crisplib-crc16'] ?? false,
             allowCrispLibCircuit: values['allow-crisplib-circuit'] ?? false,
-            circuitApi: values['crisplib-circuit-api']
-                ? JSON.parse(await readFile(values['crisplib-circuit-api'], 'utf8')) : null,
+            circuitApi: circuitApiPath ? JSON.parse((await readCompilerInput(resolve(circuitApiPath), signal)).toString('utf8')) : null,
             filename,
             target,
             allowFileIO: values['allow-file-io'] ?? false,
@@ -256,9 +293,11 @@ export async function runCompileCli(
             debug: values.debug ?? false,
             allowNativeGraphics: values['allow-native-graphics'] ?? false,
             ...(values['numeric-profile'] ? {numericProfile: values['numeric-profile']} : {}),
-            ...(values['library-dir'] ? {libraries: (await import('./library-lock.mjs')).loadLockedLibraries({directory: values['library-dir']})} : {})
+            ...(libraryProvider ? {libraries: libraryProvider.loadLockedLibraries(
+                {directory: libraryDirectory, lock: libraryLock})} : {})
         });
-        await atomicWrite(cPath, compiled.c);
+        await publishArtifact(cPath, {overwrite: true, checkOutput},
+            artifact => writeFile(artifact, compiled.c, {flag: 'wx'}));
         let result = {
             schemaVersion: 1,
             status: 'emitted',
@@ -282,7 +321,8 @@ export async function runCompileCli(
                 platformio: values.platformio,
                 emitProject: values['emit-project'],
                 buildDirectory: values['build-dir'],
-                timeoutMs
+                additionalInputs: [filename, ...additionalInputs],
+                signal, timeoutMs
             });
             result = {...result, ...build, status: build.status || 'built', c: cPath};
         }
