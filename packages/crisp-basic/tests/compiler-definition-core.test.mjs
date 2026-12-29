@@ -4,6 +4,7 @@ import test from 'node:test';
 import {compileSource, CompileError} from '../src/compiler/index.mjs';
 import {listCompilerTargets} from '../src/compiler-targets.mjs';
 import {definitionCases} from './compiler-definition-cases.mjs';
+import {compiledRun} from './compiler-indirect-call-runner.mjs';
 
 for (const source of [
     'PRINT "start"\nDEF PROCfoo\nENDPROC\n',
@@ -50,4 +51,57 @@ test('single-line FN placement uses the shared C99 path and keeps the compact de
 test('new placement does not permit forbidden expressions or redefine STOP', () => {
     assert.throws(() => compileSource('DEF FNbad=USR(3)\nPRINT FNbad\n'), CompileError);
     assert.throws(() => compileSource('STOP\nDEF PROCfoo\nENDPROC\n'), /STOP has interpreter-specific/);
+});
+
+test('FN return types propagate through forward calls and mutual recursion', async t => {
+    const source = [
+        'PRINT FNentry(4);":";FNneg',
+        'END',
+        'DEF FNentry(n%) = FNdecorate(n%)',
+        'DEF FNdecorate(n%)',
+        'IF n%=0 THEN ="a"',
+        '=FNrelay(n%-1)+"!"',
+        'DEF FNrelay(n%) = FNdecorate(n%-1)',
+        'DEF FNneg = -FNpositive',
+        'DEF FNpositive = 7'
+    ].join('\n');
+    const result = await compiledRun(t, source);
+    assert.equal(result.status, 0, result.stderr.toString());
+    assert.equal(result.stdout.toString('latin1'), 'a!!:-7\r\n');
+});
+
+test('mixed FN return types propagate around a cycle into the expression-boundary diagnostic', () => {
+    const source = [
+        'PRINT FNentry(1)*2',
+        'END',
+        'DEF FNentry(n%) = FNchoice(n%)',
+        'DEF FNchoice(n%)',
+        'IF n%>0 THEN =FNentry(n%-1)',
+        'IF n%=0 THEN =1',
+        '="text"'
+    ].join('\n');
+    assert.throws(() => compileSource(source), error =>
+        error.code === 'ambiguous-function-boundary' && error.line === 1);
+});
+
+test('a chained PROC shares later records while each direct entry runs its own DEF record', async t => {
+    const source = [
+        'PROCfirst : PROCsecond : PROCthird',
+        'END',
+        'DEF PROCfirst',
+        'PRINT "first"',
+        'DEF PROCsecond : PRINT "second entry"',
+        '',
+        'PRINT "second body"',
+        'DEF PROCthird : PRINT "third entry"',
+        'PRINT "third body"',
+        'ENDPROC'
+    ].join('\n');
+    const result = await compiledRun(t, source);
+    assert.equal(result.status, 0, result.stderr.toString());
+    assert.equal(result.stdout.toString('latin1'), [
+        'first', 'second body', 'third body',
+        'second entry', 'second body', 'third body',
+        'third entry', 'third body', ''
+    ].join('\r\n'));
 });

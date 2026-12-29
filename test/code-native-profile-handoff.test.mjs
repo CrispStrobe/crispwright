@@ -1145,6 +1145,31 @@ test('a local UNIX V7 disk can supersede an in-flight Media Lab download without
     assert.equal(editor.state.pdp11DiskDownloading, false);
 });
 
+test('an older ACK bundle falls back to EM22 Pascal source lines when symbols are unavailable', async () => {
+    const calls = [];
+    const artifact = Uint8Array.of(42);
+    const editor = editorFor(null, 'pascal', 'program Demo; begin end.', {
+        ackWasmHasPascalDebug: true,
+        ackArtifactFormat,
+        compileAckPascalDebug: async (_text, {platform}) => {
+            calls.push(['symbols', platform]);
+            throw Object.assign(new Error('EM22 symbols unavailable'), {code: 'UNSUPPORTED_OPTION'});
+        },
+        compileAck: async (_text, route, {lineNumbers}) => {
+            calls.push(['compile', route.platform, lineNumbers]);
+            return artifact;
+        }
+    });
+    editor.ackEmDebugRequested = () => true;
+    editor.runAckEmDebug = async (route, image, {pascalDebug}) => {
+        assert.equal(image, artifact);
+        assert.equal(pascalDebug, undefined);
+        calls.push(['debug', route.platform]);
+    };
+    await editor.runAck(false, null, 'em22');
+    assert.deepEqual(calls, [['symbols', 'em22'], ['compile', 'em22', true], ['debug', 'em22']]);
+});
+
 test('switching language cancels a pending ACK translation and its late fallback', async () => {
     const entered = deferred();
     const pending = deferred();

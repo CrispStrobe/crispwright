@@ -355,7 +355,7 @@ test('Berkeley Logo uses an XT with the 1.2 MB FreeDOS disk and publisher archiv
 
 test('Berkeley Logo opens editable 8086 source and validates it before preparing the guest', async () => {
     const item = libraryMedia.find(entry => entry.id === 'berkeley-logo-dos');
-    const code = item.readGuestCode([new Blob()]);
+    const code = await item.readGuestCode([new Blob()]);
     assert.equal(code.language, 'logo');
     assert.equal(code.machine, 'i8086');
     assert.match(code.text, /to square :side[\s\S]+cs square 60 ht/);

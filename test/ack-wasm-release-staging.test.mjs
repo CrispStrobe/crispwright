@@ -7,13 +7,13 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import test from 'node:test';
 import JSZip from 'jszip';
-import {extractAckRelease} from '../scripts/package-ack-wasm.mjs';
+import {extractAckRelease, verifyAckPackage} from '../scripts/package-ack-wasm.mjs';
 
 const revision = 'a'.repeat(40);
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 
 async function releaseFixture (t, {zipEntry = 'worker.mjs', receiptRevision = revision,
-    alteredPayload = false, externalEm, pascalDebug = false} = {}) {
+    testOnly = false, alteredPayload = false, externalEm, pascalDebug = false} = {}) {
     const directory = await mkdtemp(join(tmpdir(), 'ack-release-fixture-'));
     t.after(() => rm(directory, {recursive: true, force: true}));
     const release = join(directory, 'release');
@@ -37,6 +37,7 @@ async function releaseFixture (t, {zipEntry = 'worker.mjs', receiptRevision = re
         manifest.capabilities.targetDetails.em44 = {languages: ['pascal']};
         manifest.files.push({path: 'pascal-debug-map.mjs', bytes: payload.length, sha256: digest(payload)});
     }
+    if (testOnly) manifest.testOnlyRuntimeOverride = {path: '/ack/share/ack/eater65c02/c-ansi.o'};
     const manifestText = JSON.stringify(manifest);
     await writeFile(join(release, 'manifest.json'), manifestText);
     // Built in-process: the fixture should not depend on an interpreter from PATH.
@@ -101,6 +102,24 @@ test('release staging verifies the optional Pascal receipts without installing t
     assert.deepEqual((await readdir(bundle)).sort(), ['manifest.json', 'worker.mjs']);
 });
 
+test('release staging binds a replay receipt to the manifest and helper', async t => {
+    const {release, bundle, payload, stage} = await releaseFixture(t, {pascalDebug: true});
+    const manifestSha256 = digest(await readFile(join(release, 'manifest.json')));
+    const replay = {manifestSha256, helper: 'package', helperSha256: digest(payload), models: {em22: {}, em44: {}}};
+    const name = 'pascal-replay-browser.json';
+    const sums = join(release, 'SHA256SUMS');
+    const original = await readFile(sums, 'utf8');
+    for (const [result, ok] of [[{...replay, manifestSha256: '0'.repeat(64)}, false], [replay, true]]) {
+        const content = JSON.stringify(result);
+        await writeFile(join(release, name), content);
+        await writeFile(sums, original + `${digest(content)}  ${name}\n`);
+        const staged = stage();
+        assert.equal(staged.status === 0, ok, staged.stderr);
+        if (!ok) assert.deepEqual(await readdir(bundle), ['previous.txt']);
+    }
+    assert.ok(!(await readdir(bundle)).includes(name));
+});
+
 test('release staging publishes the EM22 Code route from its per-model target declaration', async t => {
     const {profile, stage} = await releaseFixture(t, {
         externalEm: {models: {em22: {word: 2, pointer: 2, targets: ['em22', 'cpm', 'msdos86']}},
@@ -131,6 +150,27 @@ test('further checksummed release assets are allowed; a missing or repeated pack
     await assert.rejects(extractAckRelease(release, revision, join(directory, 'again')), /omit build-receipt\.json/);
     await writeFile(join(release, 'SHA256SUMS'), `${sums}${sums}`);
     await assert.rejects(extractAckRelease(release, revision, join(directory, 'twice')), /Duplicate/);
+});
+
+test('a checksummed test-only runtime cannot replace the installed compiler', async t => {
+    const {bundle, stage} = await releaseFixture(t, {testOnly: true});
+    const result = stage();
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Test-only runtime/);
+    assert.deepEqual(await readdir(bundle), ['previous.txt']);
+});
+
+test('an extracted test fixture needs explicit opt-in and still verifies its files', async t => {
+    const {directory, manifest, payload} = await releaseFixture(t, {testOnly: true});
+    const candidate = join(directory, 'candidate');
+    await mkdir(candidate);
+    await writeFile(join(candidate, 'manifest.json'), JSON.stringify(manifest));
+    await writeFile(join(candidate, 'worker.mjs'), payload);
+    await assert.rejects(verifyAckPackage(candidate), /Test-only runtime/);
+    const checked = await verifyAckPackage(candidate, {allowTestOnly: true});
+    assert.deepEqual(checked.testOnlyRuntimeOverride, manifest.testOnlyRuntimeOverride);
+    await appendFile(join(candidate, 'worker.mjs'), 'changed');
+    await assert.rejects(verifyAckPackage(candidate, {allowTestOnly: true}), /worker.mjs/);
 });
 
 test('the release receipt must identify the same source as the package manifest', async t => {

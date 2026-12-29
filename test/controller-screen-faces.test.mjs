@@ -594,7 +594,8 @@ test('frame channels can paint a raw ArrayBuffer without silently drawing black'
     assert.deepEqual(display.paints, [Array(8).fill(145)]);
 });
 
-test('the circuit VGA widget rejects short and non-byte pixel buffers and resumes when signal is valid', async t => {
+async function loadSimpleVgaWidget () {
+    const {bindWorkstationScreen} = await import('../overlay/scratch-gui/src/lib/bw-debug/workstation-keys.js');
     const React = require('react');
     const {create, act} = require('react-test-renderer');
     const {isRgbaFrame, createRgbaFramePainter} = await import('../overlay/scratch-gui/src/lib/rgba-frame.js');
@@ -605,13 +606,18 @@ test('the circuit VGA widget rejects short and non-byte pixel buffers and resume
         babelrc: false, configFile: false, parserOpts: {allowReturnOutsideFunction: true},
         presets: [require.resolve('@babel/preset-react')]
     });
-    const SimpleVgaWidget = new Function('React', 'useRef', 'useEffect', 'isRgbaFrame', 'createRgbaFramePainter', 'ImageData',
-        code)(React, React.useRef, React.useEffect, isRgbaFrame, createRgbaFramePainter, class {
+    const SimpleVgaWidget = new Function('React', 'useRef', 'useEffect', 'isRgbaFrame', 'createRgbaFramePainter', 'bindWorkstationScreen', 'ImageData',
+        code)(React, React.useRef, React.useEffect, isRgbaFrame, createRgbaFramePainter, bindWorkstationScreen, class {
         constructor (data, width, height) {
             assert.equal(data.length, width * height * 4);
             this.data = data;
         }
     });
+    return {React, act, create, SimpleVgaWidget};
+}
+
+test('the circuit VGA widget rejects short and non-byte pixel buffers and resumes when signal is valid', async t => {
+    const {React, act, create, SimpleVgaWidget} = await loadSimpleVgaWidget();
     const paints = [];
     let clears = 0;
     const context = {
@@ -636,6 +642,37 @@ test('the circuit VGA widget rejects short and non-byte pixel buffers and resume
     assert.equal(clears, 2);
     act(() => view.update(screen(new Uint8Array(8).fill(21))));
     assert.deepEqual(paints, [Array(8).fill(17), Array(8).fill(21)]);
+});
+
+
+test('only the matching Controller screen in play mode captures workstation keys', async () => {
+    const {React, act, create, SimpleVgaWidget} = await loadSimpleVgaWidget();
+    const masks = [];
+    const board = {};
+    const runtime = {bwRunBoard: board, bwWorkstationKeys: {
+        board, screen: 'music', setButtons: mask => masks.push(mask)
+    }};
+    const canvas = Object.assign(new EventTarget(), {
+        ownerDocument: Object.assign(new EventTarget(), {defaultView: new EventTarget()}),
+        getContext: () => ({clearRect () {}}), setAttribute () {}, removeAttribute () {}
+    });
+    const display = (partId, interactive) => React.createElement(SimpleVgaWidget, {
+        runtime, interactive, widget: {name: 'CRT', state: {}, config: {width: 2, height: 1},
+            binding: {target: 'part', partId}}
+    });
+    const press = () => canvas.dispatchEvent(Object.assign(new Event('keydown', {cancelable: true}), {key: 's'}));
+    let view;
+    act(() => { view = create(display('other', true), {createNodeMock: () => canvas}); });
+    assert.equal(press(), true);
+    act(() => view.update(display('music', true)));
+    assert.equal(press(), false);
+    act(() => view.update(display('music', false)));
+    assert.equal(press(), true);
+    act(() => view.update(display('music', true)));
+    assert.equal(press(), false);
+    act(() => view.unmount());
+    assert.equal(press(), true);
+    assert.deepEqual(masks, [1, 0, 1, 0]);
 });
 
 async function programFaceFixture (t, initial) {

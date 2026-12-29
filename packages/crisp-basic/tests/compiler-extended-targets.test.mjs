@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
-import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
+import fs, {link, mkdtemp, readFile, readdir, rm, writeFile} from 'node:fs/promises';
+import {syncBuiltinESMExports} from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -11,6 +13,7 @@ import {compilerPlatform} from '../src/compiler/platform.mjs';
 import {isEmscriptenCommand, resolveToolCommand} from '../src/toolchain-command.mjs';
 import {extendedCompilerPlatform} from '../src/compiler/extended-platforms.mjs';
 import {buildExtendedCompiledC, listExtendedCompilerTargets, resolveExtendedCompilerTarget, verifyCompiledWasm} from '../src/compiler-extended-targets.mjs';
+import {buildCompiledC} from '../src/compiler-targets.mjs';
 import {runCompiledWasm} from '../src/compiled-wasm.mjs';
 import {copyWorkspace, workspaceTransport} from '../src/compiled-wasm-workspace.mjs';
 import {createCompiledWasmSession} from '../src/compiled-wasm-session.mjs';
@@ -299,6 +302,162 @@ test('AVR companion artifacts cannot overwrite the generated source even with a 
     await writeFile(sourcePath, 'int main(void) { return 0; }\n');
     await assert.rejects(buildExtendedCompiledC({sourcePath, target: 'arduino-mega', output: path.join(directory, 'program.hex'), buildDirectory: directory}), /must not replace/);
     assert.equal(await readFile(sourcePath, 'utf8'), 'int main(void) { return 0; }\n');
+});
+
+const wasmFixture = Buffer.from(
+    '0061736d0100000001040160000003020100050401010404071302066d656d6f72790200065f737461727400000a040102000b', 'hex');
+
+async function publicationFixture(t) {
+    const directory = await workspace(t), sourcePath = path.join(directory, 'input.c');
+    const cc = path.join(directory, 'fixture-compiler');
+    await writeFile(sourcePath, 'int main(void) { return 0; }\n');
+    await writeFile(cc, `#!${process.execPath}
+const fs = require('node:fs');
+fs.writeFileSync(process.argv[process.argv.indexOf('-o') + 1], Buffer.from('${wasmFixture.toString('hex')}', 'hex'));
+`, {mode: 0o755});
+    return {directory, sourcePath, cc, target: 'wasm32-wasi', memoryBytes: 262144};
+}
+
+test('extended publication uses the verified WASM bytes if the toolchain file changes', {
+    skip: process.platform === 'win32' ? 'POSIX toolchain fixture' : false
+}, async t => {
+    const options = await publicationFixture(t);
+    const output = path.join(options.directory, 'result.wasm');
+    const read = fs.readFile;
+    let changed = false;
+    const mock = t.mock.method(fs, 'readFile', async (file, ...args) => {
+        const bytes = await read(file, ...args);
+        if (!changed && typeof file === 'string' && path.basename(file) === 'program.wasm') {
+            changed = true;
+            await writeFile(file, 'changed after the validation read');
+        }
+        return bytes;
+    });
+    syncBuiltinESMExports();
+    try {
+        const receipt = await buildExtendedCompiledC({...options, output});
+        assert.equal(changed, true);
+        assert.equal(receipt.artifacts[0].sha256, createHash('sha256').update(wasmFixture).digest('hex'));
+        assert.deepEqual(await readFile(output), wasmFixture);
+    } finally {
+        mock.mock.restore();
+        syncBuiltinESMExports();
+    }
+});
+
+test('extended publication rechecks compiler input aliases immediately before publishing', {
+    skip: process.platform === 'win32' ? 'POSIX toolchain fixture' : false
+}, async t => {
+    const options = await publicationFixture(t);
+    const output = path.join(options.directory, 'result.wasm');
+    const input = path.join(options.directory, 'original.bas');
+    await writeFile(input, 'END\n');
+    const write = fs.writeFile;
+    const mock = t.mock.method(fs, 'writeFile', async (file, ...args) => {
+        await write(file, ...args);
+        if (typeof file === 'string' && path.basename(file) === 'artifact') await link(input, output);
+    });
+    syncBuiltinESMExports();
+    try {
+        await assert.rejects(buildCompiledC({...options, output, additionalInputs: [input]}),
+            /must not replace.*compiler inputs/);
+    } finally {
+        mock.mock.restore();
+        syncBuiltinESMExports();
+    }
+    assert.equal(await readFile(output, 'utf8'), 'END\n');
+    assert.equal(await readFile(input, 'utf8'), 'END\n');
+    assert.ok(!(await readdir(options.directory)).some(file => file.startsWith('.crispbasic-output-')));
+});
+
+test('extended publication refuses hard-linked AVR companions before running the compiler', async t => {
+    const directory = await workspace(t), sourcePath = path.join(directory, 'input.c');
+    const output = path.join(directory, 'artifact.hex'), elf = path.join(directory, 'artifact.elf');
+    await writeFile(sourcePath, 'int main(void) { return 0; }\n');
+    await writeFile(output, 'previous artifact');
+    await link(output, elf);
+    await assert.rejects(buildExtendedCompiledC({sourcePath, target: 'arduino-mega', output,
+        cc: path.join(directory, 'missing-compiler')}), /Compiler artifact paths must be distinct/);
+    assert.equal(await readFile(output, 'utf8'), 'previous artifact');
+    assert.equal(await readFile(elf, 'utf8'), 'previous artifact');
+});
+
+async function avrPublicationFixture(t) {
+    const directory = await workspace(t), sourcePath = path.join(directory, 'input.c');
+    const tool = path.join(directory, 'fixture-avr-tool');
+    const bytes = Buffer.alloc(52);
+    bytes.set([127, 69, 76, 70, 1, 1]);
+    bytes.writeUInt16LE(83, 18);
+    await writeFile(sourcePath, 'int main(void) { return 0; }\n');
+    await writeFile(tool, `#!${process.execPath}
+const fs = require('node:fs');
+const args = process.argv.slice(2);
+if (args.includes('-A')) console.log('.text 52 0');
+else if (args.includes('ihex')) fs.writeFileSync(args.at(-1), ':00000001FF\\n');
+else fs.writeFileSync(args[args.indexOf('-o') + 1], Buffer.from('${bytes.toString('hex')}', 'hex'));
+`, {mode: 0o755});
+    return {directory, sourcePath, cc: tool, size: tool, objcopy: tool};
+}
+
+test('AVR artifact sets preserve the previous firmware if a companion cannot publish', {
+    skip: process.platform === 'win32' ? 'POSIX toolchain fixture' : false
+}, async t => {
+    const options = await avrPublicationFixture(t);
+    const output = path.join(options.directory, 'result.hex'), elf = path.join(options.directory, 'result.elf');
+    const rename = fs.rename;
+    const mock = t.mock.method(fs, 'rename', async (from, to) => {
+        if (to === elf && !from.endsWith('.bak')) throw Object.assign(new Error('injected companion failure'), {code: 'EIO'});
+        await rename(from, to);
+    });
+    syncBuiltinESMExports();
+    try {
+        for (const target of ['arduino-uno', 'arduino-nano']) {
+            await writeFile(output, 'prior firmware');
+            await writeFile(elf, 'prior ELF');
+            await assert.rejects(buildCompiledC({...options, target, output}), {code: 'EIO'});
+            assert.equal(await readFile(output, 'utf8'), 'prior firmware', target);
+            assert.equal(await readFile(elf, 'utf8'), 'prior ELF', target);
+        }
+    } finally {
+        mock.mock.restore();
+        syncBuiltinESMExports();
+    }
+    assert.ok(!(await readdir(options.directory)).some(file => file.startsWith('.crispbasic-output-')));
+});
+
+test('AVR artifact rollback retains the original when another writer takes over a companion', {
+    skip: process.platform === 'win32' ? 'POSIX toolchain fixture' : false
+}, async t => {
+    const options = await avrPublicationFixture(t);
+    const output = path.join(options.directory, 'result.hex'), elf = path.join(options.directory, 'result.elf');
+    const replacement = path.join(options.directory, 'replacement');
+    await writeFile(output, 'prior firmware');
+    await writeFile(elf, 'prior ELF');
+    await writeFile(replacement, 'independent firmware');
+    const rename = fs.rename;
+    const mock = t.mock.method(fs, 'rename', async (from, to) => {
+        if (to === output && !from.endsWith('.bak')) {
+            await rename(replacement, elf);
+            throw Object.assign(new Error('injected primary failure'), {code: 'EIO'});
+        }
+        await rename(from, to);
+    });
+    syncBuiltinESMExports();
+    try {
+        let recovery;
+        await assert.rejects(buildCompiledC({...options, target: 'arduino-nano', output}), error => {
+            assert.equal(error.code, 'output-rollback-failed');
+            assert.deepEqual(error.diagnostics.map(({path}) => path), [elf]);
+            recovery = error.diagnostics[0].backup;
+            return true;
+        });
+        assert.equal(await readFile(recovery, 'utf8'), 'prior ELF');
+    } finally {
+        mock.mock.restore();
+        syncBuiltinESMExports();
+    }
+    assert.equal(await readFile(output, 'utf8'), 'prior firmware');
+    assert.equal(await readFile(elf, 'utf8'), 'independent firmware');
 });
 
 for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {

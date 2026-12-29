@@ -18,6 +18,14 @@ import {nrf24BenchPseudocode} from '../overlay/scratch-gui/src/lib/crisplib-radi
 import {crispBasicBenchSource, peripheralFixtures} from '../overlay/scratch-gui/src/lib/code-example-crisplib-bench.js';
 import {withCrispBasicCircuitLibraries} from '../overlay/scratch-gui/src/lib/crisplib-basic-library.js';
 
+test('the editable servo lesson leaves enough frames to move all the way back on replay', () => {
+    for (const repeat of [false, true]) {
+        const source = crispBasicBenchSource('servo', false, repeat);
+        assert.match(source, /FNCircuitServoPulse\(9, 1, 40\)[\s\S]*FNCircuitServoPulse\(9, 2, 40\)/);
+    }
+    assert.match(crispBasicBenchSource('servo', true), /FNCircuitServoPulse\(9, 1, 20\)/);
+});
+
 test('named CrispBASIC display and servo Stop examples keep the last output visible', () => {
     for (const bench of ['ssd1306', 'servo']) {
         const source = crispBasicBenchSource(bench, false, true);

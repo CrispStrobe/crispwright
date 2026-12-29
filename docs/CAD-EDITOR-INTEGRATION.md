@@ -162,6 +162,63 @@ runtime pin after this signing step and rebuild with that pin. The receipt's
 runtime-pin check covers the package before Apple's TestFlight re-signing;
 launching the installed TestFlight simulator was not tested in this delivery.
 
+## Clipped detail centerlines and face-sketch commands (29 December 2026)
+
+[CrispCAD 6ed490b5](https://github.com/CrispStrobe/CrispCAD/commit/6ed490b5c0ebc4b6e617687d0bde88f5d7c0139a)
+brings the clipped pitch arcs and center marks into Detail A. CAD commands
+can create slots and regular polygons on a face sketch and report body
+interference or clearance with the read-only clash command. The SDK
+supports document versions through 120.
+
+The production candidate included CrispWright main at dbab2cf59c and
+Circuit UI bb809fc254. Desktop and emulated iPad saved the v120 four-bore
+drawing, exported its SVG and restored the prior document with host Undo.
+The exported detail contained two clipped cross arms and one 40 mm
+pitch-radius arc spanning the curve's parameter seam.
+
+All 957 SDK assets matched the packaged digests. The 6,448-byte DWG
+fixture regenerated exactly with the updated shipping worker, and the 22
+robot archives reproduced from both the CAD factories and the embedded
+documents. All 80 SB3 version round-trips passed.
+
+The Circuit source and pin checks passed. The seven existing CAD
+browser variants and both v114 face-cut cases passed, as did the boot,
+service-worker and CAD-disabled checks. The pin gate caught 19 of 19
+mutations. Quasar, Titan and Cyclone all ran their original programs in
+the production build and passed Stop and Reset.
+
+## Exact drawing details, named mates and construction guides (29 December 2026)
+
+[CrispCAD 01bcb89d](https://github.com/CrispStrobe/CrispCAD/commit/01bcb89d2f1750cb7a1dce95f0931886691f44eb)
+reads document versions through 120. Versions 115–118 add body grids,
+patterns at sketch points, flat face boundary pulls and face-sketch
+revolutions. Version 119 adds named mate connectors and motion previews.
+Version 120 adds circular details, hole center marks and bolt circles to
+exact assembly sheets. The editor also has 3D tape-measure guides.
+
+The SDK's 957 manifest entries matched the clean build. All 22 CAD robot
+archives and their manifest reproduced from the current CAD factories and
+from the embedded documents. The inch-plate DWG reproduced its 6,448
+bytes with the updated shipping worker. The real SB3 writer and loader
+passed all 80 version checks. The pin and fixture checks passed, and the
+shared Jolt release and four interaction sources matched.
+
+The production check used CrispWright main at `6704dbe414`. The desktop
+and emulated iPad checks both created a four-bore plate in the embedded
+CAD terminal and saved an exact v120 drawing. The downloaded SVG showed
+the 4:1 detail, its callout circle, the bolt circle and the hole center
+marks. Host Undo restored the saved document from before drawing creation.
+Run the focused checks with `node scripts/verify-cad-editor.mjs --drawing-detail`
+and add `--ipad` for the touch viewport.
+
+The seven existing CAD browser variants and both v114 face-cut checks
+also passed. The production worker drove Quasar, Titan and Cyclone through
+their original programs and passed Stop and Reset. The boot and service
+worker checks passed, and the pin gate caught all 19 mutations.
+
+The CAD-disabled build kept the tab, setting and SDK unavailable even
+when the browser held a saved opt-in.
+
 ## End an extrusion or cut at a face (29 December 2026)
 
 CrispCAD `cd826f7e` adds document version 114. A face sketch can

@@ -239,6 +239,18 @@
     "pxt.json": "80dbdf850e783306d77b2c77e7dd777fde6a533794c26a7670d0ed854619862f"
    }
   },
+  "dumb-dumb1/arcade-encryption#v4.2.1": {
+   "repo": "dumb-dumb1/arcade-encryption",
+   "commit": "680160758ff22d6b40e61cade2be43ab0a9389e7",
+   "licence": "MIT",
+   "files": {
+    "README.md": "2b60d99e8d1d4f8e62acf947630d17f1ab0a8043e5ca6e41e234156e228862ca",
+    "assets.json": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "main.blocks": "d693b1743bfb249ca795702598525cb5739920ff99923e18262a0f340ee0a036",
+    "main.ts": "dcfaa395bc8bb305540128115e345cd623c6ffddfcc189e8027a947925a96e8c",
+    "pxt.json": "897924e0848e984d961dcaa97325a2150df587635e59a83caa4f6472eb0a1b03"
+   }
+  },
   "eanders-ms/affine#c3a65328ca8f15e097020970e0d1f27aaaa8c556": {
    "repo": "eanders-ms/affine",
    "commit": "c3a65328ca8f15e097020970e0d1f27aaaa8c556",
@@ -863,6 +875,25 @@
     "docs/set-layer-z-index.md": "9addfbaea32abb8638130a425feb8839b40d731a5086b257520b52da8b7a38f7",
     "main.ts": "ef8799055f1d91f2c7673763f16ad868ff8c73caa7b8e9eb09cb9e481334081f",
     "pxt.json": "90865a75252bfd152e56487ae69cf07c01b10a20e0c2be9220ab89f8eb7943e6"
+   }
+  },
+  "microsoft/arcade-background-scroll#v0.1.4": {
+   "repo": "microsoft/arcade-background-scroll",
+   "commit": "8ac242ae3b361db147e6acf7848d3e9fa95feb30",
+   "licence": "MIT",
+   "files": {
+    "README.md": "3dbe820253d61ec6d67b76389a20182772ed90ff1aa731c2fc60b356ee797a05",
+    "assets.json": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/background-x-offset.md": "d5d0cb4b50832e9c4f98eb713946039bc46a0932b4bc50b4646dc97911597d34",
+    "docs/background-y-offset.md": "418eeff434d10819fd1b4ac6505a69c1d35ad2e52c1e9ac32f8b2d012aaab280",
+    "docs/scroll-background-with-camera.md": "f01ebf1bc0dfed3459f3fb1ac5da2344686ac0d23ac9fffecaf7379d20733b2e",
+    "docs/scroll-background-with-speed.md": "64d61b604f187413154b0d75ab9ba45347a1f05e8001c883edabd895efd44cf5",
+    "docs/set-background-offset.md": "1c26b15386f8fb2a07a10b8edb4aec544501244814a274e34134896914bc69b9",
+    "docs/set-camera-scrolling-multipliers.md": "cec5eb9ba62360ebebd0b9e2571a42055bbd24df97a5655c2e9135c7a43c7957",
+    "docs/set-layer-image.md": "309d1405c2276fe1c43e9efaaf365fb91e1e78ccd3ad21789481be9eae3fb3fd",
+    "docs/set-layer-z-index.md": "9addfbaea32abb8638130a425feb8839b40d731a5086b257520b52da8b7a38f7",
+    "main.ts": "ef8799055f1d91f2c7673763f16ad868ff8c73caa7b8e9eb09cb9e481334081f",
+    "pxt.json": "abf3b25405b57be33a23f3cdcd0cf9a650449ed0312c28c8b0e0af3b747319f0"
    }
   },
   "microsoft/arcade-block-objects#f486ac1d4dcc096b9297174f97f8cdef1576c7ff": {
@@ -1713,6 +1744,19 @@
     "text.ts": "b4a7be18d4224c7b9363964021f7789f5419d4312b2aec3724d388e4e3b98fb1"
    }
   },
+  "riknoll/overworld#v1.1.7": {
+   "repo": "riknoll/overworld",
+   "commit": "ab9dcbdf617bb77c049cee3526b533ab44d8dd8d",
+   "licence": "MIT",
+   "files": {
+    "README.md": "35d27bd80aae3da18defb8a45f46e449bb5acb8ec8c6104b97d24c53551119eb",
+    "main.ts": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "overworld.ts": "6b06ed08ab4822b1de0ebce60d9fb58a968b3b435e5008caf13ce32c51fa4d9a",
+    "pxt.json": "3c6271b18056c696551f8f0696d467071667f35478b9ee8f99f186c6cc7a40fa",
+    "search.ts": "97b30e2663ff099a292a640f09381b9190c89ba38d4e44078602366c8ee5c5df",
+    "tilemap.ts": "3d2d2d27c30c5e17fe158aba1231c90e98c130f241743c9a40d3fba90cfcaf38"
+   }
+  },
   "riknoll/wakanda-palette#": {
    "repo": "riknoll/wakanda-palette",
    "commit": "e2954f0ee0602eeebcebb3cb8f127fd1858a178e",
@@ -1928,6 +1972,29 @@
     "pxt.json": "df03e739e70d66f3ea8b030970859b1ad04936b531c7b36fcea1611927959e18"
    }
   },
+  "shakao/pxt-countup#v0.0.2": {
+   "repo": "shakao/pxt-countup",
+   "commit": "44cb09184be3b0947c54eca68212a94070616bad",
+   "licence": null,
+   "files": {
+    "README.md": "f3169c3483f4be61c7d8fadd175898e1e1e596623cfc70edc61c6f1f1f9761e7",
+    "assets.json": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "countup.ts": "9e8154de3a1bab98a603c094a0ff4572dd1954e5ff92557e164a962b8ec952bc",
+    "images.g.jres": "2daec8970a139bf9f898d64669f0403e5ce1d7828b8ec380057f9d910a82af9c",
+    "images.g.ts": "116631214b0420b5ca534cc1640997850252125e9f191ba4880a973153d3f8e3",
+    "pxt.json": "642360c1c2c9aa5f4efd73457326763b1d8abd9b48ee983cd790198021e594c1"
+   }
+  },
+  "shakao/pxt-gamejam-timer#v0.0.22": {
+   "repo": "shakao/pxt-gamejam-timer",
+   "commit": "8285d7be860c74ca203d71fcd58a3886191a4fbe",
+   "licence": "MIT",
+   "files": {
+    "README.md": "29df52d80c132762d28fe05a7a9e33ca21885117c5e6447bdda8a32a4ca3fe58",
+    "main.ts": "ad522f59fa733342a52dd0ca1389d08e7640c4f24b33468b321ce49306d98be2",
+    "pxt.json": "51cd690f474dc30363c1cf65c54cb23f736bcc5a2dd83d1870cf83860af03f3c"
+   }
+  },
   "sph-icd2or-1-2324/rst-keypad-victorszeto1#": {
    "repo": "sph-icd2or-1-2324/rst-keypad-victorszeto1",
    "commit": "147ad057f69f37c9f25090cb50e071c038e16e12",
@@ -1939,6 +2006,19 @@
     "main.ts": "92f07f1c8d64b9ce2a44bf5799466bf92503adc77cbfe1c62eda64efb222380c",
     "pxt.json": "1cda6e7555480e169528a4b23834f9e9557615b4a790d2890397bf1c530da278",
     "symbols.ts": "ad38af7681315737a7ca7bda1ce679bf059d398c9a533681e383d7685cb29f25"
+   }
+  },
+  "theodorthg/pxt-pixelquest#v0.2.0": {
+   "repo": "theodorthg/pxt-pixelquest",
+   "commit": "5106c9693c9e7dfd373be70e9d62bad54d8bcaf9",
+   "licence": "MIT",
+   "files": {
+    "README.md": "2b370663780aefa1d6b87a101863ad2eb44198c56c6440693dab51ccf62c5f1b",
+    "assets.ts": "8f0fb189bb676d66e157e51eea599c1660c560b86fa6fdbd8fac2e0e31f7d5d5",
+    "engine.ts": "9db00c518144d16ba86007dc97484c06fcc12029f380b7b5ebcc473fbbcdb41c",
+    "levels.ts": "b591bc2dba442c3cdc37f9bafa2a84c1d06cb7b280fe611dd2d45b1d97263008",
+    "pxt.json": "539389f6647de20bf207e468ac86529c1ce30cbc09c2d7e39b6810d4b9621154",
+    "sounds.ts": "71494ab62dec78f2a293feb5773d20ea8bcf907eceae722595b2b665b704e615"
    }
   },
   "tomhausen/the-code-zone-tiles-advanced#v0.4.3": {

@@ -260,6 +260,20 @@ writeFileSync(process.argv[3], JSON.stringify({
         }
         assert.deepEqual(read(clean), {tracked: true, trackedDir: true, trackedAbs: true, ignored: false, host: false, home: false, env: null},
             'a clean read counts tracked files only and passes no census input variable');
+
+        for (const [missing, diagnostic] of [['tracked.txt', /tracked\.txt/], ['sub', /input "sub"/]]) {
+            rmSync(join(dir, missing), {recursive: true});
+            const refused = join(dir, 'refused.json');
+            assert.throws(() => runClean(dir, ['--snapshot', refused]), error => {
+                assert.match(error.message, /Tracked cw-board census input/);
+                assert.match(error.message, diagnostic);
+                return true;
+            });
+            assert.equal(existsSync(refused), false, 'an incomplete checkout cannot write a snapshot');
+
+            // Restore only the input used by the next probe.
+            git(['checkout', 'HEAD', '--', missing]);
+        }
     } finally {
         rmSync(dir, {recursive: true, force: true});
     }

@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Invoke real C toolchains. A successful build is never a simulation result.
-import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {access, copyFile, mkdir, mkdtemp, readFile, realpath, rename, rm, stat, writeFile} from 'node:fs/promises';
+import {access, copyFile, mkdir, readFile, stat, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {endianness} from 'node:os';
+import {publishArtifact, publishArtifactSet} from './artifact-output.mjs';
+import {compilerWorkspace, isWithinCompilerTree, sameFile} from './compiler-output-paths.mjs';
+import {runWorkspaceTool} from './compiler-workspace-tool.mjs';
 import {verifyElfNativeExecutable, verifyMachONativeExecutable, verifyPeNativeExecutable} from './compiler-native-artifacts.mjs';
 import {resolveExtendedCompilerTarget, buildExtendedCompiledC} from './compiler-extended-targets.mjs';
 import {SDK_COMPILER_TARGETS, buildSdkC} from './compiler-sdk-targets.mjs';
@@ -50,59 +52,24 @@ export function verifyNativeCompiledExecutable(bytes, {platform = process.platfo
     }
 }
 
-async function runTool(executable, args, {cwd, timeoutMs, signal}, commands) {
-    if (typeof executable !== 'string' || !executable.length || executable.includes('\0')) {
-        throw new TypeError('Compiler executable must be a nonempty executable name or path');
-    }
-    const command = {executable, args: [...args]};
-    commands.push(command);
-    return new Promise((resolve, reject) => {
-        let child;
-        try { child = spawn(executable, args, {cwd, stdio: ['ignore', 'pipe', 'pipe'], signal, shell: false}); }
-        catch (error) { reject(new CompilerBuildError('toolchain-unavailable', `${executable}: ${error.message}`, {command})); return; }
-        let stdout = '', stderr = '', length = 0, done = false;
-        const finish = (error, result) => {
-            if (done) return;
-            done = true;
-            clearTimeout(timer);
-            error ? reject(error) : resolve(result);
-        };
-        const timer = setTimeout(() => {
-            child.kill('SIGKILL');
-            finish(new CompilerBuildError('build-timeout', `${executable} exceeded ${timeoutMs} ms`, {command, stdout, stderr}));
-        }, timeoutMs);
-        const collect = stream => chunk => {
-            length += chunk.length;
-            if (length > 1024 * 1024) {
-                child.kill('SIGKILL');
-                finish(new CompilerBuildError('build-output-limit', 'C toolchain output exceeded 1 MiB', {command}));
-                return;
-            }
-            if (stream === 'stdout') stdout += chunk; else stderr += chunk;
-        };
-        child.stdout.on('data', collect('stdout'));
-        child.stderr.on('data', collect('stderr'));
-        child.once('error', error => finish(new CompilerBuildError(
-            error.name === 'AbortError' ? 'build-cancelled' : 'toolchain-unavailable',
-            `${executable}: ${error.message}`, {command, stdout, stderr})));
-        child.once('close', (code, killedBy) => {
-            if (code !== 0) finish(new CompilerBuildError('build-failed',
-                `${executable} failed (${killedBy || code})${stderr ? `\n${stderr.trim()}` : ''}`, {command, stdout, stderr, exitCode: code}));
-            else finish(null, {stdout, stderr});
-        });
-    });
-}
+const runTool = (executable, args, options, commands) =>
+    runWorkspaceTool(executable, args, options, commands,
+        (code, message, details) => new CompilerBuildError(code, message, details));
 
 function resolveExecutable(executable) {
     return executable && /[\\/]/.test(executable) ? path.resolve(executable) : executable;
 }
 
-async function publish(from, to) {
-    const temporary = `${to}.crispbasic-${process.pid}-${Math.random().toString(16).slice(2)}`;
-    try { await copyFile(from, temporary); await rename(temporary, to); }
-    finally { await rm(temporary, {force: true}); }
-    const bytes = await readFile(to);
-    return {path: to, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex')};
+function compilerProduct(from, destination, format, inspect) {
+    return {
+        destination,
+        async writeArtifact(artifact) {
+            await copyFile(from, artifact);
+            const bytes = await readFile(artifact);
+            return {path: destination, format, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'),
+                ...(inspect ? {abi: inspect(bytes)} : {})};
+        }
+    };
 }
 
 function picoProject() {
@@ -132,29 +99,6 @@ function companionOutput(output, extension) {
     return path.join(parsed.dir, `${parsed.name}${extension}`);
 }
 
-// Resolve existing directory aliases even when the output file does not exist
-// yet. Comparing path.resolve() alone misses e.g. output-dir -> source-dir.
-async function canonicalPath(filename) {
-    try { return await realpath(filename); }
-    catch (error) {
-        if (error.code !== 'ENOENT') throw error;
-        const parent = path.dirname(filename);
-        if (parent === filename) return filename;
-        return path.join(await canonicalPath(parent), path.basename(filename));
-    }
-}
-
-async function sameFile(first, second) {
-    if (await canonicalPath(first) === await canonicalPath(second)) return true;
-    try {
-        const [a, b] = await Promise.all([stat(first), stat(second)]);
-        return a.dev === b.dev && a.ino === b.ino;
-    } catch (error) {
-        if (error.code !== 'ENOENT') throw error;
-        return false;
-    }
-}
-
 function artifactPaths(target, destination) {
     if (target === 'pico' && !destination.endsWith('.uf2')) throw new TypeError('Pico output must use the .uf2 extension');
     if (target === 'arduino-uno' && !destination.endsWith('.hex')) throw new TypeError('Arduino Uno output must use the .hex extension');
@@ -168,38 +112,73 @@ function artifactPaths(target, destination) {
         ...(target === 'pico' ? [companionOutput(destination, '.bin')] : [])];
 }
 
+const picoProducts = ['uf2', 'elf', 'bin'];
+function toolchainScratchFiles(target) {
+    if (target === 'native') return process.platform === 'win32' ? ['program', 'program.exe'] : ['program'];
+    if (target === 'arduino-uno') return ['program.elf', 'program.hex'];
+    if (target === 'pico') return ['CMakeLists.txt',
+        ...picoProducts.map(suffix => path.join('build', `crispbasic_program.${suffix}`))];
+    return ['program.elf'];
+}
+
 /** Check every planned write before emitting C or invoking a toolchain.
  * generatedCPath identifies the CLI's generated output; without it the source
  * is already C and may itself be the build directory's program.c input.
  */
 export async function validateCompilerOutputPaths({sourcePath, generatedCPath, target: targetName = 'native',
-    output, buildDirectory, emitCOnly = false}) {
+    output, buildDirectory, emitCOnly = false, emitProject = false, additionalInputs = []}) {
     const target = resolveCompilerTarget(targetName).id;
     const source = path.resolve(sourcePath);
-    const writes = generatedCPath ? [path.resolve(generatedCPath)] : [];
-    if (!emitCOnly) writes.push(...artifactPaths(target, path.resolve(output)));
+    const generated = generatedCPath ? path.resolve(generatedCPath) : null;
+    const artifacts = emitCOnly ? [] : artifactPaths(target, path.resolve(output));
+    if (emitProject && artifacts.length && SDK_COMPILER_TARGETS.some(entry => entry.id === target))
+        artifacts.length = 1;
+    const writes = generated ? [generated, ...artifacts] : [...artifacts];
+    let buildInput;
+    const scratch = [];
+    const inputs = additionalInputs.map(filename => path.resolve(filename));
     // Original and freestanding builders use fixed names in the supplied work
     // directory. The newer AVR/WASM, compact and SDK builders create their own
     // unique subdirectory, so files in the parent are not planned writes.
     const fixedWorkDirectory = ['native', 'pico', 'arduino-uno'].includes(target) ||
         FREESTANDING_COMPILER_TARGETS.some(entry => entry.id === target);
     if (!emitCOnly && buildDirectory && fixedWorkDirectory) {
-        const work = path.resolve(buildDirectory), input = path.join(work, 'program.c');
-        if (generatedCPath || !await sameFile(source, input)) writes.push(input);
-        const scratch = target === 'native' ? ['program', ...(process.platform === 'win32' ? ['program.exe'] : [])] : target === 'arduino-uno'
-            ? ['program.elf', 'program.hex'] : target === 'pico' ? ['CMakeLists.txt'] : ['program.elf'];
-        writes.push(...scratch.map(filename => path.join(work, filename)));
+        const work = path.resolve(buildDirectory);
+        buildInput = path.join(work, 'program.c');
+        if (generated || !await sameFile(source, buildInput)) writes.push(buildInput);
+        scratch.push(...toolchainScratchFiles(target).map(filename => path.join(work, filename)));
+        writes.push(...scratch);
         if (target === 'pico') {
-            const build = await canonicalPath(path.join(work, 'build'));
-            const relative = path.relative(build, await canonicalPath(source));
-            if (!relative || (!relative.startsWith(`..${path.sep}`) && relative !== '..' && !path.isAbsolute(relative))) {
-                throw new TypeError('Compiler build directory must not replace the source file');
+            const build = path.join(work, 'build');
+            for (const input of [source, ...inputs]) {
+                if (await isWithinCompilerTree(input, build))
+                    throw new TypeError('Compiler build directory must not replace the source file or another compiler input');
             }
+            if (generated && await isWithinCompilerTree(generated, build))
+                throw new TypeError('Generated C must not overlap the compiler scratch directory');
         }
     }
     for (const destination of writes) {
         if (await sameFile(source, destination)) {
             throw new TypeError(`Compiler output must not replace the source file: ${destination}`);
+        }
+        for (const input of inputs) {
+            if (await sameFile(input, destination))
+                throw new TypeError(`Compiler output must not replace a compiler input: ${input}`);
+        }
+    }
+    const published = [];
+    for (const artifact of artifacts) {
+        for (const other of [generated, buildInput, ...published]) {
+            if (other && await sameFile(artifact, other))
+                throw new TypeError(`Compiler output paths must be distinct: ${artifact} and ${other}`);
+        }
+        published.push(artifact);
+    }
+    if (generated) {
+        for (const file of scratch) {
+            if (await sameFile(generated, file))
+                throw new TypeError(`Generated C must not overlap a compiler scratch file: ${file}`);
         }
     }
 }
@@ -211,18 +190,18 @@ export async function validateCompilerOutputPaths({sourcePath, generatedCPath, t
  */
 export async function buildCompiledC({sourcePath, target: targetName = 'native', output,
     cc, picoSdkPath = process.env.PICO_SDK_PATH, buildDirectory, timeoutMs = 120000,
-    signal, objcopy = 'avr-objcopy', size = 'avr-size', cmake = 'cmake', ...extraOptions} = {}) {
+    signal, additionalInputs, objcopy = 'avr-objcopy', size = 'avr-size', cmake = 'cmake', ...extraOptions} = {}) {
     const target = resolveCompilerTarget(targetName);
     if (extraOptions.ackEmPackage !== undefined && !['em44', 'em22'].includes(target.id))
         throw new TypeError('ackEmPackage requires the em44 or em22 target');
     if (COMPACT_COMPILER_TARGETS.some(entry => entry.id === target.id)) return buildCompactC({sourcePath, target: target.id, output,
-        cc, buildDirectory, timeoutMs, signal, ...extraOptions});
+        cc, buildDirectory, timeoutMs, signal, additionalInputs, ...extraOptions});
     if (SDK_COMPILER_TARGETS.some(entry => entry.id === target.id)) return buildSdkC({sourcePath, target: target.id, output,
-        timeoutMs, signal, ...extraOptions});
+        timeoutMs, signal, additionalInputs, ...extraOptions});
     if (FREESTANDING_COMPILER_TARGETS.some(entry => entry.id === target.id)) return buildFreestandingC({sourcePath, target: target.id, output,
-        cc, buildDirectory, timeoutMs, signal, ...extraOptions});
+        cc, buildDirectory, timeoutMs, signal, additionalInputs, ...extraOptions});
     if (resolveExtendedCompilerTarget(target.id)) return buildExtendedCompiledC({sourcePath, target: target.id, output,
-        cc, buildDirectory, timeoutMs, signal, objcopy, size, ...extraOptions}, {CompilerBuildError});
+        cc, buildDirectory, timeoutMs, signal, additionalInputs, objcopy, size, ...extraOptions}, {CompilerBuildError});
     if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 3600000) {
         throw new TypeError('Build timeout must be an integer from 1 to 3600000 ms');
     }
@@ -230,16 +209,27 @@ export async function buildCompiledC({sourcePath, target: targetName = 'native',
         throw new TypeError('sourcePath and output are required file paths');
     }
     const source = path.resolve(sourcePath), destination = path.resolve(output);
-    await validateCompilerOutputPaths({sourcePath: source, target: target.id, output: destination, buildDirectory});
+    const checkOutput = async () => {
+        if (signal?.aborted) throw new CompilerBuildError('build-cancelled', 'Build cancelled');
+        await validateCompilerOutputPaths({
+            sourcePath: source, target: target.id, output: destination, buildDirectory, additionalInputs
+        });
+    };
+    await checkOutput();
     cc = resolveExecutable(cc);
     objcopy = resolveExecutable(objcopy);
     size = resolveExecutable(size);
     cmake = resolveExecutable(cmake);
     if (!(await stat(source)).isFile()) throw new TypeError('Generated C source must be a regular file');
     await mkdir(path.dirname(destination), {recursive: true});
-    const work = buildDirectory ? path.resolve(buildDirectory) : await mkdtemp(path.join(path.dirname(destination), '.crispbasic-build-'));
-    if (buildDirectory) await mkdir(work, {recursive: true});
-    const commands = [], artifacts = [];
+    const scratch = toolchainScratchFiles(target.id);
+    if (buildDirectory && !await sameFile(source, path.join(path.resolve(buildDirectory), 'program.c')))
+        scratch.push('program.c');
+    const {work, release} = await compilerWorkspace({buildDirectory, output: destination,
+        destinations: artifactPaths(target.id, destination), scratch,
+        scratchTree: target.id === 'pico' ? 'build' : undefined, prefix: '.crispbasic-build-'});
+    const commands = [];
+    let artifacts, retainedBackups = [];
     const runOptions = {cwd: work, timeoutMs, signal};
     let resources;
     try {
@@ -251,8 +241,9 @@ export async function buildCompiledC({sourcePath, target: targetName = 'native',
             // Use the exact staging name for validation, invocation and copy.
             const stagedExecutable = process.platform === 'win32' ? 'program.exe' : 'program';
             await runTool(executable, ['-std=c99', '-Os', '-ffunction-sections', '-fdata-sections', 'program.c', removeUnusedSections, '-lm', '-o', stagedExecutable], runOptions, commands);
-            const nativeAbi = verifyNativeCompiledExecutable(await readFile(path.join(work, stagedExecutable)));
-            artifacts.push({...await publish(path.join(work, stagedExecutable), destination), format: 'executable', abi: nativeAbi});
+            const product = compilerProduct(path.join(work, stagedExecutable), destination, 'executable',
+                verifyNativeCompiledExecutable);
+            artifacts = [await publishArtifact(destination, {overwrite: true, checkOutput}, product.writeArtifact)];
         } else if (target.id === 'arduino-uno') {
             const executable = cc || resolveExecutable(process.env.AVR_CC) || 'avr-gcc';
             try {
@@ -278,8 +269,9 @@ export async function buildCompiledC({sourcePath, target: targetName = 'native',
                 throw new CompilerBuildError('board-capacity', `Arduino Uno image exceeds its flash/SRAM budget (${resources.flashBytes}/32256 flash, ${resources.staticRamBytes}/1536 static RAM bytes)`, {resources});
             }
             await runTool(objcopy, ['-O', 'ihex', '-R', '.eeprom', 'program.elf', 'program.hex'], runOptions, commands);
-            artifacts.push({...await publish(path.join(work, 'program.hex'), destination), format: 'ihex'},
-                {...await publish(path.join(work, 'program.elf'), companionOutput(destination, '.elf')), format: 'elf'});
+            const products = [compilerProduct(path.join(work, 'program.hex'), destination, 'ihex'),
+                compilerProduct(path.join(work, 'program.elf'), companionOutput(destination, '.elf'), 'elf')];
+            ({artifacts, retainedBackups} = await publishArtifactSet(products, {checkOutput, signal}));
         } else {
             if (!picoSdkPath) throw new CompilerBuildError('toolchain-unavailable', 'Pico build requires --pico-sdk PATH or PICO_SDK_PATH');
             const sdk = path.resolve(picoSdkPath);
@@ -292,14 +284,17 @@ export async function buildCompiledC({sourcePath, target: targetName = 'native',
                 '-DPICO_PLATFORM=rp2040', '-DPICO_SDK_FETCH_FROM_GIT=OFF', '-DCMAKE_BUILD_TYPE=MinSizeRel',
                 ...(cc ? [`-DCMAKE_C_COMPILER=${cc}`] : [])], runOptions, commands);
             await runTool(cmake, ['--build', 'build', '--parallel', '2'], runOptions, commands);
-            for (const [suffix, dest] of [['uf2', destination], ['elf', companionOutput(destination, '.elf')], ['bin', companionOutput(destination, '.bin')]]) {
-                artifacts.push({...await publish(path.join(work, 'build', `crispbasic_program.${suffix}`), dest), format: suffix});
-            }
+            const products = [['uf2', destination], ['elf', companionOutput(destination, '.elf')],
+                ['bin', companionOutput(destination, '.bin')]].map(([suffix, dest]) =>
+                compilerProduct(path.join(work, 'build', `crispbasic_program.${suffix}`), dest, suffix));
+            ({artifacts, retainedBackups} = await publishArtifactSet(products, {checkOutput, signal}));
         }
         return {schemaVersion: 1, target: target.id, toolchain: target.toolchain, artifacts,
             ...(resources ? {resources} : {}), commands,
+            ...(retainedBackups.length ? {retainedOutputBackups: retainedBackups} : {}),
+            ...(buildDirectory ? {buildDirectory: work} : {}),
             validation: {status: 'build-only', simulator: 'not-run', hardware: 'not-run'}};
     } finally {
-        if (!buildDirectory) await rm(work, {recursive: true, force: true});
+        await release?.();
     }
 }

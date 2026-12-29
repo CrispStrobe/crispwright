@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
-import {openCodeInfo, selectCodeLanguage} from './lib-code-actions.mjs';
+import {openCodeAfterProjectLoad, openCodeInfo, selectCodeLanguage, selectCodeMachine} from './lib-code-actions.mjs';
 import {riscvCExamplesFor} from '../overlay/scratch-gui/src/lib/bw-asm/examples.js';
 import esp8266C from '../overlay/scratch-gui/src/lib/code-example-esp8266-c.js';
 import hardware from '../overlay/scratch-gui/src/lib/code-example-hardware.js';
@@ -26,15 +26,31 @@ const open = async (target, language) => {
     await page.addInitScript(() => {
         localStorage.setItem('bw-starter-v1-complete', '1');
         localStorage.setItem('bw-right-pane-hidden', '0');
+        localStorage.setItem('bw-diagnostic-capture', '1');
     });
     page.on('dialog', dialog => dialog.accept());
     await page.goto(url, {waitUntil: 'domcontentloaded'});
-    await page.getByRole('tab', {name: 'Code', exact: true}).click();
+    await openCodeAfterProjectLoad(page);
     const machine = page.getByTestId('bw-device-select');
-    await machine.selectOption(target);
+    // The selector can already show the new board while a project reload
+    // is still in flight. Changing language then can cancel that switch.
+    await selectCodeMachine(page, target);
     await page.waitForFunction(id => document.querySelector('[data-testid=bw-device-select]')?.value === id, target);
     await selectCodeLanguage(page, language);
     return {page, machine};
+};
+
+const openProfileExamples = async (page, action) => {
+    const choices = page.getByTestId('bw-code-primary-run-options');
+    await choices.selectOption(action);
+    // The native select changes before React renders the Run button and
+    // the picker filter from the same action choice.
+    await page.getByTestId(action).waitFor();
+    assert.equal(await choices.inputValue(), action);
+    await page.getByTestId('bw-code-examples-trigger').click();
+    const picker = page.getByTestId('bw-code-examples-picker');
+    await picker.locator('[data-catalog=ready]').waitFor();
+    return picker;
 };
 
 try {
@@ -65,9 +81,7 @@ try {
     }
 
     const esp = await open('esp8266', '🔧 C');
-    await esp.page.getByTestId('bw-code-primary-run-options').selectOption('bw-run-direct-c');
-    await esp.page.getByTestId('bw-code-examples-trigger').click();
-    const espExamples = esp.page.getByTestId('bw-code-examples-picker');
+    const espExamples = await openProfileExamples(esp.page, 'bw-run-direct-c');
     const greeting = espExamples.getByRole('button', {name: 'Send a message on ESP8266 UART0', exact: true});
     await greeting.waitFor();
     await expectLessons(espExamples, esp8266C);
@@ -89,9 +103,7 @@ try {
     console.log('ESP8266 direct C ran from Examples and printed the expected UART text.');
 
     const {page, machine} = await open('z80', '🔧 C');
-    await page.getByTestId('bw-code-primary-run-options').selectOption('bw-ack-run');
-    await page.getByTestId('bw-code-examples-trigger').click();
-    const quick = page.getByTestId('bw-code-examples-picker');
+    const quick = await openProfileExamples(page, 'bw-ack-run');
     const example = quick.getByRole('button', {name: 'A first message', exact: true});
     await example.waitFor();
     await expectLessons(quick, stage.filter(item => item.machine === 'z80' && item.runProfile === 'bw-ack-run'));
@@ -108,11 +120,14 @@ try {
     await page.close();
 
     const z80Rom = await open('z80', '🔧 C');
-    await z80Rom.page.getByTestId('bw-code-primary-run-options').selectOption('bw-ack-z80bench-run');
-    await z80Rom.page.getByTestId('bw-code-examples-trigger').click();
-    const romExamples = z80Rom.page.getByTestId('bw-code-examples-picker');
+    const romExamples = await openProfileExamples(z80Rom.page, 'bw-ack-z80bench-run');
     const gcd = romExamples.getByRole('button', {name: 'Find the greatest common divisor', exact: true});
-    await gcd.waitFor();
+    await gcd.waitFor().catch(async error => {
+        const board = await z80Rom.machine.inputValue();
+        const profile = await z80Rom.page.getByTestId('bw-code-primary-run-options').inputValue();
+        const lessons = await romExamples.getByTestId('bw-catalog-item').allTextContents();
+        throw new Error(JSON.stringify({board, profile, lessons}), {cause: error});
+    });
     await expectLessons(romExamples, z80C.filter(item => item.runProfile === 'bw-ack-z80bench-run'));
     assert.equal(await romExamples.getByRole('button', {name: 'A first message', exact: true}).count(), 0);
     // Plus 'Check a product on the console (ACK C)' (c-ack-z80-z80bench, 046aa6979).
@@ -125,9 +140,7 @@ try {
     console.log('Both ACK Z80 profiles ran examples with the expected console output.');
 
     const sdcc = await open('z80', '🔧 C');
-    await sdcc.page.getByTestId('bw-code-primary-run-options').selectOption('bw-run-c-z80');
-    await sdcc.page.getByTestId('bw-code-examples-trigger').click();
-    const sdccExamples = sdcc.page.getByTestId('bw-code-examples-picker');
+    const sdccExamples = await openProfileExamples(sdcc.page, 'bw-run-c-z80');
     // Pick the LED lesson by name: the added lesson below can sort before it.
     const led = sdccExamples.getByRole('button', {name: 'Move a dark position along eight LEDs', exact: true});
     await led.waitFor();
@@ -163,9 +176,7 @@ try {
     console.log('The twelve SDCC lessons are scoped to that profile and one ran on the Z80 bench.');
 
     const avr = await open('arduino-uno', '🔧 C');
-    await avr.page.getByTestId('bw-code-primary-run-options').selectOption('bw-run-arduino-sketch');
-    await avr.page.getByTestId('bw-code-examples-trigger').click();
-    const avrExamples = avr.page.getByTestId('bw-code-examples-picker');
+    const avrExamples = await openProfileExamples(avr.page, 'bw-run-arduino-sketch');
     await avrExamples.getByRole('button', {name: 'Hello, Serial', exact: true}).click();
     assert.equal(await avr.machine.inputValue(), 'arduino-uno');
     await avr.page.getByTestId('bw-run-arduino-sketch').click();

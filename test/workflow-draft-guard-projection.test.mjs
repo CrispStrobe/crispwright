@@ -44,3 +44,13 @@ test('a removed, altered, duplicated or partial draft guard refuses', () => {
         }
     }
 });
+
+test('Build refuses partial supersession moves before restoring the historical guards', () => {
+    const current = read('build');
+    for (const token of ['steps.check.outcome', 'needs.scope.outputs.guard_result',
+        'needs.scope.outputs.superseded', ' --superseded >>', 'arcade-numeric-authoring, scope]']) {
+        assert.ok(current.includes(token), token);
+        assert.throws(() => workflowBeforeDraftGuard('build', current.replace(token, 'changed')),
+            /scope and draft-guard hunk/, token);
+    }
+});

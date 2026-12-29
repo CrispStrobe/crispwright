@@ -92,6 +92,7 @@ const T = {
         wdeHelp: 'Inspect and edit the sample FAT12 volume in Controller. F7 saves the current sector.',
         relayRoomPackage: 'Relay Room lesson ZIP',
         relayRoomHelp: 'In Controller, type TAKE JUMPER, NORTH, then PUT JUMPER IN RELAY. SAVE creates a Quetzal file. Quit Frotz before using Save image.',
+        relayRoomAtHelp: 'In Controller, type TAKE JUMPER, NORTH, then PUT JUMPER IN RELAY. Enter SAVE, quit Frotz, and choose Save image. To continue, boot that floppy in FreeDOS VGA and enter RESTORE.',
         ldebugHelp: 'In Controller, type G 103 to break at CMP, T to step, and G to finish. Q returns to DOS.',
         uhexHelp: 'In Controller, edit the bytes in SAMPLE.BIN and press Alt+S to save. Press Esc to close uHex, then click Save image.',
         path: 'Execution path', allPaths: 'All paths', functionalPath: 'Functional (fast)', circuitPath: 'Circuits',
@@ -105,10 +106,15 @@ const T = {
         wired386Open: 'Open circuit',
         wired386COM1Title: 'Intel386 DX COM1 echo',
         wired386COM1Info: 'Run the wired circuit, then send a line in the Controller terminal.',
+        wired386IRQTitle: 'Intel386 DX timer interrupt (IRQ0)',
+        wired386IRQInfo: 'Press Run in Circuit. The PIT wakes the CPU through the PIC. Look for vector 0x08 and POST 0x86.',
         wired386CGATitle: 'Intel386 DX color graphics',
         wired386CGAInfo: 'The ROM draws colored rings through a wired graphics card.',
         wired386PCTitle: 'Intel386 DX PC, fully wired',
-        wired386PCInfo: 'Choose a diskette or hard-disk image above the circuit, press Run and click the screen to type.',
+        wired386PCInfo: 'In Controller, select Keyboard demo.img in the drive or open your own disk image. Press Run in Circuit and click the screen to type.',
+        wired386VGAInfo: 'Press Run in Circuit for color bars. Click the Controller screen and press a key to change colors or Esc to halt. A disk image replaces the demo.',
+        wired386NetworkInfo: 'In Controller, expand NE2000 and insert Network demo. Press Run in Circuit. Watch the local peer reply in the packet list. No traffic leaves the simulator.',
+        wired386Adapter: '386DX expansion cards',
         local386: 'Local 386 media',
         localDos: 'Boot a local DOSBox HDD',
         invalidLocalConf: 'Expected a DOSBox configuration with a [dosbox], [cpu], or [autoexec] section.',
@@ -136,7 +142,7 @@ const T = {
         spectrumSnapshot: 'Snapshot (.sna or .z80, optional)',
         autoFloppy: 'Run downloads the verified image from Media Lab. You can also use a local copy.',
         berkeleyLogo53Help: 'Choose the publisher archive, then use the Logo prompt in Controller. Try PRINT SUM 40 2.',
-        berkeleyLogoHelp: 'Edit the square in Code and choose Run Logo. The turtle draws in Controller.',
+        berkeleyLogoHelp: 'Edit the square in Code and choose Run Logo. The turtle draws in Controller. Use Save image, then select that floppy here and run to reopen its Logo source.',
         sopwithHelp: 'Click the Controller screen. X and Z adjust throttle. Comma and slash pitch up and down. The DOS binary contains a separately licensed Microsoft runtime.',
         zmiyHelp: 'In Controller, use the arrows to steer, P to pause and Esc to quit.',
         sudoku86Help: 'In Controller, left-click to enter a digit or right-click to make a pencil mark. F5 saves the puzzle and F7 restores it.',
@@ -155,6 +161,9 @@ const T = {
         importB: 'Import', exportB: 'Export all',
         imported: 'Imported.', exported: 'Exported below — copy it.', removed: 'Deleted.',
         duped: 'Duplicated.', badImport: 'Could not import: ',
+        worker386: 'Run in background worker (experimental)',
+        workerHelp: 'Runs the virtual PC separately from the editor. Turn off for live memory inspection.',
+        nativeHelp: 'Eligible paged 32-bit code can use WebAssembly. The DOS prompt still uses the interpreter.',
         nativeBlocks: 'Native blocks (experimental)', nativeSaved: 'Execution setting saved.'
     },
     de: {
@@ -186,6 +195,7 @@ const T = {
         wdeHelp: 'Im Controller kannst du das FAT12-Beispielabbild untersuchen und bearbeiten. F7 speichert den aktuellen Sektor.',
         relayRoomPackage: 'Relay Room Übungs-ZIP',
         relayRoomHelp: 'Gib im Controller TAKE JUMPER, NORTH und PUT JUMPER IN RELAY ein. SAVE schreibt eine Quetzal-Datei. Beende Frotz, bevor du das Abbild speicherst.',
+        relayRoomAtHelp: 'Gib im Controller TAKE JUMPER, NORTH und PUT JUMPER IN RELAY ein. Gib SAVE ein, beende Frotz und speichere das Abbild. Starte die Diskette in FreeDOS VGA und gib RESTORE ein, um weiterzuspielen.',
         ldebugHelp: 'Gib im Controller G 103 für den Haltepunkt bei CMP, T für einen Schritt und G zum Fortsetzen ein. Q kehrt zu DOS zurück.',
         uhexHelp: 'Bearbeite SAMPLE.BIN im Controller und speichere mit Alt+S. Beende uHex mit Esc und wähle Abbild speichern.',
         path: 'Ausführungspfad', allPaths: 'Alle Pfade', functionalPath: 'Funktional (schnell)', circuitPath: 'Schaltungen',
@@ -199,10 +209,15 @@ const T = {
         wired386Open: 'Schaltung öffnen',
         wired386COM1Title: 'Intel386 DX COM1-Echo',
         wired386COM1Info: 'Starte die Schaltung und sende eine Zeile im Controller-Terminal.',
+        wired386IRQTitle: 'Intel386 DX Timer-Interrupt (IRQ0)',
+        wired386IRQInfo: 'Drücke Start in der Schaltung. Der PIT weckt die CPU über den PIC. Achte auf Vektor 0x08 und POST 0x86.',
         wired386CGATitle: 'Intel386 DX mit Farbgrafik',
         wired386CGAInfo: 'Das ROM zeichnet farbige Ringe über eine verdrahtete Grafikkarte.',
         wired386PCTitle: 'Intel386-DX-PC, ganz verdrahtet',
-        wired386PCInfo: 'Wähle über der Schaltung ein Disketten- oder Festplattenabbild, drücke Start und klicke zum Tippen auf den Bildschirm.',
+        wired386PCInfo: 'Wähle im Controller Tastaturdemo.img im Laufwerk oder öffne ein eigenes Abbild. Drücke in der Schaltung Start und klicke zum Tippen auf den Bildschirm.',
+        wired386VGAInfo: 'Start in der Schaltung zeigt Farbbalken. Klicke im Controller auf den Bildschirm. Eine Taste wechselt die Farben, Esc hält an. Ein Laufwerksabbild ersetzt die Demo.',
+        wired386NetworkInfo: 'Öffne im Controller NE2000 und lege die Netzwerkdemo ein. Drücke in der Schaltung Start. Die Paketliste zeigt die Antwort der lokalen Gegenstelle. Alle Pakete bleiben im Simulator.',
+        wired386Adapter: '386DX-Erweiterungskarten',
         local386: 'Lokale 386-Medien',
         localDos: 'Lokales DOSBox-Festplattenabbild starten',
         invalidLocalConf: 'Erwartet wird eine DOSBox-Konfiguration mit einem Abschnitt [dosbox], [cpu] oder [autoexec].',
@@ -230,7 +245,7 @@ const T = {
         spectrumSnapshot: 'Snapshot (.sna oder .z80, optional)',
         autoFloppy: 'Starten lädt das geprüfte Abbild aus dem Media Lab. Du kannst auch eine lokale Kopie verwenden.',
         berkeleyLogo53Help: 'Wähle das Originalarchiv und nutze die Logo-Eingabe im Controller. Probiere PRINT SUM 40 2.',
-        berkeleyLogoHelp: 'Bearbeite das Quadrat im Code-Tab und wähle Logo ausführen. Die Turtle zeichnet im Controller.',
+        berkeleyLogoHelp: 'Bearbeite das Quadrat im Code-Tab und wähle Logo ausführen. Die Turtle zeichnet im Controller. Wähle „Abbild speichern“ und starte die gespeicherte Diskette hier, um ihren Logo-Quelltext wieder zu öffnen.',
         sopwithHelp: 'Klicke auf den Controller-Bildschirm. X und Z regeln den Schub. Komma und Schrägstrich steuern die Neigung. Die DOS-Datei enthält eine separat lizenzierte Microsoft-Laufzeitbibliothek.',
         zmiyHelp: 'Im Controller steuern die Pfeiltasten, P pausiert und Esc beendet das Spiel.',
         sudoku86Help: 'Im Controller trägt ein Linksklick eine Ziffer ein, ein Rechtsklick setzt eine Notiz. F5 speichert das Rätsel, F7 lädt es.',
@@ -249,6 +264,9 @@ const T = {
         importB: 'Importieren', exportB: 'Alle exportieren',
         imported: 'Importiert.', exported: 'Exportiert. Kopiere die Daten unten.', removed: 'Gelöscht.',
         duped: 'Dupliziert.', badImport: 'Import fehlgeschlagen: ',
+        worker386: 'Im Hintergrund ausführen (experimentell)',
+        workerHelp: 'Der virtuelle PC läuft getrennt vom Editor. Für die Live-Speicheransicht ausschalten.',
+        nativeHelp: 'Geeigneter 32-Bit-Code mit Paging kann WebAssembly nutzen. Der DOS-Prompt läuft im Interpreter.',
         nativeBlocks: 'Native Blöcke (experimentell)', nativeSaved: 'Ausführungseinstellung gespeichert.'
     }
 };
@@ -310,7 +328,7 @@ function MachineEntry({title, info, infoPrefix, actions, children, rowAttributes
     );
 }
 
-export default function MachineManager({store, onRun, onClose, locale, preferredMachine, wiredPresets, onOpenExample, onOpenWired386DX, onOpenWired386DXCOM1, onOpenWired386DXCGA, onOpenWired386DXPC, onRunKim1Tty, onOpenKim1Code, onOpenKim1BasicCode, onOpenKim1PascalCode, onRunAceKim, onRunChip8, onRunM68k, onRunPdp11}) {
+export default function MachineManager({store, onRun, onClose, locale, preferredMachine, wiredPresets, onOpenExample, onOpenWired386DX, onOpenWired386DXCOM1, onOpenWired386DXIRQ, onOpenWired386DXCGA, onOpenWired386DXPC, onOpenWired386DXVGA, onOpenWired386DXNetwork, onRunKim1Tty, onOpenKim1Code, onOpenKim1BasicCode, onOpenKim1PascalCode, onRunAceKim, onRunChip8, onRunM68k, onRunPdp11}) {
     // WHERE THE SCREEN IS, not where the page is. `inset: 0` covers the LAYOUT
     // viewport, which this app floors at 1024px wide — so on a 430pt phone the
     // modal centred at x=512 and its buttons sat off the side of the screen.
@@ -326,6 +344,7 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
     const [machineFilter, setMachineFilter] = React.useState(preferredMachine || '');
     const [query, setQuery] = React.useState('');
     const [openGroups, setOpenGroups] = React.useState({});
+    const [wiredAdapter, setWiredAdapter] = React.useState('VGA');
     const [graphics8086, setGraphics8086] = React.useState('cga-demo');
     const [machinePaths, setMachinePaths] = React.useState(() =>
         preferredMachine && wiredPresets?.length ? {[preferredMachine]: 'circuit'} : {});
@@ -404,6 +423,7 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
         };
     }, []);
     const [freeMedia, setFreeMedia] = React.useState({});
+    const [freeWorker, setFreeWorker] = React.useState(false);
     const [freeNativeBlocks, setFreeNativeBlocks] = React.useState(false);
     const t = k => tr(locale, k);
     const kim = (key, values) => kim1T(locale, key, values);
@@ -581,7 +601,7 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
             for (const {slot, file, label, size} of selected) {
                 files[slot] = await readGuestFileBytes(file, size, label, signal);
             }
-            const result = await onRun(cfg, {signal, fetcher: ref => {
+            const result = await onRun(cfg, {signal, worker386: freeWorker, fetcher: ref => {
                 const slot = ref.url.slice('local-media:'.length);
                 if (!Object.prototype.hasOwnProperty.call(files, slot)) {
                     throw new Error(`no selected ${slot} media`);
@@ -849,11 +869,19 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
     };
 
     const stop = e => e.stopPropagation();
+    const wiredCards = [
+        {label: 'VGA', id: 'i80386dx-vga', launch: onOpenWired386DXVGA, info: t('wired386VGAInfo')},
+        {label: 'VGA + NE2000', id: 'i80386dx-network', launch: onOpenWired386DXNetwork, info: t('wired386NetworkInfo')},
+        {label: 'CGA', id: 'i80386dx-pc', launch: onOpenWired386DXPC, info: t('wired386PCInfo')}
+    ].filter(card => card.launch && matchesTitle(t('wired386PCTitle') + ' ' + card.label, 'i80386'));
+    const wiredCard = wiredCards.find(card => card.label === wiredAdapter) || wiredCards[0];
     const graphicsTitle = /^de/i.test(locale) ? 'Grafiktest' : 'Graphics test';
     const availableGraphics = graphics8086Presets.filter(([title]) =>
         matchesTitle(title, 'i8086') || matchesTitle(graphicsTitle) || matchesTitle('Graphics test'));
     const graphicsPreset = availableGraphics.find(([, name]) => name === graphics8086) || availableGraphics[0];
-    const hasEntries = group => group.m68k || group.pdp11 || group.bios || group.wired386 || group.wired386COM1 || group.wired386CGA || group.wired386PC || group.local || group.localXt || group.graphics ||
+    const hasWired386Lesson = group => group.wired386 || group.wired386COM1 || group.wired386IRQ ||
+        group.wired386CGA || group.wired386PC;
+    const hasEntries = group => group.m68k || group.pdp11 || group.bios || hasWired386Lesson(group) || group.local || group.localXt || group.graphics ||
         group.virtual.length || group.presets.length || group.lessons.length || group.saved.length ||
         group.media.length || group.examples.length || group.cpm65 || group.xkim;
     const groups = machineKinds.filter(matchesType).map(kind => ({
@@ -864,8 +892,10 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
         bios: kind === 'i80386' && matchesTitle('386 AT BIOS', kind),
         wired386: kind === 'i80386' && Boolean(onOpenWired386DX) && matchesTitle(t('wired386Title'), kind),
         wired386COM1: kind === 'i80386' && Boolean(onOpenWired386DXCOM1) && matchesTitle(t('wired386COM1Title'), kind),
+        wired386IRQ: kind === 'i80386' && Boolean(onOpenWired386DXIRQ) &&
+            matchesTitle(t('wired386IRQTitle') + ' PIT PIC 8254 8259', kind),
         wired386CGA: kind === 'i80386' && Boolean(onOpenWired386DXCGA) && matchesTitle(t('wired386CGATitle'), kind),
-        wired386PC: kind === 'i80386' && Boolean(onOpenWired386DXPC) && matchesTitle(t('wired386PCTitle'), kind),
+        wired386PC: kind === 'i80386' && Boolean(wiredCard),
         localXt: kind === 'i8086' && matchesTitle(t('localXt'), kind),
         graphics: kind === 'i8086' ? graphicsPreset : null,
         virtual: kind === 'i8086' ?
@@ -883,7 +913,7 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
         .map(group => {
             const isCircuitExample = example => !example.codeOnly;
             const isCircuitMedia = item => Boolean(item.kim1Tape);
-            const hasCircuitPath = group.wired386 || group.wired386COM1 || group.wired386CGA || group.wired386PC || group.presets.length || group.examples.some(isCircuitExample) ||
+            const hasCircuitPath = hasWired386Lesson(group) || group.presets.length || group.examples.some(isCircuitExample) ||
                 (canOpenExample && group.lessons.some(lesson => lesson.wiredExample)) ||
                 group.saved.some(usesWiredCircuit) ||
                 group.media.some(item => isCircuitMedia(item) || (canOpenExample && item.wiredExample));
@@ -901,6 +931,7 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
                 pdp11: !circuit && group.pdp11,
                 wired386: circuit && group.wired386,
                 wired386COM1: circuit && group.wired386COM1,
+                wired386IRQ: circuit && group.wired386IRQ,
                 wired386CGA: circuit && group.wired386CGA,
                 wired386PC: circuit && group.wired386PC,
                 bios: !circuit && group.bios, localXt: !circuit && group.localXt, graphics: !circuit && group.graphics,
@@ -1115,6 +1146,13 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
                                             onClick={() => launchWithMedia('i80386dx-com1', onOpenWired386DXCOM1)}>
                                             {t('wired386Open')}
                                         </button>} />}
+                                    {group.wired386IRQ && <MachineEntry title={t('wired386IRQTitle')} infoPrefix={infoPrefix}
+                                        info={t('wired386IRQInfo')}
+                                        actions={<button type="button" style={primary} data-testid="bw-mm-wired-386dx-irq-open"
+                                            disabled={launching !== null || lessonBusy !== null}
+                                            onClick={() => launchWithMedia('i80386dx-irq', onOpenWired386DXIRQ)}>
+                                            {t('wired386Open')}
+                                        </button>} />}
                                     {group.wired386CGA && <MachineEntry title={t('wired386CGATitle')} infoPrefix={infoPrefix}
                                         info={t('wired386CGAInfo')}
                                         actions={<button type="button" style={primary} data-testid="bw-mm-wired-386dx-cga-open"
@@ -1123,12 +1161,20 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
                                             {t('wired386Open')}
                                         </button>} />}
                                     {group.wired386PC && <MachineEntry title={t('wired386PCTitle')} infoPrefix={infoPrefix}
-                                        info={t('wired386PCInfo')}
-                                        actions={<button type="button" style={primary} data-testid="bw-mm-wired-386dx-pc-open"
-                                            disabled={launching !== null || lessonBusy !== null}
-                                            onClick={() => launchWithMedia('i80386dx-pc', onOpenWired386DXPC)}>
-                                            {t('wired386Open')}
-                                        </button>} />}
+                                        info={wiredCard.info}
+                                        actions={<>
+                                            <select aria-label={t('wired386Adapter')} value={wiredCard.label}
+                                                data-testid="bw-mm-wired-386dx-card"
+                                                disabled={wiredCards.length === 1 || launching !== null || lessonBusy !== null}
+                                                onChange={event => setWiredAdapter(event.target.value)}>
+                                                {wiredCards.map(card => <option key={card.label}>{card.label}</option>)}
+                                            </select>
+                                            <button type="button" style={primary} data-testid="bw-mm-wired-386dx-pc-open"
+                                                disabled={launching !== null || lessonBusy !== null}
+                                                onClick={() => launchWithMedia(wiredCard.id, wiredCard.launch)}>
+                                                {t('wired386Open')}
+                                            </button>
+                                        </>} />}
                                     {group.graphics && <MachineEntry
                                         title={graphicsTitle} actions={
                                             <button type="button" style={primary} data-testid={`bw-mm-8086-${group.graphics[1]}`}
@@ -1713,7 +1759,13 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
                                                             setFreeMedia(current => ({...current, [slot]: file}));
                                                         }} />
                                                 </label>)}
-                                                <label>
+                                                <label title={t('workerHelp')}>
+                                                    <input type="checkbox" data-testid="bw-mm-free386-worker"
+                                                        checked={freeWorker} disabled={launching !== null}
+                                                        onChange={e => setFreeWorker(e.target.checked)} />
+                                                    {t('worker386')}
+                                                </label>
+                                                <label title={t('nativeHelp')}>
                                                     <input type="checkbox" data-testid="bw-mm-free386-native-blocks"
                                                         checked={freeNativeBlocks}
                                                         onChange={e => setFreeNativeBlocks(e.target.checked)} />

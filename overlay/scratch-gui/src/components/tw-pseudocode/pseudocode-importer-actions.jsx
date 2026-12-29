@@ -4760,15 +4760,19 @@ ${pseudo}`;
                 try {
                     const standalonePascal = lang === 'pascal' &&
                         (!pascalProvider || pascalProvider === 'standalone-pascal');
-                    if (ackWasmHasPascalDebug && standalonePascal && route.platform === 'em44') {
-                        const compiled = await compileAckPascalDebug(source, compilerOptions);
-                        bytes = compiled.artifact;
-                        if (compiled.pascalDebug.debugSymbols.procedures.every(procedure => Array.isArray(procedure.locals))) {
-                            pascalDebug = compiled.pascalDebug;
+                    if (ackWasmHasPascalDebug && standalonePascal && ['em22', 'em44'].includes(route.platform)) {
+                        try {
+                            const compiled = await compileAckPascalDebug(source, {...compilerOptions, platform: route.platform});
+                            bytes = compiled.artifact;
+                            if (compiled.pascalDebug.debugSymbols.procedures.every(procedure => Array.isArray(procedure.locals))) {
+                                pascalDebug = compiled.pascalDebug;
+                            }
+                        } catch (error) {
+                            if (error?.code !== 'UNSUPPORTED_OPTION') throw error;
                         }
-                    } else {
-                        bytes = await compile(true);
                     }
+                    if (!current()) return;
+                    if (!bytes) bytes = await compile(true);
                     lined = true;
                 } catch (error) {
                     if (error?.code !== 'UNSUPPORTED_OPTION') throw error;
@@ -5159,6 +5163,23 @@ ${pseudo}`;
         if (build.finish()) {
             this.setState({busy: false, status: ''});
             this.flashMicrobitSim({code, autostart: true});
+        }
+    },
+
+    async runRobotLabNqc () {
+        const source = this.activeCode();
+        if (this.state.lang !== 'nqc' || this.state.busy || !source.trim()) return;
+        const build = this.beginCodeBuild(() => this.activeCode());
+        if (!build) return;
+        this._codeBuild.stopOnCodeStop = true;
+        this.setState({busy: true, status: '', output: null});
+        try {
+            const result = await requestExampleHandoff(window, ROBOT_LAB_EVENTS.open, {
+                example: 'rcx-bumper-car.ldr', source, dock: 'robots', signal: build.signal, isCurrent: build.current
+            }, 'onResult', 'The Robot Lab loader is unavailable.');
+            if (build.finish()) this.setState({busy: false, status: result.error ? this.L.stError(result.error) : ''});
+        } catch (error) {
+            if (build.finish()) this.setState({busy: false, status: this.L.stError(error.message)});
         }
     },
 
@@ -7344,7 +7365,8 @@ ${document.code}` : document.code;
             const standalone = chosenBasicProfile?.standalone;
             const previousProgram = this.state.libraryProgram;
             const replacesGuestProgram = chosenBasicProfile?.circuitHost || chosenBasicProfile?.inlineCpu ||
-                chosenBasicProfile?.sourceTarget === 'cpm8080';
+                chosenBasicProfile?.sourceTarget === 'cpm8080' ||
+                (exampleProfile && previousProgram?.basicProfile?.id !== exampleProfile);
             const libraryProgram = !resourceState && previousProgram?.language === language && currentMachine === machine &&
                 !replacesGuestProgram ? previousProgram : null;
             this.leaveCardiac();

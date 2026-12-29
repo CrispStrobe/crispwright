@@ -1,7 +1,12 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {resolveGalleryDeployment, assertSameGalleryDeployment, galleryApiGraphql, galleryApiJson, GALLERY_DEPLOYMENT_QUERY} from '../scripts/gallery-deployment.mjs';
-import {explainDifference} from '../scripts/sync-gallery-pins.mjs';
+import {createHash} from 'node:crypto';
+import {deflateSync} from 'node:zlib';
+import {mkdtempSync, rmSync, mkdirSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {explainDifference, fetchGallerySources} from '../scripts/sync-gallery-pins.mjs';
 
 const repo = 'CrispStrobe/extensions';
 const api = `https://api.github.com/repos/${repo}`;
@@ -216,4 +221,67 @@ test('API transports use authenticated fixed endpoints and keep GraphQL errors v
         if (priorGh === undefined) delete process.env.GH_TOKEN;
         else process.env.GH_TOKEN = priorGh;
     }
+});
+
+test('gallery batch refuses mutable names and abbreviated objects before touching a remote', async () => {
+    for (const ref of ['main', 'HEAD', sha('1').slice(0, 12), [sha('1')], '--help']) {
+        await assert.rejects(fetchGallerySources(ref, [], 'unused'), /expected full gallery deployment SHA/);
+    }
+});
+
+test('one deployment supplies the exact extension and builder bytes even when main advances', async t => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'gallery-fixture-'));
+    t.after(() => rmSync(dir, {recursive: true, force: true}));
+    // A tiny bare remote with deterministic loose objects. No user Git
+    // hooks, checkout filters, line-ending conversion or signing settings
+    // participate in constructing the bytes the real fetch must reproduce.
+    const object = (type, data) => {
+        const bytes = Buffer.concat([Buffer.from(`${type} ${data.length}\0`), data]);
+        const oid = createHash('sha1').update(bytes).digest('hex');
+        const folder = path.join(dir, 'objects', oid.slice(0, 2));
+        mkdirSync(folder, {recursive: true});
+        writeFileSync(path.join(folder, oid.slice(2)), deflateSync(bytes));
+        return oid;
+    };
+    const tree = entries => object('tree', Buffer.concat(entries.flatMap(([mode, name, oid]) =>
+        [Buffer.from(`${mode} ${name}\0`), Buffer.from(oid, 'hex')])));
+    mkdirSync(path.join(dir, 'refs', 'heads'), {recursive: true});
+    writeFileSync(path.join(dir, 'HEAD'), 'ref: refs/heads/main\n');
+    const who = 'Gallery <test@example.invalid> 1700000000 +0000';
+    let parent;
+    const publish = (files, assetMode = '100644') => {
+        const blob = name => object('blob', files.get(name));
+        const snippets = [['100644', 'base85decode.js', blob('build-snippets/base85decode.js')]];
+        if (files.has('build-snippets/fzstd.js')) snippets.push(['100644', 'fzstd.js', blob('build-snippets/fzstd.js')]);
+        const lily = tree([[assetMode, 'Assets.js', blob('extensions/Lily/Assets.js')]]);
+        const extensions = tree([['40000', 'Lily', lily], ['100644', 'cloudlink.js', blob('extensions/cloudlink.js')]]);
+        const root = tree([['40000', 'build-snippets', tree(snippets)], ['40000', 'extensions', extensions]]);
+        const ancestry = parent ? `parent ${parent}\n` : '';
+        parent = object('commit', Buffer.from(`tree ${root}\n${ancestry}author ${who}\ncommitter ${who}\n\nfixture\n`));
+        writeFileSync(path.join(dir, 'refs', 'heads', 'main'), parent + '\n');
+        return parent;
+    };
+    const expected = new Map([
+        ['extensions/Lily/Assets.js', Buffer.from('/* one */\r\n/* two */\r\n')],
+        ['extensions/cloudlink.js', Buffer.from([0x0a, 0x00, 0xff, 0x41])],
+        ['build-snippets/base85decode.js', Buffer.from('original')],
+        ['build-snippets/fzstd.js', Buffer.alloc(0)]
+    ]);
+    const deployed = publish(expected);
+    const next = new Map(expected);
+    next.set('extensions/Lily/Assets.js', Buffer.from('unreleased'));
+    next.set('build-snippets/base85decode.js', Buffer.from('new snippet'));
+    const latest = publish(next);
+
+    const slugs = ['Lily/Assets', 'cloudlink'];
+    assert.deepEqual(await fetchGallerySources(latest, slugs, dir), next);
+    assert.deepEqual(await fetchGallerySources(deployed, slugs, dir), expected);
+    await assert.rejects(fetchGallerySources(deployed, [...slugs, 'absent'], dir), /non-regular.*absent\.js/);
+    await assert.rejects(fetchGallerySources(deployed, ['../build-snippets/fzstd'], dir), /non-regular/);
+
+    const linked = publish(next, '120000');
+    await assert.rejects(fetchGallerySources(linked, slugs, dir), /non-regular.*Lily\/Assets/);
+    next.delete('build-snippets/fzstd.js');
+    const missing = publish(next);
+    await assert.rejects(fetchGallerySources(missing, ['cloudlink'], dir), /non-regular.*fzstd/);
 });

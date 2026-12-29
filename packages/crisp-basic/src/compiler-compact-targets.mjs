@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Direct C toolchains for CrispBASIC's independent, bounded C89 profile.
 import assert from 'node:assert/strict';
-import {spawn} from 'node:child_process';
-import {createHash, randomUUID} from 'node:crypto';
-import {chmod, copyFile, lstat, mkdir, mkdtemp, readFile, realpath, rename, rm, stat, symlink, writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {chmod, copyFile, lstat, mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {COMPACT_COMPILER_TARGETS} from './compiler/compact-platforms.mjs';
 import {packDosAckOut, validateDosMz} from './compiler-mz.mjs';
+import {publishArtifact, publishArtifactSet} from './artifact-output.mjs';
+import {assertDistinctArtifactPaths} from './compiler-output-paths.mjs';
+import {runWorkspaceTool} from './compiler-workspace-tool.mjs';
 
 export {COMPACT_COMPILER_TARGETS};
 const support = fileURLToPath(new URL('../compiler-platforms/retro/', import.meta.url));
@@ -34,38 +36,8 @@ async function cc65Paths(compiler) {
     } catch (error) { if (error.code !== 'ENOENT') throw error; return []; }
 }
 
-async function run(command, args, options, commands) {
-    assert.ok(typeof command === 'string' && command.length && !command.includes('\0'), 'Invalid tool executable');
-    const record = {executable: command, args: [...args]};
-    commands.push(record);
-    return new Promise((resolve, reject) => {
-        let child;
-        try { child = spawn(command, args, {cwd: options.cwd, shell: false, signal: options.signal, env: options.env,
-            detached: process.platform !== 'win32', stdio: ['ignore', 'pipe', 'pipe']}); }
-        catch (error) { reject(failure('toolchain-unavailable', error.message, {command: record})); return; }
-        let stdout = '', stderr = '', count = 0, error;
-        const kill = () => {
-            try { process.platform === 'win32' ? child.kill('SIGKILL') : process.kill(-child.pid, 'SIGKILL'); }
-            catch { child.kill('SIGKILL'); }
-        };
-        const timer = setTimeout(() => { error = failure('build-timeout', 'C toolchain timed out', {command: record}); kill(); }, options.timeoutMs);
-        const collect = stream => bytes => {
-            count += bytes.length;
-            if (count > 2 * 1024 * 1024) { error = failure('build-output-limit', 'C toolchain output exceeded 2 MiB', {command: record}); kill(); }
-            else if (stream === 'stdout') stdout += bytes; else stderr += bytes;
-        };
-        child.stdout.on('data', collect('stdout')); child.stderr.on('data', collect('stderr'));
-        child.once('error', cause => { error = failure(cause.name === 'AbortError' ? 'build-cancelled' : 'toolchain-unavailable',
-            command + ': ' + cause.message, {command: record}); });
-        child.once('close', (exitCode, signal) => {
-            clearTimeout(timer);
-            if (error) reject(Object.assign(error, {stdout, stderr}));
-            else if (exitCode !== 0 || signal) reject(failure('build-failed',
-                command + ' failed (' + (signal || exitCode) + '): ' + stderr.trim(), {command: record, stdout, stderr, exitCode, signal}));
-            else resolve({stdout, stderr});
-        });
-    });
-}
+const run = (command, args, options, commands) =>
+    runWorkspaceTool(command, args, options, commands, failure, {outputLimit: 2 * 1024 * 1024});
 
 const kim1LoadAddress = 0x2000;
 const kim1ImageEnd = 0x3c00;
@@ -279,16 +251,6 @@ export function validateCompactArtifact(targetName, bytes) {
     return info;
 }
 
-async function protectSource(source, output) {
-    assert.notEqual(path.resolve(source), path.resolve(output), 'Output must not overwrite its C source');
-    try {
-        const [input, destination] = await Promise.all([stat(source), stat(output)]);
-        assert.ok(input.dev !== destination.dev || input.ino !== destination.ino, 'Output aliases its C source');
-    } catch (error) { if (error.code !== 'ENOENT') throw error; }
-    try { assert.notEqual(await realpath(source), await realpath(output), 'Output aliases its C source'); }
-    catch (error) { if (error.code !== 'ENOENT') throw error; }
-}
-
 async function outputState(file) {
     try {
         const current = await lstat(file);
@@ -297,87 +259,37 @@ async function outputState(file) {
     } catch (error) { if (error.code !== 'ENOENT') throw error; return null; }
 }
 
-// Two pathnames cannot be replaced by one filesystem rename. Stage both files
-// first, keep the exact originals until both replacements succeed, and restore
-// them on a publication failure. Publish the primary image last. This is a
-// rollback transaction, not a crash-safe or concurrent-writer filesystem lock.
-async function publishCompanions(published, signal) {
-    const records = published.map(([source, destination]) => ({source, destination,
-        staged: destination + '.' + randomUUID() + '.tmp', backup: destination + '.' + randomUUID() + '.bak'}));
-    const cancelled = () => {
-        if (signal?.aborted) throw failure('build-cancelled', 'Build cancelled before output publication completed');
-    };
-    try {
-        for (const item of records) {
-            cancelled();
-            item.original = await outputState(item.destination);
-            await copyFile(item.source, item.staged);
-            if (item.original) await chmod(item.staged, item.original.mode & 0o777);
-        }
-        for (const item of [...records.slice(1), records[0]]) {
-            cancelled();
-            // Repeat the type check after staging and before changing outputs.
-            await outputState(item.destination);
-            if (item.original) {
-                await rename(item.destination, item.backup);
-                item.backedUp = true;
-            }
-            await rename(item.staged, item.destination);
-            item.published = true;
-        }
-        cancelled();
-    } catch (error) {
-        const rollbackErrors = [];
-        for (const item of [...records].reverse()) {
-            try {
-                if (item.backedUp) {
-                    await rename(item.backup, item.destination);
-                    item.backedUp = false;
-                } else if (item.published) await rm(item.destination);
-            } catch (cause) { rollbackErrors.push({path: item.destination, backup: item.backup, message: cause.message}); }
-        }
-        if (rollbackErrors.length) throw failure('output-rollback-failed',
-            'Output publication failed and some originals could not be restored; backup files were retained',
-            {cause: error, rollbackErrors});
-        throw error;
-    } finally {
-        for (const item of records) await rm(item.staged, {force: true}).catch(() => {});
-    }
-    // Cleanup failure does not turn a successfully committed pair into a failed
-    // build. Retain the backup and report its path for explicit later cleanup.
-    const retainedBackups = [];
-    for (const item of records) if (item.backedUp) {
-        try { await rm(item.backup); }
-        catch { retainedBackups.push(item.backup); }
-    }
-    return retainedBackups;
-}
-
 export async function buildCompactC({sourcePath, target: name, output, cc, buildDirectory, ackRoot, ackEmPackage,
-    timeoutMs = 120000, signal, assembler} = {}) {
+    timeoutMs = 120000, signal, assembler, additionalInputs = []} = {}) {
     const target = resolveCompactCompilerTarget(typeof name === 'string' ? name : name?.id);
     if (ackEmPackage !== undefined && (!['em44', 'em22'].includes(target.id) || !ackEmPackage || cc !== undefined))
         throw new TypeError('ackEmPackage requires an em44 or em22 build with a package directory and no cc override');
     if (['amigacpm', 'ataritos', 'bk10dx'].includes(target.id)) {
         const {buildLegacyC} = await import('./compiler-legacy-targets.mjs');
-        return buildLegacyC({sourcePath, target: target.id, output, cc, buildDirectory, ackRoot, timeoutMs, signal});
+        return buildLegacyC({sourcePath, target: target.id, output, cc, buildDirectory, ackRoot, timeoutMs, signal, additionalInputs});
     }
     assert.ok(Number.isSafeInteger(timeoutMs) && timeoutMs > 0 && timeoutMs <= 3600000, 'Invalid build timeout');
     const source = path.resolve(sourcePath), destination = path.resolve(output);
-    await protectSource(source, destination);
     assert.ok(destination.endsWith(target.extension), target.id + ' output must use ' + target.extension);
-    if (target.toolchain === 'ack-em') {
-        const companion = destination.slice(0, -target.extension.length) + '.e';
-        await protectSource(source, companion);
-        await outputState(destination); await outputState(companion);
-    }
+    const companion = target.toolchain === 'ack-em' ? destination.slice(0, -target.extension.length) + '.e' : null;
+    const inputs = [source, ...additionalInputs.map(filename => path.resolve(filename))];
+    const destinations = companion ? [destination, companion] : [destination];
+    const checkOutput = async () => {
+        if (signal?.aborted) throw failure('build-cancelled', 'Build cancelled before output publication completed');
+        await assertDistinctArtifactPaths(inputs, destinations, 'Output must not overwrite its C source or other compiler inputs');
+        if (companion) {
+            await outputState(destination);
+            await outputState(companion);
+        }
+    };
+    await checkOutput();
     await mkdir(path.dirname(destination), {recursive: true});
     const parent = buildDirectory ? path.resolve(buildDirectory) : path.dirname(destination);
     await mkdir(parent, {recursive: true});
     const work = await mkdtemp(path.join(parent, '.crispbasic-compact-'));
-    const commands = [], companions = [], options = {cwd: work, timeoutMs, signal};
+    const commands = [], options = {cwd: work, timeoutMs, signal};
     const cfile = path.join(work, 'program.c'), binary = path.join(work, 'program' + target.extension);
-    let provider;
+    let provider, companionArtifact;
     cc = executable(cc);
     try {
         await copyFile(source, cfile);
@@ -480,7 +392,9 @@ export async function buildCompactC({sourcePath, target: name, output, cc, build
             // The input spelling appears in the exported EM's source records.
             const sourceArgument = provider ? 'program.c' : cfile;
             await run(ack, [model, '-ansi', '-O', '-c.e', sourceArgument, '-o', exported], options, commands);
-            companions.push([exported, '.e', validateExportedEm(await readFile(exported), {word: size, pointer: size})]);
+            const bytes = await readFile(exported);
+            companionArtifact = {source: exported, destination: companion, bytes,
+                info: validateExportedEm(bytes, {word: size, pointer: size})};
             await run(ack, [model, '-.c', exported, '-o', binary], options, commands);
         } else if (target.id === 'fuzix6303') {
             const startup = path.join(work, 'crt0.s');
@@ -506,21 +420,30 @@ export async function buildCompactC({sourcePath, target: name, output, cc, build
         } else {
             throw failure('toolchain-unavailable', 'No direct C toolchain recipe exists for ' + target.id);
         }
-        const bytes = await readFile(binary), resources = validateCompactArtifact(target.id, bytes);
-        const published = [[binary, destination, resources],
-            ...companions.map(([file, extension, info]) => [file, destination.slice(0, -target.extension.length) + extension, info])];
-        for (const [, file] of published.slice(1)) await protectSource(source, file);
+        const bytes = await readFile(binary);
+        const published = [{source: binary, destination, bytes, info: validateCompactArtifact(target.id, bytes)}];
         let retainedBackups = [];
-        if (companions.length) retainedBackups = await publishCompanions(published, signal);
-        else {
-            const temporary = destination + '.' + randomUUID() + '.tmp';
-            try { await copyFile(binary, temporary); await rename(temporary, destination); }
-            finally { await rm(temporary, {force: true}); }
+        if (companionArtifact) {
+            published.push(companionArtifact);
+            ({retainedBackups} = await publishArtifactSet(published.map(({source, destination, bytes}) => ({
+                destination,
+                async writeArtifact(artifact, original) {
+                    const mode = Number((original ?? await stat(source)).mode) & 0o777;
+                    await writeFile(artifact, bytes, {flag: 'wx', mode});
+                    await chmod(artifact, mode);
+                }
+            })), {signal, checkOutput}));
+        } else {
+            const mode = (await stat(binary)).mode & 0o777;
+            await publishArtifact(destination, {overwrite: true, checkOutput}, async artifact => {
+                await writeFile(artifact, bytes, {flag: 'wx', mode});
+                await chmod(artifact, mode);
+            });
         }
         return {schemaVersion: 1, status: 'built', target: target.id, backend: 'crispbasic-c89',
             numericProfile: 'portable-integer', toolchain: target.toolchain,
             ...(provider ? {provider} : {}),
-            artifacts: published.map(([, file, info]) => ({path: file, ...info})), commands,
+            artifacts: published.map(({destination, info}) => ({path: destination, ...info})), commands,
             ...(retainedBackups.length ? {retainedOutputBackups: retainedBackups} : {}),
             ...(buildDirectory ? {buildDirectory: work} : {}),
             validation: {status: 'build-only', simulator: 'not-run', hardware: 'not-run'}};

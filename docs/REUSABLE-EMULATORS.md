@@ -7,6 +7,41 @@ consumer outside CrispWright, and a dependency graph that stands on its own.
 CrispWright should consume the same released artifact as those consumers.
 The Media Lab supplies versioned media manifests and source provenance.
 
+## Repository split
+
+Use one proposed **cw-emulators** supplier with separately installable
+packages. A small project using a Z80 should never have to install the PC,
+a GUI framework or guest media. Keep the existing package names, worker
+messages and command names stable. Do not copy the cores to a second
+maintained tree during qualification.
+
+1. **Audit the current artifacts.** cw-board changed its root license in
+   [#896](https://github.com/CrispStrobe/cw-board/pull/896). The CPU 0.4.0
+   and PC 0.36.11 packers copy that license while their manifests still say
+   MIT. Reconcile package metadata and file notices, include the MIT text
+   and inventory the exact shipped files. Review each origin before release.
+2. **Prove the consumer boundary.** Install a local tarball outside the
+   supplier. Run W65C02, NMOS 6502 and Z80 programs through imported ESM,
+   the CLI and a browser surface. Compare bounded stops, registers, memory
+   and bus traces. Include errors, cancellation and restart. A wrapper may
+   supply its own bus, UI and files. No imports from a sibling checkout.
+3. **Prove adoption before moving ownership.** Run those fixtures through
+   the actual CrispWright adapter against the identical tarball. Record
+   the supplier commit and an independently pinned archive digest. Verify
+   the file inventory after unpacking. Exercise offline vendoring, clean
+   uninstall, rollback and a second independent consumer release.
+4. **Transfer once.** Preserve file history and contributor notices.
+   Keep the supplier default MPL-2.0 for new code and retain explicit
+   exceptions. Release the package, pin both consumers and replace the old
+   implementations with compatibility imports in a coordinated change.
+   Keep issue ownership, versioning and release checks with the supplier.
+5. **Expand by capability.** Next qualify the existing functional 386
+   worker, Node runner and player with original boot fixtures and user media.
+   Evaluate trainers and RV32 separately. Keep the schematic editor and
+   wired execution together until a public bus adapter preserves READY,
+   byte lanes, disconnections, interrupts and single-clock traces. Preserve
+   the existing suppliers for externally maintained MCU engines.
+
 ## Candidates
 
 | Order | What exists | First standalone deliverable |

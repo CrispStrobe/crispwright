@@ -40,7 +40,7 @@ export function controllerFixture (context, {
         createDisplayStore, CODE_SCREEN_FACE: 'code-screen',
         setCodeDisplay: update('display'), setScreenSession: update('screen'),
         setMachineConsole: update('video'), setMachineTerminal: update('terminal'),
-        setWiredCOM1Selected: update('wiredCOM1'),
+        setWiredCOM1Selected: update('wiredCOM1'), setWiredVideoSelected: update('wiredVideo'),
         createMachineVideoMirror: makeVideoMirror ?? (({widget}) => ({widget, start () {}, stop: stop('video')})),
         createMachineAudioSpeaker: () => ({start () {}, dispose: stop('audio')}),
         createKeyboardSteer: () => ({widget: {}, start () {}, stop: stop('keyboard')}),

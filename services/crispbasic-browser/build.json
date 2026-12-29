@@ -239,7 +239,7 @@
     },
     {
       "path": "src/crisplib-json-package.mjs",
-      "sha256": "98ff84ab3ba155d83d62e905ca29963c30304954a75a9e2e87a4c2cee7421507"
+      "sha256": "ef8fedce0c44dde2a7cefaddfe2ddfe38bad06c308a4dd1b15c40599c069644a"
     },
     {
       "path": "src/toolchain-command.mjs",

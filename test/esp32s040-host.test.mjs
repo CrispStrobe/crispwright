@@ -124,6 +124,7 @@ function attachHost (actualBoard = null, mcuId = null) {
         `let board = null, engineNotes = [], releaseEsp32S040Target = null;
          const destroyed = false, checkMediaLaunch = () => true;
          const runBoardOwners = new WeakMap();
+         const workstationInput = null;
          let runBoardPublication = null;
          ${runnerFunctions(['publishRunBoard', 'runBoardUnavailable'])}
          ${generate(attachDeclaration).code}
@@ -163,6 +164,7 @@ test('addressed S040 attach passes the real H1 netlist and exact selected ID thr
     assert.equal('pins' in options, false);
     assert.equal(h.runner.esp32S040PartId, 'A');
     assert.equal(h.vm.runtime.bwRunBoard, options.board);
+    assert.equal(h.vm.runtime.bwWorkstationKeys, undefined);
     assert.equal(h.romLoads(), 0);
     assert.equal(h.completions[0].at(-1), true, 'keep live video polling before the first DMA frame');
 });

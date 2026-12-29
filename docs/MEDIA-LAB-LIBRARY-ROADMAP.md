@@ -19,31 +19,64 @@ The seven manifests added since `0039e231` all have Machines routes in CrispWrig
 On 2026-12-26 the supplier’s OpenSE BASIC proof passed against CrispWright’s pinned
 cw-board commit `1723f353611c`. It typed arithmetic into the guest, loaded TAP and TZX,
 ran a keyboard edit, and reopened both SNA and Z80 snapshots in fresh machines.
-The Corsham and K-1013 Pascal-M checks each verified the pinned ZIP and an
-offline repack, then booted the Machines sample to `Hello from Pascal!`.
-The Corsham edited-source phase exceeded the local run budget. These checks
-used the guest terminal code in Node. Rendered Controller paths still need
-verification on the app build.
-
-On 2026-12-27 the SPI SD Pascal-M route accepted the pinned ZIP and reached the
-`CP/M-65 for the KIM-1` banner on cw-board `49c12b224af4`. It did not reach
-`A>` or start the Pascal sample within 170 seconds on the loaded Mac.
-A cycle-bounded headless run of the same disk and Board pin reached `A>` at
-17,176,334 cycles on the VPS. The quiet period after the banner included
-successful SD sector reads. CrispWright `b06e5da4df` then used its regular
-terminal code on the same verified tape and disk. It compiled, linked and ran the
-Machines sample, printing `Hello from Pascal!` in an 88.6-second session, and
-compiled and ran edited source that printed `48` in a 71.6-second session.
-
-A separate save/reopen run used CrispWright `18c30c0708`, the same board pin,
-and the app's local ZIP loader. It compiled the edited source, exported a
-32 MiB disk through the browser download boundary, and recovered the exact
-source from it. A fresh CP/M guest loaded the exported disk and ran
-`PINT DEMO.OBB`, which printed `48` and returned to `A>`. This took 101.2
-seconds on the VPS. The probe supplied a Node download anchor with both
-`click()` and `remove()`. The rendered Controller still needs a browser check.
 
 In Machines, a CPU with both launch paths offers **All paths**, **Circuits** and **Functional (fast)**. Circuits opens examples in the Circuit editor and includes firmware for the current board when available. Functional (fast) starts the virtual machine and opens its console or display in Controller. The Circuit firmware entry starts on Circuits when it has presets. For example, 8086 offers the wired blink board and the virtual CGA test under the same CPU. The available choices depend on the CPU and the firmware. A circuit can still contain functional chip models, and a virtual guest needs its own hardware qualification before it can run through a circuit.
+
+## What survived a fresh boot
+
+On 2026-12-27 the headless checks on Linux exercised the guest and the app's
+media handlers. They used Node substitutes for browser downloads where needed.
+The times are elapsed seconds on the test host. The rendered Controller,
+native file dialogs and user interaction still need separate checks.
+
+### KIM-1 with CP/M-65
+
+All three drives recovered edited Pascal-M and assembly projects. The table
+links the tested app revisions. Each used
+[cw-board 49c12b22](https://github.com/CrispStrobe/cw-board/commit/49c12b224af48b1c5599841867ff0e594b6da04a).
+
+| Drive | Pascal-M save and rebuild | Assembly save and rebuild |
+| --- | --- | --- |
+| SPI SD (`sdcard`) | [204 s][pascal-reopen] | [178.5 s][asm-main] |
+| Corsham DSK (`sdshield`) | [116 s][pascal-reopen] | [101.6 s][asm-main] |
+| K-1013 (`k1013`) | [132 s][pascal-reopen] | [65.9 s][asm-k1013] |
+
+[pascal-reopen]: https://github.com/CrispStrobe/crispwright/blob/faf01d981e02e9efa44c67a2fb57b2d07e4425d8/scripts/verify-kim1-pascal-reopen.mjs
+[asm-main]: https://github.com/CrispStrobe/crispwright/blob/c2aee9c399b04c04c96dee4a9865667325ba1426/scripts/verify-kim1-cpm65-code.mjs
+[asm-k1013]: https://github.com/CrispStrobe/crispwright/blob/faf01d981e02e9efa44c67a2fb57b2d07e4425d8/scripts/verify-kim1-cpm65-code.mjs
+
+- **Pascal-M** printed `48`, exported the disk and compiled a new edit to
+  print `54` in a fresh guest. `NOTES.PAS` survived and the first exported
+  image stayed unchanged. [Three-drive results and SPI archive checksum](https://github.com/CrispStrobe/crispwright/pull/3042)
+- **Assembly** printed `Y`, exported the disk and assembled a second edit
+  that printed `Z`. The original executable still printed `Y`. A separate
+  save recovered a renamed file. Corsham also reported invalid assembly
+  to Code and still accepted `DIR`. [Assembler and error recovery results](https://github.com/CrispStrobe/crispwright/pull/3043)
+
+The SPI SD run exceeded 170 seconds on a busy Mac while the guest was
+reading sectors. The same disk reached `A>` at 17,176,334 cycles on Linux.
+[The terminal run](https://github.com/CrispStrobe/crispwright/tree/b06e5da4dfbad7190856e8e03342e60bdaccf3d2)
+printed `Hello from Pascal!` in 88.6 seconds and ran the edit that printed
+`48` in a separate 71.6-second session.
+The [first SPI recovery](https://github.com/CrispStrobe/crispwright/tree/18c30c07080659086d3c191f6fcaf64c7e83706e)
+also ran `PINT DEMO.OBB` from the saved 32 MiB disk and printed `48` in 101.2 seconds.
+
+### Other guest disks
+
+- **Corsham xKIM** read a FAT12 file and saved Intel HEX from guest memory.
+  Both ZIP and FAT exports contained the changes. A fresh guest loaded the
+  program from the FAT image. The [29.1 s check](https://github.com/CrispStrobe/crispwright/blob/2384a0538255bdb0aba7c2eedd773ac7b4cb9ace/scripts/verify-kim1-xkim-media.mjs)
+  used a [locally built Corsham ROM](https://github.com/CrispStrobe/brickwright-media-lab/pull/183).
+- **PDP-11 UNIX V7** wrote `/bwproof` and read it from the exported RL02
+  in a fresh session. The [22.2 s console check](https://github.com/CrispStrobe/crispwright/blob/c2aee9c399b04c04c96dee4a9865667325ba1426/scripts/verify-pdp11-console.mjs)
+  also preserved a failing command's exit status and rejected an invalid
+  boot sector. [xKIM and RL02 results](https://github.com/CrispStrobe/crispwright/pull/3043)
+- **MINIX 2.0.4 native C** halted before capture. A fresh AT guest recovered
+  the source and executable, returned exit code `42`, then rebuilt edited
+  source and returned `48`. The [persisted check](https://github.com/CrispStrobe/crispwright/blob/2384a0538255bdb0aba7c2eedd773ac7b4cb9ace/scripts/verify-minix-native-cc.mjs)
+  passed with the app's Board pin (47.7 s) and the separate
+  [Board #985 revision](https://github.com/CrispStrobe/cw-board/commit/f0b52502a41afdf2493fdc4ad61130d7c74780e1)
+  (48.7 s). [MINIX results](https://github.com/CrispStrobe/crispwright/pull/3048)
 
 ## Direct downloads
 
@@ -136,7 +169,7 @@ The [FreeDOS candidate review](https://github.com/CrispStrobe/brickwright-media-
 | DeSmet C on ELKS | In Machines → 8086, desktop Run downloads the two pinned ELKS 0.9.2 publisher images and builds the work floppy locally. In the browser, select both original release images in the info panel. Either route can reopen a prepared or saved work floppy. Run opens the source in C, compiles inside ELKS and shows the result in Controller. Save image preserves the source and guest files. [Media Lab proof and provenance](https://github.com/CrispStrobe/brickwright-media-lab/tree/main/projects/elks-desmet-c) |
 | Small-C | Runs under 8086 in Machines. The compiler, assembler and linker share a DOS filesystem during each build. The C tab opens the editable sample. Controller runs the resulting executable and shows its output. The machine fetches checksum-pinned tools and links to the upstream public-domain notice. |
 | MINIX 2.0.4 | Runs under 80386 in Machines with a checksum-pinned floppy and the bundled free AT BIOS. Boot with `=` in Controller and log in as `root`. The GUI regression exercises the keyboard, full screen and a root-directory listing from the shell. [Floppy and licence](https://github.com/CrispStrobe/brickwright-media-lab/pull/45) |
-| MINIX 2.0.4 · native C | Machines → 80386 boots the reviewed hard disk with the native compiler, headers and linker. Desktop Run downloads the publisher gzip. In a browser, choose that gzip or the prepared `minix204.img` on the row. The desktop puts the same local override behind ⓘ. Log in as `root` in Controller and run `cc` in the guest. The app supplies the disk geometry. The headless `reopened` path shut down MINIX with `shutdown -h now`, booted a fresh machine from the ATA snapshot, and recovered the source and executable. Rebuilding an edited program on the reopened disk and Controller export remain open. [Publisher disk and C exercise](https://github.com/CrispStrobe/brickwright-media-lab/tree/0039e231063a1cb922e45253dff2bff9701b3d91/projects/minix-2.0-native-cc) |
+| MINIX 2.0.4 · native C | Machines → 80386 boots the reviewed hard disk with the native compiler, headers and linker. Desktop Run downloads the publisher gzip. In a browser, choose that gzip or the prepared `minix204.img` on the row. The desktop puts the same local override behind ⓘ. Log in as `root` in Controller and run `cc` in the guest. The app supplies the disk geometry. The headless `reopened` path shut down MINIX with `shutdown -h now`, booted a fresh machine from the ATA snapshot, and recovered the source and executable. The [persisted check](#other-guest-disks) also rebuilt the edited program on that disk. Controller export remains open. [Publisher disk and C exercise](https://github.com/CrispStrobe/brickwright-media-lab/tree/0039e231063a1cb922e45253dff2bff9701b3d91/projects/minix-2.0-native-cc) |
 | ZX Spectrum 48K and 128K Code integration | Machines ROM, tape and snapshot sessions keep the Spectrum identity in Code. The quick picker uses the selected machine and editor profile. The twelve assembly and twelve C examples compile to standalone ROMs and have framebuffer or keyboard checks on both models. Sinclair BASIC source requires a corresponding interpreter route. |
 | MikeOS 4.7 | Machines → 80386 boots a pinned 1.44 MB Media Lab floppy with the bundled AT BIOS and VGA. The publisher’s verified ZIP and raw floppy remain available as local overrides. In Controller, choose Cancel for the CLI. SIZE checks a disk file and LINES opens the 320 × 200 VGA demo. Esc reboots MikeOS. COPY and Save image preserve files written on the guest floppy. Reopen that disk from the same Machines entry. [Release provenance and browser check](https://github.com/CrispStrobe/brickwright-media-lab/blob/5537d067efcce3f188a9b2764c4862cff7e93e66/projects/mikeos-at/README.md) |
 | MikeOS BASIC | Machines → 80386 downloads the same reviewed MikeOS floppy, opens the tile calculator in BAS and runs it in Controller. Code and the green flag write the current ASCII source to AUTORUN.BAS on a fresh copy of the selected MikeOS floppy. Answer INPUT in Controller. Save image preserves the source on the exported floppy. Reopening the disk in the MikeOS BASIC entry restores AUTORUN.BAS in BAS and runs it against that disk. [Sample and verification](https://github.com/CrispStrobe/brickwright-media-lab/blob/5537d067efcce3f188a9b2764c4862cff7e93e66/projects/mikeos-at/README.md#basic-from-code) |
@@ -265,3 +298,14 @@ node scripts/verify-kim1-pascal-source.mjs /path/to/corsham-pascal.zip --drive s
 The check compares hosted, local and repacked archives, runs the Machines
 sample, compiles edited Code, checks failures and reopens the exported disk
 in a fresh guest.
+
+To repeat the fresh-guest checks, use the matching Pascal ZIP and drive
+ID from the [drive table](#kim-1-with-cpm-65). The hosted assembly command
+defaults to all three drives. The MINIX command requires a local compiler disk.
+
+```sh
+node scripts/verify-kim1-pascal-reopen.mjs sdshield /path/to/corsham-pascal.zip
+node scripts/verify-kim1-cpm65-code.mjs --hosted
+node scripts/verify-pdp11-console.mjs /path/to/uv7swre.zip
+node scripts/verify-minix-native-cc.mjs /path/to/hd-64MB.img.gz persisted --json
+```

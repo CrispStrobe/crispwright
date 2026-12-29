@@ -28,9 +28,9 @@
 // cache can substitute for what the commit contains. Same doctrine as
 // scripts/lib-pin.mjs and docs/FETCH-PINNING.md.
 import {renderBuiltinCarrier} from '../lib/arrays-carrier.mjs';
-import {writeFileSync} from 'node:fs';
-import {resolve} from 'node:path';
-import {readFileSync} from 'node:fs';
+import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {isDeepStrictEqual} from 'node:util';
+import {dirname, resolve} from 'node:path';
 import {MAP, UPSTREAM_COMMIT, UPSTREAM_REPO, ROOT, sha256, rawURL, bundlePath, sourceOf} from './bundled-upstream.mjs';
 
 const PINS = resolve(ROOT, 'overlay/scratch-vm/src/extension-support/bundled-upstream-pins.json');
@@ -86,7 +86,9 @@ if (only) {
     Object.assign(pins, existing);
 }
 
-let changed = 0;
+const recorded = check ? JSON.parse(readFileSync(PINS, 'utf8')) : null;
+// A failed fetch must leave both the old bundles and their pins intact.
+const pending = new Map();
 const vendorPins = JSON.parse(readFileSync(resolve(ROOT, 'vendor-pins.json'), 'utf8'));
 
 for (const id of only ? [only] : Object.keys(MAP)) {
@@ -105,9 +107,13 @@ for (const id of only ? [only] : Object.keys(MAP)) {
         ...(typeof MAP[id] === 'string' ? {} : {repo: from.repo, commit: from.commit})
     };
 
-    if (!check) {
-        writeFileSync(bundlePath(id), bundle);
-        changed++;
+    if (check) {
+        if (readFileSync(bundlePath(id), 'utf8') !== bundle)
+            throw new Error(`${id}: shipped bundle differs from ${from.repo}@${from.commit}`);
+        if (!isDeepStrictEqual(recorded.files[id], pins.files[id]))
+            throw new Error(`${id}: recorded upstream pin differs from fetched source`);
+    } else {
+        pending.set(bundlePath(id), bundle);
     }
     process.stderr.write(
         `${id.padEnd(20)} ${pins.files[id].sha256.slice(0, 16)}  ${pins.files[id].bytes} B` +
@@ -115,8 +121,14 @@ for (const id of only ? [only] : Object.keys(MAP)) {
 }
 
 if (check) {
+    if (!only && !isDeepStrictEqual(recorded, pins))
+        throw new Error('The upstream pin table is stale');
     process.stderr.write('\n--check: nothing written\n');
 } else {
+    for (const [file, bundle] of pending) {
+        mkdirSync(dirname(file), {recursive: true});
+        writeFileSync(file, bundle);
+    }
     writeFileSync(PINS, `${JSON.stringify(pins, null, 4)}\n`);
-    process.stderr.write(`\nvendored ${changed} bundle(s) at ${UPSTREAM_COMMIT.slice(0, 8)} and wrote ${PINS}\n`);
+    process.stderr.write(`\nvendored ${pending.size} bundle(s) at ${UPSTREAM_COMMIT.slice(0, 8)} and wrote ${PINS}\n`);
 }

@@ -615,7 +615,7 @@ const sourcePaths = ['scripts/test-sdl-interaction-browser.mjs', 'scripts/browse
     `examples/compiler/interactive-${name}.bas`), 'src/sdl-stream.mjs', 'src/graphics-protocol.mjs',
     'src/compiled-wasm.mjs', 'src/compiled-wasm-worker.mjs', 'src/compiled-wasm-session.mjs', 'src/compiled-wasm-workspace.mjs',
     'src/sdlide-web-debug.mjs',
-    'src/compiler/index.mjs', 'src/compiler/runtime.mjs', 'src/compiler/extended-platforms.mjs',
+    'src/compiler/index.mjs', 'src/compiler/runtime.mjs', 'src/compiler/c-string.mjs', 'src/compiler/extended-platforms.mjs',
     'src/compiler/sys-call.mjs', 'src/compiler/vdu-variables.mjs',
     'sdl/vdu-stream.h', 'sdl/web-host.c', 'sdl/web-text.h', 'sdl/web-backdrop.h', 'sdl/web-chain.c', 'sdl/web-debug.h',
     'sdl/web-debug-variables.h', 'sdl/web-profile.h', 'sdl/patch-web.mjs',
@@ -1529,14 +1529,56 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         ].join('\r\n'));
         await bounded(reference.evaluate(() => disposeDisplay()), 'CHAIN reference disposal');
 
-        const page = await open(t, chainFixture);
-        const malformed = await page.evaluate(async operation => {
+        const conflict = await open(t, chainFixture);
+        const rejectedChanges = await conflict.evaluate(async operation => {
+            const fs = module.FS;
+            const template = '/workspace/touchide/template.bbc';
+            const untouched = [...fs.readFile(template)];
             const name = new TextEncoder().encode('touchide/bad');
             const request = new Uint8Array(125 + name.length);
             request.set(name, 125);
-            return stream.request(operation, request);
+            const code = await stream.request(operation, request, {workspaceChanges: {
+                files: {'touchide/template.bbc': Uint8Array.of(7), touchide: Uint8Array.of(8)},
+                deleted: ['touchide/missing.bbc']
+            }}).catch(error => error.code);
+            return {code, before: untouched, after: [...fs.readFile(template)],
+                deletionPreserved: fs.analyzePath('/workspace/touchide/missing.bbc').exists};
         }, GRAPHICS_OPERATIONS.WEB_CHAIN);
-        assert.deepEqual(malformed, [189]);
+        assert.equal(rejectedChanges.code, 'workspace-path');
+        assert.deepEqual(rejectedChanges.after, rejectedChanges.before, 'A rejected CHAIN update preserves existing file bytes');
+        assert.ok(rejectedChanges.deletionPreserved, 'A rejected CHAIN update preserves files marked for deletion');
+        record.rejectedWorkspaceChanges = await bounded(conflict.evaluate(() => disposeDisplay()), 'Rejected CHAIN disposal');
+        released(record.rejectedWorkspaceChanges, chainFixture);
+
+        const page = await open(t, chainFixture);
+        const replacement = await page.evaluate(async operation => {
+            const fs = module.FS;
+            fs.mkdirTree('/workspace/replaced/nested');
+            fs.writeFile('/workspace/replaced/nested/old', Uint8Array.of(1));
+            fs.writeFile('/workspace/replaced/other', Uint8Array.of(2));
+            fs.mkdirTree('/workspace/retained/nested');
+            fs.writeFile('/workspace/retained/nested/old', Uint8Array.of(3));
+            fs.writeFile('/workspace/expanded', Uint8Array.of(4));
+            const name = new TextEncoder().encode('touchide/bad');
+            const request = new Uint8Array(125 + name.length);
+            request.set(name, 125);
+            const reply = await stream.request(operation, request, {workspaceChanges: {
+                files: {replaced: Uint8Array.of(5), 'expanded/new': Uint8Array.of(6)},
+                deleted: ['replaced/nested/old', 'replaced/other', 'retained/nested/old', 'expanded']
+            }});
+            const retained = fs.readdir('/workspace/retained').sort();
+            const retry = await stream.request(operation, request, {workspaceChanges: {
+                files: {retained: Uint8Array.of(7)}, deleted: []
+            }});
+            return {reply, replaced: [...fs.readFile('/workspace/replaced')],
+                expanded: [...fs.readFile('/workspace/expanded/new')],
+                retained, retry, replacedOnRetry: [...fs.readFile('/workspace/retained')]};
+        }, GRAPHICS_OPERATIONS.WEB_CHAIN);
+        assert.deepEqual(replacement, {
+            reply: [189], replaced: [5], expanded: [6], retained: ['.', '..', 'nested'],
+            retry: [189], replacedOnRetry: [7]
+        });
+        record.workspaceReplacement = replacement;
         await page.evaluate(target => run(target, 0, true), target);
         await page.waitForFunction(() => window.finishProducer || window.failure);
         assert.equal(await page.evaluate(() => window.failure), undefined);

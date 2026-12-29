@@ -115,3 +115,34 @@ are the same nets as before:
 - `z80-pd-bench`: A12 and the output of `glue1` gate 1 are drawn as wires. A7, A11,
   A14 and A2 of the CPU use labels, which removes two labels that floated away from
   their pins.
+
+## 2026-12-27 review
+
+The test now asks the host renderer to check for wires crossing symbol bodies
+and for overlapping symbols before comparing each saved SVG.
+
+- `lab-colour-sensor` — the dashed light path clears R3 and Q2. The wire
+  next to upright R1 clears its rotated body.
+- `lab-fibre-tone` — the optical arrow passes below the battery and reaches
+  Q1 below its electrical lead.
+- `pc25-relay-isolator` — the mirrored relay has its coil on the right.
+  The common arm leaves the LED circuit open until the coil is energized.
+  A separate check detected a one-unit gap cut into the common lead.
+- `pc38-relay-changeover` — the five-terminal relay keeps its labelled box.
+  The `nc` terminal connects to `rnc` and `no` connects to `rno`.
+- `z80-pd-bench` — A7 is drawn between the CPU and RAM. The output resistor
+  for LED 6 now sits by the latch. A separate SVG connectivity check traced
+  all 246 connected pins and detected an open A7 net when that wire was cut.
+
+### Review on 2026-12-29
+
+The Circuit UI layout update changes three of the eight previous drawings.
+The relay isolator now puts the coil on the left and the load on the right.
+The changeover relay retains its five labelled terminals. The seated Z80
+bench keeps its 35 symbols clear of one another. The board-free Z80 bench
+is a separate layout with a known pull-down spacing issue.
+
+Alarm Sounder joins the comparison set. SW1 switches the supply to R1 and
+the 555 RESET and VCC pins. The renderer still uses matching VCC2 ports
+across this connection. The wiring test checks all seven nets in both
+layouts. A direct supply wire remains a separate renderer change.

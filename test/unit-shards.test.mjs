@@ -99,7 +99,9 @@ test('unit shards retain exact integrated build prerequisites and hard deploymen
     const collector=readFileSync(path.join(root,'scripts/gen-ci-skips.mjs'),'utf8');
     for(const name of ['unit (1/2)','unit (2/2)','unit (1/4)','unit (2/4)','unit (3/4)','unit (4/4)','unit (1/6)','unit (2/6)','unit (3/6)','unit (4/6)','unit (5/6)','unit (6/6)','unit (1/8)','unit (2/8)','unit (3/8)','unit (4/8)','unit (5/8)','unit (6/8)','unit (7/8)','unit (8/8)'])assert.ok(collector.includes(name),name);
     assert.doesNotMatch(build,/- name: Run unit tests\n/);
-    assert.match(deploy,/needs: \[build, unit, corpus, browser, fpga-surface, arcade-numeric-authoring, guard\]/);
+    assert.match(deploy,/needs: \[build, unit, corpus, browser, fpga-surface, arcade-numeric-authoring, scope\]/);
+    assert.ok(jobs.has('scope'));
+    assert.match(deploy,/needs\.scope\.outputs\.superseded != 'true'/);
     assert.doesNotMatch(deploy,/always\(\)/);
 });
 

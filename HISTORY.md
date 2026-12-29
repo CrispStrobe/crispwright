@@ -5,6 +5,22 @@ moves here from [PLAN.md](PLAN.md) in the same commit that deletes it there; lan
 detail stays in `notes/`. Detailed commit, CI and ownership evidence remains in Git
 and `LANES.md`.
 
+## 2026-12-28
+
+- Updated Code's offline ACK package and circuit reference to `1077fe444`.
+  Code now reads Pascal parameters on EM22 and EM44 and releases active
+  reads when the debugger closes. Chromium passed cancellation and restart
+  using the verified release ZIP. Older packages can still fall back to
+  source lines. [Intake record](lanes/2026-12-28-ack-pascal-replay.md)
+
+## 2026-12-27
+
+- Updated the [offline ACK compiler](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-dca0891d101e7bb0589fc38d6d3f12b7b28d75c5)
+  and its circuit references. Eater C programs can now return from
+  `main` and print from an exit handler. The debugger regression hung
+  with rc.9 and paused after the expected output with the new package.
+  The importer refuses test-only runtime overrides. See the [checks](lanes/2026-12-27-ack-eater-wasm.md).
+
 ## 2026-12-26
 
 - cw-board pin 1723f353 → 49c12b22 (#962 to #981; [#976](https://github.com/CrispStrobe/cw-board/pull/976), [#977](https://github.com/CrispStrobe/cw-board/pull/977)) and cw-circuit-ui pin 5f4bb6e7 → d73f675c (#305 to #313), in one round (branch `chore/pin-cw-board-977`): the wired 386DX gets an AT keyboard, a mouse, a CGA card, hard disks and more extended memory. The machine manager opens two new lessons, a CGA picture and a PC that boots a diskette. `verify-wired-386dx-pc-browser.mjs` runs both in the KIM-1 app workflow and types on the PC's keyboard. Shift shortcuts in the pixel editor read the key from the browser's event, because React 16 leaves it out of its own.

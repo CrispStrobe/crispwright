@@ -21,7 +21,7 @@ import {circuitGalleryExample, fetchExampleBench, isDrawingOnlyExample, isAtmega
 import {classicCpuName} from '../../lib/bw-debug/classic-cpu-media.js';
 import {advanceDebugPhase} from '../../lib/bw-debug/debug-phase-transition.js';
 import {shouldLoadCircuitDesigner} from '../../lib/bw-debug/circuit-designer-load-policy.js';
-import {loadWired386DXBoardModule, wired386DXCGAROM, wired386DXCircuitBoard, wired386DXEchoROM} from '../../lib/bw-machines/wired-386dx.js';
+import {loadWired386DXBoardModule, wired386DXCGAROM, wired386DXCircuitBoard, wired386DXEchoROM, wired386DXInterruptROM} from '../../lib/bw-machines/wired-386dx.js';
 import {getReactPerformanceProbe, profileReactSubtree} from '../../lib/bw-debug/react-perf-profiler.js';
 import {shouldRefreshDesignerDebugState} from '../../lib/bw-debug/debug-ui-refresh.js';
 import {s040PartIds, sameS040PartIds} from '../../lib/bw-debug/s040-part-ids.js';
@@ -830,7 +830,19 @@ class CircuitTab extends React.Component {
     /** A Stage machine built (its AY plays through the audio widget) or dropped. */
     handleStageMachine = (stage, info) => {
         if (typeof window === 'undefined') return;
+        window.dispatchEvent(new CustomEvent('cw-stage-machine-changed'));
         if (stage) {
+            if (stage.input && typeof window.bwMirrorMachineStatus === 'function') {
+                this._stageStatus = true;
+                window.bwMirrorMachineStatus({linesFn: () => {
+                    const via = stage.peripheralState('via');
+                    const hex = v => '$' + v.toString(16).toUpperCase().padStart(2, '0');
+                    return {lines: [
+                        `VIA A keys = ${hex(via.portA)} · DDR A = ${hex(via.ddrA)}`,
+                        `VIA B = ${hex(via.portB)} · DDR B = ${hex(via.ddrB)}`
+                    ]};
+                }});
+            }
             if (!stage.audioTone().length || typeof window.bwPlayMachineAudio !== 'function') return;
             this._stageAudio = true;
             window.bwPlayMachineAudio({audioFn: () => stage.audioTone(), peripheralFn: kind => stage.peripheralState(kind)});
@@ -838,6 +850,8 @@ class CircuitTab extends React.Component {
         }
         // Held by a booted ROM: its runner replaces the audio itself, and
         // stopping here could silence the runner's instead of ours.
+        if (this._stageStatus && !info?.held) window.bwStopMachineStatus?.();
+        this._stageStatus = false;
         if (this._stageAudio && !(info && info.held) && typeof window.bwStopMachineAudio === 'function') {
             window.bwStopMachineAudio();
         }
@@ -1586,6 +1600,7 @@ class CircuitTab extends React.Component {
             await new Promise(resolve => this.setState({Designer: ui.CircuitDesigner, ui, panels,
                 createWired386DXBoard: wired386DXBoard.createI80386DXMemoryBoard,
                 createWired386DXEchoROM: wired386DXEchoROM(wired386DXBoard),
+                createWired386DXInterruptROM: wired386DXInterruptROM(wired386DXBoard),
                 createWired386DXCGAROM: wired386DXCGAROM(wired386DXBoard),
                 createWired386DXCircuitBoard: wired386DXCircuitBoard(wired386DXBoard)}, resolve));
         } catch (e) {
@@ -3753,9 +3768,11 @@ class CircuitTab extends React.Component {
                     circuitData={this.state.circuitData || undefined}
                     createWired386DXBoard={this.state.createWired386DXBoard}
                     createWired386DXEchoROM={this.state.createWired386DXEchoROM}
+                    createWired386DXInterruptROM={this.state.createWired386DXInterruptROM}
                     createWired386DXCGAROM={this.state.createWired386DXCGAROM}
                     createWired386DXCircuitBoard={this.state.createWired386DXCircuitBoard}
                     onWired386DXTerminal={this.props.onWired386DXTerminal}
+                    onWired386DXDisplay={this.props.onWired386DXDisplay}
                     canvasFocusToken={this.state.exampleCanvasFocus}
                     microtronicInstruments={false}
                     kim1Instruments={window.__bwMachineExtracted?.kind !== 'kim1'}
