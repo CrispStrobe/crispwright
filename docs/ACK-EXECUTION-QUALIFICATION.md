@@ -1,10 +1,10 @@
 # ACK execution in CrispWright
 
-CrispWright bundles [ACK Wasm revision `8538738ff`](https://github.com/CrispStrobe/ack/commit/8538738ff7c5fdc323810e5985a8f3db395321f7).
+CrispWright bundles [ACK Wasm revision `9b8f05505`](https://github.com/CrispStrobe/ack/commit/9b8f05505ada8b1030d54775049baff208d9903e).
 The source was the `brickwright-ack-wasm` artifact from
-[qualification run 52527398464](https://github.com/CrispStrobe/ack/actions/runs/52527398464).
+[qualification run 52701642364](https://github.com/CrispStrobe/ack/actions/runs/52701642364).
 That run did not publish a release. The inner `ack-wasm.zip` SHA-256 is
-`d44c6415e3b0194dbd6065f9b6bb9b8effd868339c3c0789e94223df5569a17b`.
+`82ddefd14d8a3c04b77bbf102b53f4b9c361eaa4d462d9b4183fd6fb4f2fd654`.
 The importer verified the build receipt, the Pascal receipts and all 168
 packaged files. The generated profile registry keeps the same target and
 language combinations. The separate EM22 and EMVM runner packages retain
@@ -385,7 +385,7 @@ while GitHub retains it. Run the staging command below with the extracted
 directory and the full revision from the manifest.
 
 ```sh
-gh run download 52527398464 --repo CrispStrobe/ack --name brickwright-ack-wasm --dir ack-8538738ff
+gh run download 52701642364 --repo CrispStrobe/ack --name brickwright-ack-wasm --dir ack-9b8f05505
 ```
 
 For a published prerelease, the tag is `brickwright-wasm-<full ACK revision>`. Download
