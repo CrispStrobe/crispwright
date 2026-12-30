@@ -21,7 +21,7 @@ test('the app neither stages nor copies old standalone player directories', asyn
     }
 });
 
-test('reject incomplete and divergent standalone cores', async t => {
+async function fixture(t) {
     const dir = await mkdtemp(join(tmpdir(), 'shared-cores-'));
     t.after(() => rm(dir, {recursive: true, force: true}));
     for (const [folder, target, extension, size] of [
@@ -37,7 +37,11 @@ test('reject incomplete and divergent standalone cores', async t => {
             }
         }
     }
-    const compare = () => compareEngines(dir, dir, join(dir, 'stc'));
+    return {dir, compare: () => compareEngines(dir, dir, join(dir, 'stc'), join(dir, 'static'))};
+}
+
+test('reject incomplete and divergent standalone cores', async t => {
+    const {dir, compare} = await fixture(t);
     assert.equal(await compare(), 82);
     await writeFile(join(dir, 'stc/emu8051.wasm'), 'changed');
     await assert.rejects(compare(), /Engine drift: engines\/stc\/emu8051.wasm/);
@@ -45,8 +49,40 @@ test('reject incomplete and divergent standalone cores', async t => {
     await assert.rejects(compare(), /changed engine inventory/);
 });
 
+test('require both new board modules and compare all seven overlay runtime files', async t => {
+    const {dir, compare} = await fixture(t);
+    await writeFile(join(dir, 'package.json'), JSON.stringify({version: '0.6.0'}));
+    await assert.rejects(compare(), /require compactflash/);
+    const add = async (source, target, name) => {
+        for (const folder of [source, target]) {
+            await mkdir(join(dir, folder), {recursive: true});
+            await writeFile(join(dir, folder, name), 'same');
+        }
+    };
+    await add('pc-emulator/src', 'src', 'compactflash.js');
+    await assert.rejects(compare(), /require compactflash/);
+    await add('engines', 'src', 'riscv32-uart.js');
+    await add('engines/emu8052', 'static/emu8052', 'core.mjs');
+    await add('engines/emu8052', 'static/emu8052', 'core.wasm');
+    await add('engines/m68k', 'static/musashi', 'musashi.mjs');
+    await add('engines/m68k', 'static/musashi', 'musashi.wasm');
+    await add('engines/pdp11', 'static/pdp11', 'pdp11.mjs');
+    await add('engines/pdp11', 'static/pdp11', 'pdp11.wasm');
+    await add('engines/esp32', 'static/esp32sim', 'esp32sim.wasm');
+    assert.equal(await compare(), 91);
+    await rm(join(dir, 'package.json'));
+    assert.equal(await compare(), 91);
+    const drift = ['engines/emu8052/core.mjs', 'engines/m68k/musashi.wasm', 'engines/esp32/esp32sim.wasm'];
+    for (const file of drift) await writeFile(join(dir, file), 'changed');
+    await assert.rejects(compare(), {message: 'Engine drift: ' + drift.join(', ')});
+    await rm(join(dir, 'engines/m68k/musashi.mjs'));
+    await assert.rejects(compare(), /changed engine inventory in engines\/m68k/);
+    await rm(join(dir, 'pc-emulator/src/compactflash.js'));
+    await assert.rejects(compare(), /require compactflash/);
+});
+
 if (process.env.CW_CRISPEMU_ROOT) {
     test('standalone release matches the app suppliers', async () => {
-        assert.equal(await compareEngines(process.env.CW_CRISPEMU_ROOT), 82);
+        assert.ok([82, 91].includes(await compareEngines(process.env.CW_CRISPEMU_ROOT)));
     });
 }
