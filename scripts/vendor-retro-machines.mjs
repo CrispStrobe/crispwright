@@ -118,7 +118,7 @@ function vendorChips () {
         mkdirSync(path.join(base, 'chips'), {recursive: true});
         for (const [name, from] of Object.entries(files)) copyFileSync(from, path.join(base, 'chips', name));
         writeFileSync(path.join(base, 'chips/manifest.json'), `${JSON.stringify({...built,
-            source: {repo: src.url, branch: src.ref, commit: src.commit, build: 'web/build.sh'}}, null, 2)}\n`);
+            distribution: {commit: src.commit, path: 'dist/web'}}, null, 2)}\n`);
     }
     return src.commit;
 }

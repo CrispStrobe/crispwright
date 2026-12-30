@@ -42,6 +42,25 @@ How it fits together:
 - **Profiles and placement:** `overlay/scratch-gui/src/lib/retro-chips.js` holds `RETRO_PROFILES`, the ROM loaders, the typing helpers and the host request-block servers. Profiles are bound to the `cpc6128` and `c64` devices in `src/lib/bw-matrix/capabilities.js`, never `inApp`.
 - **Vendoring:** `scripts/vendor-retro-machines.mjs` (in #2647) re-vendors chips, the firmware, CrispBASIC, Compact and Pascual's ROMs into `static/{chips,cpc-open,c64-open}`. It records commits, sha256 and licences in the manifests, and `test/retro-chips.test.mjs` checks them.
 
+### C64 drive 8
+
+Run the C64 BASIC profile, then open **Drive 8** below the Controller screen.
+Choose a D64 to mount it read-only, or use **Blank D64** or **Make writable
+copy** to enable writes. The same panel can quick-load or extract closed PRGs
+and download an edited D64. Open a disk before rerunning a BASIC program
+that accesses it at startup. Rerunning from the live C64 Code session carries
+the mounted image into the new session.
+
+Drive 8 supports LOAD, VERIFY, SAVE and filtered directory listings. It also
+supports sequential reads and writes, including `OPEN 2,8,2,"0:NOTES,A"`
+to append and `OPEN 2,8,2,"@0:NOTES,S,W"` to replace an unlocked SEQ file.
+`CLOSE 2` commits output. Imported images stay intact. Physical IEC and DOS
+command channels remain separate work.
+
+The Chips distribution manifest records the exact upstream artifact. The D64
+reader, allocator and host KERNAL service are shared with CrispEmu. The
+Controller owns the display and file controls.
+
 ## 2. Rules that apply to every task
 
 - **Worktrees:** work in your own git worktree, or a fresh clone in a scratch directory. Never edit another session's checkout.

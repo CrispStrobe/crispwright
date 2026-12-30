@@ -6,27 +6,47 @@
     "commit": "7ef8776f637a6424ac615da64de6b968b06de791",
     "license": "Zlib"
   },
-  "build_date": "2026-12-10T18:55:57+00:00",
+  "build_date": "2026-12-30T22:51:42+00:00",
   "emcc_version": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.2-git",
+  "source": {
+    "repo": "https://github.com/CrispStrobe/chips",
+    "branch": "bw-web",
+    "commit": "3d2878b8139fc8ea419bed2b3d3f294f950c2b2c",
+    "build": "web/build.sh"
+  },
   "files": {
     "bw-chips.mjs": {
-      "sha256": "bdb352994ae76e95f90249db88ee111c0939e6361985e82b1e5541088a5883b3",
-      "size": 13121
+      "sha256": "0940812e31fd05cd57bf78a3ba223e13610377374747a31d56bb37dea8d0a38a",
+      "size": 14581
     },
     "bw-chips.wasm": {
-      "sha256": "cdb4a81d764ff15c45d8f16d5daed2793849192ab225249632a2ec02d16457e9",
-      "size": 175521
+      "sha256": "127021725a7103b8c240938b32f440f4f4fb890e37ba1e7aa58f26f8f4b17ced",
+      "size": 184967
     },
     "LICENSE": {
       "sha256": "0c692ece632a8ec6d2a566c9234fdabda655644e6abc70027da9ff7c35e48634",
       "size": 893
     },
     "NOTICE": {
-      "sha256": "d42667bcfe1a77a2c77434590d3424b2e92105f0782d087490bf38d4ea817290",
-      "size": 5651
+      "sha256": "17b8903933da7c1261f405703bd3342ab527e63a95c0433b0755fad051124e6f",
+      "size": 6818
+    },
+    "d64.mjs": {
+      "sha256": "564208238c0419178087c50a424f2404c541e88d2a99c18e7e7c369b495eb66a",
+      "size": 15780
+    },
+    "c64-drive8.mjs": {
+      "sha256": "58f6f0535bfaf86a9a0cba4a8fb892232aca30b7468c2df3326b1ad518e37683",
+      "size": 8701
+    },
+    "LICENSE-MPL-2.0": {
+      "sha256": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04",
+      "size": 16726
     }
   },
   "local_patches": [
+    "web/bw-chips.c: optional host service for device 8 at C64 KERNAL LOAD, VERIFY and SAVE",
+    "web/bw-chips.c: validate CPC DSK layout before insertion and export mounted sector data",
     "systems/cpc.h: upper ROM slots 0..15 (cpc_set_upper_rom)",
     "systems/cpc.h: PPI port A reads &FF when the PSG bus is inactive",
     "chips/z80.h: Q latch for SCF/CCF X/Y, repeating block-instruction flags (SingleStepTests z80 v1 1604/1604)",
@@ -38,12 +58,12 @@
     "chips/m6502.h: ANE magic constant $EF ($EE after a RDY stall), LXA $EE, overridable (VICE testprogs CPU/ane, CPU/lax); SHA/SHX/SHY/TAS drop the '& (H+1)' when RDY halted the CPU before the second-last cycle (CPU/sha, shs, shxy)",
     "chips/z80.h: NMOS LD A,I / LD A,R P/V=0 when an interrupt is accepted right after (Arnold z80tests/cpu)",
     "chips/mc6845.h: UM6845R status register light pen flag (Arnold crtc/type1ctrl)",
-    "systems/cpc.h: PPI port A floats &FF unless the PSG drives it (read mode, chip selected) (Arnold ppi, psg)"
+    "systems/cpc.h: PPI port A floats &FF unless the PSG drives it (read mode, chip selected) (Arnold ppi, psg)",
+    "chips/i8255.h: modes 1 and 2 (strobed / bidirectional) with the port C handshake and status bits; systems/cpc.h: CPC port C input levels (Arnold ppi.bin)",
+    "chips/mc6845.h: UM6845R VSYNC width counter clocked by HSYNC (no end with HSYNC width 0) (Arnold ppi.bin)"
   ],
-  "source": {
-    "repo": "https://github.com/CrispStrobe/chips",
-    "branch": "bw-web",
-    "commit": "e20f97763f051aa1118a87d9a4f8d597a650bcd8",
-    "build": "web/build.sh"
+  "distribution": {
+    "commit": "87739711f8c73a9690b9f2ff5aa3f643aba415fe",
+    "path": "dist/web"
   }
 }

@@ -606,6 +606,7 @@ export function basicLines (source, machine, {keyboard = false, keepCase = false
  * Returns {stop, keyDown, keyUp, promise}. The promise rejects if a scheduled frame fails.
  */
 export async function createRetroSession ({profile, source, cpcAssembly, roms, onFrame, onStatus = () => {},
+    diskImage, drive8Module,
     files = profile === 'crispbasic-cpc' || profile === 'compact-cpc' ? cpcFileStore() : null, audio = true,
     core: coreModule, now = null, schedule = fn => setInterval(fn, FRAME_US / 1000),
     unschedule = clearInterval}) {
@@ -660,6 +661,75 @@ export async function createRetroSession ({profile, source, cpcAssembly, roms, o
     }
 
     let stopped = false;
+    let drive = null;
+    let mediaTicket = 0;
+    let driverPromise;
+    const diskListeners = new Set();
+    const publishDisk = () => {
+        for (const listener of diskListeners) listener();
+    };
+    const ensureDrive = async () => {
+        if (stopped) throw new Error('The C64 session has stopped.');
+        driverPromise ??= drive8Module || import(/* webpackIgnore: true */
+            new URL('static/chips/c64-drive8.mjs', globalThis.document?.baseURI).href);
+        let module;
+        try { module = await driverPromise; } catch (error) {
+            driverPromise = undefined;
+            throw error;
+        }
+        if (stopped) throw new Error('The C64 session has stopped.');
+        drive ??= module.createC64Drive8(M, handle);
+        return module;
+    };
+    const mountDrive = async (prepare, options) => {
+        const ticket = ++mediaTicket;
+        const module = await ensureDrive();
+        const bytes = await prepare(module);
+        if (ticket !== mediaTicket || stopped) return;
+        drive.mountDrive8(bytes, options);
+        publishDisk();
+    };
+    const disk = c64 ? {
+        subscribe (listener) {
+            diskListeners.add(listener);
+            return () => diskListeners.delete(listener);
+        },
+        catalog: () => !stopped && drive?.catalog(),
+        state: () => !stopped && drive?.state(),
+        snapshot: () => !stopped && drive?.snapshot(),
+        mount: (bytes, options) => mountDrive(() => bytes, options),
+        mountFile: file => mountDrive(async ({D64_LIMIT}) => {
+            if (!file?.size || file.size > D64_LIMIT) throw new Error('Choose a D64 image up to 206114 bytes.');
+            const bytes = new Uint8Array(await file.arrayBuffer());
+            if (bytes.length !== file.size) throw new Error('Incomplete D64 read.');
+            return bytes;
+        }),
+        async create () {
+            const ticket = ++mediaTicket;
+            await ensureDrive();
+            if (ticket !== mediaTicket || stopped) return;
+            drive.newDrive8();
+            publishDisk();
+        },
+        makeWritable () {
+            const current = drive?.snapshot();
+            if (!current) throw new Error('Mount a D64 image first.');
+            return mountDrive(() => current.bytes, {writable: true});
+        },
+        eject () {
+            mediaTicket++;
+            if (!stopped) drive?.mountDrive8();
+            publishDisk();
+        },
+        export: () => !stopped && drive?.exportDrive8(),
+        readPrg: number => !stopped && drive?.readPrg(number),
+        loadPrg (number) {
+            if (stopped || !drive) return;
+            if (!withBytes(drive.readPrg(number), (ptr, size) => M._bw_quickload(handle, ptr, size, 0))) {
+                throw new Error('The C64 could not load that program.');
+            }
+        }
+    } : undefined;
     let timer = null;
     let frameNo = 0;
     const keyQueue = [];         // {code, down}
@@ -722,6 +792,7 @@ export async function createRetroSession ({profile, source, cpcAssembly, roms, o
         for (let i = 0; i < frames; i++) {
             pumpKeys();
             M._bw_exec(handle, FRAME_US);
+            if (drive?.servicePending() === 'save') publishDisk();
             frameNo++;
             if (files) for (const block of fileBlocks) if (rd(block + 1) === 0xFE) serveFileBlock(block, rd, wr, files);
         }
@@ -735,6 +806,8 @@ export async function createRetroSession ({profile, source, cpcAssembly, roms, o
     const release = () => {
         if (stopped) return false;
         stopped = true;
+        mediaTicket++;
+        diskListeners.clear();
         try {
             if (timer !== null) unschedule(timer);
         } finally {
@@ -758,6 +831,10 @@ export async function createRetroSession ({profile, source, cpcAssembly, roms, o
     };
 
     try {
+        if (diskImage) {
+            if (!disk) throw new Error('Drive 8 requires a C64.');
+            await disk.mount(diskImage.bytes, {writable: diskImage.writable});
+        }
         speaker = audio ? createAudioOut(44100) : null;
         // Typing timeouts count emulated time (frames), so a loaded host only slows them down.
         const clock = now || (() => frameNo * FRAME_US / 1000);
@@ -834,6 +911,7 @@ export async function createRetroSession ({profile, source, cpcAssembly, roms, o
     }
     return {
         promise,
+        disk,
         stop () {
             try { if (release()) finish('stopped'); }
             catch (error) { reject(error); }

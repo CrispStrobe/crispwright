@@ -563,3 +563,44 @@ test('CrispBASIC Compact CPC saves and loads a program through the firmware\'s f
     for (let i = 0; i < 150; i++) ticks();
     session.stop();
 });
+
+test('CrispWright C64 uses the published D64 service for guest writes, append and replacement', async () => {
+    const {default: create} = await import(new URL('chips/bw-chips.mjs', statics));
+    const drive8Module = await import(new URL('chips/c64-drive8.mjs', statics));
+    const {createD64, openD64} = await import(new URL('chips/d64.mjs', statics));
+    const core = await create();
+    const roms = {kernal: await bytes('c64-open/kernal.bin'), basic: await bytes('c64-open/basic.bin'),
+        chars: await bytes('c64-open/chargen.bin')};
+    const boot = async (diskImage, source) => {
+        let tick;
+        const session = await createRetroSession({profile: 'c64-basic', roms, core, source, audio: false, diskImage,
+            drive8Module, schedule: fn => { tick = fn; return 1; }, unschedule: () => {}});
+        for (let i = 0; i < 80; i++) tick();
+        return session;
+    };
+    const original = createD64('CLASS DISK').snapshot();
+    const run = async (image, name, record) => {
+        const session = await boot({bytes: image, writable: true},
+            `10 OPEN 2,8,2,"${name}"\n20 PRINT#2,"${record}"\n30 CLOSE 2`);
+        try {
+            assert.equal(session.disk.state().drive8Save?.error, undefined);
+            assert.equal(session.disk.catalog().fileCount, 1);
+            return session.disk.snapshot().bytes;
+        } finally { session.stop(); await session.promise; }
+    };
+    const created = await run(original, 'NOTES,S,W', 'ALPHA');
+    const appended = await run(created, '0:NOTES,A', 'BETA');
+    const replaced = await run(appended, '@0:NOTES,S,W', 'GAMMA');
+    const read = image => new TextDecoder().decode(openD64(image).readSequential('NOTES'));
+    assert.equal(openD64(original).fileCount, 0);
+    assert.equal(read(created), 'ALPHA\r');
+    assert.equal(read(appended), 'ALPHA\rBETA\r');
+    assert.equal(read(replaced), 'GAMMA\r');
+    const session = await boot({bytes: appended, writable: false},
+        '10 OPEN 2,8,2,"NOTES,S,R"\n20 INPUT#2,A$\n30 POKE 49152,ASC(A$)\n40 CLOSE 2');
+    try {
+        assert.equal(session.peek(49152), 65);
+        assert.equal(session.disk.catalog().writable, false);
+        assert.throws(() => session.disk.export(), /writable/);
+    } finally { session.stop(); await session.promise; }
+});

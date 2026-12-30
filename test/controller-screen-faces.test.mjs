@@ -815,3 +815,41 @@ test('a replaced serial monitor ignores a queued callback from its former widget
         assert.equal(view.toJSON().children, null);
     } finally { act(() => view.unmount()); }
 });
+
+test('the C64 Controller panel exposes drive input and writes only through the session', async t => {
+    const Panel = await loadComponent(['c64-drive-panel.jsx'], t);
+    const {create, act} = require('react-test-renderer');
+    const React = require('react');
+    const calls = [];
+    let listener;
+    let catalog;
+    const drive = {
+        catalog: () => catalog,
+        state: () => ({}),
+        subscribe: fn => { listener = fn; return () => { listener = null; }; },
+        mountFile: file => {
+            calls.push(['mount', file.name]);
+            catalog = {title: 'CLASS DISK', writable: false, entries: [{number: 1, name: 'START'}]};
+            listener();
+        },
+        makeWritable: () => { catalog = {...catalog, writable: true}; listener(); },
+        loadPrg: number => calls.push(['load', number]),
+        eject: () => { catalog = null; listener(); }
+    };
+    let renderer;
+    act(() => { renderer = create(React.createElement(Panel, {drive, locale: 'en'})); });
+    const button = name => renderer.root.findAllByType('button').find(node => node.props.children === name);
+    assert.equal(button('Download D64').props.disabled, true);
+    await act(async () => renderer.root.findByType('input').props.onChange({
+        target: {files: [{name: 'class.d64'}], value: 'class.d64'}
+    }));
+    assert.equal(button('Make writable copy').props.disabled, false);
+    await act(async () => button('Make writable copy').props.onClick());
+    assert.equal(button('Download D64').props.disabled, false);
+    await act(async () => button('Load PRG').props.onClick());
+    assert.deepEqual(calls, [['mount', 'class.d64'], ['load', 1]]);
+    await act(async () => button('Eject').props.onClick());
+    assert.equal(button('Download D64').props.disabled, true);
+    act(() => renderer.unmount());
+    assert.equal(listener, null);
+});

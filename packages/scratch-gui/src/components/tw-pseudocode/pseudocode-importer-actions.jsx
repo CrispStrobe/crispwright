@@ -4006,6 +4006,9 @@ ${pseudo}`;
                 return;
             }
         }
+        const previous = this._retroSession;
+        const diskImage = spec.machine === 'c64' && RETRO_PROFILES[previous?.request?.profile]?.machine === 'c64' ?
+            previous.session?.disk?.snapshot() : undefined;
         this.disposeCodeRun();
         const lang = cpcAssembly ? 'asm' : 'basic';
         const title = cpcAssembly ? 'Amstrad CPC 6128 · Z80' : this.basicProfileLabel(profile);
@@ -4014,6 +4017,28 @@ ${pseudo}`;
         const cpc = !cpcAssembly && profile === 'crispbasic-cpc' && owner?.key === this.state.codeDocument?.generationOptions?.exampleId &&
             !this.academyOwnsDocument() && owner?.cpc;
         const run = {request, session: null, controller: new AbortController()};
+        const diskListeners = new Set();
+        const diskChanged = () => { for (const listener of diskListeners) listener(); };
+        const requireDisk = () => {
+            if (!run.session?.disk) throw new Error(pickLocale(this.props.locale) === 'de' ?
+                'Der C64 wird gestartet.' : 'The C64 is starting.');
+            return run.session.disk;
+        };
+        if (spec.machine === 'c64') run.disk = {
+            subscribe (listener) {
+                diskListeners.add(listener);
+                return () => diskListeners.delete(listener);
+            },
+            catalog: () => run.session?.disk?.catalog(),
+            state: () => run.session?.disk?.state(),
+            mountFile: file => requireDisk().mountFile(file),
+            create: () => requireDisk().create(),
+            makeWritable: () => requireDisk().makeWritable(),
+            eject: () => requireDisk().eject(),
+            export: () => requireDisk().export(),
+            readPrg: number => requireDisk().readPrg(number),
+            loadPrg: number => requireDisk().loadPrg(number)
+        };
         this._retroSession = run;
         this._codeRunRequest = request;
         const owns = () => !this._unmounted && this._codeRunRequest === request;
@@ -4040,7 +4065,7 @@ ${pseudo}`;
             // a single tap (press + release) so accelerated firmware never sees a held key.
             const held = new Map();
             const release = this._retroScreenRelease = window.bwMountScreenSession?.({
-                face, title, frames, keys: SCREEN_FACE_KEYS[face],
+                face, title, frames, keys: SCREEN_FACE_KEYS[face], disk: run.disk,
                 help: spec.machine === 'c64' ? (de ?
                     'Klicke auf den Bildschirm und tippe; Esc ist RUN/STOP, Bild-auf ist RESTORE. Joystick schaltet Pfeiltasten und Leertaste auf den Joystick (Port 2 oder 1).' :
                     'Click the screen and type; Esc is RUN/STOP, Page Up is RESTORE. Joystick turns the arrow keys and Space into the joystick (port 2 or 1).') :
@@ -4090,12 +4115,14 @@ ${pseudo}`;
                         if (owns()) document.querySelector('[data-testid="bw-screen-face"]')?.setAttribute('data-cpc-program', name);
                     }
                 })) :
-                await createRetroSession({profile, source: code, cpcAssembly, roms, onFrame});
+                await createRetroSession({profile, source: code, cpcAssembly, roms, onFrame, diskImage});
             if (!owns()) {
                 session.stop();
                 return;
             }
             run.session = session;
+            session.disk?.subscribe(diskChanged);
+            diskChanged();
             const tab = cpc && ['intro', 'piano', 'keyboard'].includes(cpc.id);
             this.setState({status: pickLocale(this.props.locale) === 'de' ?
                 'Läuft. Klicke auf den Bildschirm, um zu tippen.' + (tab ? ' Pos1 für Tab.' : '') :
