@@ -51,6 +51,9 @@ const NativeBenchmarks = lazyDialog(
     () => import(/* webpackChunkName: "bw-native-benchmarks" */ './native-benchmarks.jsx'),
     'bw-open-native-benchmarks');
 
+const AssetManager = lazyDialog(
+    () => import(/* webpackChunkName: "bw-asset-manager" */ '../asset-manager/asset-manager.jsx'),
+    'bw-open-asset-manager');
 const DebugLog = lazyDialog(() => import(/* webpackChunkName: "bw-debug-log" */ './debug-log.jsx'), 'bw-open-debug-log');
 
 const DEBUG_DIAGNOSTICS_KEY = 'bw-debug-diagnostics';
@@ -291,6 +294,9 @@ const SettingsMenu = ({intl, canChangeLanguage, canChangeTheme, isRtl, onRequest
                             id="gui.menuBar.virtualSpikePrime"
                         />
                     </MenuItem>
+                    <MenuItem onClick={() => { emit('bw-open-asset-manager'); onRequestClose(); }}>
+                        {t('gui.menuBar.assetManager', de ? 'Paketverwaltung…' : 'Assets Manager…')}
+                    </MenuItem>
                     <MenuItem onClick={() => { emit('bw-open-toolchain-manager'); onRequestClose(); }}>
                         <FormattedMessage
                             defaultMessage="Toolchains…"
@@ -330,6 +336,7 @@ const SettingsMenu = ({intl, canChangeLanguage, canChangeTheme, isRtl, onRequest
             </MenuBarMenu>
             <BwAbout />
             <DebugLog />
+            <AssetManager />
             <I8086Lab />
             <NativeBenchmarks />
         </div>

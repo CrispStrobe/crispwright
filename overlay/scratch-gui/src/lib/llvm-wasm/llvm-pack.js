@@ -5,51 +5,18 @@
 // CrispLLVM release manifest; the manifest pins every member, including the
 // single-file adapter crispllvm-adapter.js. This module checks that chain and
 // imports the adapter from a Blob URL of the verified bytes, preferring the
-// installed copy so a reload works offline. Installation, inspection and removal
-// are delegated to the adapter, under the inventory's installation name, in
-// IndexedDB (CrispLLVM's default backend; sw.js purges only Cache Storage).
+// installed copy so a reload works offline. asset-packs/pack-store.js installs
+// it, resumably, in CrispLLVM's own IndexedDB layout (sw.js purges only Cache
+// Storage); inspection and removal are delegated to the adapter.
 import {remoteToolchainsAllowed} from '../distribution-policy.js';
 import inventory from '../runtime-package-inventory.mjs';
+import {deletePack, installPack, openInstallation} from '../asset-packs/pack-store.js';
+
+export {openInstallation};
 
 export const LLVM_PACKAGE_ID = 'crispllvm-wasm';
 const ADAPTER = 'crispllvm-adapter.js';
 export const LLVM_STORAGE = 'indexeddb';
-
-/**
- * Read-only view of an installation in CrispLLVM's IndexedDB layout: database
- * <name>, store 'entries', 'active' -> {generation, record}, '<generation>:<path>'
- * -> bytes. Resolves null when nothing is installed. Never creates a database.
- */
-export async function openInstallation (name, idb = globalThis.indexedDB) {
-    if (!idb) return null;
-    if (typeof idb.databases === 'function' && !(await idb.databases()).some(db => db.name === name)) return null;
-    const db = await new Promise((resolve, reject) => {
-        const request = idb.open(name);
-        request.onupgradeneeded = () => request.transaction.abort(); // absent: do not create it
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => (request.error?.name === 'AbortError' ? resolve(null) : reject(request.error));
-    });
-    if (!db) return null;
-    db.onversionchange = () => db.close();
-    const get = key => new Promise((resolve, reject) => {
-        if (!db.objectStoreNames.contains('entries')) { resolve(undefined); return; }
-        const request = db.transaction('entries').objectStore('entries').get(key);
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error);
-    });
-    let active;
-    try { active = await get('active'); } catch (error) { db.close(); throw error; }
-    if (!active) { db.close(); return null; }
-    return {
-        record: active.record,
-        dedicated: db.objectStoreNames.length === 1 && typeof active.generation === 'string' && Boolean(active.generation),
-        read: async path => {
-            const value = await get(`${active.generation}:${path}`);
-            return value ? new Uint8Array(value) : null;
-        },
-        close: () => db.close()
-    };
-}
 
 export class LlvmPackError extends Error {
     constructor (code, message, file = null) {
@@ -147,7 +114,7 @@ export async function loadLlvmAdapter ({record = llvmPackRecord(), from = 'auto'
     throw lastError;
 }
 
-/** Offline installation state for the Toolchains dialog and route availability. */
+/** Offline installation state for the Assets Manager and route availability. */
 export async function inspectLlvmPack ({record = llvmPackRecord(), openStore = openInstallation, ...options} = {}) {
     if (!remoteToolchainsAllowed() || !record) return {available: false, installed: false, complete: false};
     const installation = await openStore(record.cacheName);
@@ -167,9 +134,13 @@ export async function inspectLlvmPack ({record = llvmPackRecord(), openStore = o
 
 /** Download, verify and activate the pinned pack. Stopping (signal) keeps any existing installation. */
 export async function installLlvmPack ({record = llvmPackRecord(), onProgress, signal, ...options} = {}) {
-    const {adapter} = await loadLlvmAdapter({record, from: 'network', ...options});
-    return adapter.installPackage(record.origin, {cacheName: record.cacheName,
-        manifestSha256: record.integrity.manifest.sha256, storage: LLVM_STORAGE, onProgress, signal});
+    if (!remoteToolchainsAllowed()) {
+        throw new LlvmPackError('unavailable', 'Optional remote compiler packs are disabled in this store build.');
+    }
+    const {sha256, bytes} = record.integrity.manifest;
+    return installPack({name: record.cacheName, generation: `bw-${sha256.slice(0, 16)}`, signal, onProgress,
+        manifest: {path: 'manifest.json', url: new URL('manifest.json', record.origin).href, bytes, sha256},
+        record: {source: record.origin}, ...options});
 }
 
 // Removal must never bootstrap executable code over the network. Constrain
@@ -197,12 +168,7 @@ export async function removeLlvmPack ({record = llvmPackRecord(), idb = globalTh
         if (!local.dedicated || local.record?.cacheName !== name || local.record.storage !== LLVM_STORAGE) {
             throw new LlvmPackError('bad-storage', 'Unrecognized compiler database layout');
         }
-        return new Promise((resolve, reject) => {
-            const request = idb.deleteDatabase(name);
-            request.onsuccess = () => resolve(true);
-            request.onerror = () => reject(request.error);
-            request.onblocked = () => reject(new LlvmPackError('blocked', 'Close other compiler tabs to finish removal'));
-        });
+        return deletePack(name, {idb});
     }
     return adapter.removePackage(name, {storage: LLVM_STORAGE});
 }

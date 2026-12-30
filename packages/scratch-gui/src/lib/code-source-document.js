@@ -89,15 +89,27 @@ export const pascalRouteRefusal = (document, target, platform, c89Available = fa
     return null;
 };
 
+const without = (document, key) => {
+    if (!document || !own(document, key)) return document;
+    const {[key]: _dropped, ...rest} = document;
+    return validateCodeDocumentShape(rest);
+};
+
 /** Record the CrispLLVM pack identity and profile a C build used (LLVM-04). */
-export const selectLlvmBuild = (document, identity, profile) => validateCodeDocumentShape({...document,
+export const selectLlvmBuild = (document, identity, profile) => validateCodeDocumentShape({...without(document, 'ftlcProfile'),
     llvm: {packageId: identity.packageId, version: identity.version, manifestSha256: identity.manifestSha256, profile}});
 
 /** Choosing another C route drops the pack selection; the source is untouched. */
-export const clearLlvmBuild = document => {
-    if (!document || !own(document, 'llvm')) return document;
-    const {llvm: _dropped, ...rest} = document;
-    return validateCodeDocumentShape(rest);
+export const clearLlvmBuild = document => without(document, 'llvm');
+
+/**
+ * Record that a C document uses FTLC as C or as C++, or null for another route.
+ * The compiler ships with the app, so there is no pack identity to keep.
+ */
+export const selectFtlcProfile = (document, profile) => {
+    if (!profile) return without(document, 'ftlcProfile');
+    return !document || document.ftlcProfile === profile ? document :
+        validateCodeDocumentShape({...without(document, 'llvm'), ftlcProfile: profile});
 };
 
 /** Save the native recipe without editing the source or its projections. */

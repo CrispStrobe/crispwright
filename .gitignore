@@ -63,6 +63,7 @@ packages/scratch-gui/src/lib/sdcc-wasm/dist/
 /docs/independent-spike/evidence/
 /tools/*
 !/tools/model-api/
+!/tools/ftlc-wasm/
 /tools/model-api/node_modules/
 /tools/model-api/.env*
 

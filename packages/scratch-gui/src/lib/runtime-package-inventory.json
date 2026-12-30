@@ -672,6 +672,69 @@
           "lld.wasm"
         ]
       }
+    },
+    {
+      "id": "ftlc-wasm",
+      "name": "FTLC C and C++ compiler",
+      "version": "0.4.28",
+      "kind": "compiler-toolchain",
+      "targets": [
+        "wasm32-wasi-console"
+      ],
+      "compilerLicense": {
+        "declaredSpdx": "MIT",
+        "status": "permissive-declared",
+        "licenseUrl": "https://github.com/rysana-os/ftlc/blob/17864652475cad8da4daf2b5b71571fd75eecd27/LICENSE",
+        "sourceUrl": "https://github.com/rysana-os/ftlc/tree/17864652475cad8da4daf2b5b71571fd75eecd27",
+        "note": "Built unmodified by tools/ftlc-wasm/build.sh. Its runtime includes LLVM libc and Arm Optimized Routines code (Apache-2.0 WITH LLVM-exception); both licence texts are members of the pack."
+      },
+      "runtimeLicense": {
+        "status": "permissive-declared",
+        "evidenceUrl": "https://github.com/rysana-os/ftlc/blob/17864652475cad8da4daf2b5b71571fd75eecd27/LICENSE",
+        "note": "A runtime exception covers the parts linked into compiled programs."
+      },
+      "delivery": "optional-user-download",
+      "bundled": false,
+      "origin": "https://crispstrobe.github.io/ftlc-wasm/packs/0.4.28/",
+      "cacheName": "bw-ftlc-wasm-v1",
+      "storage": "indexeddb",
+      "files": [
+        "ftlc.wasm.gz",
+        "LICENSE.txt",
+        "apache-2.0.txt"
+      ],
+      "integrity": {
+        "status": "sha256-pinned",
+        "algorithm": "SHA-256",
+        "sourceRevision": "c2592a7047f4bd1f8a7c99cba517dc5ac4e9166a",
+        "sourceBaseUrl": "https://raw.githubusercontent.com/CrispStrobe/ftlc-wasm/c2592a7047f4bd1f8a7c99cba517dc5ac4e9166a/packs/0.4.28/",
+        "artifacts": {
+          "ftlc.wasm.gz": {
+            "sha256": "f5609132970f6247de5e84a2e755ee60ec7f155d408f5307805b1ae15b81115b",
+            "bytes": 7158427,
+            "gitBlobSha": "e4673e3e395c92b7522a33618dc90dd48a1ce101"
+          },
+          "LICENSE.txt": {
+            "sha256": "c5bb7ace7bcf5b8c29c12907ddb747d1b1ca687f2c904df1a271a2310236ac9d",
+            "bytes": 2233,
+            "gitBlobSha": "1253401985ee4dd91d902e9005218fb324dc37cf"
+          },
+          "apache-2.0.txt": {
+            "sha256": "2397b88c94279a8b202a122e0f231bbdb8d82b520a70cdb06beabc6463e90211",
+            "bytes": 11068,
+            "gitBlobSha": "8ed65dac483e4a932c5a7447f04cdb4b46fe0226"
+          }
+        },
+        "note": "The digest of the unpacked compiler is pinned separately in ftlc-route.js and checked again before each first use."
+      },
+      "buildExclusions": {
+        "directories": [
+          "ftlc"
+        ],
+        "filenames": [
+          "ftlc.wasm.gz"
+        ]
+      }
     }
   ]
 }

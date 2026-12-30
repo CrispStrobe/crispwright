@@ -42,7 +42,7 @@ export async function compileRiscvWithLlvm (source, {signal, opt = '-O2', debug 
     }
     const state = await inspect({record});
     if (!state.complete) {
-        throw new LlvmRv32Error('the Clang pack is not installed; download it in Settings → Toolchains',
+        throw new LlvmRv32Error('the Clang pack is not installed; download it in Settings → Assets Manager',
             {reason: 'transport'});
     }
     signal?.throwIfAborted();

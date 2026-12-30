@@ -51,7 +51,7 @@ test('the RV32 route needs a pack with the target, installed', async () => {
     await assert.rejects(compileRiscvWithLlvm('int main(void){return 0;}', {record: {...record, targets: []}}),
         e => e instanceof LlvmRv32Error && e.reason === 'transport');
     await assert.rejects(compileRiscvWithLlvm('int main(void){return 0;}', {record, inspect: async () => ({complete: false})}),
-        e => e.reason === 'transport' && /Toolchains/.test(e.message));
+        e => e.reason === 'transport' && /Assets Manager/.test(e.message));
 });
 
 test('compile errors are source errors with a located first message; success boots a checked image', async () => {
