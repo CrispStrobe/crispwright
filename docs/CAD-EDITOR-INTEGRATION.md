@@ -162,6 +162,23 @@ runtime pin after this signing step and rebuild with that pin. The receipt's
 runtime-pin check covers the package before Apple's TestFlight re-signing;
 launching the installed TestFlight simulator was not tested in this delivery.
 
+## CAD Script patterns and Jolt CCD rebound (30 December 2026)
+
+[CrispCAD 2e771b35](https://github.com/CrispStrobe/CrispCAD/commit/2e771b35b7807b8efa07d1499bd2819e6b1fdca5)
+supports document version 122, including repeated and mirrored profiles and
+polar patterns in CAD Script. The editor and the separate LEGO physics
+adapter use the same [Jolt bw.12 archive](https://github.com/CrispStrobe/JoltPhysics.js/releases/tag/bw.12-qualified-20261230)
+and SHA-512. The CCD fix bounds the second-surface query by the penetration
+slop in the scalar and SIMD single-thread compatibility modules.
+
+All 957 SDK assets matched a clean build. The shipping DWG worker
+regenerated the 6,448-byte fixture exactly. All 22 robot archives matched
+both the current factories and an independent repackaging. Atlas's CAD
+document was the only archive entry that changed from the previous SDK
+draft. The v122 flange check now subtracts the lug overlap,
+and all 83 round-trip checks passed. The host's installed engine passed all 16 impact cases and eight
+support drops in each compatibility module.
+
 ## Clipped detail centerlines and face-sketch commands (29 December 2026)
 
 [CrispCAD 6ed490b5](https://github.com/CrispStrobe/CrispCAD/commit/6ed490b5c0ebc4b6e617687d0bde88f5d7c0139a)
