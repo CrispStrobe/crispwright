@@ -74,8 +74,23 @@ test('the keyboard is offered ONLY when the machine can take a key', () => {
         'debug-runner must gate runner.keyIn on the declared capability');
     assert.match(runner, /delete runner\.keyIn/,
         'and must REMOVE it otherwise, not leave a stale one from a previous machine');
-    assert.match(panel, /keyInFn: spectrum[^\n]+\n\s+: typeof runner\.keyIn === 'function' \? sc => runner\.keyIn\(sc\) : null/,
-        'the Controller screen receives a scancode handler only for a capable runner');
+    // Exercise the actual screen callback, including the event-aware route.
+    // Wrapping that function as a plain scancode sink loses its keyEvent method.
+    const handler = /keyInFn: (spectrum \?[\s\S]*?),\s+serialInFn:/.exec(panel);
+    assert.ok(handler, 'Controller video must declare its keyboard route');
+    const select = new Function('runner', 'spectrum', `return (${handler[1]});`);
+    assert.equal(select({}, false), null);
+    const received = [];
+    const pc = {keyIn (sc) { received.push(sc); }};
+    const send = select(pc, false);
+    send(0x1e);
+    send(0x9e);
+    assert.deepEqual(received, [0x1e, 0x9e]);
+    pc.keyIn.keyEvent = event => received.push(event);
+    assert.equal(select(pc, false), pc.keyIn);
+    const zx = {...pc, setSpectrumKeys: keys => received.push(keys)};
+    select(zx, true)(['SPACE']);
+    assert.deepEqual(received, [0x1e, 0x9e, ['SPACE']]);
     // 14914685d added `transient` (an undeclared fallback keyboard is removed again on stop).
     assert.match(panel, /if \(kbd && typeof runner\.keyIn === 'function'[\s\S]*?bwSteerMachineKeyboard\(\{keyInFn: sc => runner\.keyIn\(sc\), widget: kbd, transient: !declaredKeyboard\}\)/,
         'the Controller keyboard is attached only for a capable runner');

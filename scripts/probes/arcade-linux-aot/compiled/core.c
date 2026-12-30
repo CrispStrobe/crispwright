@@ -61,6 +61,17 @@ static void *grow(void *old, size_t bytes) {
 
 // ---- memory ----
 enum { FRAME_POOLS = 9 };
+// Small objects live in blocks of equal cells, which the collector sweeps in address order.
+// The contents of small arrays come from the same free lists. Frames, objects of runtime C code
+// and everything large are allocated one by one and linked.
+enum { CELL_UNIT = 16, CELL_MAX = 512, CELL_CLASSES = CELL_MAX / CELL_UNIT + 1, BLOCK_BYTES = 1 << 16 };
+typedef struct Block { struct Block *next; uint32_t used, cell; uint64_t data[]; } Block;
+typedef struct Spare { struct Spare *next; } Spare;
+static Block *blocks[CELL_CLASSES];
+static Obj *spare_objects[CELL_CLASSES];
+static Spare *spare_items[CELL_CLASSES];
+static char *item_block;
+static size_t item_room;
 static Obj *objects;
 static size_t live_bytes, fresh_bytes;
 static Frame *frame_pool[FRAME_POOLS];
@@ -69,15 +80,74 @@ static uint32_t extra_root_count;
 static Obj **mark_stack;
 static size_t mark_count, mark_capacity;
 
+static inline unsigned cell_class(size_t bytes) { return (unsigned)((bytes + CELL_UNIT - 1) / CELL_UNIT); }
+
+static Obj *new_cell(unsigned class) {
+    const uint32_t cell = class * CELL_UNIT;
+    Block *b = blocks[class];
+    if (!b || b->used + cell > BLOCK_BYTES) {
+        b = grow(NULL, sizeof(Block) + BLOCK_BYTES);
+        *b = (Block){.next = blocks[class], .cell = cell};
+        blocks[class] = b;
+    }
+    Obj *o = (Obj *)((char *)b->data + b->used);
+    b->used += cell;
+    return o;
+}
+
 void *rt_alloc(unsigned kind, size_t bytes) {
-    Obj *o = calloc(1, bytes);
-    if (!o) rt_throw("out of memory");
+    Obj *o;
+    if (bytes <= CELL_MAX && kind != K_FRAME && kind != K_HOST) {
+        const unsigned class = cell_class(bytes);
+        o = spare_objects[class];
+        if (o) spare_objects[class] = o->next;
+        else o = new_cell(class);
+        memset(o, 0, bytes);
+    } else {
+        o = calloc(1, bytes);
+        if (!o) rt_throw("out of memory");
+        o->next = objects;
+        objects = o;
+    }
     o->kind = (uint8_t)kind;
     o->bytes = (uint32_t)bytes;
-    o->next = objects;
-    objects = o;
     fresh_bytes += bytes;
     return o;
+}
+
+static void items_free(V *d, uint32_t count) {
+    const size_t bytes = count * sizeof(V);
+    if (bytes > CELL_MAX) { free(d); return; }
+    if (!d) return;
+#ifdef RT_COLLECT_BYTES
+    memset(d, 0xa5, bytes);
+#endif
+    Spare *spare = (Spare *)(void *)d;
+    spare->next = spare_items[cell_class(bytes)];
+    spare_items[cell_class(bytes)] = spare;
+}
+
+/** Moves an array's contents to a place for more items. */
+static V *items_grow(V *old, uint32_t old_count, uint32_t count) {
+    const size_t bytes = count * sizeof(V);
+    if (bytes > CELL_MAX && old_count * sizeof(V) > CELL_MAX) return grow(old, bytes);
+    void *d;
+    if (bytes > CELL_MAX) d = grow(NULL, bytes);
+    else {
+        const unsigned class = cell_class(bytes);
+        if (spare_items[class]) {
+            d = spare_items[class];
+            spare_items[class] = spare_items[class]->next;
+        } else {
+            if (item_room < class * CELL_UNIT) { item_block = grow(NULL, BLOCK_BYTES); item_room = BLOCK_BYTES; }
+            d = item_block;
+            item_block += class * CELL_UNIT;
+            item_room -= class * CELL_UNIT;
+        }
+    }
+    if (old_count) memcpy(d, old, old_count * sizeof(V));
+    items_free(old, old_count);
+    return d;
 }
 
 void rt_account(Obj *owner, size_t bytes) {
@@ -159,11 +229,11 @@ static void put_frame(Frame *f) {
     frame_pool[f->h.pool] = f;
 }
 
-static void release(Obj *o) {
+static void release_contents(Obj *o) {
     switch (o->kind) {
     case K_RECORD: if (((Record *)o)->f != (V *)((Record *)o + 1)) free(((Record *)o)->f); break;
     case K_MAP: free(((Map *)o)->d); break;
-    case K_ARRAY: free(((Array *)o)->d); break;
+    case K_ARRAY: items_free(((Array *)o)->d, ((Array *)o)->cap); break;
     case K_BUFFER: if (((Buffer *)o)->d != (uint8_t *)((Buffer *)o + 1)) free(((Buffer *)o)->d); break;
     case K_IMAGE: if (((Image *)o)->d != (uint8_t *)((Image *)o + 1)) free(((Image *)o)->d); break;
     case K_PROMISE: free(((Promise *)o)->waiting); break;
@@ -171,13 +241,38 @@ static void release(Obj *o) {
     case K_HOST: if (((Host *)o)->drop) ((Host *)o)->drop((Host *)o); break;
     default: break;
     }
-    free(o);
+}
+
+/** Frees the unmarked cells of a size and lists the free ones in address order. */
+static void sweep_cells(unsigned class) {
+    Obj **link = &spare_objects[class];
+    for (Block *b = blocks[class]; b; b = b->next) {
+        for (uint32_t at = 0; at < b->used; at += b->cell) {
+            Obj *o = (Obj *)((char *)b->data + at);
+            if (o->mark || (o->fixed && o->kind != K_FREE)) {
+                o->mark = 0;
+                live_bytes += o->bytes;
+                continue;
+            }
+            if (o->kind != K_FREE) {
+                release_contents(o);
+#ifdef RT_COLLECT_BYTES
+                memset(o, 0xa5, b->cell);
+                o->mark = 0;
+#endif
+                o->kind = K_FREE;
+            }
+            *link = o;
+            link = &o->next;
+        }
+    }
+    *link = NULL;
 }
 
 static void mark_scheduler(void);
 
 static void collect(Frame *running, V r0) {
-    // Constants are not in this list; an allocated object that is fixed is a root.
+    // Constants are not in this list; an allocated object that is fixed is a root. Fixed strings hold nothing.
     for (Obj *o = objects; o; o = o->next) if (o->fixed && o->kind != K_FREE) mark_object(o);
     for (uint32_t i = 0; i < rt_program.global_count; i++) rt_mark(rt_program.globals[i]);
     for (uint32_t i = 0; i < extra_root_count; i++) rt_mark(*extra_roots[i]);
@@ -199,9 +294,11 @@ static void collect(Frame *running, V r0) {
             link = &o->next;
         } else {
             *link = o->next;
-            release(o);
+            release_contents(o);
+            free(o);
         }
     }
+    for (unsigned class = 1; class < CELL_CLASSES; class++) sweep_cells(class);
     fresh_bytes = 0;
 }
 
@@ -396,7 +493,7 @@ V arr_new(uint32_t cap) {
     Array *a = rt_alloc(K_ARRAY, sizeof(Array));
     a->extra = UNDEF;
     if (cap) {
-        a->d = grow(NULL, cap * sizeof(V));
+        a->d = items_grow(NULL, 0, cap);
         a->cap = cap;
         rt_account(&a->h, cap * sizeof(V));
     }
@@ -406,8 +503,8 @@ V arr_new(uint32_t cap) {
 static void arr_reserve(Array *a, uint32_t len) {
     if (len <= a->cap) return;
     if (len > (1u << 26)) rt_throw("array of %u items", len);
-    const uint32_t cap = len < 8 ? 8 : len + len / 2;
-    a->d = grow(a->d, cap * sizeof(V));
+    const uint32_t cap = len < 4 ? 4 : (len + len / 2 + 1) & ~1u;
+    a->d = items_grow(a->d, a->cap, cap);
     rt_account(&a->h, (cap - a->cap) * sizeof(V));
     a->cap = cap;
 }
@@ -680,9 +777,11 @@ Frame *rt_frame_new(unsigned locals) {
     f->retval = f->r0 = f->argL = UNDEF;
     f->pc = f->depth = 0;
     f->nargs = f->has_lambda_args = f->overwritten_pc = f->stage2 = f->waiting = f->has_thrown = 0;
-    for (unsigned i = 0; i < 3; i++) f->la[i] = UNDEF;
-    for (unsigned i = 0; i < RT_ARGS; i++) f->a[i] = UNDEF;
-    for (unsigned i = 0; i < size; i++) f->in[i] = UNDEF;
+    // The values from thrown to the last local lie side by side, a multiple of four.
+    static const V none[4] = {UNDEF, UNDEF, UNDEF, UNDEF};
+    _Static_assert(offsetof(Frame, in) == offsetof(Frame, thrown) + (4 + RT_ARGS) * sizeof(V) && RT_ARGS % 4 == 0, "frame values");
+    char *values = (char *)f + offsetof(Frame, thrown);
+    for (char *end = values + (4 + RT_ARGS + size) * sizeof(V); values < end; values += sizeof(none)) memcpy(values, none, sizeof(none));
     if (locals > size) rt_enter_slow(f, locals);
     return f;
 }
@@ -727,11 +826,96 @@ Frame *rt_leave_accessor(Frame *s, V v) {
     return n;
 }
 
-V rt_bind(Frame *f) {
+static V bind_method(V self, V fn) {
     Bound *b = rt_alloc(K_BOUND, sizeof(Bound));
-    b->arg0 = f->a[0];
-    b->fn = f->fn;
+    b->arg0 = self;
+    b->fn = fn;
     return v_obj(b);
+}
+V rt_bind(Frame *f) { return bind_method(f->a[0], f->fn); }
+
+Frame *rt_property(Frame *s, V o, uint32_t sym, V key, int32_t pc) {
+    if (s->depth > 100) rt_stack_overflow();
+    if (!vt_has_iface(o)) {
+        s->retval = px_pxtrt_mapGetByString(o, key);
+        return NULL;
+    }
+    const V fn = vt_iface(o, sym);
+    if (is_nullish(fn)) s->retval = rec_get(o, sym);
+    else if (!fn_is_getter(fn)) s->retval = bind_method(o, fn);
+    else {
+        const Func *getter = (const Func *)as_obj(fn);
+        if (!getter->read || rt_yield_steps < 1) { // the clock is due in the getter or on return
+            Frame *f = as_frame(rt_mk(s, fn, getter->locals, 1));
+            f->a[0] = o;
+            s->pc = pc;
+            return f;
+        }
+        s->retval = getter->read(o);
+        rt_yield_steps -= 2;
+    }
+    return NULL;
+}
+
+// PXT yields by counting: a function's entry, each jump in it and each return to it is a step, every 102nd
+// looks at the clock. A shortcut must leave the count where the calls it saves would have left it.
+static bool count_steps(uint64_t n) {
+    const uint64_t left = (uint64_t)(rt_yield_steps + 1);
+    if (n > left && rt_now() - last_yield >= 20) return false; // the program yields within these steps
+    rt_yield_steps = (int32_t)((left + 102 - n % 102) % 102) - 1;
+    return true;
+}
+
+typedef struct Drawn { double z, id; V sprite; uint32_t z_steps, id_steps; } Drawn;
+static bool plain_number(V o, uint32_t sym, double *number, uint32_t *steps) {
+    const V fn = vt_iface(o, sym);
+    V v;
+    *steps = 0;
+    if (is_nullish(fn)) v = rec_get(o, sym);
+    else if (is_kind(fn, K_FUNC) && ((const Func *)as_obj(fn))->is_getter && ((const Func *)as_obj(fn))->read) {
+        v = ((const Func *)as_obj(fn))->read(o);
+        *steps = 2;
+    } else return false;
+    if (!is_num(v)) return false;
+    *number = as_num(v);
+    return isfinite(*number);
+}
+
+/**
+ * Sorts sprites for drawing. PXT compares every pair, which takes most of a game's time once it has
+ * hundreds of sprites. This is the same sort on numbers read once, with the steps PXT would count.
+ * Returns false, and changes nothing, for any other array or comparison.
+ */
+bool rt_sort_draw_order(V array, V compare, uint32_t z, uint32_t id) {
+    if (is_kind(compare, K_ACTION)) compare = ((const Action *)as_obj(compare))->fn;
+    if (!is_kind(compare, K_FUNC) || !((const Func *)as_obj(compare))->draw_order || !is_kind(array, K_ARRAY)) return false;
+    static Drawn *drawn;
+    static uint32_t room;
+    Array *a = as_arr(array);
+    if (a->len > room) drawn = grow(drawn, (room = a->len * 2) * sizeof(Drawn));
+    for (uint32_t i = 0; i < a->len; i++) {
+        Drawn *d = drawn + i;
+        d->sprite = a->d[i];
+        if (!is_kind(d->sprite, K_RECORD) || !plain_number(d->sprite, z, &d->z, &d->z_steps) ||
+            !plain_number(d->sprite, id, &d->id, &d->id_steps)) return false;
+    }
+    uint64_t steps = a->len ? 3 : 2;
+    for (uint32_t i = 0; i + 1 < a->len; i++) {
+        for (uint32_t j = i + 1; j < a->len; j++) {
+            const Drawn x = drawn[i], y = drawn[j];
+            const bool level = x.z == y.z;
+            steps += 5 + x.z_steps + y.z_steps + (level ? x.id_steps + y.id_steps : 0);
+            if (level ? x.id > y.id : x.z > y.z) {
+                drawn[i] = y;
+                drawn[j] = x;
+                steps++;
+            }
+        }
+        steps += 2;
+    }
+    if (!count_steps(steps)) return false;
+    for (uint32_t i = 0; i < a->len; i++) a->d[i] = drawn[i].sprite;
+    return true;
 }
 
 Task *task_new(TaskFn run) {
@@ -1388,6 +1572,10 @@ V px_Array__setLength(V v, V n) {
 V px_Array__length_set(V a, V n) { (void)a; (void)n; rt_throw("TypeError: pxsim_Array_.length_set is not a function"); }
 V px_Array__push(V a, V v) { array(a); arr_push(a, v); return UNDEF; }
 V px_Array__pop(V v) { Array *a = array(v); return a->len ? a->d[--a->len] : UNDEF; }
+bool js_truthy_call(V v) { return js_truthy(v); }
+V rec_get_call(V o, uint32_t sym) { return rec_get(o, sym); }
+bool arr_has_call(V a, V i) { return arr_has(a, i); }
+V px_Array__getAt_call(V a, V i) { return arr_get(a, i); }
 V arr_get_slow(V v, V i) {
     const Array *a = array(v);
     const int64_t n = array_index(i);
@@ -1425,7 +1613,10 @@ V px_Array__insertAt(V v, V i, V item) {
     return UNDEF;
 }
 static int64_t array_find(const Array *a, V v, V start) {
-    for (uint32_t i = relative_index(integer_or(start, 0), a->len); i < a->len; i++) if (js_strict(a->d[i], v)) return i;
+    uint32_t i = relative_index(integer_or(start, 0), a->len);
+    if (is_num(v) || is_str(v)) {
+        for (; i < a->len; i++) if (js_strict(a->d[i], v)) return i;
+    } else for (; i < a->len; i++) if (a->d[i] == v) return i;
     return -1;
 }
 V px_Array__indexOf(V a, V v, V start) { return v_int(array_find(array(a), v, start)); }

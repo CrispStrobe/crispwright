@@ -133,3 +133,29 @@ and for overlapping symbols before comparing each saved SVG.
 - `z80-pd-bench` — A7 is drawn between the CPU and RAM. The output resistor
   for LED 6 now sits by the latch. A separate SVG connectivity check traced
   all 246 connected pins and detected an open A7 net when that wire was cut.
+
+### Review on 2026-12-29
+
+The Circuit UI layout update changes three of the eight previous drawings.
+The relay isolator now puts the coil on the left and the load on the right.
+The changeover relay retains its five labelled terminals. The seated Z80
+bench keeps its 35 symbols clear of one another. The board-free Z80 bench
+is a separate layout with a known pull-down spacing issue.
+
+Alarm Sounder joins the comparison set. SW1 switches the supply to R1 and
+the 555 RESET and VCC pins. The renderer still uses matching VCC2 ports
+across this connection. The wiring test checks all seven nets in both
+layouts. A direct supply wire remains a separate renderer change.
+
+### Review on 2026-12-30
+
+IR Beam Alarm now shows a wire from V1 to the phototransistor collector.
+The dashed line is the optical path. The board-free Arduino Mega layout
+of the simple Pocket Calculator shows the switch common connected to
+the OLED supply. Its input and output rails must stay distinct.
+
+Alarm Sounder now draws the switched supply directly to R1 and the 555.
+The two relay examples show the power path beside the coil and contacts.
+The shift register drives a single ordered column of LED branches.
+The colour sensor and fibre examples retain their optical paths. The
+Z80 pull-downs have separate rows with clearance for the resistor bodies.

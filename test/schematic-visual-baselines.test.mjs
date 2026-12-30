@@ -7,6 +7,8 @@ import {spawnSync} from 'node:child_process';
 
 const root = resolve(new URL('..', import.meta.url).pathname);
 const cases = [
+    ['overlay/scratch-gui/examples/lab-ir-beam-alarm/circuit.json', 'lab-ir-beam-alarm-circuit.svg'],
+    ['overlay/scratch-gui/examples/70-calculator-simple/circuit-flat.arduino-mega.json', '70-calculator-simple-circuit-flat.arduino-mega.svg'],
     ['overlay/scratch-gui/examples/01-blink/circuit.pico.json', '01-blink-circuit.pico.svg'],
     ['overlay/scratch-gui/examples/10-motor-speed/circuit.pico.json', '10-motor-speed-circuit.pico.svg'],
     ['overlay/scratch-gui/examples/08-led-chaser-595/circuit.pico.json', '08-led-chaser-595-circuit.pico.svg'],
@@ -14,6 +16,7 @@ const cases = [
     ['overlay/scratch-gui/examples/lab-fibre-tone/circuit.json', 'lab-fibre-tone-circuit.svg'],
     ['overlay/scratch-gui/examples/pc25-relay-isolator/circuit.json', 'pc25-relay-isolator-circuit.svg'],
     ['overlay/scratch-gui/examples/pc38-relay-changeover/circuit.json', 'pc38-relay-changeover-circuit.svg'],
+    ['overlay/scratch-gui/examples/pc75-alarmgeber/circuit.json', 'pc75-alarmgeber-circuit.svg'],
     ['overlay/scratch-gui/examples/z80-pd-bench/circuit.json', 'z80-pd-bench-circuit.svg'],
 ];
 

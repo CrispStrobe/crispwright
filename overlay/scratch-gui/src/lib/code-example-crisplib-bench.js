@@ -339,6 +339,9 @@ function extendedI2cSteps (bench, device, verify) {
 const presentationChecks = (bench, checks, verify, repeat, device) => {
     if (!checks) return extendedI2cSteps(bench, device, verify);
     if (verify) return checks;
+    // A replay starts at 180°. At 300°/s the shaft needs 30 frames to
+    // return to zero. Hold each endpoint for ten more frames so it is visible.
+    if (bench === 'servo') return [setup(1, 9, 1), setup(35, 9, 1, 40), setup(35, 9, 2, 40)];
     if (bench === 'pwm') return [setup(1, 13, 1),
         repeat ? setup(6, 13, 25, 800, 1) : setup(6, 13, 25, 3200, 3)];
     const referenceMv = crispLibCircuitSupplyMv(device);

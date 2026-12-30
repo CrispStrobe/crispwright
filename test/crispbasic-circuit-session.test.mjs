@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {EventEmitter, getEventListeners} from 'node:events';
 import {BoardImpl} from 'cw-board/board.js';
+import {registerServo} from 'cw-board/devices/servo.js';
 import {registerBoardKinds} from 'cw-board/devices/board-kinds.js';
 import {SimulationError} from '../packages/crisp-basic/src/simulation-host.mjs';
 import {createCrispBasicCircuitSession} from '../overlay/scratch-gui/src/lib/crispbasic-circuit-session.js';
@@ -11,6 +12,7 @@ import {createCrispBasicRunner} from '../overlay/scratch-gui/src/lib/crispbasic-
 import {basicProfileFor, CRISPBASIC_CIRCUIT_PROFILE} from '../overlay/scratch-gui/src/lib/bw-matrix/code-languages.js';
 
 registerBoardKinds();
+registerServo();
 const turn = () => new Promise(resolve => setImmediate(resolve));
 const circuitSource = readFileSync(new URL('../overlay/scratch-gui/src/components/tw-pseudocode/circuit-tab.jsx', import.meta.url), 'utf8');
 const handlerStart = circuitSource.indexOf('        this._couplingHandler = event => {');
@@ -80,6 +82,92 @@ test('the Designer acknowledges before any host touches the actual canvas board'
     assert.equal(f.designer._coupledBoard, null);
     assert.equal(getEventListeners(f.eventTarget, 'bw-circuit-changed').length, 0);
     assert.equal(f.runtime.listenerCount('PROJECT_STOP_ALL'), 0);
+});
+
+function servoBoard () {
+    const board = new BoardImpl(5);
+    const pin = (part, terminal) => ({part, terminal});
+    board.setNetlist([
+        {id: 'uno', kind: 'arduino_uno', terminals: ['d9', 'gnd'], params: {}},
+        {id: 'servo', kind: 'servo', terminals: ['signal', 'vcc', 'gnd'], params: {}},
+        {id: 'power', kind: 'vcc', terminals: ['vcc'], params: {}},
+        {id: 'ground', kind: 'gnd', terminals: ['gnd'], params: {}}
+    ], [
+        {id: 'signal', terminals: [pin('uno', 'd9'), pin('servo', 'signal')]},
+        {id: 'vcc', terminals: [pin('power', 'vcc'), pin('servo', 'vcc')]},
+        {id: 'gnd', terminals: [pin('ground', 'gnd'), pin('uno', 'gnd'), pin('servo', 'gnd')]}
+    ]);
+    return board;
+}
+
+test('live servo pacing groups the pulse edges and deducts elapsed work without changing BASIC time', async t => {
+    const f = fixture({board: servoBoard()});
+    const started = f.start();
+    const session = await started.promise;
+    t.after(() => session.dispose());
+    const host = session.createHost({signal: started.controller.signal}, SimulationError);
+    let now = 100;
+    const waits = [];
+    t.mock.method(performance, 'now', () => now);
+    // The solver can also yield a task with a zero timeout.
+    t.mock.method(globalThis, 'setTimeout', (done, ms) => {
+        if (ms > 0) waits.push(ms);
+        now += ms;
+        done();
+    });
+    host.pinMode(9, 'output');
+    host.digitalWrite(9, 1);
+    await host.delay(1);
+    assert.deepEqual(waits, []);
+    now += 6;
+    host.digitalWrite(9, 0);
+    await host.delay(19);
+    assert.deepEqual(waits, [14]);
+    await host.delay(2);
+    now += 35;
+    await host.delay(18);
+    assert.deepEqual(waits, [14], 'No extra wait when solving a frame was already slow');
+    assert.equal(host.millis(), 40);
+    assert.equal(f.board.getTime(), 40000000n);
+});
+
+test('circuits without servos keep the fast simulation clock', async t => {
+    const started = fixture().start();
+    const session = await started.promise;
+    t.after(() => session.dispose());
+    const host = session.createHost({signal: started.controller.signal}, SimulationError);
+    t.mock.method(performance, 'now', () => 0);
+    t.mock.method(globalThis, 'setTimeout', (done, ms) => {
+        assert.equal(ms, 0, 'Only solver yields are allowed');
+        done();
+    });
+    await host.delay(100);
+    assert.equal(host.millis(), 100);
+});
+
+test('Stop during a servo frame releases the board and cannot complete a stale delay', async t => {
+    const f = fixture({board: servoBoard()});
+    const started = f.start();
+    const session = await started.promise;
+    const host = session.createHost({signal: started.controller.signal}, SimulationError);
+    t.mock.method(performance, 'now', () => 0);
+    let resume;
+    t.mock.method(globalThis, 'setTimeout', (done, ms) => {
+        if (ms === 0) done();
+        else {
+            assert.equal(ms, 20);
+            resume = done;
+        }
+    });
+    const delay = host.delay(20);
+    await turn();
+    assert.equal(typeof resume, 'function');
+    started.controller.abort();
+    resume();
+    await assert.rejects(delay, error => error.code === 'disposed');
+    await session.whenDisposed();
+    assert.equal(f.board._externalClock, null);
+    assert.equal(f.runtime.bwCrispBasicSimulation, undefined);
 });
 
 test('a different wired controller never acquires the selected BASIC profile clock', async () => {
