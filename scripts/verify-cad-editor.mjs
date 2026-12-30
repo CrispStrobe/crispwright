@@ -5,10 +5,15 @@ import {resolve,dirname,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
+import JSZip from 'jszip';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const sdkOnly=process.argv.includes('--sdk-only');
 const expectAbsent=process.argv.includes('--expect-absent');
 const ipad=process.argv.includes('--ipad');
+const upToFace=process.argv.includes('--up-to-face');
+const drawingDetail=process.argv.includes('--drawing-detail');
+assert.ok(!drawingDetail||(!sdkOnly&&!expectAbsent&&!upToFace),'--drawing-detail requires the built GUI with CAD enabled and runs independently of --up-to-face');
+assert.ok(!upToFace||(!sdkOnly&&!expectAbsent),'--up-to-face requires the built GUI with CAD enabled');
 const trace=message=>{if(process.env.BW_CAD_CHECK_DEBUG)process.stderr.write(message+'\n');};
 const build=resolve(process.env.BW_GUI_BUILD_ROOT || resolve(root,'packages/scratch-gui/build'));
 const fixture=`<!doctype html><div id="cad" style="height:700px"></div><script type="module">
@@ -133,13 +138,150 @@ try{
   // The File menu lists the CAD editor's own menu (CrispCAD editor-menu.ts via editor.menuItems()):
   // STEP as exact bodies and STEP export at the top, exact modeling and drawings as submenus.
   // With the compact chrome ("..." toggle) the File menu moves into the CAD tab's bar.
+  const activate=locator=>ipad?locator.tap():locator.click();
+  const fileMenu=()=>activate(page.getByTestId('bw-file-menu-trigger').filter({visible:true}).first());
+  const item=name=>page.getByRole('menuitem',{name,exact:true}).filter({visible:true}).first();
+  if(upToFace){
+   const {block,before}=await page.evaluate(async()=>{
+    const {editor}=window.__bwCad;
+    const block=editor.session.add({kind:'box',size:[40,30,20]},{name:'Block',transform:{position:[0,0,10],rotation:[0,0,0],scale:[1,1,1]}});
+    await editor.whenIdle();
+    return {block,before:editor.session.serialize()};
+   });
+   const terminalToggle=cad.getByRole('button',{name:'Terminal',exact:true});
+   await activate(terminalToggle);
+   const terminal=cad.getByRole('region',{name:'CAD terminal',exact:true});
+   const command=terminal.getByRole('combobox',{name:'CAD command'});
+   await command.fill('face-sketch cut up-to bottom "Block" --face top --rect 10x10 --offset -2');
+   await command.press('Enter');
+   const outcome=terminal.locator('.terminal-entry.error').or(terminal.getByText(/^Cut into a face \(/));
+   assert.match(await outcome.first().textContent({timeout:120000}),/^Cut into a face \(/);
+   const cut=await page.evaluate(async()=>{
+    const geometry=await window.__bwCad.editor.whenIdle();
+    const saved=JSON.parse(localStorage.getItem('bw-cad-document'));
+    const id=saved.roots[0],feature=saved.nodes[id];
+    return {
+     version:saved.version,roots:saved.roots,kind:feature.kind,source:feature.source,operation:feature.operation,
+     offset:feature.size,endFace:feature.upTo?.face,sketchFace:saved.sketches?.[feature.sketchId]?.plane?.face,
+     bodies:geometry.bodies.map(({id,volume})=>({id,volume}))
+    };
+   });
+   assert.equal(cut.version,114);
+   assert.equal(cut.roots.length,1);
+   assert.equal(cut.kind,'exact-feature');
+   assert.equal(cut.source,block);
+   assert.equal(cut.operation,'cut');
+   assert.equal(cut.offset,-2);
+   assert.ok(cut.endFace?.startsWith(block+':')&&cut.sketchFace?.startsWith(block+':'));
+   assert.notEqual(cut.endFace,cut.sketchFace);
+   assert.deepEqual(cut.bodies.map(body=>body.id),cut.roots);
+   assert.ok(Math.abs(cut.bodies[0].volume-22200)<0.1,'18 mm pocket leaves 22,200 mm³');
+   await activate(terminal.getByRole('button',{name:'Close terminal',exact:true}));
+   await terminal.waitFor({state:'hidden'});
+   await activate(page.getByRole('button',{name:'Undo',exact:true}).first());
+   const undone=await page.evaluate(async()=>{
+    const {editor}=window.__bwCad;
+    const geometry=await editor.whenIdle();
+    return {text:editor.session.serialize(),saved:localStorage.getItem('bw-cad-document'),volume:geometry.volume};
+   });
+   assert.equal(undone.text,before);
+   assert.equal(undone.saved,before);
+   assert.ok(Math.abs(undone.volume-24000)<0.1,'host Undo restores the uncut block');
+  }else if(drawingDetail){
+   await activate(cad.getByRole('button',{name:'Terminal',exact:true}));
+   const terminal=cad.getByRole('region',{name:'CAD terminal',exact:true});
+   const command=terminal.getByRole('combobox',{name:'CAD command'});
+   // Four through bores on a Ø20 bolt circle, with the rightmost bore clipped by the detail callout.
+   const setup=['box 60,40,8 0,0,4'];
+   for(const [index,[x,y]] of [[10,0],[0,10],[-10,0],[0,-10]].entries()){
+    setup.push(`cylinder 2 24 ${x},${y},0`,`rename Cylinder Drill${index+1}`);
+   }
+   setup.push('subtract Box Drill1 Drill2 Drill3 Drill4');
+   await command.evaluate((input,script)=>{
+    const data=new DataTransfer();
+    data.setData('text/plain',script);
+    input.dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,bubbles:true,cancelable:true}));
+   },setup.join('\n'));
+   const error=terminal.locator('.terminal-entry.error');
+   const setupResult=terminal.getByText(/^Script: 10 commands, committed as one Undo step\./);
+   assert.match(await error.or(setupResult).first().textContent({timeout:120000}),/^Script: 10 commands, committed as one Undo step\./);
+   const savedText=()=>page.evaluate(()=>localStorage.getItem('bw-cad-document'));
+   const before=await savedText();
+   assert.equal(JSON.parse(before).roots.length,1);
+
+   await command.fill('drawing new assembly title "Bolt pattern" scale 1:1 hidden off exact on auto-dimensions off center-marks on detail top 11,0 2.5 4');
+   await command.press('Enter');
+   const created=terminal.getByText(/^Created drawing sheet Bolt pattern \(/);
+   assert.match(await error.or(created).first().textContent({timeout:120000}),/^Created drawing sheet Bolt pattern \(/);
+   const saved=JSON.parse(await savedText());
+   assert.equal(saved.version,120);
+   assert.deepEqual(saved.roots,JSON.parse(before).roots);
+   assert.equal(saved.drawings.length,1);
+   const [{title,source,exactEdges,centerMarks,detail}]=saved.drawings;
+   assert.deepEqual({title,source,exactEdges,centerMarks,detail},{
+    title:'Bolt pattern',source:{kind:'assembly'},exactEdges:true,centerMarks:true,
+    detail:{view:0,center:[11,0],radius:2.5,magnification:4}
+   });
+   await activate(terminal.getByRole('button',{name:'Close terminal',exact:true}));
+   await terminal.waitFor({state:'hidden'});
+
+   await fileMenu();
+   await activate(item('Drawings and checks'));
+   await activate(item('Export drawing (PDF, SVG, DXF or DWG)…'));
+   const drawing=cad.getByRole('dialog',{name:'Drawing sheet',exact:true});
+   const exportSvg=drawing.getByRole('button',{name:'Export drawing SVG',exact:true});
+   const [download]=await Promise.all([page.waitForEvent('download',{timeout:120000}),activate(exportSvg)]);
+   assert.equal(download.suggestedFilename(),'Bolt pattern.svg');
+   const svg=await readFile(await download.path(),'utf8');
+   assert.match(svg,/>Detail A · 4:1<\/text>/);
+   const centerlineRadii=[...svg.matchAll(/<circle class="centerline" [^>]* r="([\d.]+)"\/>/g)]
+    .map(match=>Number(match[1])).sort((a,b)=>a-b);
+   assert.deepEqual(centerlineRadii,[2.5,10],'full centerline circles for the source callout and source bolt pattern');
+
+   const rim=svg.match(/<circle class="visible" cx="([\d.]+)" cy="([\d.]+)" r="10"\/>/);
+   assert.ok(rim,'10 mm detail rim');
+   const [cx,cy]=rim.slice(1).map(Number);
+   // The crop intersects the pitch circle on both sides of 0 radians. The SVG path must contain one arc.
+   const pitchArc=svg.match(/<path class="centerline" d="M([\d.]+) ([\d.]+) A40 40 0 0 0 ([\d.]+) ([\d.]+)"\/>/);
+   assert.ok(pitchArc,'one seam-merged, 40 mm radius detail pitch arc');
+   const [x1,y1,x2,y2]=pitchArc.slice(1).map(Number);
+   // In detail coordinates the pitch center is 44 mm left of the rim center.
+   const near=(actual,expected,message)=>assert.ok(Math.abs(actual-expected)<0.0002,message);
+   for(const [x,y] of [[x1,y1],[x2,y2]]){
+    near(Math.hypot(x-cx,y-cy),10,'pitch arc endpoint on the detail rim');
+    near(Math.hypot(x-cx+44,y-cy),40,'pitch arc endpoint on the magnified bolt circle');
+   }
+   assert.ok(y1>cy&&y2<cy,'pitch arc crosses the radial line through the rightmost bore');
+
+   const centerMarkPath=svg.match(/<path class="center" d="([^"]+)"\/>/);
+   assert.ok(centerMarkPath,'hole center marks');
+   const segments=[...centerMarkPath[1].matchAll(/M([\d.]+) ([\d.]+) L([\d.]+) ([\d.]+)/g)]
+    .map(match=>match.slice(1).map(Number));
+   const cross=segments.filter(([x,y,u,v])=>
+    Math.hypot(x-cx,y-cy)<10.0002&&Math.hypot(u-cx,v-cy)<10.0002);
+   assert.equal(cross.length,2,'two center mark arms inside Detail A');
+   // The bore is 4 mm left of the rim center. Its 10 mm arms meet the rim on three sides.
+   const halfChord=Math.sqrt(10**2-4**2);
+   const expectedCross=[[cx-10,cy,cx+6,cy],[cx-4,cy+halfChord,cx-4,cy-halfChord]];
+   for(const [index,segment] of cross.entries()){
+    for(const [coordinate,actual] of segment.entries()){
+     near(actual,expectedCross[index][coordinate],'clipped detail cross endpoint');
+    }
+   }
+   await activate(drawing.getByRole('button',{name:'Close drawing',exact:true}));
+   await drawing.waitFor({state:'hidden'});
+   assert.deepEqual(JSON.parse(await savedText()),saved);
+
+   await activate(page.getByRole('button',{name:'Undo',exact:true}).first());
+   await page.evaluate(()=>window.__bwCad.editor.whenIdle());
+   assert.equal(await savedText(),before,'host Undo restores the saved part before drawing creation');
+   assert.equal(await page.evaluate(()=>window.__bwCad.editor.session.serialize()),before);
+  }else{
   {
-   const fileMenu=async()=>{await page.getByTestId('bw-file-menu-trigger').filter({visible:true}).first().click();};
-   const item=name=>page.getByRole('menuitem',{name,exact:true}).filter({visible:true}).first();
    const checkMenu=async where=>{
     await fileMenu();
     for(const name of ['New CAD design…','Import STEP as exact bodies…','Export STEP (exact B-rep)…','STEP evidence…','Check printability…'])await item(name).waitFor();
-    for(const [submenu,entries] of [['Exact modeling (B-rep)',['Round edges','Bevel edges','Tilt faces','Hollow','Measure exactly','Recompute exact features','Inspect surface blends…']],['Sheets and surfaces',['Sheet','Flange','Bend','Flat pattern','Surface','Extend sheet']],['Holes and fasteners',['Standard hole','Fasten holes','Standard parts']],['Assemblies',['Groups and suppression…','Exploded view','Configurations…','Check mechanism…','Insert planetary gear set']],['Drawings and checks',['Assembly drawing…','Assembly drawing from exact edges…','Export drawing (PDF, SVG, DXF or DWG)…','Check for manufacturing…','Materials and mass…']]]){
+    for(const [submenu,entries] of [['Exact modeling (B-rep)',['Round edges','Bevel edges','Tilt faces','Hollow','Measure exactly','Recompute exact features','Inspect surface blends…']],['Sheets and surfaces',['Sheet','Flange','Bend','Flat pattern','Surface','Extend sheet']],['Holes and fasteners',['Standard hole','Fasten holes','Standard parts']],['Assemblies',['Groups and suppression…','Exploded view','Configurations…','Check mechanism…','Insert planetary gear set']],['Drawings and checks',['Assembly drawing…','Assembly drawing from exact edges…','Export drawing (PDF, SVG, DXF or DWG)…','Check for manufacturing…','Materials and mass…','Arrange on build plate…']]]){
      await item(submenu).click();
      for(const name of entries){const entry=item(name);await entry.waitFor();const view=page.viewportSize();
       // The submenu is fitted into the window on the next animation frame (menu.jsx); one with more
@@ -199,6 +341,24 @@ try{
   assert.equal(await page.evaluate(()=>window.__bwCad.editor.session.state.document.roots.length),1);
   const text=await page.evaluate(()=>localStorage.getItem('bw-cad-document'));
   assert.ok(JSON.parse(text).roots.length===1);
+  // Export the preview without applying the layout. The global Undo below must still remove the box.
+  await fileMenu();
+  await activate(item('Drawings and checks'));
+  await activate(item('Arrange on build plate…'));
+  const arrangement=cad.getByRole('region',{name:'Arrange on build plate',exact:true});
+  const exportPlate=arrangement.getByRole('button',{name:'Export plate 1 (.3mf)',exact:true});
+  await exportPlate.waitFor();
+  assert.ok((await exportPlate.boundingBox()).height>=44,'plate export touch target');
+  const [download]=await Promise.all([page.waitForEvent('download'),activate(exportPlate)]);
+  assert.match(download.suggestedFilename(),/-plate-1\.3mf$/);
+  const plate=await JSZip.loadAsync(await readFile(await download.path()),{checkCRC32:true});
+  const model=await plate.file('3D/3dmodel.model').async('string');
+  assert.equal(model.match(/<item\b/g)?.length,1,'one printed box');
+  assert.match(model,/<triangle\b/);
+  await activate(arrangement.getByRole('button',{name:'Cancel',exact:true}));
+  await arrangement.waitFor({state:'hidden'});
+  assert.equal(await page.evaluate(()=>localStorage.getItem('bw-cad-document')),text);
+  console.log('PASS File > Drawings and checks exports a single printable 3MF without changing the saved design');
   // In shipping builds both optional editors are present. Adding/removing FPGA
   // must preserve the selected CAD surface as its numerical tab index shifts.
   await page.getByTestId('bw-settings-menu-trigger').click();
@@ -258,9 +418,10 @@ try{
 
   }
   }
+  }
  }
  assert.deepEqual(errors,[]);
- console.log(expectAbsent?'PASS CAD-off build: stored opt-in cannot reveal a tab, setting or fetch the SDK':sdkOnly?'PASS CAD SDK: real WASM box volume, worker, disposal/remount and host-owned undo':'PASS CAD tab: default off, lazy SDK, setting on/off, real shape UI, persistence and host Undo');
+ console.log(drawingDetail?'PASS CAD drawing detail: saved v120 exact sheet, SVG detail and center marks, and host Undo':upToFace?'PASS CAD Up to Face: saved v114 pocket, 22,200 mm³ and host Undo':expectAbsent?'PASS CAD-off build: stored opt-in cannot reveal a tab, setting or fetch the SDK':sdkOnly?'PASS CAD SDK: real WASM box volume, worker, disposal/remount and host-owned undo':'PASS CAD tab: default off, lazy SDK, setting on/off, real shape UI, persistence and host Undo');
 }catch(error){
  if(activePage){
   await mkdir(resolve(root,'artifacts'),{recursive:true});

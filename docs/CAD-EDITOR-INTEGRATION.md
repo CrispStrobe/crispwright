@@ -162,6 +162,177 @@ runtime pin after this signing step and rebuild with that pin. The receipt's
 runtime-pin check covers the package before Apple's TestFlight re-signing;
 launching the installed TestFlight simulator was not tested in this delivery.
 
+## CAD Script patterns and Jolt CCD rebound (30 December 2026)
+
+[CrispCAD 2e771b35](https://github.com/CrispStrobe/CrispCAD/commit/2e771b35b7807b8efa07d1499bd2819e6b1fdca5)
+supports document version 122, including repeated and mirrored profiles and
+polar patterns in CAD Script. The editor and the separate LEGO physics
+adapter use the same [Jolt bw.12 archive](https://github.com/CrispStrobe/JoltPhysics.js/releases/tag/bw.12-qualified-20261230)
+and SHA-512. The CCD fix bounds the second-surface query by the penetration
+slop in the scalar and SIMD single-thread compatibility modules.
+
+All 957 SDK assets matched a clean build. The shipping DWG worker
+regenerated the 6,448-byte fixture exactly. All 22 robot archives matched
+both the current factories and an independent repackaging. Atlas's CAD
+document was the only archive entry that changed from the previous SDK
+draft. The v122 flange check now subtracts the lug overlap,
+and all 83 round-trip checks passed. The host's installed engine passed all 16 impact cases and eight
+support drops in each compatibility module.
+
+## Clipped detail centerlines and face-sketch commands (29 December 2026)
+
+[CrispCAD 6ed490b5](https://github.com/CrispStrobe/CrispCAD/commit/6ed490b5c0ebc4b6e617687d0bde88f5d7c0139a)
+brings the clipped pitch arcs and center marks into Detail A. CAD commands
+can create slots and regular polygons on a face sketch and report body
+interference or clearance with the read-only clash command. The SDK
+supports document versions through 120.
+
+The production candidate included CrispWright main at dbab2cf59c and
+Circuit UI bb809fc254. Desktop and emulated iPad saved the v120 four-bore
+drawing, exported its SVG and restored the prior document with host Undo.
+The exported detail contained two clipped cross arms and one 40 mm
+pitch-radius arc spanning the curve's parameter seam.
+
+All 957 SDK assets matched the packaged digests. The 6,448-byte DWG
+fixture regenerated exactly with the updated shipping worker, and the 22
+robot archives reproduced from both the CAD factories and the embedded
+documents. All 80 SB3 version round-trips passed.
+
+The Circuit source and pin checks passed. The seven existing CAD
+browser variants and both v114 face-cut cases passed, as did the boot,
+service-worker and CAD-disabled checks. The pin gate caught 19 of 19
+mutations. Quasar, Titan and Cyclone all ran their original programs in
+the production build and passed Stop and Reset.
+
+## Exact drawing details, named mates and construction guides (29 December 2026)
+
+[CrispCAD 01bcb89d](https://github.com/CrispStrobe/CrispCAD/commit/01bcb89d2f1750cb7a1dce95f0931886691f44eb)
+reads document versions through 120. Versions 115–118 add body grids,
+patterns at sketch points, flat face boundary pulls and face-sketch
+revolutions. Version 119 adds named mate connectors and motion previews.
+Version 120 adds circular details, hole center marks and bolt circles to
+exact assembly sheets. The editor also has 3D tape-measure guides.
+
+The SDK's 957 manifest entries matched the clean build. All 22 CAD robot
+archives and their manifest reproduced from the current CAD factories and
+from the embedded documents. The inch-plate DWG reproduced its 6,448
+bytes with the updated shipping worker. The real SB3 writer and loader
+passed all 80 version checks. The pin and fixture checks passed, and the
+shared Jolt release and four interaction sources matched.
+
+The production check used CrispWright main at `6704dbe414`. The desktop
+and emulated iPad checks both created a four-bore plate in the embedded
+CAD terminal and saved an exact v120 drawing. The downloaded SVG showed
+the 4:1 detail, its callout circle, the bolt circle and the hole center
+marks. Host Undo restored the saved document from before drawing creation.
+Run the focused checks with `node scripts/verify-cad-editor.mjs --drawing-detail`
+and add `--ipad` for the touch viewport.
+
+The seven existing CAD browser variants and both v114 face-cut checks
+also passed. The production worker drove Quasar, Titan and Cyclone through
+their original programs and passed Stop and Reset. The boot and service
+worker checks passed, and the pin gate caught all 19 mutations.
+
+The CAD-disabled build kept the tab, setting and SDK unavailable even
+when the browser held a saved opt-in.
+
+## End an extrusion or cut at a face (29 December 2026)
+
+CrispCAD `cd826f7e` adds document version 114. A face sketch can
+extrude or cut up to a selected planar face, with an optional signed offset.
+The feature follows that target when its position changes.
+
+The host regression runs the embedded CAD terminal on desktop and emulated
+iPad. It cuts a 10 × 10 mm pocket from the top of a 40 × 30 × 20 mm block
+and leaves a 2 mm floor. The saved version is 114 and the remaining volume
+is 22,200 mm³. One host Undo restores the original block and saved document.
+
+## Documents 111–113 and build plates (29 December 2026)
+
+The CAD tab uses [CrispCAD 6ffc8892](https://github.com/CrispStrobe/CrispCAD/commit/6ffc88929117eb5f13748aaa529df78fdbaf50d7).
+It can open printable threads (111), CAD Script profiles with local
+bindings or teardrops (112), and patterns, pipes and sweeps along face
+sketches (113). Opening an older project keeps its original revision.
+
+Use **File → Drawings and checks → Arrange on build plate…** to pack
+printable bodies and export an individual plate as 3MF. **Cancel** after
+export leaves the design in place. **Apply** moves the bodies in the design.
+The host check opens the downloaded archive, checks the box mesh and
+confirms that Undo still removes the original box.
+
+On each SDK sync update `cadSdk.commit` in
+`test/fixtures/cad/browser/provenance.json`, even when the DWG worker
+is unchanged. When the worker changes, update the generator and worker
+record too. Check the carrier pins and fixture bytes together with
+`node --test test/cad-sdk-fetch-pins.test.mjs test/cad-browser-fixtures.test.mjs`.
+
+## Document 110 and the rebuilt robot projects (28 December 2026)
+
+The CAD tab uses [CrispCAD 5205377e](https://github.com/CrispStrobe/CrispCAD/commit/5205377e77278ba00f76131d4c0c13e3eaff83bc).
+The editor supports hiding bodies, saved views and drawing styles. Its STL
+repair preview locates defects and compares the two surfaces in both
+directions. The FDM check rejects slices without extrusion. These changes
+keep document version 110. A rendering failure offers a retry and an
+unchanged copy of the saved project. The light theme makes view controls
+and the next action easier to see.
+
+The SDK also includes patterns along a line, inertia checks in Jolt and
+filtering of redundant ring contacts in new planetary sets. The separate
+LEGO core loads no CAD SDK code.
+
+Compared with the first build at `f3776939`, the physics engine accumulates turns too
+small for a single solver step when a scripted scenario enables
+`smallRotations`. The CAD tab continues to use the standard 200 Hz solver
+without that option. The change requires no new document fields.
+
+The 22 project archives were regenerated using the new scripted robot factories.
+Comparing the uncompressed entries with the prior archives showed changes only
+to `brickwright/cad.json`. All 22 retained version 8, their programs, controller
+widgets, wiring and board configuration. Existing saved projects and revisions
+keep their original geometry. A fresh factory build and repackaging the embedded
+documents both reproduced the 22 archives and manifest byte for byte.
+
+Three presets changed after the inertia correction. The Quasar blank
+has two bevels to help the ejector clear the stop. Titan uses separate
+collision pieces for the pilot and through bore. Cyclone uses a tapered
+puck with a single convex body. The [motion checks](https://github.com/CrispStrobe/CrispCAD/blob/main/docs/ROBOT-REDESIGN.md#motion-after-the-inertia-correction)
+now follow the stock through the 120° stop and compare the puck paths at
+200 and 400 Hz. Titan has flat jaw pads. The CAD simulation predicts
+contacts up to 2 mm ahead in scenes with self-collision off, at least
+two sliders and a loose moving body. The engine applies that setting to
+the entire qualifying scene, including user projects. Only Titan and
+Cyclone qualify among the 22 robot examples.
+
+Compared with the previous SDK at `ed9ba1ae`, only Titan's two jaw scripts
+changed inside the archives. The other 21 archives are byte-identical.
+
+Checks covered the SDK manifest, nine fetch pin tests, the DWG fixture
+(unchanged, 6,448 bytes), the shared interaction sources, Jolt version and the
+project round trips from document 41 through 110.
+
+CrispCAD's `scripts/verify-brickwright-worker.mjs` ran the packaged worker in
+Chromium with the CAD documents from these three archives. Quasar turned
+1.50000004° in 50 ms, restarted after parking, ejected to 80 mm and returned.
+Titan's opening was 16.007 mm at 250 ms and 16.000 mm at 600 ms, when
+the indexer reached 120°. At 250 ms Cyclone had moved its puck 20.13 mm
+along Y and its centre was 5.992 mm above the sorting surface.
+
+The production GUI built on the stacked Robot Lab branch at `f195664b7b`
+preserved all 957 SDK assets and 22 projects. All seven CAD browser
+variants passed in Chromium, including emulated iPad touch. The shipped
+Quasar, Titan and Cyclone programs ran through the widgets, circuit and
+CAD joints with their original defaults, then passed Stop and Reset.
+With CAD disabled, a saved preference could neither expose the controls
+nor fetch the SDK. The pin check detected all 19 mutations and restored
+all nine files byte for byte.
+
+Quasar's dial screenshot can take longer than the entire press on a
+software renderer. The check now verifies indexing and pressing in the
+recorded trajectory and takes each screenshot only if the phase is still
+live. In this run the ram was below −3 mm in 66 samples from 4.065 to
+5.030 s. It reached −5.03 mm and the ejector reached 80.27 mm. The
+checks for blank position, contact depth, landing and return still apply.
+
 ## CrispCAD 0.2.0: document version 109, sketcher, curves in space, work on single faces (25 December 2026)
 
 The CAD tab pins CrispCAD `9040910e4f552784cbe7653ba5d722a6f80be7a6`, its release 0.2.0 (`560901b8`) plus: soft shadows off without a graphics chip and none made for nothing during a simulation, the menu section **Sheets and surfaces**, and serial numbers of Bambu Lab printers read by the apps (previously `5b8bd75acbe923ba2a49674e7686f9cfb4bbb3b4`; document version 109,
