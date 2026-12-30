@@ -17,7 +17,6 @@ import { cpSync, readFileSync, writeFileSync, existsSync, mkdirSync, rmSync } fr
 import {spawnSync} from 'node:child_process';
 import path from 'node:path';
 import {AVR8JS_SPEC} from './lib/avr8js-spec.mjs';
-import {packagePortablePlayers} from './package-portable-players.mjs';
 
 const ROOT = process.cwd();
 const GUI = path.join(ROOT, 'packages', 'scratch-gui');
@@ -36,8 +35,6 @@ if (brokerAssets.status !== 0) throw new Error('native broker asset freshness ch
 if (existsSync(path.join(ROOT,'overlay/scratch-gui/static/cad-sdk'))) rmSync(path.join(GUI,'static/cad-sdk'),{recursive:true,force:true});
 cpSync(path.join(ROOT, 'overlay', 'scratch-gui'), GUI, { recursive: true });
 console.log('  overlaid scratch-gui delta (Code tab, SoundFX, de-brand, webpack, extension picker)');
-
-await packagePortablePlayers(path.join(GUI, 'static'));
 
 // The independent C99 compiler is a small, immutable source payload. Unlike the
 // interpreter WASM, its locked compiler sources can be fetched separately.
@@ -96,16 +93,17 @@ pkg.dependencies['@xyflow/react'] = pkg.dependencies['@xyflow/react'] || '^12.3.
 pkg.dependencies['@xterm/xterm'] = '6.0.0';                       // MIT — the Linux lesson's terminal emulator (lazy-imported, exact pin)
 pkg.dependencies['three'] = '0.186.1';                               // MIT — the SPIKE arena's 3D view (lazy-imported, exact pin)
 // MIT — the Sim Lab physics engine (WASM, lazy-imported). OUR FORK, pinned to an immutable release
-// tarball (sha256 d23a2315953cc196119e909a7206cd57d649ed20faca1ec33f7a96233dba7c62): upstream Jolt's GearConstraint passed
+// tarball (sha256 c5bfa4214ae039bd3fa6e161f5f3d7b98c16677d8be075bda7d0bbef4647827e): upstream Jolt's GearConstraint passed
 // torque across a mesh 1:1 (an 8:24 train put 3× the load on its motor) and is angular-only (no axle
 // reaction: a gearbox on a free frame gained angular momentum). The fork fixes the ratio and adds
-// GearMeshConstraint (a tooth contact at the pitch point); built on upstream Jolt master 01adafb (release bw.11-qualified-20261127, package 1.1.0-bw.11, branch brickwright/part-pair-filter on brickwright/gear-mesh-master; bw.3 adds the CCD bounce fix and MaterialPairs, bw.4 RackMeshConstraint, bw.5 PartPairSimShapeFilter: the Robot Lab's part-pair collision filter in C++; bw.6 adds optional single-thread SIMD with unchanged physical controls and regression hash; bw.7 adds retained distance-constraint velocity impulses without changing solver trajectories; bw.8 adds the optional native relative hinge rotor; bw.9 couples the native soft-motor and rotor rows, with built/packed scalar/SIMD qualification in the owning forks).
+// GearMeshConstraint (a tooth contact at the pitch point); built on upstream Jolt master 01adafb (release bw.12-qualified-20261230, package 1.1.0-bw.12, branch brickwright/part-pair-filter on brickwright/gear-mesh-master; bw.3 adds the CCD bounce fix and MaterialPairs, bw.4 RackMeshConstraint, bw.5 PartPairSimShapeFilter: the Robot Lab's part-pair collision filter in C++; bw.6 adds optional single-thread SIMD with unchanged physical controls and regression hash; bw.7 adds retained distance-constraint velocity impulses without changing solver trajectories; bw.8 adds the optional native relative hinge rotor; bw.9 couples the native soft-motor and rotor rows, with built/packed scalar/SIMD qualification in the owning forks).
 // https://github.com/CrispStrobe/JoltPhysics.js/blob/brickwright/gear-mesh-master/BRICKWRIGHT.md
 // The release URL names a tag, which can move; the bytes are what is trusted: npm checks the tarball
 // against the lockfile's integrity before it unpacks anything, and the lockfile must carry THIS value.
 // bw.11 prunes disjoint children during box and convex-hull compound sweeps.
-const JOLT_PHYSICS_URL = 'https://github.com/CrispStrobe/JoltPhysics.js/releases/download/bw.11-qualified-20261127/jolt-physics-1.1.0-bw.11.tgz';
-const JOLT_PHYSICS_INTEGRITY = 'sha512-m5W5At6s1Tz+KO8rfSA7ihBcRDtqXYhXwGG0XRfYwaV0SEcvqxeyq8Hm/emNIgvCkZDRBRFyCPOhjlQYSWNiiw==';
+// bw.12 limits secondary CCD contacts to the solver contact tolerance.
+const JOLT_PHYSICS_URL = 'https://github.com/CrispStrobe/JoltPhysics.js/releases/download/bw.12-qualified-20261230/jolt-physics-1.1.0-bw.12.tgz';
+const JOLT_PHYSICS_INTEGRITY = 'sha512-2MTOAkLAA3IeUV/NDqEw6CKyNTonHamQHDlG9AelNHXWBMZzaSZc7o22xrULnrVBRyEec8qoYwtmSyYYKDRRDQ==';
 pkg.dependencies['jolt-physics'] = JOLT_PHYSICS_URL;
 {
     const lockPath = path.join(GUI, 'package-lock.json');

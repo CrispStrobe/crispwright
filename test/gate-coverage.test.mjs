@@ -38,6 +38,10 @@ const ROOT = path.resolve(import.meta.dirname, '..');
  * UI rather than tweaking a selector.
  */
 const KNOWN_UNWIRED = {
+    // These parity checks use a separately installed supplier package.
+    // CI stages the app's network pins and has neither local directory.
+    'verify-portable-cpu.mjs': 'manual/local: compare the staged CPU worker with the CLI. Requires CW_PORTABLE_CPU_PACKAGE or an installed package path.',
+    'verify-portable-pc.mjs': 'manual/local: boot the staged 386 worker and exercise serial I/O. Requires CW_PORTABLE_PC_PACKAGE or an installed package path.',
     // The wired Circuit qualification playbook gives firmware and replay commands.
     // These local checks share the release build and exact supplier inputs.
     'verify-max7219-scrolling-gallery.mjs': 'manual/local: opens the scrolling matrix from Circuit and checks the language picker and rendered Pico rows. Takes APP_URL.',

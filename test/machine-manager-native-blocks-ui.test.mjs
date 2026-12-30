@@ -2311,3 +2311,13 @@ test('restricted Machines keeps the PDP-11 disk picker and lets users retry a ba
         sessions[0].dispose();
     });
 });
+
+test('Machines keeps the existing project session without isolated players', async () => {
+    for (const options of [{}, {preferredMachine: 'i80386'}, {locale: 'de'}]) {
+        await withManager(options, async root => {
+            assert.equal(root.findAllByProps({'data-testid': 'bw-mm-players'}).length, 0);
+            assert.equal(root.findAllByType('iframe').length, 0);
+            assert.equal(root.findAllByProps({type: 'search'}).length, 1);
+        });
+    }
+});

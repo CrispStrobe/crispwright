@@ -7,9 +7,39 @@ consumer outside CrispWright, and a dependency graph that stands on its own.
 CrispWright should consume the same released artifact as those consumers.
 The Media Lab supplies versioned media manifests and source provenance.
 
+## One engine per machine
+
+CrispWright and [CrispEmu](https://github.com/CrispStrobe/CrispEmu)
+consume shared implementations. Fix CPU and bus behavior in cw-board
+and 8051/STC behavior in emu8051-stc. Keep project launch, circuit
+connections, Controller devices and debugger ownership in CrispWright.
+The functional and wired paths have different bus and timing contracts.
+A standalone execution session cannot replace a circuit connection.
+
+CrispEmu owns its CLI, instruction trace, processor lab and independent
+players. Run them from that repository. CrispWright excludes old static
+player directories even when they remain from a previous build.
+Do not add another Machines selector or stage the standalone site during
+integration. Move reusable engine changes upstream once, then update both
+consumers and compare their inputs.
+
+From a CrispWright checkout with its locked cw-board dependency installed,
+compare [preview-0.2.0](https://github.com/CrispStrobe/CrispEmu/tree/b053fc136645847aedd362a9215db8d78ada5fac)
+with the app.
+
+```sh
+export CW_CRISPEMU_ROOT=/absolute/path/to/CrispEmu
+node scripts/verify-shared-emulators.mjs
+node --test test/shared-emulators.test.mjs
+```
+
+This checks 78 JavaScript modules from cw-board, two x86 WASM modules
+and the 8051 JavaScript and WASM pair. Review differences when changing
+pins. Byte identity alone does not establish device or session parity.
+
 ## Repository split
 
-Use one proposed **cw-emulators** supplier with separately installable
+Use **CrispEmu** as the standalone consumer of separately installable
 packages. A small project using a Z80 should never have to install the PC,
 a GUI framework or guest media. Keep the existing package names, worker
 messages and command names stable. Do not copy the cores to a second
@@ -180,12 +210,38 @@ Version 0.4.0 adds the EMBED-9 static browser ROM runner for the
 same Worker. It ships built-in CPU demos, local ROM loading, step
 and batch run controls, reset, register and cycle output, and a RAM
 inspector. The installed page passed desktop and narrow viewport
-checks in macOS WebKit. CrispWright exposes this package in **Machines → CPU ROM runner**.
-The app stages the pinned static files during integration and GUI builds.
-After staging, the runner loads its Worker and ROM locally. The macOS WebKit
-smoke test exercised the staged runner in an iframe. Desktop installation and
-additional browser engines remain open.
+checks in macOS WebKit. The standalone CPU demo lives in
+CrispEmu. For independent verification, stage the package in a temporary
+directory outside the application.
 [Package interface, CLI, Worker and browser runner](https://github.com/CrispStrobe/cw-board/blob/f19506a8648d6d8dbeed190ebde606b2a18267cc/docs/PORTABLE-CPU-PACKAGE.md)
+
+### Offline CPU ROM runner candidate
+
+To use the same local package as an external consumer, unpack
+`@crispstrobe/cpu-cores` 0.4.1 from
+[cw-board 803521f5](https://github.com/CrispStrobe/cw-board/commit/803521f57f8afc0df9914810d8ebcf356425d839)
+or point to its installed directory. Run from the app checkout.
+
+```sh
+export CW_PORTABLE_CPU_PACKAGE=/absolute/path/to/node_modules/@crispstrobe/cpu-cores
+node --test test/portable-cpu-machines.test.mjs
+node scripts/verify-portable-cpu.mjs
+node scripts/package-portable-cpu.mjs "$(mktemp -d)"
+```
+
+The setting also applies to the CPU portion of the combined player build.
+It pins the digest of SHA256SUMS and checks every listed file before
+staging the browser subset, LICENSE, LICENSE-MIT and NOTICE.md. A missing
+or changed file stops staging even with a warm cache. No network fallback
+occurs in this mode. Other app assets still have their own sources.
+Unset the variable and rerun staging to restore the previous CPU pin.
+
+The verifier uses the staged worker through a Node message adapter and
+the verified package CLI. The eight-write countdown at $0200 writes
+8 through 1 to $4000, ends at $0208 and takes 25 instructions. The two
+6502 variants take 73 cycles and Z80 takes 234. Check incremental execution,
+a rejected oversized request, reset, whole-run state and CLI agreement.
+Rendered GUI and native packaging checks remain separate.
 
 The EMBED-5/6 CPU fixture now matches on Node and Deno and in relocated
 macOS arm64 standalone binaries built with both runtimes. This is the first
@@ -252,13 +308,8 @@ Registry publishing and standalone binaries remain open.
 
 Version 0.2 adds a static 386 player to the installed package. It uses
 the functional Worker for local BIOS and disk boot, CGA/VGA display,
-keyboard input, serial output and floppy export. CrispWright opens the same player
-from **Machines → 386 PC player**. Integration and GUI builds stage its
-digest-verified files from the exact cw-board revision. Once staged, the
-player loads its Worker and locally selected media without a network request.
-The windowless WebKit probe exercised the staged player in the rendered
-Machines dialog using a fixture machine store and a timer for display
-refresh. Native installers remain open.
+keyboard input, serial output and floppy export. CrispEmu provides this standalone
+player. CrispWright retains the project’s 386 launch and Controller paths.
 [386 browser player and test commands](https://github.com/CrispStrobe/cw-board/blob/fe4793ecbbbb049c38fe9de44020c56eabb02753/packages/pc-emulator/README.md#browser-player)
 
 Version 0.3 adds ASCII line input to the standalone player's COM1 panel.
@@ -524,6 +575,36 @@ Version 0.36.11 accepts an explicit UTC guest clock at boot in the CLI
 and Worker API. The clock advances with simulated cycles, and Reset returns
 it to the configured start time.
 [Portable 386 clock options](https://github.com/CrispStrobe/cw-board/blob/d016175137a2897f5b8d02989307a3368a1cc45e/packages/pc-emulator/README.md)
+
+### Offline functional 386 player candidate
+
+Use the installed directory of `@crispstrobe/pc-emulator` 0.36.12 built
+from [cw-board 803521f5](https://github.com/CrispStrobe/cw-board/commit/803521f57f8afc0df9914810d8ebcf356425d839).
+It includes both WASM modules, C sources and their build records.
+Set both package directories to verify the two players locally. For combined
+staging, CW_CRISPEMU_ROOT overrides both package paths.
+
+```sh
+export CW_PORTABLE_PC_PACKAGE=/absolute/path/to/node_modules/@crispstrobe/pc-emulator
+export CW_PORTABLE_CPU_PACKAGE=/absolute/path/to/node_modules/@crispstrobe/cpu-cores
+node --test --test-concurrency=1 test/portable-player-assets.test.mjs test/portable-cpu-machines.test.mjs
+node scripts/verify-portable-pc.mjs
+node scripts/package-portable-players.mjs "$(mktemp -d)"
+```
+
+With CW_CRISPEMU_ROOT unset, the two pins are independent. Unset either variable to use its original
+remote revision on the next staging run. Only files on the player list
+and supplemental notices go to the requested directory. A failed local
+inventory check stops that player before staging.
+
+The verifier boots an original ROM through the staged browser worker
+entry in a Node thread. It echoes one serial byte, enters protected mode,
+maps RAM above 1 MiB and sums 1 through 100. It checks memory at 0x500,
+restarts with a different input, and compares cold-boot registers with
+the standalone CLI in interpreter and WASM modes. The accelerated run
+must execute at least one WASM instruction. Machine time continues across
+reset while the CPU and acceleration counters restart. This is a functional
+PC check. It covers neither rendered browser input nor wired bus timing.
 
 ## Licensing and release evidence
 

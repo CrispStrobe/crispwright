@@ -2,7 +2,7 @@
 /** Render gallery circuits through the same pure schematic renderer as the UI.
  *
  * Examples:
- *   node scripts/render-schematic.mjs --example 01-blink
+ *   node scripts/render-schematic.mjs --example arduino-01-blink
  *   node scripts/render-schematic.mjs --example 08-led-chaser-595 --format both
  *   node scripts/render-schematic.mjs --circuit overlay/scratch-gui/examples/10-motor-speed/circuit.pico.json --format both
  *   node scripts/render-schematic.mjs --all-variants
@@ -15,18 +15,8 @@ import process from 'node:process';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {renderSchematicSvg} from 'cw-circuit-ui/model/schematic-svg.js';
-import {Circuit} from 'cw-circuit-ui/model/circuit.js';
-import {setEngine} from 'cw-circuit-ui/engine.js';
-import {registerSidecar} from 'cw-circuit-ui/model/parts-registry.js';
-
-// Load circuits through the same normalization and breadboard-net resolution
-// as the interactive designer. A renderer that silently drops board-hole
-// endpoints can produce attractive PNGs of the wrong circuit.
-class AuditBoard {
-    setNetlist () {}
-    snapshot () { return null; }
-}
-setEngine({BoardImpl: AuditBoard, inferNetlist: () => ({}), checkWiring: () => []});
+import {isCircuitFile} from './lib/circuit-terminal-audit.mjs';
+import {loadSchematicCircuit} from './lib/schematic-circuit.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -48,13 +38,6 @@ if ((!all && !allVariants && !exampleId && !circuitArg) || !['svg', 'png', 'both
 }
 
 const examplesRoot = path.join(root, 'overlay', 'scratch-gui', 'examples');
-// Use the pinned root installation, like the package imports above. Do not fall
-// back to removed overlay copies or sibling checkouts with different contents.
-const partsDataRoot = path.join(root, 'node_modules', 'cw-circuit-ui', 'src', 'parts-data');
-for (const filename of await fs.readdir(partsDataRoot)) {
-    if (!filename.endsWith('.json')) continue;
-    registerSidecar(JSON.parse(await fs.readFile(path.join(partsDataRoot, filename), 'utf8')));
-}
 const index = JSON.parse(await fs.readFile(path.join(examplesRoot, 'index.json'), 'utf8'));
 const selected = [];
 if (circuitArg) {
@@ -69,7 +52,7 @@ if (circuitArg) {
     for (const dirent of await fs.readdir(examplesRoot, {withFileTypes: true})) {
         if (!dirent.isDirectory()) continue;
         for (const filename of await fs.readdir(path.join(examplesRoot, dirent.name))) {
-            if (/^circuit(?:\.[^.]+)*\.json$/i.test(filename)) {
+            if (isCircuitFile(filename)) {
                 const source = path.join(dirent.name, filename);
                 selected.push({id: source.replace(/\.json$/i, '').replace(/[^a-z0-9._-]+/gi, '-'), source});
             }
@@ -132,7 +115,7 @@ try {
     for (const example of selected) {
         const source = path.join(examplesRoot, example.source);
         const circuit = JSON.parse(await fs.readFile(source, 'utf8'));
-        const loaded = Circuit.fromJSON(circuit);
+        const loaded = loadSchematicCircuit(circuit);
         const rendered = renderSchematicSvg({parts: loaded.parts, nets: loaded.resolvedNets}, {dark: false});
         const base = path.join(outDir, example.id.replace(/[^a-z0-9._-]+/gi, '-'));
         const svgPath = `${base}.svg`;

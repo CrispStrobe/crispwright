@@ -39,8 +39,8 @@
       "id": "robot-atlas-forklift",
       "name": "Atlas forklift",
       "file": "atlas.sb3",
-      "bytes": 608380,
-      "sha256": "ef0a3614b8b28e3dde61378a14f57217f3318ec8bdc05ef1800759c90d05a2dd",
+      "bytes": 608737,
+      "sha256": "63a22cd8abec32c605e625b2652066a2b6473a564afa82be4ed05f1d62a30344",
       "widgets": [
         "motorA",
         "motorB",

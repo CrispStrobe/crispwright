@@ -146,3 +146,16 @@ Alarm Sounder joins the comparison set. SW1 switches the supply to R1 and
 the 555 RESET and VCC pins. The renderer still uses matching VCC2 ports
 across this connection. The wiring test checks all seven nets in both
 layouts. A direct supply wire remains a separate renderer change.
+
+### Review on 2026-12-30
+
+IR Beam Alarm now shows a wire from V1 to the phototransistor collector.
+The dashed line is the optical path. The board-free Arduino Mega layout
+of the simple Pocket Calculator shows the switch common connected to
+the OLED supply. Its input and output rails must stay distinct.
+
+Alarm Sounder now draws the switched supply directly to R1 and the 555.
+The two relay examples show the power path beside the coil and contacts.
+The shift register drives a single ordered column of LED branches.
+The colour sensor and fibre examples retain their optical paths. The
+Z80 pull-downs have separate rows with clearance for the resistor bodies.
