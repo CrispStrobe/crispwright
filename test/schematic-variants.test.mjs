@@ -6,6 +6,8 @@ import {execFileSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {loadSchematicCircuit} from '../scripts/lib/schematic-circuit.mjs';
+import {isCircuitFile} from '../scripts/lib/circuit-terminal-audit.mjs';
 import {fetchExampleFile} from '../overlay/scratch-gui/src/lib/example-files.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -15,7 +17,8 @@ test('--all-variants renders distinct seated and flat SVGs for default and devic
     const cwd = mkdtempSync(join(tmpdir(), 'schematic-variants-'));
     t.after(() => rmSync(cwd, {recursive: true, force: true}));
     mkdirSync(join(cwd, 'scripts/lib'), {recursive: true});
-    for (const script of ['scripts/render-schematic.mjs', 'scripts/lib/circuit-terminal-audit.mjs']) {
+    for (const script of ['scripts/render-schematic.mjs', 'scripts/lib/circuit-terminal-audit.mjs',
+        'scripts/lib/schematic-circuit.mjs']) {
         copyFileSync(join(root, script), join(cwd, script));
     }
     symlinkSync(join(root, 'node_modules'), join(cwd, 'node_modules'), 'junction');
@@ -92,5 +95,40 @@ test('all Pocket Calculator layouts preserve the same 17 program keys', () => {
         const files = readdirSync(join(root, gallery, id)).filter(file => /^circuit(-flat)?(\.[\w-]+)?\.json$/.test(file));
         assert.ok(files.length >= 12, id);
         for (const file of files) assert.deepEqual(keys(id, file), seated, id + '/' + file);
+    }
+});
+
+const circuitPins = (id, file) => {
+    const data = JSON.parse(readFileSync(join(root, gallery, id, file)));
+    const pins = new Map();
+    for (const net of loadSchematicCircuit(data).resolvedNets) {
+        for (const {part, terminal} of net.terminals) pins.set(part + '.' + terminal, net.id);
+    }
+    return name => {
+        assert.ok(pins.has(name), id + '/' + file + ' missing ' + name);
+        return pins.get(name);
+    };
+};
+
+test('IR Beam Alarm shares the source rails across the transmitter, receiver and amplifier', () => {
+    const net = circuitPins('lab-ir-beam-alarm', 'circuit.json');
+    const supply = net('vsource_2.pos');
+    const ground = net('vsource_2.neg');
+    assert.notEqual(supply, ground);
+    for (const pin of ['phototransistor_5.collector', 'resistor_3.a', 'lm386_7.vs']) {
+        assert.equal(net(pin), supply, pin);
+    }
+    for (const pin of ['ir_transmitter_4.cathode', 'lm386_7.gnd', 'speaker_11.b']) {
+        assert.equal(net(pin), ground, pin);
+    }
+});
+
+test('each Pocket Calculator powers its OLED through the switch', () => {
+    for (const id of ['70-calculator', '70-calculator-simple']) {
+        for (const file of readdirSync(join(root, gallery, id)).filter(isCircuitFile)) {
+            const net = circuitPins(id, file);
+            assert.notEqual(net('pwr.a'), net('pwr.com'), id + '/' + file);
+            assert.equal(net('pwr.com'), net('oled1.vcc'), id + '/' + file);
+        }
     }
 });
