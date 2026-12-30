@@ -28,8 +28,9 @@ question from whether the row agrees with the code.
 
 | Language / compiler | Machine | Execution or output | Requirement |
 | --- | --- | --- | --- |
-| LLVM-MOS | Ben Eater W65C02 | Freestanding C to a 32 KiB ROM with W65C51 output | Separate optional LLVM-MOS pack, installed in Settings → Toolchains |
+| LLVM-MOS | Ben Eater W65C02 | Freestanding C to a 32 KiB ROM with W65C51 output | Separate optional LLVM-MOS pack, installed in Settings → Assets Manager |
 | Clang (CrispLLVM) | None / In-app | Freestanding C and WASI console programs in C or C++20 in a browser Worker | Optional CrispLLVM pack download (Clang/LLD WebAssembly, pinned release manifest) |
+| FTLC | None / In-app | WASI console programs in C23 or C++23 in a browser Worker | Optional FTLC pack download (7 MB, pinned SHA-256); a browser with WebAssembly tail calls and exceptions |
 | Pascal-P5 1.4 | None / In-app | Edited Pascal source to P-code and Controller output | Packaged P5 compiler, P-machine and ACK EM44 Wasm host |
 | Pascual → C | None / In-app | Edited Pascal source to a desktop C project ZIP (make CC=clang, ./app) | Packaged offline Pascual translator (Wasm worker, pinned by pascual-translator.lock.json) |
 | Cowgol | Scratch stage | Checked Blocks subset | Built in |
@@ -430,7 +431,7 @@ service with `BW_COWGOL_COMPILE_ENDPOINT` and the target list with
 
 ## Oracles the tiers rest on (cw-board census at the pinned sha)
 
-Joined from `docs/generated/cw-board-census.json` (cw-board `e0687320d`, read 2026-12-29).
+Joined from `docs/generated/cw-board-census.json` (cw-board `dae3949f4`, read 2026-12-29).
 **standing** = cw-board's CI runs the oracle on every push (the census reports cw-board's gates only — a cell whose
 standing check lives in lite's own CI, like the labwired heavy tier, says so in its row); **recorded** = CI does not run it,
 but the input ships in the pinned cw-board tree; **absent** = an optional input outside that tree (vectors, host tools,

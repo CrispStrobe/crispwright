@@ -9,6 +9,7 @@ import {ROBOT_LAB_EVENTS} from '../../overlay/scratch-gui/src/lib/robot-lab-even
 import {ACK_SOURCE_LANGUAGES, isAckSourceLanguage} from '../../overlay/scratch-gui/src/lib/bw-lang/ack.js';
 import {usesMicrobitPythonSimulator} from '../../overlay/scratch-gui/src/lib/python-code-profiles.js';
 import {LLVM_PROFILES, llvmProfile, llvmSignatureAvailable, llvmNavigationAvailable, DEFAULT_LLVM_PROFILE} from '../../overlay/scratch-gui/src/lib/llvm-wasm/llvm-route.js';
+import {FTLC_PROFILES, ftlcProfile, ftlcProfileForAction} from '../../overlay/scratch-gui/src/lib/ftlc-wasm/ftlc-route.js';
 import {llvmPackRecord} from '../../overlay/scratch-gui/src/lib/llvm-wasm/llvm-pack.js';
 import * as documentApi from '../../overlay/scratch-gui/src/lib/code-source-document.js';
 import {CodeProblemsSession, captureCodeProblemContext, sameCodeProblemContext}
@@ -152,7 +153,7 @@ export const codeDocumentEditorClass = (source, methods, bindings = {}) => {
     const keyCode = source.match(/^const BASIC_DIRECT_KEYS = [\s\S]*?^const basicDirectKeyCode = [\s\S]*?;$/m);
     const basicDirectKeyCode = keyCode ? new Function(`${keyCode[0]}\nreturn basicDirectKeyCode;`)() : undefined;
     const environment = {LLVM_PROFILES, llvmProfile, llvmSignatureAvailable, llvmNavigationAvailable, DEFAULT_LLVM_PROFILE, llvmPackRecord,
-        ...documentApi, CodeProblemsSession, captureCodeProblemContext, sameCodeProblemContext, ROBOT_LAB_EVENTS,
+        FTLC_PROFILES, ftlcProfile, ftlcProfileForAction, ...documentApi, CodeProblemsSession, captureCodeProblemContext, sameCodeProblemContext, ROBOT_LAB_EVENTS,
         NO_CODE_PROBLEMS: Object.freeze([]),
         isDrawingOnlyExample, exampleControllerNames, installControllerLayout, retireExampleController, LANG_LABEL: codeDocumentLabels, basicProfileFor, basicProfilesFor,
         basicProfileChoices, basicProfileAvailable, compiledBoardBasicCanRun, ACK_BASIC_PROFILE,

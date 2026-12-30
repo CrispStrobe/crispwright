@@ -106,12 +106,28 @@ jobs:
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /package-lock.json
+            /overlay/scratch-gui/src/lib/bw-debug/
+            /overlay/scratch-gui/src/lib/emu8051/
+            /test/debug-*.test.mjs
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with: {node-version: 22}
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
       - name: Install pinned package inputs for debugger contracts
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Debugger architecture verdict
         run: |
+          # The provider test permits absent WASM in source-only developer trees.
+          test -s overlay/scratch-gui/src/lib/emu8051/emu8051.js
+          test -s overlay/scratch-gui/src/lib/emu8051/emu8051.wasm
+          test -s node_modules/cw-board/src/emu8051-debug.js
           node --test \
             test/debug-cycle-provider.test.mjs \
             test/debug-cycle-replay.test.mjs \

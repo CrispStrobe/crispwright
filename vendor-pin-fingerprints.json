@@ -10,7 +10,7 @@
     }
   },
   "cw-board": {
-    "commit": "e0687320d7ad5126519b623668540f668f139913",
+    "commit": "dae3949f41be5816f54ffa69cb4d89c19eea7ff0",
     "files": {
       "src/i8086.js": {
         "sha256": "814d2a96184f7b490905f25317197ec0dcea8128e234efcf3fe3f173f799300a"

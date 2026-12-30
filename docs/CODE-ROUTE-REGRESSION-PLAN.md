@@ -247,7 +247,7 @@ How it ran (repeatable; do not run the full matrix on the shared Mac):
   copied into `packages/scratch-gui/build/static/`, because they are synced after
   webpack has copied `static/`. The build was packed as a tarball.
 - **Harness:** `3148b3b37` = that tree plus a toolchain-pack gate. A fresh profile has no
-  CrispLLVM pack, because the learner installs one with consent in Settings → Toolchains. The
+  CrispLLVM pack, because the learner installs one with consent in Settings → Assets Manager. The
   nine LLVM rows (108 cases) therefore report `unavailable`, like owner-ROM routes;
   `scripts/verify-llvm-*.mjs` install the pinned packs and qualify those routes.
   That commit changes only the harness, so the build is the same.

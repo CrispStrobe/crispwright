@@ -39,7 +39,7 @@ export async function compileMosWithLlvm (source, {record = mosPackRecord(), sig
     const files = typeof source === 'string' ? {'editor.c': source} : {...source};
     const state = await inspect({record});
     signal?.throwIfAborted();
-    if (!state.complete) throw Object.assign(new Error('Install the LLVM-MOS pack in Settings → Toolchains'),
+    if (!state.complete) throw Object.assign(new Error('Install the LLVM-MOS pack in Settings → Assets Manager'),
         {code: 'missing-mos-pack'});
     const {compiler} = await createCompiler({record, limits: {timeLimitMs: 60000}});
     let disposed = false;

@@ -29,6 +29,7 @@ const dirs = {
     '/engine/': resolve('packages/scratch-gui/static/labwired')
 };
 let downloads = 0;
+const requestedMembers = new Set();
 const server = createServer(async (request, response) => {
     try {
         const url = new URL(request.url, 'http://127.0.0.1');
@@ -39,6 +40,7 @@ const server = createServer(async (request, response) => {
         if (prefix === '/pack/') {
             if (!record.files.includes(relative)) return response.writeHead(404).end();
             downloads++;
+            requestedMembers.add(relative);
         }
         const file = resolve(dirs[prefix], relative);
         if (!file.startsWith(dirs[prefix] + sep)) return response.writeHead(403).end();
@@ -61,9 +63,26 @@ try {
         const local = {...pack.llvmPackRecord(), origin: location.origin + '/pack/'};
         await pack.installLlvmPack({record: local});
     });
-    assert.ok(downloads >= record.files.length);
+    assert.ok(requestedMembers.has('manifest.json'), 'the pinned manifest must be fetched');
+    for (const file of manifest.files.filter(file => file.bytes > 0)) {
+        assert.ok(requestedMembers.has(file.path), `missing download for ${file.path}`);
+    }
     const installed = downloads;
     await page.reload();
+    const emptyMembers = manifest.files.filter(file => file.bytes === 0).map(file => file.path);
+    await page.evaluate(async ({cacheName, paths}) => {
+        const {openInstallation} = await import('/app/llvm-wasm/llvm-pack.js');
+        const installation = await openInstallation(cacheName);
+        if (!installation) throw new Error('The pack was not available after reload');
+        try {
+            for (const path of paths) {
+                const bytes = await installation.read(path);
+                if (bytes?.byteLength !== 0) throw new Error(`Missing empty pack member ${path}`);
+            }
+        } finally {
+            installation.close();
+        }
+    }, {cacheName: record.cacheName, paths: emptyMembers});
     if (llvmNavigationAvailable(record)) await verifyLlvmNavigation(page, record);
     if (manifest.targets['riscv32-console']?.debug) {
         const fixture = await readFile('test/fixtures/llvm/rv32-debug.c', 'utf8');
