@@ -1993,3 +1993,17 @@ Bitte nenne bei Problemen Plattform, Projekt und die genauen Schritte.
 - **Code:** Führe ein ACK-BASIC-Programm in der EM22- oder EM44-Konsole aus. Probiere ein ACK-BASIC-Schaltungsbeispiel und prüfe die erwartete Ausgabe. Dieser Build enthält ACK rc.9.
 - **Verdrahtete PCs:** Öffne ein verdrahtetes 386DX-Beispiel, starte von der Diskette und prüfe, ob Tastatureingaben im laufenden Programm ankommen.
 - Prüfe auf Mac und iPad den Start der App und öffne ein gespeichertes Projekt erneut. Bitte nenne bei Problemen die Plattform, das Projekt und die genauen Schritte.
+
+## What to Test — 0.1.44 en-US
+
+- Open IR Beam Alarm in Schematic view. Follow the wire from the 9 V battery to the phototransistor. Compare the exported SVG with the drawing.
+- Try Pocket Calculator on Pico and Arduino Mega, with and without breadboards. Switch the power on, enter 7 + 5 = and check for 12 on the OLED. Press AC, then switch the power off and on.
+- In the Code tab, load CrispLib AVR RC servo for Arduino Uno with CrispBASIC. Check the selected board and program, run it twice and report any unexpected power or debugger message.
+- On Mac and iPad, reopen the saved project. Please include the device, board and steps when reporting a problem.
+
+## What to Test — 0.1.44 de-DE
+
+- Öffne den Schaltplan von IR Beam Alarm. Verfolge die Leitung von der 9-V-Batterie zum Fototransistor. Vergleiche den SVG-Export mit dem Schaltplan.
+- Teste den Taschenrechner mit Pico und Arduino Mega, jeweils mit und ohne Steckbretter. Schalte ihn ein, gib 7 + 5 = ein und prüfe, ob das OLED 12 anzeigt. Drücke AC und schalte den Rechner aus und wieder ein.
+- Lade im Reiter Code das Beispiel CrispLib AVR RC servo für Arduino Uno mit CrispBASIC. Prüfe Board und Programm, starte es zweimal und melde unerwartete Hinweise zur Stromversorgung oder zum Debugger.
+- Öffne das gespeicherte Projekt auf Mac und iPad erneut. Bitte nenne bei Problemen das Gerät, das Board und die genauen Schritte.
