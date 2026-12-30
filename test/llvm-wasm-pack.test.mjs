@@ -5,6 +5,7 @@ import {resolveObjectURL} from 'node:buffer';
 import {LLVM_PACKAGE_ID, LlvmPackError, llvmPackRecord, openInstallation, llvmPackIdentity, loadLlvmAdapter, inspectLlvmPack,
     installLlvmPack, removeLlvmPack, createLlvmCompiler} from '../overlay/scratch-gui/src/lib/llvm-wasm/llvm-pack.js';
 import {validateRuntimePackageInventory} from '../scripts/lib/runtime-package-inventory.mjs';
+import {memoryPackStore} from './helpers/pack-store-memory.mjs';
 
 const enc = new TextEncoder();
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -125,21 +126,24 @@ test('inspect reports not installed, stale and complete installations', async ()
     assert.equal(state.complete, true);
 });
 
-test('install pins cache name and manifest; compilers come from the installation only', async () => {
+test('install follows the pinned manifest; compilers come from the installation only', async () => {
     const files = {'manifest.json': manifestBytes, 'crispllvm-adapter.js': adapterBytes};
-    const result = await installLlvmPack({record: record(), fetchImpl: network(files), importModule});
-    assert.equal(result.cacheName, 'bw-llvm-wasm-v1');
+    const store = memoryPackStore();
+    const result = await installLlvmPack({record: record(), fetchImpl: network(files), openDb: store.open});
+    assert.deepEqual([result.cacheName, result.storage, result.manifestSha256, result.version, result.source],
+        ['bw-llvm-wasm-v1', 'indexeddb', sha(manifestBytes), '0.1.0', origin]);
+    const options = {record: record(), importModule, openStore: store.installation};
+    assert.equal((await inspectLlvmPack(options)).complete, true, 'the adapter reads what the app installed');
+    const forged = enc.encode(new TextDecoder().decode(manifestBytes).replace('0.1.0', '0.1.1'));
+    await assert.rejects(installLlvmPack({record: record(), fetchImpl: network({...files, 'manifest.json': forged}),
+        openDb: memoryPackStore().open, retryDelay: 1}), {code: 'integrity', file: 'manifest.json'});
     const log = [];
-    const {adapter, compiler} = await createLlvmCompiler({record: record(), openStore: installed(), importModule,
-        fetchImpl: network(files, log)});
+    const {adapter, compiler} = await createLlvmCompiler({...options, fetchImpl: network(files, log)});
     assert.deepEqual(compiler.source, {cacheName: 'bw-llvm-wasm-v1', storage: 'indexeddb', manifestSha256: sha(manifestBytes)});
-    assert.deepEqual(log, []);
     assert.ok(adapter.calls.some(([name]) => name === 'createCompiler'));
-    const install = adapter.calls.find(([name]) => name === 'install');
-    assert.deepEqual(install[2], {cacheName: 'bw-llvm-wasm-v1', manifestSha256: sha(manifestBytes), storage: 'indexeddb', onProgress: undefined, signal: undefined});
-    assert.equal(await removeLlvmPack({record: record(), openStore: installed(), importModule, fetchImpl: network(files, log)}), true);
+    assert.equal(await removeLlvmPack({...options, fetchImpl: network(files, log)}), true);
     assert.deepEqual(adapter.calls.at(-1), ['remove', 'bw-llvm-wasm-v1', {storage: 'indexeddb'}]);
-    assert.deepEqual(log, [], 'removal works offline from the installation');
+    assert.deepEqual(log, [], 'compiling and removal work offline from the installation');
 });
 
 // Just enough IndexedDB for openInstallation(): databases(), open() and get().

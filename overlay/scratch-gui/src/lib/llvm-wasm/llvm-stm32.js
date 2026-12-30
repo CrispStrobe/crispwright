@@ -44,7 +44,7 @@ export async function compileStm32WithLlvm (source, {signal, debug = false, opt 
     }
     const state = await inspect({record});
     if (!state.complete) {
-        throw new LlvmStm32Error('the Clang pack is not installed; download it in Settings → Toolchains', {reason: 'transport'});
+        throw new LlvmStm32Error('the Clang pack is not installed; download it in Settings → Assets Manager', {reason: 'transport'});
     }
     signal?.throwIfAborted();
     if (!shared) {

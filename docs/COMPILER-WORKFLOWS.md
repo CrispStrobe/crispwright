@@ -13,6 +13,7 @@ profile switches.
 | `.cow` or `.cowgol` | **Cowgol · EM22 (Controller)** or the corresponding EM44 profile | **Say hello** |
 | Portable-integer BBC BASIC | **CrispBASIC · EM22 (Controller)** or the corresponding EM44 profile | **Add two values from a static array** |
 | Freestanding C, compiled in your browser | **Clang · WebAssembly** (optional Clang pack) | A `main()` that returns 42 |
+| C23 or C++23 console programs | **FTLC · C23 console (fast)** or **FTLC · C++23 console (fast)** (optional 7 MB pack) | [Print from a `std::map`](#run-c-and-c-quickly-with-ftlc) |
 | C++20 in the browser | **Clang · C++20 (WASI, lite)** | [Print a template result](#run-c20-on-the-wasi-console) |
 
 BASIC has separate ACK BASIC and CrispBASIC routes. In Code, confirm the
@@ -125,14 +126,35 @@ refused by `logoc` with the source line. CrispLogo's
 lists the supported words, the CP/M stack option and its own qualification
 on Linux/i386 and real ACK SDKs.
 
+## Manage optional packs
+
+**Settings → Assets Manager** lists the compilers that are not part of the app:
+FTLC, Clang, LLVM-MOS and SDCC. Each row shows the licence, the download size and
+whether the pack is on this device.
+
+- **Download** adds a pack to the queue. Packs download one at a time, in order.
+  The arrows change the order; the running download carries on.
+- **Pause** keeps what has arrived, and **Resume** continues from there. **Stop**
+  discards the partial data but leaves the pack in the list. **✕** drops it from
+  the queue.
+- **Remove from device** frees the space. Your projects are not touched.
+- The star marks a favourite. Favourites come first, and **Favourites** shows
+  only those.
+
+You can close the window while a download runs. After closing or reloading the
+app, unfinished downloads wait as paused. Every file is checked against the
+SHA-256 this app expects before a pack is used, and an update replaces the old
+version only once it is complete. Store versions that may not download compilers
+show no downloads.
+
 ## Compile C in the browser with Clang
 
 The **Clang · WebAssembly** profile compiles C with Clang and LLD running in
 your browser, from the optional CrispLLVM pack. Choosing the profile downloads
-nothing. The first **Run** offers **Install Clang pack** under the ↓ download
+nothing. The first **Run** offers **Install Clang** under the ↓ download
 button. The pack is checked against the version this app pins, stored in the
-browser and then works offline. **Settings → Toolchains → C compilers** shows
-and removes it.
+browser and then works offline. The [Assets Manager](#manage-optional-packs)
+shows and removes it.
 
 This app pins [CrispLLVM v0.4.0](https://github.com/CrispStrobe/CrispLLVM/releases/tag/v0.4.0).
 Install the new pack to replace an older installation. For a project saved
@@ -157,7 +179,7 @@ reopens on this profile and records the pack version it was built with.
 1. Open **Code → C** and choose the Ben Eater 6502 machine. Select
    **LLVM-MOS · Eater W65C02**.
 2. Choose **Install LLVM-MOS** from the download menu, or open
-   **Settings → Toolchains → C compilers**. This downloads the separate
+   **Settings → Assets Manager**. This downloads the separate
    [Eater package](https://github.com/CrispStrobe/CrispLLVM/releases/tag/mos-v0.1.0).
    Allow about 68 MiB for its files in browser storage.
 3. Enter this program, press **Run** and open the Controller terminal.
@@ -188,8 +210,8 @@ also accepts C projects with headers and up to 16 translation units.
 
 This profile targets the W65C02 only. The NMOS 6502, BBC Micro, Electron
 and other machines have different hardware or instruction sets. Removing
-LLVM-MOS in Toolchains leaves the general Clang pack installed. You can
-remove either package offline even when the cached adapter is damaged.
+LLVM-MOS in the Assets Manager leaves the general Clang pack installed. You can
+remove either package offline, even a damaged one.
 
 ## Run C++20 on the WASI console
 
@@ -240,10 +262,55 @@ Clang completions. With adapter 0.6.0 or later, **Ctrl+Shift+Space** inside a ca
 highlights the current parameter when Clang supplies its range. Errors in
 `editor.cpp` link to the edited source in **Problems**.
 
+## Run C and C++ quickly with FTLC
+
+**FTLC · C23 console (fast)** and **FTLC · C++23 console (fast)** compile with
+[FTLC](https://github.com/rysana-os/ftlc), a small compiler in an optional 7 MB
+pack. Choose C with no board selected, then one of the two profiles. The first
+**Run** offers **Install FTLC** under the ↓ download button; afterwards it works
+offline. This program needs the C++ profile:
+
+```cpp
+#include <iostream>
+#include <map>
+#include <string>
+
+int main() {
+    std::map<std::string, int> stock{{"wheels", 4}, {"motors", 2}};
+    try {
+        std::cout << "wheels: " << stock.at("wheels") << std::endl;
+        stock.at("wings");
+    } catch (const std::exception&) {
+        std::cout << "no wings" << std::endl;
+    }
+}
+```
+
+It prints `wheels: 4` and `no wings`. The whole C++ library is available,
+including exceptions, RTTI and streams, which the Clang C++ profiles leave out.
+Output appears while the program runs. **Stop** ends it, and a run ends by itself
+after 30 seconds. Errors and warnings appear in **Problems**.
+
+Know the limits:
+
+- `long` and `size_t` have 64 bits here, and pointers 32. With Clang all three
+  have 32, so do not rely on their size.
+- There are no threads and no keyboard input. Files a program writes last only
+  until it ends.
+- Completion, hover and **Check syntax** still need Clang, as do boards and
+  freestanding WebAssembly.
+- The browser needs WebAssembly tail calls and exceptions (`exnref`). An older
+  one shows a message instead of compiling.
+- A saved project keeps the FTLC profile, but not the compiler version.
+
+FTLC is new, and its authors call the WebAssembly target experimental. If a
+program misbehaves, try it with Clang too. [Measurements and build
+steps](../tools/ftlc-wasm/README.md)
+
 ## Debug C on the RV32 console
 
 In **Code**, choose C, the RISC-V device and the Clang route. Install the
-optional compiler pack under **Settings → Toolchains**. Packs declaring
+optional compiler pack under **Settings → Assets Manager**. Packs declaring
 RV32 DWARF 4 support build the editor's C source at `-O0` with frame
 pointers. Older packs keep the ordinary optimized run.
 

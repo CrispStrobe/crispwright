@@ -813,6 +813,7 @@ ${handoff};}`)(
             cancelLibraryBuild () {},
             cancelLibraryProgramRun () {},
             bindCodeStopRuntime () {},
+            watchAssetPacks () {},
             bindCodeIde () { ideBindings++; },
             syncCodeRunRoute () {},
             updateCompactChrome () {},

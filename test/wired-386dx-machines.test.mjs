@@ -6,7 +6,7 @@ import {
     WIRED_386DX_NETWORK_LESSON, hasWired386DXNetwork,
     WIRED_386DX_IRQ_LESSON, hasWired386DXIRQ, wired386DXInterruptROM,
     buildWired386DXDocument, hasWired386DXVGA, isWired386DXVideoLesson, WIRED_386DX_VGA_LESSON,
-    withWired386DXTypingDisk, createWired386DXCOM1Terminal, hasWired386DXCOM1, openWired386DXBench, wired386DXCircuitBoard, wired386DXLessons,
+    typingDiskette, withWired386DXTypingDisk, createWired386DXCOM1Terminal, hasWired386DXCOM1, openWired386DXBench, wired386DXCircuitBoard, wired386DXLessons,
     WIRED_386DX_CGA_LESSON, WIRED_386DX_COM1_LESSON, WIRED_386DX_LESSON, WIRED_386DX_PC_LESSON
 } from '../overlay/scratch-gui/src/lib/bw-machines/wired-386dx.js';
 
@@ -383,7 +383,9 @@ test('the keyboard demo uses the actual drive box and preserves the boot disk an
     drives.image[1024] = 123;
     assert.equal(display.reinsertDiskette('user.img'), true);
     assert.equal(drives.image, own);
-    assert.equal(display.reinsertDiskette(name), true);
+    const localized = withWired386DXTypingDisk(session.display, 'de');
+    assert.deepEqual(localized.disks().diskettes, ['user.img', name]);
+    assert.equal(localized.reinsertDiskette(name), true);
     assert.equal(drives.image[1024], 123);
     assert.deepEqual(display.disks().diskettes, ['user.img', name]);
 });
@@ -452,4 +454,15 @@ test('Controller COM1 batching releases a removed subscriber before delivery and
     assert.equal(replay.length, 2);
     assert.ok(replay.at(-1) === 'x'.repeat(65535));
     terminal.dispose();
+});
+
+test('the Controller keyboard disk boots the checked-in assembly source', async () => {
+    const {assembleRaw} = await import('cw-board/i8086-asm.js');
+    const source = readFileSync(new URL('./fixtures/wired-386dx-keyboard.asm', import.meta.url), 'utf8');
+    const binary = assembleRaw(source, 0x7c00);
+    assert.ok(binary.length <= 510);
+    const expected = new Uint8Array(512);
+    expected.set(binary);
+    expected.set([0x55, 0xaa], 510);
+    assert.deepEqual(typingDiskette().subarray(0, 512), expected);
 });
