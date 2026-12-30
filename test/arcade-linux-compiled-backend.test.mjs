@@ -395,6 +395,110 @@ throw at.join(" ")`, /unhandled exception: 1 2 3 4 1004 1024$/m]
     }
 });
 
+test('Properties and the drawing order come out the same without a call for each', {skip, timeout: 600000}, async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'bw-arcade-compiled-'));
+    try {
+        // Fields, getters that only calculate and getters that call, read through one interface.
+        const c = await translateArcadeProject(project(`
+interface Placed { z: number }
+class Field { constructor(public z: number) {} }
+class Half { constructor(public n: number) {} get z () { return this.n / 2 } }
+class Asks { constructor(public n: number) {} get z () { return Math.max(this.n, 3) } }
+class Late extends Half { get z () { return this.n + 0.5 } }
+const placed: Placed[] = [new Field(4), new Half(9), new Asks(1), new Late(2), sprites.create(image.create(4, 4))]
+placed[4].z = 7
+const read = placed.map(p => p.z).join(" ")
+const made: Sprite[] = []
+for (let n = 0; n < 300; n++) {
+    const s = sprites.create(image.create(2, 2))
+    s.z = n % 9 ? n * 7 % 5 - 2 : n % 2 / 4
+    made.push(s)
+}
+pause(60)
+for (let n = 0; n < 300; n += 11) made[n].z = -n
+made[40].destroy()
+pause(60)
+const all = game.currentScene().allSprites.filter(s => made.indexOf(s as Sprite) >= 0) as Sprite[]
+let wrong = 0, sum = 0
+for (let n = 1; n < all.length; n++) if (all[n - 1].z > all[n].z || all[n - 1].z == all[n].z && all[n - 1].id > all[n].id) wrong++
+all.forEach((s, n) => { sum = (sum * 31 + made.indexOf(s) + n) % 1000003 })
+throw [read, all.length, wrong, sum].join(" ")`));
+        assert.match(c, /if \(rt_sort_draw_order\(s->a\[0\], s->a\[1\]/, 'the sort of the pinned PXT is recognized');
+        assert.match(c, /"scene_Scene_render_\w+", \d+, false, true, NULL\}/, 'and so is its comparison of sprites');
+        assert.match(c, /static V read_fn_Half_z\w*\(V self\) \{/);
+        assert.doesNotMatch(c, /static V read_fn_Asks_z/);
+        const {elfPath, work} = await buildCompiledProgram(c, join(directory, 'order'), compileCompiledRuntime(directory));
+        const result = spawnSync(elfPath, ['--probe', work, 'wait=3000'], {encoding: 'utf8', timeout: 60000,
+            env: {...process.env, SDL_VIDEODRIVER: 'dummy', SDL_AUDIODRIVER: 'dummy', XDG_DATA_HOME: directory}});
+        assert.equal(result.status, 1);
+        // Pinned PXT throws the same text.
+        assert.match(result.stderr, /unhandled exception: 4 4\.5 3 2\.5 7 299 0 499379$/m);
+    } finally {
+        await rm(directory, {recursive: true, force: true});
+    }
+});
+
+test('A program lets others run after the same number of steps, whatever reads and sorts for it', {skip, timeout: 600000}, async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'bw-arcade-compiled-'));
+    try {
+        // The ticks of a song start this part at any time between frames, where its next look at the clock may be due.
+        const c = await translateArcadeProject(project(`
+const made: Sprite[] = []
+for (let n = 0; n < 12; n++) made.push(sprites.create(image.create(2, 2)))
+const shown = game.currentScene()
+const at: number[] = []
+const SEQUENCER_TICK = 3244
+control.onEvent(SEQUENCER_TICK, 0, () => {
+    // The time only moves inside this loop when the program lets others run.
+    const before = control.millis()
+    let n = 0, sum = 0
+    while (n < 25 && control.millis() == before) {
+        sum += made[n % 12].x + made[n % 12].z
+        if (n % 20 == at.length % 20) {
+            made[n % 12].z = sum % 9
+            shown.render() // sorts them
+        }
+        n++
+    }
+    at.push(n)
+})
+music.play(music.createSong(hex\`00b400040804000000\`), music.PlaybackMode.LoopingInBackground)
+pause(3000)
+throw at.join(" ")`));
+        const {elfPath, work} = await buildCompiledProgram(c, join(directory, 'steps'), compileCompiledRuntime(directory));
+        const result = spawnSync(elfPath, ['--probe', work, 'wait=4000'], {encoding: 'utf8', timeout: 60000,
+            env: {...process.env, SDL_VIDEODRIVER: 'dummy', SDL_AUDIODRIVER: 'dummy', XDG_DATA_HOME: directory}});
+        assert.equal(result.status, 1);
+        // Pinned PXT throws the same numbers.
+        assert.equal(/unhandled exception: ([\d ]+)$/m.exec(result.stderr)?.[1],
+            '25 25 25 25 25 25 25 25 25 25 25 25 25 25 25 25 25 25 25 2 25 25 25 25 5 25 25 25 25 9 25 25' +
+            ' 25 25 9 25 25 25 25 9 25 25 25 25 5 25 25 25 25 10 25 25 25 25 4 25 25 25 25 9 25 25 25 25 2 25 25 25 25 9 25 25 25');
+    } finally {
+        await rm(directory, {recursive: true, force: true});
+    }
+});
+
+test('A function too large to optimize gives the same result', {skip, timeout: 600000}, async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'bw-arcade-compiled-'));
+    try {
+        const list = [3, 1, 4, 1, 5, 9, 2, 6];
+        let main = `const list = [${list.join(', ')}]\nlet t = 7\nfunction long () {\n`, t = 7;
+        for (let n = 0; n < 2500; n++) {
+            main += `    if (list[${n % 8}] > t % 7) t = (t * 3 + list[${n % 8}] + list[${n * 5 % 8}]) % 10007\n    else t += ${n}\n`;
+            t = list[n % 8] > t % 7 ? (t * 3 + list[n % 8] + list[n * 5 % 8]) % 10007 : t + n;
+        }
+        const c = await translateArcadeProject(project(`${main}}\nlong()\nthrow "" + t`));
+        assert.match(c, /^RT_LARGE static Frame \*fn_long\w*\(Frame \*s\) \{$/m);
+        assert.match(c, /px_Array__getAt_call\(/);
+        const {elfPath, work} = await buildCompiledProgram(c, join(directory, 'large'), compileCompiledRuntime(directory));
+        const result = spawnSync(elfPath, ['--probe', work, 'wait=100'], {encoding: 'utf8', timeout: 60000,
+            env: {...process.env, SDL_VIDEODRIVER: 'dummy', SDL_AUDIODRIVER: 'dummy', XDG_DATA_HOME: directory}});
+        assert.match(result.stderr, new RegExp(`unhandled exception: ${t}$`, 'm'));
+    } finally {
+        await rm(directory, {recursive: true, force: true});
+    }
+});
+
 test('A program that restarts itself begins again with the settings it saved', {skip, timeout: 600000}, async () => {
     const directory = await mkdtemp(join(tmpdir(), 'bw-arcade-compiled-'));
     try {

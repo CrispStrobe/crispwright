@@ -75,21 +75,21 @@ async function startCircuitFromFlag (page) {
 }
 
 async function checkUnoEndpoint (page, degrees) {
-    const servo = page.locator('[data-servo-mode="position"]').filter({visible: true}).first();
-    const deadline = Date.now() + timeout;
-    let last;
-    while (Date.now() < deadline) {
-        const sample = await sampleDevice(page, 'servo');
-        const drawing = await servo.evaluate(element => ({
-            label: element.querySelector('text')?.textContent,
-            rotation: element.querySelector('g[transform^="rotate"]')?.transform.baseVal.getItem(0).angle
-        }));
-        last = {angle: sample.angle, ...drawing};
-        if (Math.abs(sample.angle - degrees) < 1 && drawing.label === degrees + '°' &&
-            Math.abs(drawing.rotation - (degrees - 90)) < 1) return;
-        await delay(40);
-    }
-    assert.fail('Expected the Uno servo and its visible horn at ' + degrees + '°. Last sample ' + JSON.stringify(last));
+    // Read the solver, label and rotation on the same animation frame. A
+    // replay can hold 0° for only 200 ms, shorter than two driver round trips.
+    await page.waitForFunction(target => {
+        const runtime = window.__crispwrightStore?.getState().scratchGui.vm.runtime;
+        const board = runtime?.bwCrispBasicSimulation?.board || runtime?.circuitBoard;
+        const state = board?.getDeviceState?.('servo');
+        if (state?.signal !== 'pulse' || !(Math.abs(state.actualAngle - target) < 1)) return false;
+        return Array.from(document.querySelectorAll('[data-servo-mode="position"]')).some(element => {
+            const box = element.getBoundingClientRect();
+            if (!box.width || !box.height || getComputedStyle(element).visibility !== 'visible') return false;
+            const label = element.querySelector('text')?.textContent;
+            const rotation = element.querySelector('g[transform^="rotate"]')?.transform.baseVal.getItem(0).angle;
+            return label === target + '°' && Math.abs(rotation - (target - 90)) < 1;
+        });
+    }, degrees, {timeout, polling: 'raf'});
 }
 
 async function checkServo (page, part, checkMotion) {

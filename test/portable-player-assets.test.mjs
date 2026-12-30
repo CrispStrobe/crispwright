@@ -6,7 +6,8 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import test from 'node:test';
 import {stagePinnedBrowserAssets} from '../scripts/lib/stage-pinned-browser-assets.mjs';
-import {packagePortablePc} from '../scripts/package-portable-players.mjs';
+import {writeVerified} from '../scripts/lib/installed-emulator.mjs';
+import {packagePortablePc, readInstalledPc} from '../scripts/package-portable-players.mjs';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 
@@ -60,7 +61,7 @@ test('the 386 installer resolves its player and runtime files from one immutable
     await assert.rejects(packagePortablePc(join(root, 'assets'), async url => {
         requests.push(url);
         return new Response(null, {status: 404});
-    }), /386 PC player asset .*: HTTP 404/);
+    }, null), /386 PC player asset .*: HTTP 404/);
     assert.ok(requests.length > 0);
     const pin = new URL(requests[0]).pathname.split('/')[3];
     assert.match(pin, /^[a-f0-9]{40}$/);
@@ -127,4 +128,40 @@ test('a file GitHub keeps refusing comes from the mirror of the same commit', as
     await assert.rejects(stage('changed', () => new Response('other')), /SHA-256 mismatch/);
     await assert.rejects(stage('refused', () => new Response(null, {status: 403})), /HTTP 503/);
     assert.equal(stage.requests.length, 7);
+});
+
+test('unverified local PC inventories cannot alter the player or trigger a network fallback', async t => {
+    const root = await mkdtemp(join(tmpdir(), 'pc-player-test-'));
+    t.after(() => rm(root, {recursive: true, force: true}));
+    await writeFile(join(root, 'SHA256SUMS'), 'fake inventory');
+    let requests = 0;
+    await assert.rejects(packagePortablePc(join(root, 'target'), () => { requests++; }, root),
+        /Unrecognized 386 PC package inventory/);
+    assert.equal(requests, 0);
+    assert.deepEqual(await readdir(root), ['SHA256SUMS']);
+});
+
+const directory = process.env.CW_PORTABLE_PC_PACKAGE;
+if (directory) test('offline PC repairs staged files and rejects damaged WASM before updating', async t => {
+    const root = await mkdtemp(join(tmpdir(), 'pc-player-test-'));
+    t.after(() => rm(root, {recursive: true, force: true}));
+    const target = join(root, 'target');
+    const source = join(root, 'source');
+    const verified = await readInstalledPc(directory);
+    await writeVerified(source, verified);
+    await writeFile(join(source, 'SHA256SUMS'), await readFile(join(directory, 'SHA256SUMS')));
+    await packagePortablePc(target);
+    for (const name of ['LICENSE', 'LICENSE-MIT', 'NOTICE.md', 'player/index.html', 'player/player.js',
+        'src/i80386-worker-entry.js', 'src/experimental/i80386-block-spike.c', 'wasm/i80386-block-spike.wasm']) {
+        assert.deepEqual(await readFile(join(target, name)), verified.get(name));
+    }
+    const names = await readdir(target);
+    for (const name of ['scripts', 'package.json', 'pc-serve.mjs']) assert.ok(!names.includes(name));
+    const page = join(target, 'player/index.html');
+    await writeFile(page, 'previous');
+    await writeFile(join(source, 'wasm/i80386-block-spike.wasm'), 'damaged');
+    await assert.rejects(packagePortablePc(target, undefined, source), /wasm: SHA-256 mismatch/);
+    assert.equal(await readFile(page, 'utf8'), 'previous');
+    await packagePortablePc(target);
+    assert.deepEqual(await readFile(page), verified.get('player/index.html'));
 });

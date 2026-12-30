@@ -439,7 +439,7 @@ test('vendored SPIKE compiler emits a canonical executable round-trip artifact',
     // wiring); src/ adds the wired nRF24 C exports for Mega/Pico/STM32/ATtiny88 (bw_rf_*). SPIKE unchanged.
     // Keep the exact supplier identity gate and every SPIKE artifact assertion below.
     assert.equal(JSON.parse(readFileSync(new URL('../vendor-pins.json', import.meta.url)))['sb3-creator'],
-        'e4955524ea2a7a2ec53c2d07155da67c30fdbc3c');
+        '6eabf3428acf84c1fc43531c90ebefb1326da260');
 
     const creator = new SB3Creator();
     creator.parse(PROGRAM);

@@ -98,12 +98,34 @@ test('WASM and production reuse npm downloads while retaining locked root instal
         const steps = block(workflow, job).split(/^      - /m);
         const setup = steps.find(step => step.startsWith('uses: actions/setup-node@'));
         assert.match(setup, /^          cache: npm$/m);
-        assert.match(setup, /^          cache-dependency-path: package-lock.json$/m);
+        if (job === 'production') assert.match(setup, /^          cache-dependency-path: package-lock\.json$/m);
         const install = steps.find(step => step.includes('        run: npm ci --ignore-scripts --no-audit --no-fund\n'));
         assert.ok(install && steps.indexOf(install) > steps.indexOf(setup));
         if (job === 'wasm') assert.match(install, /^        working-directory: \.$/m);
         assert.match(install, /^          npm_config_prefer_offline: 'true'$/m);
         assert.match(install, /^          npm_config_fetch_timeout: '60000'$/m);
         assert.doesNotMatch(install, /^        (?:if|continue-on-error):/m);
+    }
+});
+
+test('PicoBB and WASM budget for cold installs and cache both dependency trees', () => {
+    for (const job of ['picobb', 'wasm']) {
+        const body = block(workflow, job);
+        assert.match(body, /^    timeout-minutes: 45$/m);
+        const steps = body.split(/^      - /m);
+        const setup = steps.find(step => step.startsWith('uses: actions/setup-node@'));
+        assert.match(setup, /^          cache: npm$/m);
+        assert.match(setup, /^          cache-dependency-path: \|\n            package-lock\.json\n            packages\/crisp-basic\/package-lock\.json$/m);
+        const installs = steps.filter(step => step.includes('npm ci '));
+        assert.equal(installs.length, job === 'picobb' ? 1 : 2);
+        for (const step of installs) {
+            assert.ok(steps.indexOf(step) > steps.indexOf(setup));
+            assert.match(step, /^          npm_config_prefer_offline: 'true'$/m);
+            assert.match(step, /^          npm_config_fetch_timeout: '60000'$/m);
+            assert.doesNotMatch(step, /^        (?:if|continue-on-error):/m);
+        }
+        if (job === 'picobb') {
+            assert.match(installs[0], /npm ci --prefix packages\/crisp-basic --ignore-scripts --no-audit --no-fund/);
+        }
     }
 });

@@ -3669,6 +3669,16 @@ radio (`input.c`) and an SDL2 host (`host.c`).
   backend, the MakeCode program's hash, each extension's commit and the licences, which
   are in `generated/makecode-licenses.txt`. That file names every extension whose
   repository states no licence; check those before you share a package.
+- **Three things run faster than a literal translation.** Reading a field or a
+  getter that only calculates makes no call. Small objects come from blocks of equal
+  cells. PXT's sort compares every pair of sprites, so a game that keeps creating
+  sprites slowed down without limit. The sort and the comparison are recognized by a
+  hash of PXT's own code and done on numbers read once; other code runs PXT's sort.
+  PXT lets other parts of a program run by counting function entries, jumps and
+  returns, so both shortcuts add what the calls they save would have counted. When
+  the clock is due within those steps, the calls are made.
+- **A function of more than 20,000 lines of C is not optimized.** One corpus project
+  has a drawing block with 87,000, and optimizing it took 4 GB of memory.
 - Settings and high scores are kept in the SDL preference directory, in a file
   named after the project's contents.
 
@@ -5536,11 +5546,21 @@ Known limits:
   collision checks.
 - `UnsignedArduino/3d-Test` draws 3D in game code and needs about 180 ms for a frame.
 - `Mr-R-Smith/github-sample`, `Foxy9898/assets_ed_steve` and `DannyPyPy/the-game` keep adding
-  sprites and never remove one, so each frame is slower than the one before.
+  sprites and never remove one, so each frame is slower than the one before. Since 2026-12-27
+  they play the 30 seconds in 21 to 33 seconds.
 
 Compiling the most frequent helpers in place everywhere (`always_inline`) made these games 6 to 17%
 faster, but building took 20 to 80% longer. It did not bring any of them within the budget, so it was
 not kept.
+
+### Speed of compiled programs, 2026-12-27
+
+The unchanged corpus gives **856 passes**, 270 empty programs and 73 failures: 36 in lowering, 29 at
+runtime and 8 while the project is read. No earlier pass or frame changed. All 1,060,166 compared
+frames of 30 seconds of play equal pinned PXT. Two programs do not finish that in 10 minutes:
+`UnsignedArduino/3d-Test`, whose 688 frames are equal, and `amathew4538/carnivalavinrac-carnival-2`,
+on which PXT's page crashes too. All programs together took 2,862 seconds, before this change 4,837,
+compiled without optimization on shared machines.
 
 ## Packed image literals and procedure parameters
 
