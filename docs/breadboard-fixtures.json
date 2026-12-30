@@ -2,7 +2,7 @@
   "updated": "2026-12-18",
   "description": "BASE-01 mapping: example, program/program generator, model, reset state, measured result, changed-wire failure and stale-ROM/unsupported-mode guard for TTL-01, MUSIC-01 and Z80-01.",
   "revisions": {
-    "cw-board": "e0687320d7ad5126519b623668540f668f139913",
+    "cw-board": "dae3949f41be5816f54ffa69cb4d89c19eea7ff0",
     "cw-circuit-ui": "e90b5c52e05ff82c8f3d111449c2555b85385574",
     "sb3-creator": "6eabf3428acf84c1fc43531c90ebefb1326da260"
   },
