@@ -926,7 +926,7 @@ jobs:
 
   ios:
     needs: build-web
-    runs-on: macos-latest
+    runs-on: macos-15
     env:
       BW_DISTRIBUTION_CHANNEL: apple-app-store
       BW_REMOTE_CODE_POLICY: deny
