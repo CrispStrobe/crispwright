@@ -4007,8 +4007,15 @@ ${pseudo}`;
             }
         }
         const previous = this._retroSession;
-        const diskImage = spec.machine === 'c64' && RETRO_PROFILES[previous?.request?.profile]?.machine === 'c64' ?
-            previous.session?.disk?.snapshot() : undefined;
+        let diskImage;
+        try {
+            if (RETRO_PROFILES[previous?.request?.profile]?.machine === spec.machine) {
+                diskImage = previous.session?.disk?.snapshot();
+            }
+        } catch (error) {
+            this.setState({status: this.L.stError(retroErrorMessage(error, pickLocale(this.props.locale)))});
+            return;
+        }
         this.disposeCodeRun();
         const lang = cpcAssembly ? 'asm' : 'basic';
         const title = cpcAssembly ? 'Amstrad CPC 6128 · Z80' : this.basicProfileLabel(profile);
@@ -4021,10 +4028,11 @@ ${pseudo}`;
         const diskChanged = () => { for (const listener of diskListeners) listener(); };
         const requireDisk = () => {
             if (!run.session?.disk) throw new Error(pickLocale(this.props.locale) === 'de' ?
-                'Der C64 wird gestartet.' : 'The C64 is starting.');
+                'Die Maschine wird gestartet.' : 'The machine is starting.');
             return run.session.disk;
         };
-        if (spec.machine === 'c64') run.disk = {
+        if (!cpc) run.disk = {
+            machine: spec.machine,
             subscribe (listener) {
                 diskListeners.add(listener);
                 return () => diskListeners.delete(listener);

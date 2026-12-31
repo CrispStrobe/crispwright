@@ -17,7 +17,7 @@ import {activateUndoSurface, notifyUndoState, registerUndoSurface} from '../../l
 import {addAceKimFace, isAceKimFace, isAceKimFaceVisible, addChip8Face, isChip8Face, isChip8FaceVisible, addCardiacFace, addCp1Face, addKim1Face, addKim1VideoFace, addMicrotronicFace, isCardiacFace, isCp1Face, isKim1Face, isKim1FaceBound, isKim1FaceVisible, isKim1VideoFace, isMicrotronicFace, isMicrotronicFaceBound, MACHINE_WIDGET_HEIGHT, addSerialFace, isSerialFace, addMicrobitSimFace, isMicrobitSimFace, addScreenFace, CODE_SCREEN_FACE, isScreenFace, isScreenFaceVisible, screenFaceLabel, screenFaceSession, SCREEN_FACES, SCREEN_WIDGET_HEIGHT,
     machineScreenAspect, machineScreenFaceLabel} from '../../lib/controller-machine-faces.js';
 import ScreenFace from './screen-face.jsx';
-import C64DrivePanel from './c64-drive-panel.jsx';
+import RetroDiskPanel from './retro-disk-panel.jsx';
 import CodeScreenFace from './code-screen-face.jsx';
 import {LOGIKUS_LAMP_WIDGETS, LOGIKUS_SWITCH_WIDGETS, LOGIKUS_TEST_WIDGET, logikusWidgetBindings} from '../../lib/logikus/controller-bridge.js';
 import SpikePortMonitor from './spike-port-monitor.jsx';
@@ -2575,7 +2575,7 @@ class ControllerPanelView extends React.Component {
                                                 onKey={bound?.keyDown ? (key, down) => (down ? bound.keyDown(key) : bound.keyUp(key)) : undefined}
                                                 keys={bound?.keys} joystick={bound?.joystick}
                                                 footer={mode === 'play' && bound?.disk ?
-                                                    <C64DrivePanel drive={bound.disk} locale={this.props.locale} /> : null}
+                                                    <RetroDiskPanel drive={bound.disk} locale={this.props.locale} /> : null}
                                                 isFullScreen={this.props.isFullScreen} onToggleFullScreen={bound ? fullScreen : null}>
                                                 {!bound && <span style={{color: '#94a3b8', fontSize: 12}}>
                                                     {german ? 'Nicht verbunden' : 'Disconnected'}

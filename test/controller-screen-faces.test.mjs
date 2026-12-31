@@ -817,7 +817,7 @@ test('a replaced serial monitor ignores a queued callback from its former widget
 });
 
 test('the C64 Controller panel exposes drive input and writes only through the session', async t => {
-    const Panel = await loadComponent(['c64-drive-panel.jsx'], t);
+    const Panel = await loadComponent(['retro-disk-panel.jsx'], t);
     const {create, act} = require('react-test-renderer');
     const React = require('react');
     const calls = [];
@@ -852,4 +852,34 @@ test('the C64 Controller panel exposes drive input and writes only through the s
     assert.equal(button('Download D64').props.disabled, true);
     act(() => renderer.unmount());
     assert.equal(listener, null);
+});
+
+test('the CPC Controller routes DSK mounts and ejects through drive A controls', async t => {
+    const Panel = await loadComponent(['retro-disk-panel.jsx'], t);
+    const {create, act} = require('react-test-renderer');
+    const React = require('react');
+    let catalog, notify;
+    const drive = {
+        machine: 'cpc6128',
+        catalog: () => catalog,
+        state: () => undefined,
+        subscribe: fn => { notify = fn; return () => { notify = null; }; },
+        mountFile: file => { catalog = {title: file.name, writable: true}; notify(); },
+        eject: () => { catalog = null; notify(); }
+    };
+    let renderer;
+    act(() => { renderer = create(React.createElement(Panel, {drive, locale: 'en'})); });
+    const button = name => renderer.root.findAllByType('button').find(node => node.props.children === name);
+    assert.ok(renderer.root.findByProps({'data-testid': 'bw-cpc-drive-a'}));
+    assert.equal(renderer.root.findByType('input').props.accept, '.dsk');
+    assert.equal(button('Blank D64'), undefined);
+    assert.equal(button('Download DSK').props.disabled, true);
+    await act(async () => renderer.root.findByType('input').props.onChange({
+        target: {files: [{name: 'work.dsk'}], value: 'work.dsk'}
+    }));
+    assert.equal(button('Download DSK').props.disabled, false);
+    await act(async () => button('Eject').props.onClick());
+    assert.equal(button('Download DSK').props.disabled, true);
+    act(() => renderer.unmount());
+    assert.equal(notify, null);
 });

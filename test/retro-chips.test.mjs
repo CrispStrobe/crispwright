@@ -604,3 +604,43 @@ test('CrispWright C64 uses the published D64 service for guest writes, append an
         assert.throws(() => session.disk.export(), /writable/);
     } finally { session.stop(); await session.promise; }
 });
+
+test('CrispWright CPC Code assembly writes the mounted DSK through drive A', async () => {
+    const {default: create} = await import(new URL('chips/bw-chips.mjs', statics));
+    const cpcDriveModule = await import(new URL('chips/cpc-drive.mjs', statics));
+    const core = await create();
+    const disk = new Uint8Array(1024);
+    const encode = text => new TextEncoder().encode(text);
+    disk.set(encode('EXTENDED CPC DSK File\r\nDisk-Info\r\n'));
+    disk.set([1, 1, 0, 0, 3], 0x30);
+    disk.set(encode('Track-Info\r\n'), 256);
+    disk.set([2, 1, 0x4e, 0xe5], 0x114);
+    disk.set([0, 0, 0xc1, 2, 0, 0, 0, 2], 0x118);
+    disk.fill(1, 512);
+    const command = [5, 0, 0, 0, 0xc1, 2, 0xc1, 0x4e, 0xff];
+    // Enable the motor, send WRITE DATA, then write one 512-byte sector.
+    const cpcAssembly = Uint8Array.of(
+        0xf3, 0x01, 0x7e, 0xfa, 0x3e, 1, 0xed, 0x79, 0x01, 0x7f, 0xfb,
+        ...command.flatMap(byte => [0x3e, byte, 0xed, 0x79]),
+        0x2e, 0, 0x26, 2, 0x1e, 0x5a, 0x7b, 0xed, 0x79, 0x2b, 0x7c, 0xb5, 0x20, 0xf8, 0xfb, 0xc9
+    );
+    const extras = await cpcExtras();
+    const roms = {os: await bytes('cpc-open/cpc-firmware.rom'), basic: await bytes('cpc-open/crispbasic-cpc.rom'),
+        upper: [{slot: 1, bytes: await bytes('cpc-open/crispbasic-cpc-asm.rom')}, extras.ext], fileBlock: extras.fileBlock};
+    let tick;
+    const session = await createRetroSession({profile: 'crispbasic-cpc', cpcAssembly, roms, core, audio: false,
+        diskImage: {bytes: disk, title: 'work.dsk'}, cpcDriveModule, schedule: fn => { tick = fn; return 1; }, unschedule: () => {}});
+    try {
+        for (let i = 0; i < 80; i++) tick();
+        const saved = session.disk.export();
+        assert.deepEqual(saved.subarray(0, 512), disk.subarray(0, 512));
+        assert.ok(saved.subarray(512).every(byte => byte === 0x5a));
+        assert.ok(disk.subarray(512).every(byte => byte === 1));
+        assert.deepEqual(session.disk.snapshot(), {bytes: saved, title: 'work.dsk', writable: true});
+        await assert.rejects(() => session.disk.mount(new Uint8Array(512)), /rejected/);
+        assert.deepEqual(session.disk.export(), saved);
+        session.disk.eject();
+        assert.equal(session.disk.catalog(), undefined);
+        assert.throws(() => session.disk.export(), /Mount a disk/);
+    } finally { session.stop(); await session.promise; }
+});

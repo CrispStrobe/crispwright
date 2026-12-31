@@ -3248,7 +3248,8 @@ in `overlay/scratch-gui/static/chips/`; its `manifest.json` records the
 CrispStrobe/chips commit. No ROM images are included.
 
 The distribution also contains the shared D64 reader/writer and C64 drive 8
-service (`d64.mjs` and `c64-drive8.mjs`) under MPL-2.0. The license text is
+service (`d64.mjs` and `c64-drive8.mjs`), plus the CPC DSK host adapter
+(`cpc-drive.mjs`), under MPL-2.0. The license text is
 `overlay/scratch-gui/static/chips/LICENSE-MPL-2.0`. CrispEmu and CrispWright
 consume the same upstream modules.
 `scripts/vendor-retro-machines.mjs` re-vendors the core and both ROM sets below

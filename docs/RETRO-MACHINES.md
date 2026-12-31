@@ -42,6 +42,18 @@ How it fits together:
 - **Profiles and placement:** `overlay/scratch-gui/src/lib/retro-chips.js` holds `RETRO_PROFILES`, the ROM loaders, the typing helpers and the host request-block servers. Profiles are bound to the `cpc6128` and `c64` devices in `src/lib/bw-matrix/capabilities.js`, never `inApp`.
 - **Vendoring:** `scripts/vendor-retro-machines.mjs` (in #2647) re-vendors chips, the firmware, CrispBASIC, Compact and Pascual's ROMs into `static/{chips,cpc-open,c64-open}`. It records commits, sha256 and licences in the manifests, and `test/retro-chips.test.mjs` checks them.
 
+### CPC drive A
+
+Run a Chips-backed CPC BASIC profile or CPC assembly from Code, then open
+**Drive A** below its Controller screen. Choose a standard or extended DSK
+and use **Download DSK** to save completed sector writes. Eject removes the
+disk. Rerunning the live session on the same machine carries the disk forward.
+
+Drive A connects to the emulated floppy controller. The open firmware's
+host-backed file store remains available to its own file commands. A guest
+can reach the DSK through firmware that talks to the FDC, or directly from
+Code assembly.
+
 ### C64 drive 8
 
 Run the C64 BASIC profile, then open **Drive 8** below the Controller screen.

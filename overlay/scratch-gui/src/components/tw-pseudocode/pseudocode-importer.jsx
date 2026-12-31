@@ -1,4 +1,4 @@
-import C64DrivePanel from './c64-drive-panel.jsx';
+import RetroDiskPanel from './retro-disk-panel.jsx';
 import React from 'react';
 import {kim1T} from '../../lib/bw-machines/kim1-l10n.js';
 import {KIM1_PASCAL_TARGET} from '../../lib/bw-machines/kim1-pascal-worksheet.js';
@@ -12584,7 +12584,7 @@ class PseudocodeImporter extends React.Component {
                         canvas.getContext('2d').putImageData(new ImageData(pixels, width, height), 0, 0);
                     }} />}
                 {cpcFrame && this._retroSession?.disk ?
-                    <C64DrivePanel drive={this._retroSession.disk} locale={this.props.locale} /> : null}
+                    <RetroDiskPanel drive={this._retroSession.disk} locale={this.props.locale} /> : null}
                 {this.state.lang === 'basic' && this.selectedBasicProfile()?.id === 'basic-ii' && this._electronPicture &&
                     !this._electronPicture.controller && this._electronPicture.source === this.activeCode() && this._electronPicture.owner === this.state.basicEdition &&
                     <div style={{minHeight: 0, flex: '1 1 42%', display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
