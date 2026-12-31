@@ -618,6 +618,33 @@ test('CrispWright C64 uses the published D64 service for guest writes, append an
         assert.equal(renamed.readSequential('NOTES'), undefined);
         assert.equal(read(appended), 'ALPHA\rBETA\r');
     } finally { writableSession.stop(); await writableSession.promise; }
+
+    const scratchSession = await boot({bytes: appended, writable: true}, [
+        '10 OPEN 15,8,15,"C0:COPY=NOTES"',
+        '20 PRINT#15,"S0:N*"',
+        '30 INPUT#15,E,M$,T,S',
+        '40 POKE 49152,E:POKE 49153,T:CLOSE 15'
+    ].join('\n'));
+    let scratched;
+    try {
+        assert.equal(scratchSession.peek(49152), 1);
+        assert.equal(scratchSession.peek(49153), 1);
+        scratched = scratchSession.disk.export();
+        const disk = openD64(scratched);
+        assert.equal(disk.fileCount, 1);
+        assert.deepEqual(disk.readSequential('COPY'), openD64(appended).readSequential('NOTES'));
+        assert.equal(read(appended), 'ALPHA\rBETA\r');
+    } finally { scratchSession.stop(); await scratchSession.promise; }
+
+    const formatSession = await boot({bytes: scratched, writable: true}, '10 OPEN 15,8,15,"N0:WORK,A7"\n20 CLOSE 15');
+    try {
+        assert.equal(formatSession.disk.state().drive8Dos.code, 0);
+        const disk = openD64(formatSession.disk.export());
+        assert.equal(disk.title, 'WORK');
+        assert.equal(disk.fileCount, 0);
+        assert.match(new TextDecoder().decode(disk.directoryPrg(0x0801)), /A7 2A/);
+        assert.equal(openD64(scratched).fileCount, 1);
+    } finally { formatSession.stop(); await formatSession.promise; }
 });
 
 test('CrispWright CPC Code assembly writes the mounted DSK through drive A', async () => {
