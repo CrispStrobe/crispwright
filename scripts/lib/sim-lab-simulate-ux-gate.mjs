@@ -172,6 +172,8 @@ const checks = async (page, {shotsDir}) => {
     assert.ok(moved > 0.01, `the replayed pose is an earlier one (${moved.toFixed(3)} m from now)`);
     assert.match(await page.getByTestId('bw-sim-lab-replay-time').textContent(), /^−\d+\.\d s$/);
     out.replayBackM = moved;
+
+    await motionReviewInteractions(page, {shotsDir});
     await tool(page, 'run');
     await page.waitForFunction(() => window.__bwSimLab.status === 'running' && window.__bwSimLab._pane.state.replayAt === null, null, {timeout: 10000});
     assert.equal(await page.getByTestId('bw-sim-lab-replay').count(), 0, 'the slider leaves while running');
@@ -389,4 +391,116 @@ export const measurementInteractions = async (page, {shotsDir}) => {
     await effortHistoryInteractions(page, {shotsDir, restoreProject: savedPath, source: editedEvidence.source});
     await measurementDynamicsInteractions(page, {shotsDir, restoreProject: savedPath, source: editedEvidence.source});
     console.log('PASS saved measurements: real Edit/Save/Cancel, stable IDs and plots, fresh target bindings and project reopen');
+};
+
+export const motionReviewInteractions = async (page, {shotsDir, tap = false}) => {
+    // The statistics drawer uses the worker's checked mass properties and
+    // shares a cursor with the same archived poses in the WebGL view.
+    await tool(page, 'show-stats', {tap});
+    const review = page.getByTestId('bw-sim-motion');
+    const activate = locator => tap ? locator.tap() : locator.click();
+    await activate(review.locator('summary'));
+    const plot = review.getByRole('img', {name: 'Joint travel'});
+    await plot.waitFor();
+    if (tap) {
+        assert.equal(await page.getByTestId('bw-sim-lab-stat-execution').textContent(), 'WASM physics worker');
+        const range = await plot.locator('polyline').evaluate(line => line.getBBox().height);
+        assert.ok(range > 0, 'driven wheel must travel');
+    }
+    assert.match(await review.textContent(), /Tensor error .*ppm/);
+    const cursor = review.getByRole('slider');
+    assert.equal(await cursor.inputValue(), '0');
+    await cursor.fill(await cursor.getAttribute('max'));
+    await page.waitForFunction(() => window.__bwSimLab._pane.state.replayAt === null);
+    await cursor.fill('0');
+    await page.waitForFunction(() => window.__bwSimLab._pane.state.replayAt === 0);
+    await activate(review.getByRole('button', {name: 'Check replay'}));
+    const outcome = review.getByRole('status').filter({hasText: /Possible overlap|No overlap detected|Connection excluded|Unresolved checks/});
+    await outcome.waitFor();
+    if (tap) assert.equal(await outcome.textContent(), 'No overlap detected');
+    assert.ok(await outcome.evaluate(element => {
+        const drawer = element.closest('section').getBoundingClientRect();
+        const result = element.getBoundingClientRect();
+        return result.top >= drawer.top && result.bottom <= drawer.bottom;
+    }), 'the replay result should be fully visible inside Statistics');
+    await page.screenshot({path: resolve(shotsDir, 'sim-lab-motion-review.png')});
+    if (tap) {
+        await activate(review.getByRole('button', {name:'Check whole robot'}));
+        const scan = review.getByRole('status').filter({hasText:'Body pairs'});
+        await scan.filter({hasText:'10/10'}).waitFor();
+        assert.match(await scan.innerText(), /Excluded · 3/);
+        assert.doesNotMatch(await scan.innerText(), /incomplete/i);
+        assert.equal(await cursor.inputValue(), '0');
+        const original = await page.evaluateHandle(() => {
+            const pane = window.__bwSimLab._pane;
+            const {replay, session} = pane;
+            return {session, replay, time:session.time, revision:replay.revision,
+                count:replay.frames.length, joints:[...replay.frames[0].joints]};
+        });
+        const bench = review.getByTestId('bw-sim-gear-bench');
+        await activate(bench.getByRole('button', {name:'Gear stop bench'}));
+        const start = () => activate(bench.getByRole('button', {name:'Compare solver rates'}));
+        const result = bench.getByRole('status');
+        await start();
+        await result.waitFor({timeout:60000});
+        assert.match(await result.innerText(), /200 \/ 400 Hz .*Within limits/);
+        assert.match(await bench.innerText(), /-13\.25\d°/);
+        assert.equal(await bench.locator('polyline').count(), 2);
+        const speed = bench.getByLabel('Motor speed');
+        await speed.selectOption('120');
+        assert.equal(await result.count(), 0);
+        await bench.getByLabel('Stop offset').selectOption('39');
+        await start();
+        await result.waitFor({timeout:60000});
+        assert.match(await result.innerText(), /200 \/ 400 Hz .*Within limits/);
+        assert.match(await bench.innerText(), /1\.686 mN·m/);
+        const time = bench.getByRole('slider');
+        await activate(bench.getByRole('button', {name:'Largest speed change'}));
+        assert.equal(await time.getAttribute('aria-valuetext'), '665 ms');
+        assert.match(await bench.innerText(), /113\.179 °\/s/);
+        assert.match(await bench.innerText(), /111\.6 °\/s/);
+        const reading = bench.getByLabel('Speed reading');
+        await reading.selectOption('speedDps');
+        assert.match(await bench.innerText(), /-26\.031 °\/s/);
+        await reading.selectOption('encoderDps');
+        await page.screenshot({path:resolve(shotsDir, 'sim-lab-gear-current.png')});
+        const previous = bench.getByLabel('Use previous solver');
+        await activate(previous);
+        await start();
+        await result.waitFor({timeout:60000});
+        assert.match(await result.innerText(), /200 \/ 400 Hz .*Outside limits/);
+        assert.match(await bench.innerText(), /55\.68\d? mN·m/);
+        assert.equal(await time.getAttribute('aria-valuetext'), '670 ms');
+        await activate(bench.getByRole('button', {name:'−5 ms'}));
+        assert.equal(await time.getAttribute('aria-valuetext'), '665 ms');
+        assert.match(await bench.innerText(), /83\.0\d+ °\/s/);
+        assert.match(await bench.innerText(), /16\.5\d+ °\/s/);
+        await activate(bench.getByRole('button', {name:'+5 ms'}));
+        assert.equal(await time.getAttribute('aria-valuetext'), '670 ms');
+        await time.fill('0');
+        assert.ok(await bench.getByRole('button', {name:'−5 ms'}).isDisabled());
+        assert.equal(await time.getAttribute('aria-valuetext'), '5 ms');
+        await activate(bench.getByRole('button', {name:'Peak difference'}));
+        assert.equal(await time.getAttribute('aria-valuetext'), '670 ms');
+        await page.screenshot({path:resolve(shotsDir, 'sim-lab-gear-bench.png')});
+        const pairs = bench.getByLabel('Solver rates', {exact:true});
+        await pairs.selectOption('1');
+        assert.match(await result.innerText(), /400 \/ 800 Hz .*Within limits/);
+        await pairs.selectOption('0');
+        assert.match(await result.innerText(), /Outside limits/);
+        await activate(previous);
+        await speed.selectOption('-300');
+        await start();
+        await result.waitFor({timeout:60000});
+        assert.match(await bench.innerText(), /Final arm angle · 25\.\d+°/);
+        assert.ok(await original.evaluate(saved => {
+            const {session,replay,state} = window.__bwSimLab._pane;
+            return session === saved.session && Number.isFinite(saved.time) && session.time === saved.time && replay === saved.replay &&
+                saved.revision === replay.revision && replay.frames.length === saved.count && state.replayAt === 0 &&
+                saved.joints.every((v,i) => replay.frames[0].joints[i] === v);
+        }), 'the isolated gear bench must leave the session and recording untouched');
+        await original.dispose();
+        console.log('PASS gear bench: forward, tick mean and instantaneous velocity, previous solver torque limit, refinement, 5 ms cursor, reverse and original replay');
+    }
+    await activate(page.getByRole('button', {name: 'Close statistics'}));
 };

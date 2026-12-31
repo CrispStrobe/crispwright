@@ -726,3 +726,41 @@ if (!existsSync(missing)) {
         assert.ok(Math.max(...tension) < 0.001, 'a slack rope supplies no compressive force');
     });
 }
+
+test('sustained winding trips the crane upper switch and reverse still pays out', async () => {
+    const {default:Hub} = await import('../overlay/scratch-gui/src/lib/virtual-hub/spike-hub-state.js');
+    const {reviewRobotTravel} = await import(path.join(SIM,'measurements/travel.js'));
+    const hubState = new Hub();
+    const {session} = await SimSession.fromText(MODEL_TEXT,{catalog:CATALOG,hubState});
+    try {
+        const mechanism = session.mechanism;
+        const rope = mechanism.couplings.find(c => c.kind === 'rope');
+        assert.equal(rope.minFreeM,0.032);
+        const frames = [];
+        const capture = () => {
+            const {bodyIds,bodies,joints} = session.snapshot();
+            frames.push({t:session.time,snapshot:{bodyIds,bodies},joints});
+            return session.core.ropeState()[0].free;
+        };
+        const start = capture();
+        hubState.motors.runAtSpeed('C',-300);
+        let shortest = start;
+        for (let i=0; i<200; i++) {
+            session.tick(35);
+            shortest = Math.min(shortest,capture());
+        }
+        assert.ok(shortest >= 0.030 && shortest <= 0.032, 'switch trip with finite braking distance '+shortest);
+        const held = session.core.ropeState()[0].free;
+        const {angle} = session.core.jointState(rope.drumJoint);
+        assert.ok(Math.abs(start-held - rope.drumSign * angle * rope.radiusM)<0.001,
+            'the encoder and the cord must agree even at the stop');
+        const scan = reviewRobotTravel(mechanism,frames);
+        let step;
+        do { step=scan.next(); } while (!step.done);
+        assert.equal(step.value.exhausted,false);
+        assert.deepEqual(step.value.findings.filter(r => r.second!=='ground' && (r.hit || r.ambiguous)),[]);
+        hubState.motors.runAtSpeed('C',300);
+        session.tick(2000);
+        assert.ok(!session.failed && session.core.ropeState()[0].free > held + 0.02);
+    } finally {session.dispose();}
+});

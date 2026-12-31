@@ -44,6 +44,7 @@ import {measurementModelContext} from '../../lib/bw-sim/measurements/model-conte
 import {refuseSimLabSave, clearSimLabSaveFailure, simLabSaveFailure} from '../../lib/bw-sim/model/sim-lab-save-state.js';
 import {measurementJointBound} from '../../lib/bw-sim/measurements/readings.js';
 import {teachingMeasurementPreset} from '../../lib/bw-sim/measurements/teaching-presets.js';
+import SimLabMotion from './sim-lab-motion.jsx';
 import SimLabStats from './sim-lab-stats.jsx';
 import SimLabChallenges from './sim-lab-challenges.jsx';
 import SimLabChallengeMats from './sim-lab-challenge-mats.jsx';
@@ -2643,7 +2644,8 @@ class SimLabPane extends React.Component {
         const {replayAt, status} = this.state;
         const replaying = replayAt !== null && status !== 'running' && status !== 'stopping';
         const frame = replaying && replay?.session === session ? replay.frames[replayAt] : null;
-        const snapshot = frame?.snapshot ?? session.viewSnapshot();
+        const preview = frame && this.motionPreview?.frame === frame ? this.motionPreview : null;
+        const snapshot = preview?.snapshot ?? frame?.snapshot ?? session.viewSnapshot();
         if (!this.disposed && this.view === view && this.session === session && this.replay === replay &&
             this.state.replayAt === replayAt && this.state.status === status) {
             view.render(snapshot, {force, replaying, sampleInk: sampleInk && !replaying});
@@ -2664,25 +2666,43 @@ class SimLabPane extends React.Component {
     record (active) {
         const {session} = this;
         if (this.disposed || !session || session.failed) return;
-        const t = session.time;
-        if (!Number.isFinite(t) || t < 0 || (!active && !this.replay)) return;
+        const clock = session.time;
+        const t = session.poseTimeMs ?? clock;
+        if (!Number.isFinite(clock) || clock < 0 || !Number.isFinite(t) || t < 0 || (!active && !this.replay)) return;
         if (!active && this.replay.session !== session) {
             this.clearReplay();
             return;
         }
-        const reset = this.replay?.session !== session || t < this.replay.t;
-        if (reset) this.replay = {session, frames: [], t, revision: 0};
+        const reset = this.replay?.session !== session || clock < this.replay.clock || t < this.replay.t;
+        if (reset || active) this.motionPreview = null;
+        if (reset) {
+            this.replay?.unsubscribe?.();
+            const recording = this.replay = {session, frames: [], t, clock, revision: 0};
+            // The VM clock can accept many worker advances between paints.
+            // Sample those poses at the same simulated-time cadence. The
+            // frame loop still provides the initial and final paused pose.
+            recording.unsubscribe = session.onAdvance?.(() => {
+                if (this.session === session && this.replay === recording &&
+                    (this.state.status === 'running' || this.state.status === 'stopping')) this.record(true);
+            });
+        }
         const replay = this.replay;
         replay.t = t;
+        replay.clock = clock;
         const {frames} = replay;
         const last = frames.at(-1);
         let removed = 0;
-        const appended = !last || (t > last.t && (!active || t - last.t >= REPLAY_STEP_MS));
+        // Pace sampling on the VM clock. At 30 Hz successive solved poses
+        // can be only 30 ms apart, so gating on pose time would skip them.
+        const appended = !last || (t > last.t && (!active || clock - replay.lastSampleClock >= REPLAY_STEP_MS));
         if (appended) {
-            const {bodyIds, bodies} = session.viewSnapshot();
-            if (this.disposed || this.session !== session || this.replay !== replay || replay.t !== t) return;
+            const {bodyIds, bodies, joints} = session.viewSnapshot();
+            if (this.disposed || this.session !== session || this.replay !== replay || replay.t !== t || replay.clock !== clock) return;
             // The session replaces the read-only pose buffers on each accepted advance.
-            frames.push({t, snapshot: {bodyIds, bodies}});
+            const ropes = session.core?.ropeState?.();
+            replay.lastSampleClock = clock;
+            frames.push({t, joints, snapshot: {bodyIds, bodies}, ...(ropes?.length && {ropes})});
+            this.motionPreview = null;
             while (t - frames[removed].t > REPLAY_MS) removed++;
             removed = Math.max(removed, frames.length - REPLAY_LIMIT);
             if (removed) frames.splice(0, removed);
@@ -2705,6 +2725,8 @@ class SimLabPane extends React.Component {
     }
 
     clearReplay () {
+        this.replay?.unsubscribe?.();
+        this.motionPreview = null;
         this.replay = null;
         this.readingsHistory = new Map();
         this.readingsSession = null;
@@ -2842,6 +2864,33 @@ class SimLabPane extends React.Component {
         return current() ? out : [];
     }
 
+    renderMotionReview () {
+        const {session,replay} = this;
+        if (!session?.core || !session.mechanism || session.failed) return null;
+        const live = ['running','stopping'].includes(this.state.status);
+        const frames = !live && replay?.session === session ? replay.frames : [];
+        const at = frames[this.state.replayAt] ? this.state.replayAt : frames.length-1;
+        const preview = frames[at] && this.motionPreview?.frame === frames[at] ? this.motionPreview : null;
+        const revision = replay?.revision;
+        const current = () => !this.disposed && this.session === session && this.replay === replay &&
+            replay?.revision === revision && this.state.mode === 'simulate' && !['running','stopping'].includes(this.state.status);
+        const seek = (index,snapshot,parts,time) => {
+            if (!current() || !frames[index]) return;
+            // A search hit names the interval's left frame, even when it
+            // lands on the right endpoint. Use that saved frame for both
+            // the pose and its readings. Only interior hits need a preview.
+            const at = snapshot && frames[index+1]?.t === time ? index+1 : index;
+            this.motionPreview = snapshot && frames[at].t !== time ? {snapshot,frame:frames[at],time} : null;
+            this.setState({replayAt:at === frames.length-1 ? null : at}, () => {
+                if (!current()) return;
+                this.renderScene({force:true,sampleInk:false});
+                if (parts) this.focusIssue({parts});
+            });
+        };
+        return <SimLabMotion key={live ? 'live' : 'paused-'+(replay?.revision || 0)} session={session}
+            bench={live ? null : this.lib?.gearBench} locale={this.locale} frames={frames} at={at} previewTime={preview?.time} seek={seek} />;
+    }
+
     /** Paused with a recorded run: a slider back through its last seconds (the run goes on from now). */
     renderReplay () {
         const n = this.state.replayFrames;
@@ -2851,7 +2900,8 @@ class SimLabPane extends React.Component {
             n < 2 || !frames || frames.length < 2) return null;
         const shown = frames.slice();
         const at = shown[this.state.replayAt] ? this.state.replayAt : shown.length - 1;
-        const back = frames[frames.length - 1].t - frames[at].t;
+        const preview = frames[at] && this.motionPreview?.frame === frames[at] ? this.motionPreview : null;
+        const back = frames[frames.length - 1].t - (preview?.time ?? frames[at].t);
         const T = this.text;
         const timeLabel = at >= frames.length - 1 ? T.replayNow :
             back < 100 ? `−${Math.max(1, Math.round(back))} ms` : `−${(back / 1000).toFixed(1)} s`;
@@ -2864,6 +2914,7 @@ class SimLabPane extends React.Component {
                     onChange={e => {
                         const i = Number(e.target.value);
                         if (!Number.isInteger(i) || i < 0 || i >= shown.length) return;
+                        this.motionPreview = null;
                         const replayAt = i === shown.length - 1 ? null : Math.max(0, frames.indexOf(shown[i]));
                         this.setState(({status, mode}) => {
                             if (this.disposed || this.session !== session || this.replay !== replay ||
@@ -4954,7 +5005,9 @@ class SimLabPane extends React.Component {
                             <SimLabStats locale={this.locale} measurement={{status: this.state.status, rtf: this.state.rtf,
                                 simMs: this.session.time, timeScale: this.state.timeScale, worker: this.session.worker,
                                 lockstep: this.session.lockstep, stats: this.session.stats}}
-                                onClose={() => this.setState({showStats: false})} />
+                                onClose={() => this.setState({showStats: false})}>
+                                {this.renderMotionReview()}
+                            </SimLabStats>
                         )}
                         {simulate && this.state.readings && (
                             <SimLabReadings text={{...this.text, close: this.text.readingsClose}} {...this.readingsRows()}

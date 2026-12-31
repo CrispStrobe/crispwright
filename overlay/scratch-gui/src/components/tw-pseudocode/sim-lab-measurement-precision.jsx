@@ -57,8 +57,8 @@ const SimLabMeasurementPrecision = ({locale, session, definitions, enabled, repl
     const de = locale === 'de', analysis = session?.measurementPrecision;
     return <section data-testid="bw-sim-measurement-precision" aria-label={de ? 'Zeitschritt-Auswertung' : 'Fixed-step analysis'}>
         <h4>{de ? 'Periode, Phase und Arbeit' : 'Period, phase and work'}</h4>
-        <p>{de ? 'Wähle Gelenkmessungen für Diagramme, dann starte die Auswertung. Periode: aufsteigende Schwellendurchgänge oder volle Umdrehungen. Phase: Verzögerung zum ersten gewählten Drehgelenk. Arbeit: vorzeichenbehaftete Summe aus Motorleistung × Zeitschritt seit Start.' :
-            'Select joint measurement plots, then start analysis. Period uses rising threshold crossings or full rotations. Phase is lag relative to the first selected hinge. Work is the signed sum of motor power × fixed step since starting.'}</p>
+        <p>{de ? 'Wähle Gelenkmessungen für Diagramme, dann starte die Auswertung. Die Periode folgt aufsteigenden Schwellendurchgängen oder vollen Umdrehungen. Die Phase bezieht sich auf das erste Drehgelenk. Für die Arbeit multiplizieren wir den Motorimpuls jedes Schritts mit dem Mittelwert der Geschwindigkeiten zu Beginn und Ende des Schritts.' :
+            'Select joint measurement plots, then start analysis. Period uses rising threshold crossings or full rotations. Phase is lag relative to the first selected hinge. Work sums each motor impulse times the average of the starting and ending speeds, including their signs.'}</p>
         <label>{de ? 'Periodenmodus' : 'Period mode'} <select data-testid="bw-sim-precision-mode" value={options.mode} disabled={enabled || replaying} onChange={e => onOptions?.({...options, mode: e.target.value})}>
             <option value="oscillation">{de ? 'Aufsteigende Durchgänge' : 'Rising crossings'}</option><option value="rotation">{de ? 'Volle Umdrehungen' : 'Full rotations'}</option>
         </select></label>

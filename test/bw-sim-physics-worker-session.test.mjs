@@ -37,7 +37,10 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {Worker} from 'node:worker_threads';
 import {SimSession, catalogFrom, MODELS_BASE} from '../overlay/scratch-gui/src/lib/bw-sim/sim-session.js';
+import {createEditor} from '../overlay/scratch-gui/src/lib/bw-sim/editor/editor-state.js';
+import {parseModel, serializeModel} from '../overlay/scratch-gui/src/lib/bw-sim/model/ldraw-model.js';
 import {createMeasurementReader, measurementPresets} from '../overlay/scratch-gui/src/lib/bw-sim/measurements/readings.js';
+import {reviewRobotTravel} from '../overlay/scratch-gui/src/lib/bw-sim/measurements/travel.js';
 import {PhysicsClient} from '../overlay/scratch-gui/src/lib/bw-sim/physics/physics-client.js';
 import VirtualSpikeHubState from '../overlay/scratch-gui/src/lib/virtual-hub/spike-hub-state.js';
 
@@ -52,10 +55,9 @@ const FRAMES = [16.7, 16.6, 16.7, 33.4, 16.6, 2.1, 16.7, 50, 16.6, 16.7];
 const startWorker = () => new Worker(path.join(ROOT, 'test/fixtures/bw-sim/physics-worker-host.mjs'), {argv: [fileURLToPath(import.meta.url)]});
 
 /** Both sessions of one model: `here` on this thread, `there` in the worker. */
-const pair = async (file, {mat = null} = {}) => {
+const pair = async (file, {mat = null, text = modelText(file)} = {}) => {
     const worker = startWorker();
     const client = new PhysicsClient(worker);
-    const text = modelText(file);
     const hubHere = new VirtualSpikeHubState();
     const hubThere = new VirtualSpikeHubState();
     const {session: here} = await SimSession.fromText(text, {hubState: hubHere, catalog: CATALOG, mat});
@@ -127,6 +129,133 @@ test('the driving base drives forward, turns and runs for degrees with identical
         assert.deepEqual(finished.there, finished.here);
         assert.equal(p.there.stats.diverged, 0, 'the main thread\'s controller commanded what the worker\'s mirror did, every step');
         assert.ok(p.there.stats.batches >= 150, `batches: ${JSON.stringify(p.there.stats)}`);
+    } finally { await p.close(); }
+});
+
+test('30 Hz crane poses use solved time on the main thread and accepted time in the worker', async t => {
+    const p = await pair('crane.ldr', {mat: 'plain'});
+    t.after(() => p.close());
+    const assertPoseTime = (session, expectedMs, label) => {
+        assert.ok(Math.abs(session.poseTimeMs - expectedMs) < 1e-9,
+            `${label}: pose time ${session.poseTimeMs} ms, expected ${expectedMs} ms`);
+    };
+    assertPoseTime(p.here, 0, 'initial main-thread pose');
+    assertPoseTime(p.there, 0, 'initial worker pose');
+    p.both(h => h.motors.runAtSpeed('C', -300));
+
+    await p.tick(2);
+    for (const session of [p.here, p.there]) {
+        assert.equal(session.time, 2);
+        assertPoseTime(session, 0, 'substep tick');
+    }
+
+    p.here.tick(3);
+    p.there.tick(3);
+    assert.equal(p.there.physicsPending, true, 'the first step is in flight');
+    assertPoseTime(p.here, 5, 'completed main-thread step');
+    assertPoseTime(p.there, 0, 'in-flight worker step');
+
+    p.here.tick(2);
+    p.there.tick(2);
+    assert.equal(p.here.time, 7);
+    assertPoseTime(p.here, 5, 'main-thread step with unsolved elapsed time');
+    assertPoseTime(p.there, 0, 'worker step with queued elapsed time');
+    await p.there.idle();
+    assert.equal(p.there.time, 7);
+    assertPoseTime(p.there, 5, 'accepted worker step with unsolved elapsed time');
+    assertSame(p, 'first accepted step');
+
+    const frameMs = 1000 / 30;
+    const poseTimes = [30, 65, 100, 130, 165, 200, 230, 265, 300, 330, 365];
+    for (const [index, poseMs] of poseTimes.entries()) {
+        await p.tick(index === 0 ? frameMs - 7 : frameMs);
+        const label = `30 Hz frame ${index + 1}`;
+        for (const session of [p.here, p.there]) {
+            assert.ok(Math.abs(session.time - (index + 1) * frameMs) < 1e-9, label);
+            assertPoseTime(session, poseMs, label);
+        }
+        assertSame(p, label);
+    }
+});
+
+test('30 Hz worker backlog drops whole steps without discarding fractional clock time', async t => {
+    const p = await pair('driving-base.ldr');
+    t.after(() => p.close());
+    const frame = 1000 / 30;
+    p.both(h => h.motors.runAtSpeed('A', 180));
+    // Queue four frames behind the first request. The worker accepts
+    // 20 of the 27 due steps and carries the remaining fraction forward.
+    for (let i = 0; i < 5; i++) p.there.tick(frame);
+    await p.there.idle();
+    assert.equal(p.there.stats.droppedMs, 35);
+    assert.equal(p.there.poseTimeMs, 130);
+    assert.ok(Math.abs(p.there.time + 35 - 5 * frame) < 1e-9, String(p.there.time));
+    p.here.tick(frame);
+    p.here.tick(4 * frame - 35);
+    assertSame(p, 'accepted backlog');
+    for (const poseMs of [165, 195, 230]) {
+        await p.tick(frame);
+        assertSame(p, 'after backlog at ' + poseMs);
+        assert.equal(p.there.poseTimeMs, poseMs);
+        assert.ok(Math.abs(p.there.time - poseMs) < 5);
+    }
+});
+
+test('the first outrigger contact falls between the same worker and main-thread poses', async t => {
+    const file = 'crane.ldr';
+    const editor = createEditor({model: parseModel(modelText(file)).model, catalog: CATALOG});
+    editor.apply({type: 'setHoistStop', id: 'hoistCord', minFreeLdu: 90});
+    const p = await pair(file, {text: serializeModel(editor.model, {precision: 12}), mat: 'plain'});
+    t.after(() => p.close());
+    const frames = [];
+    for (let i=0; i<=10; i++) {
+        assertSame(p, 'record at ' + p.there.time);
+        const snapshot = p.there.snapshot();
+        frames.push({t:p.there.time,snapshot,joints:snapshot.joints,free:p.there.core.ropeState()[0].free*1000});
+        if (!i) p.both(h => h.motors.runAtSpeed('C', -300));
+        if (i<10) await p.tick(35);
+    }
+    const it = reviewRobotTravel(p.there.mechanism,frames);
+    let step;
+    do { step = it.next(); } while (!step.done);
+    const {unresolved,findings} = step.value;
+    assert.equal(unresolved,0);
+    const {hit} = findings.find(f => f.second === 'ground');
+    assert.deepEqual(hit.parts,['outriggerRF']);
+    assert.ok(hit.earliestPossibleTime > 343.47 && hit.time < 343.51,JSON.stringify(hit));
+    assert.equal(hit.index,9);
+    assert.equal(frames[9].free.toFixed(2),'85.63');
+    assert.equal(frames[10].free.toFixed(2),'85.11');
+    t.diagnostic(JSON.stringify(hit));
+});
+
+test('an edited crane hoist reaches the same switch and unwinds in the worker and on the main thread', async t => {
+    const file = 'crane.ldr';
+    const editor = createEditor({model: parseModel(modelText(file)).model, catalog: CATALOG});
+    editor.apply({type: 'setHoistStop', id: 'hoistCord', minFreeLdu: 90});
+    const p = await pair(file, {text: serializeModel(editor.model, {precision: 12}), mat: 'plain'});
+    try {
+        const rope = p.there.mechanism.couplings.find(c => c.kind === 'rope');
+        assert.ok(Math.abs(rope.minFreeM - 0.036) < 1e-9);
+        const initial = p.there.core.ropeState()[0];
+        const drive = async (speed, ms) => {
+            p.both(h => h.motors.runAtSpeed('C', speed));
+            for (let elapsed = 0; elapsed < ms; elapsed += 100) {
+                await p.tick(100);
+                assert.deepEqual(p.there.core.ropeState(), p.here.core.ropeState(), 'rope at ' + p.there.time + ' ms');
+            }
+            assertSame(p, 'travel at ' + speed + ' degrees per second');
+            assert.equal(p.there.stats.diverged, 0);
+            return p.there.core.ropeState()[0];
+        };
+        const stopped = await drive(-300, 5200);
+        const released = await drive(300, 1500);
+        // Earlier readings are retained in replay even as later batches arrive.
+        assert.ok(initial.free > 0.088 && initial.free < 0.089, initial.free);
+        assert.ok(stopped.free <= rope.minFreeM && stopped.free >= rope.minFreeM - 0.001, stopped.free);
+        assert.ok(released.free > stopped.free + 0.012 && released.free < initial.free, released.free);
+        t.diagnostic('Free line in mm, initial, stopped and after reverse ' +
+            [initial, stopped, released].map(r => (1000 * r.free).toFixed(3)).join(', '));
     } finally { await p.close(); }
 });
 

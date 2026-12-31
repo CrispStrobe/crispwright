@@ -18,7 +18,7 @@ const historyMethods = range('    record (', '    applyMeasurementControlPair ('
 const frameMethods = range('    frame (now) {', '    // ---- Simulate:');
 const clockMethods = range('    startClock () {', '    releaseView (');
 const firmwareMethod = range('    async runFirmware () {', '    /** Pause on the firmware route:');
-const rowsAndRays = range('    readingsRows () {', '    /** Paused with a recorded run:');
+const rowsAndRays = range('    readingsRows () {', '    renderMotionReview () {');
 const RuntimePane = new Function('READINGS_STEP_MS', 'deviceReadingRows', 'readDistance', 'updateReadings',
     'requestAnimationFrame', 'fillText', 'MAX_FRAME_MS', `${range('const REPLAY_MS =', '/** A challenge is judged')}
     return class {${frameMethods}${historyMethods}${rowsAndRays}${clockMethods}${firmwareMethod}};
@@ -107,6 +107,24 @@ test('replay records the initial pose before the first tick and exposes a short 
     assert.deepEqual(times(p), [0, 10]);
     assert.equal(p.state.replayFrames, 2);
     assert.deepEqual([...p.replay.frames[0].snapshot.bodies], [0, 0, 0, 0, 0, 0, 1]);
+});
+
+test('30 Hz replay keeps every completed pose and omits unsolved fractions at pause', () => {
+    const {p, snapshotReads} = pane({status: 'running'});
+    const record = (clock, pose, active = true) => {
+        p.session.time = clock;
+        p.session.poseTimeMs = pose;
+        p.record(active);
+    };
+    for (let i = 0; i <= 11; i++) record(i * 1000 / 30, Math.floor(i * 200 / 30) * 5);
+    const expected = [0, 30, 65, 100, 130, 165, 200, 230, 265, 300, 330, 365];
+    assert.deepEqual(times(p), expected);
+    record(369, 365, false);
+    assert.equal(snapshotReads(), expected.length);
+    record(371, 370, false);
+    assert.deepEqual(times(p), [...expected, 370]);
+    record(370, 370);
+    assert.deepEqual(times(p), [370], 'rewinding within one physics step clears the archive');
 });
 
 test('a late paused worker pose is retained without replay ticks creating duplicate frames', () => {
@@ -568,4 +586,83 @@ test('the replay slider ignores a replaced scene and preserves the frame shown b
     p.state.replayAt = null;
     slider.props.onChange({target: {value: '2'}});
     assert.equal(p.state.replayAt, null);
+});
+
+test('motion review seeks a transient pose, highlights its parts and refuses stale picks', () => {
+    const gui = createRequire(new URL('../packages/scratch-gui/package.json', import.meta.url));
+    const {code} = gui('@babel/core').transformSync(
+        `class Review { ${range('    renderMotionReview () {', '    renderReplay () {')} }`,
+        {babelrc: false, configFile: false, presets: [gui.resolve('@babel/preset-react')]});
+    const Review = new Function('React', 'SimLabMotion', code + '\nreturn Review;')(gui('react'), 'review');
+    const {p, seen} = pane({status: 'paused'});
+    p.state.mode = 'simulate';
+    p.session.mechanism = {};
+    p.session.core = {ropeState: () => [{free: p.session.time / 1000}]};
+    p.setState = (patch, done) => { Object.assign(p.state, patch); done?.(); };
+    p.record(true);
+    p.session.time = 315;
+    p.record(true);
+    p.session.time = 350;
+    p.record(true);
+    p.session.time = 500;
+    p.record(true);
+    let picked;
+    p.focusIssue = issue => { picked = issue.parts; };
+    const props = () => Review.prototype.renderMotionReview.call(p).props;
+    const {seek, frames} = props();
+    const snapshot = {...frames[0].snapshot, bodies: Float32Array.of(23,0,0,0,0,0,1)};
+    seek(0, snapshot, ['arm','post'], 23);
+    assert.deepEqual(picked, ['arm','post']);
+    assert.equal(props().previewTime, 23);
+    assert.equal(seen.at(-1)[0], snapshot);
+    assert.equal(seen.at(-1)[1].sampleInk, false);
+    assert.equal(frames[0].snapshot.bodies[0], 0);
+    // A hit at the end of 315–350 ms belongs to the saved 350 ms frame.
+    seek(1, {...frames[2].snapshot}, ['outriggerRF'], 350);
+    assert.deepEqual(picked, ['outriggerRF']);
+    assert.equal(props().at, 2);
+    assert.equal(props().previewTime, undefined);
+    assert.equal(frames[props().at].ropes[0].free, 0.35);
+    assert.equal(seen.at(-1)[0], frames[2].snapshot);
+    seek(2, {...frames[3].snapshot}, ['arm'], 500);
+    assert.equal(seen.at(-1)[0].bodies[0], 500);
+    assert.equal(p.state.replayAt, null);
+    assert.equal(props().previewTime, undefined);
+    p.replay.revision++;
+    seek(0);
+    assert.equal(p.state.replayAt, null);
+});
+
+test('accepted advances between paints retain joint travel without duplicate frames or stale listeners', () => {
+    const {p} = pane({status:'running'});
+    const listeners = new Set();
+    p.session.onAdvance = fn => { listeners.add(fn); return () => listeners.delete(fn); };
+    const advance = t => {
+        p.session.time = t;
+        for (const fn of [...listeners]) fn();
+    };
+    const snapshot = p.session.viewSnapshot.bind(p.session);
+    p.session.viewSnapshot = () => ({...snapshot(),joints:[p.session.time/100,10]});
+    p.record(true);
+    const stale = [...listeners][0];
+    for (let t=5; t<=1050; t+=5) advance(t);
+    p.record(true);
+    assert.deepEqual(times(p),Array.from({length:31},(_,i) => 35*i));
+    assert.equal(p.replay.frames[10].joints[0],3.5);
+    p.state.status = 'paused';
+    advance(1060);
+    p.record(false);
+    assert.equal(times(p).at(-1),1060);
+    assert.equal(p.state.replayFrames,32);
+    p.state.status = 'running';
+    advance(0);
+    assert.equal(listeners.size,1);
+    assert.deepEqual(times(p),[0]);
+    p.session.time = 70;
+    stale();
+    assert.deepEqual(times(p),[0]);
+    p.clearReplay();
+    assert.equal(listeners.size,0);
+    advance(105);
+    assert.equal(p.replay,null);
 });

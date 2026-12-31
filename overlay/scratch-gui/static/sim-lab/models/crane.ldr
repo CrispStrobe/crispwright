@@ -182,3 +182,4 @@
 1 4 70 -99.49648975 -190.31519809 0 0 1 0 1 0 -1 0 0 3713.dat
 0 STEP
 0 !BW ROPE hoistCord 512.4 hoistDrum tipGuide hookLink
+0 !BW HOIST_STOP hoistCord 80

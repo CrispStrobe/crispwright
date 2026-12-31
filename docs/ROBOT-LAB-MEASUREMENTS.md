@@ -241,8 +241,19 @@ Phase is the signed lag relative to the first selected hinge, wrapped to
 −180…180 degrees; opposite rotation directions are not compared. A period needs
 two observed crossings. A stationary signal or unobserved crossing has no value.
 
-Motor work is the signed discrete sum of completed-step power times step
-interval since analysis started. Braking contributions remain negative. These
+Motor work accumulates the motor impulse of each step times the mean of the
+starting and ending signed joint velocities. Hinges use angular impulse and
+rad/s. Sliders use linear impulse and m/s. This accounts for braking even
+when a motor stops in one step and the final power reading is zero. Older
+packets with only power use that value times the step duration. A change of
+method within a recording invalidates the interval. The independent Python
+reader checks the declared method. It recomputes power and work from recorded
+effort, starting and ending rates and step duration for new recordings.
+During a [fixed-axis gear impact](ROBOT-LAB-MOTION.md#how-gear-impacts-are-resolved),
+each recorded step can also contain up to 32 pairs of motor impulse and
+ending angular speed. The reader checks their sum against mean torque,
+checks the final rate and integrates each pair separately. The displayed
+power uses the fixed-step mean effort and the final velocity. These
 analyses consume only accepted worker batches, after retry decisions and hub
 replay. Changing selection, mode or threshold starts a new analytical interval;
 reopening a project does not automatically arm analysis. Packet overflow,
@@ -309,3 +320,21 @@ The independent reader checks the new original bytes, canonical model joins,
 paired identities and mappings, source/units/gaps, coverage joins and signed
 work from the retained accepted fixed-step packets. It supplements the existing
 six-original reader; earlier successful originals are not replayed.
+
+## Run the focused browser measurement check
+
+Use a fresh qualification worktree with a production GUI build and the
+pinned model-source commit. Generate the same role-persistence report
+used by the hosted gate before running the browser check.
+
+```sh
+node scripts/verify-robot-role-persistence.mjs \
+  --source-ref 8ecbb4c116e4123fb9de18cdb71570c0dad2ceb9 \
+  --output artifacts/sim-lab/sim-lab-role-persistence.json
+node scripts/verify-sim-lab-browser.mjs --part=ui --ui-only=measurements
+```
+
+The report verifies the measurement bindings for all 60 pinned models.
+The browser reads it before checking live force readings and saved
+model comparisons. The generator creates the report once per fresh
+qualification worktree.

@@ -27,11 +27,12 @@ test('ordinary wheel, freefall, and rollback preserve the normal load boundary',
 import {readFileSync} from 'node:fs';
 const coreSource=readFileSync(new URL('../overlay/scratch-gui/src/lib/bw-sim/physics/jolt-core.js',import.meta.url),'utf8');
 const protocolSource=readFileSync(new URL('../overlay/scratch-gui/src/lib/bw-sim/sim-worker-protocol.js',import.meta.url),'utf8');
-const captureSource=coreSource.slice(coreSource.indexOf('const capture = (id,'),coreSource.indexOf('                for (const [id, e] of hingeMap) capture'));
-const capture=(off,velocity,lambda,limit,angular=true)=>{
-    const dynamics={};const constraint={GetTotalLambdaMotor:()=>lambda,GetMotorState:()=>off?0:1,GetTotalLambdaRotationLimits:()=>limit,GetTotalLambdaPositionLimits:()=>limit};
-    Function('dynamics','dtFixed','timeSteps','J','entry','constraint','angular',`${captureSource};capture('j',entry,constraint,angular);`)(dynamics,0.01,2,{EMotorState_Off:0},{velocity,mode:off?'coast':'velocity'},constraint,angular);
-    return dynamics.j;
+import {jointEffort} from '../overlay/scratch-gui/src/lib/bw-sim/physics/motion-precision.js';
+const capture = (off, velocity, lambda, limit, angular = true) => {
+    const entry = {velocity, stepStartVelocity: 0, mode: off ? 'coast' : 'velocity'};
+    const constraint = {GetTotalLambdaMotor: () => lambda, GetMotorState: () => off ? 0 : 1,
+        GetTotalLambdaRotationLimits: () => limit, GetTotalLambdaPositionLimits: () => limit};
+    return jointEffort({EMotorState_Off: 0}, entry, constraint, angular, 0.02, 0.01);
 };
 test('actual fixed-step capture separates signed motor, passive and limit effort and matching power',()=>{
     const d=capture(false,-2,-0.03,0.04);assert.equal(d.motorTorqueNm,-3);assert.equal(d.motorPowerW,6);assert.equal(d.limitTorqueNm,4);assert.equal(d.passiveTorqueNm,0);assert.equal(d.t,0.02);assert.equal(d.stepSeconds,0.01);

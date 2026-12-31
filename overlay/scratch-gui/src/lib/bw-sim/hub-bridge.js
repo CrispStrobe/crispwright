@@ -130,7 +130,7 @@ const disposeBridge = bridge => {
 export class SimHubBridge {
     /**
      * @param {object} options
-     * @param {object} options.core a physics core from createPhysicsCore (stepHz must be 1000 / STEP_MS)
+     * @param {object} options.core a physics core from createPhysicsCore (an integral number of steps per controller tick)
      * @param {object} options.mechanism the CompiledMechanism the core runs
      * @param {{hub: object, body: string}[]} [options.hubs] the VirtualHubs and the bodies that carry them
      * @param {object} [options.hubState] instead of `hubs`: one hub state of `profile`'s family
@@ -144,6 +144,12 @@ export class SimHubBridge {
         registry = hubRegistry, stepMs = STEP_MS}) {
         this.core = core;
         this.stepMs = stepMs;
+        // Variable contact slices can put the endpoint velocity on either
+        // side of an impact. For a conditioned gear train use the encoder
+        // displacement over the whole tick, including all its native steps.
+        // Keep one sampling method through approach, impact and release.
+        const steps = core.conditionedGearHz * stepMs / 1000;
+        this.intervalEncoder = steps > 0 && Number.isInteger(steps);
         this.mechanism = mechanism;
         this.robotBodies = mechanism.bodies.filter(b => b.motion === 'dynamic').map(b => b.id);
         this.accumulator = 0;
@@ -242,7 +248,9 @@ export class SimHubBridge {
         const out = [];
         for (const [port, m] of h.motors) {
             const {angle, velocity} = this.core.jointState(m.joint);
-            out.push({port, kind: 'encoder', angleRad: angle, deltaRad: angle - m.angle, radPerSec: velocity});
+            const deltaRad = angle - m.angle;
+            const radPerSec = this.intervalEncoder ? deltaRad * 1000 / this.stepMs : velocity;
+            out.push({port, kind: 'encoder', angleRad: angle, deltaRad, radPerSec});
             m.angle = angle;
         }
         return out;

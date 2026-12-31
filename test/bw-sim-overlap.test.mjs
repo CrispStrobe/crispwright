@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {collidersOf, primitivesOverlap, partOverlaps} from '../overlay/scratch-gui/src/lib/bw-sim/editor/overlap.js';
+import {collidersOf, primitivesOverlap, partOverlaps, projectionRadius} from '../overlay/scratch-gui/src/lib/bw-sim/editor/overlap.js';
 import {snapCandidates} from '../overlay/scratch-gui/src/lib/bw-sim/editor/snap.js';
 import {compile} from '../overlay/scratch-gui/src/lib/bw-sim/mech/compile.js';
 import {buildGraph} from '../overlay/scratch-gui/src/lib/bw-sim/mech/graph.js';
@@ -157,4 +157,53 @@ test('6. S1 driving base: no part overlaps any part it is not connected to', () 
         if (overlaps.length) overlapsFound.push({part: part.id, overlaps});
     }
     assert.equal(overlapsFound.length, 0, `driving base should have no non-connected overlaps, found ${overlapsFound.length}: ${JSON.stringify(overlapsFound)}`);
+});
+
+test('a slight tilt still projects the rim when the axial dot product rounds to one', () => {
+    const theta = 8e-9;
+    const wheel = {axis:[Math.sin(theta),Math.cos(theta),0],radius:28,halfHeight:7};
+    assert.equal(wheel.axis[1],1);
+    const reach = 7*Math.cos(theta)+28*Math.sin(theta);
+    for (const sign of [-1,1]) {
+        assert.ok(Math.abs(projectionRadius(wheel,[0,sign,0])-reach) < 1e-12);
+    }
+});
+
+test('flat caps, rims and containment agree in LDraw and metre coordinates', () => {
+    for (const scale of [1,0.0004]) {
+        const pos = (x,y,z=0) => [x*scale,y*scale,z*scale];
+        const cyl = {shape:'cylinder',centre:pos(0,0),radius:10*scale,halfHeight:4*scale,axis:[0,1,0]};
+        const sphere = (x,y,r=2) => ({shape:'sphere',radius:r*scale,centre:pos(x,y)});
+        const block = {shape:'box',centre:pos(0,0),axes:[[1,0,0],[0,1,0],[0,0,1]],halfExtents:pos(10,4,10)};
+        const check = (a,b,hit) => {
+            assert.equal(primitivesOverlap(a,b,0.5*scale),hit);
+            assert.equal(primitivesOverlap(b,a,0.5*scale),hit);
+        };
+        check(sphere(0,7),cyl,false);
+        check(sphere(0,5.5),cyl,false);
+        check(sphere(0,5.4),cyl,true);
+        check(sphere(11,5),cyl,true);
+        check(sphere(11.1,5.1),cyl,false);
+        check(sphere(11.6,0),cyl,false);
+        check(sphere(11.4,0),cyl,true);
+        check(sphere(0,0,0.1),cyl,true);
+        check(sphere(0,0,0.1),block,true);
+        check({...cyl,radius:0.1*scale},block,true);
+        check({...cyl,centre:pos(19.49995,0)},cyl,true);
+        check({...cyl,centre:pos(19.49995,0)},block,true);
+    }
+});
+
+test('differential car at 12.8625 s: an oblique front tyre clears its tie rod, moving the rod into the tyre still collides', () => {
+    // Measured midway between the 12.845 and 12.880 s poses at 300°/s on A.
+    // The oriented square around this tyre intersects the rod.
+    const rod = {shape:'box', centre:[-0.0628341,0.0279112,-0.7769523],halfExtents:[0.0036,0.004,0.0196],
+        axes:[[0.431892663,-0.001301171,0.901924074],[-0.000710176,-0.999999140,-0.001102587],
+            [0.901924733,-0.000164325,-0.431893216]]};
+    const tyre = {shape:'cylinder',centre:[-0.0708983,-0.0001201,-0.7442847],
+        axis:[0.962290429,-0.000300197,-0.272023968],radius:0.028,halfHeight:0.007};
+    for (const [part,expected] of [[rod,false],[{...rod,centre:tyre.centre},true]]) {
+        assert.equal(primitivesOverlap(part,tyre,0.0002),expected);
+        assert.equal(primitivesOverlap(tyre,part,0.0002),expected);
+    }
 });

@@ -22,6 +22,8 @@
 // worker (part-meta/catalog-parts.js), kept on this device and put in the same
 // CATALOG. BW_REMOTE_PARTS_POLICY=deny (webpack.config.js) builds an app without it.
 
+import arm from './benchmarks/8-24-stalled.json';
+import {startBench, stopOffsets, stopSpeeds} from './benchmarks/gear-bench.js';
 import CORE_PARTS from './part-meta/parts.json?core';
 import {catalogFrom} from './sim-session.js';
 import {createLazyCatalog} from './model/lazy-catalog.js';
@@ -85,6 +87,14 @@ const parts = createLazyCatalog({
 export const CATALOG = parts.catalog;
 /** Loads the rest of the catalogue into CATALOG, once: Build (the palette) calls it when it opens. */
 export const loadFullCatalog = parts.loadFullCatalog;
+
+export const gearBench = {
+    stopOffsets, stopSpeeds,
+    start: (settings, finish) => startBench({
+        parts: arm.parts, catalog: CATALOG, loadFullCatalog,
+        makeWorker: () => new Worker(/* webpackChunkName: "bw-sim-gear-bench" */ new URL('./benchmarks/gear-bench-worker.js', import.meta.url))
+    }, settings, finish)
+};
 
 // ---- the LDraw catalogue ("+") ----------------------------------------------------
 

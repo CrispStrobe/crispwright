@@ -43,6 +43,9 @@ import {deviceModels, validateDeviceModel, SPIKE_SENSOR_DEVICE} from './devices/
 /** Metres per LDraw unit. */
 export const LDU_M = 0.0004;
 
+// The rope solver has a 2 mm lower bound, equivalent to 5 LDU.
+export const validHoistStop = (value, length) => Number.isFinite(value) && value >= 5 && value < length;
+
 /** Gear pitch radius in LDU. Technic gears are module 1 (pitch diameter in mm
  *  = tooth count), so r = teeth/2 mm = teeth · 1.25 LDU: 8T → 10, 24T → 30,
  *  and 8T + 24T mesh at 40 LDU = 2 holes apart. */
@@ -245,7 +248,7 @@ export const restitutionOf = (a, b) => {
  *   parts: {id: string, part: string, color?: number, position: Vec3, rotation: Mat3, port?: string}[],
  *   groups?: {id: string, name: string, parts: string[]}[],
  *   belts?: {id: string, band: string, around: string[]}[],
- *   ropes?: {id: string, lengthLdu: number, around: string[]}[],
+ *   ropes?: {id: string, lengthLdu: number, minFreeLdu?: number, around: string[]}[],
  *   hoses?: {id: string, a: {part: string, port: string}, b: {part: string, port: string}}[],
  *   decor?: {part: string, color: number, position: number[], matrix: number[]}[],
  *   files?: {[name: string]: string}
@@ -260,7 +263,8 @@ export const restitutionOf = (a, b) => {
  *
  * `ropes` are strings from a winch drum over sheaves to a hook (docs/ROBOT-LAB-UX.md §15):
  * `around` [drum, sheave…, hook], `lengthLdu` the string's length. In LDraw text each is a
- * `0 !BW ROPE <id> <lengthLdu> <drum> <sheave…> <hook>` line.
+ * `0 !BW ROPE <id> <lengthLdu> <drum> <sheave…> <hook>` line. Optional `0 !BW HOIST_STOP <id> <minFreeLdu>`
+ * cuts winding drive as the final segment reaches that length.
  *
  * `belts` are rubber bands (docs/ROBOT-LAB-UX.md §12): `band` the LDraw part of its size (85543
  * …), `around` the parts it goes round, in order. LDraw draws no stretched band, so in LDraw
@@ -825,6 +829,9 @@ export const validatePlacedModel = (model, catalog) => {
             const partIds = new Set(model.parts.map(pr => pr.id));
             for (const r of model.ropes) {
                 const wr = `model.ropes[${r?.id}]`;
+                if (r?.minFreeLdu !== undefined && !validHoistStop(r.minFreeLdu, r.lengthLdu)) {
+                    out.push(`${wr}.minFreeLdu: at least 5 LDU and shorter than the rope`);
+                }
                 if (!(Number.isFinite(r?.lengthLdu) && r.lengthLdu > 0)) out.push(`${wr}.lengthLdu: a length (LDU)`);
                 if (!Array.isArray(r?.around) || r.around.length < 2) out.push(`${wr}.around: a drum and a hook at least`);
                 else for (const pid of r.around) if (!partIds.has(pid)) out.push(`${wr}.around: unknown part '${pid}'`);
