@@ -645,6 +645,28 @@ test('CrispWright C64 uses the published D64 service for guest writes, append an
         assert.match(new TextDecoder().decode(disk.directoryPrg(0x0801)), /A7 2A/);
         assert.equal(openD64(scratched).fileCount, 1);
     } finally { formatSession.stop(); await formatSession.promise; }
+
+    const savedProgram = await boot({bytes: appended, writable: true},
+        '10 POKE 49152,42\n20 SAVE "0:CODE",8');
+    let withProgram;
+    try {
+        assert.equal(savedProgram.disk.state().drive8Save.error, undefined);
+        withProgram = savedProgram.disk.export();
+        assert.equal(openD64(withProgram).entries[0].name, 'CODE');
+    } finally { savedProgram.stop(); await savedProgram.promise; }
+
+    const updatedProgram = await boot({bytes: withProgram, writable: true},
+        '10 POKE 49152,53\n20 SAVE "@0:CODE",8\n30 VERIFY "0:CODE",8');
+    try {
+        assert.equal(updatedProgram.peek(49152), 53);
+        assert.equal(updatedProgram.disk.state().drive8Save.error, undefined);
+        assert.equal(updatedProgram.disk.state().drive8.verified, true);
+        const disk = openD64(updatedProgram.disk.export());
+        assert.equal(disk.fileCount, 2);
+        assert.equal(disk.entries[0].name, 'CODE');
+        assert.notDeepEqual(disk.readPrg(1), openD64(withProgram).readPrg(1));
+        assert.equal(new TextDecoder().decode(disk.readSequential('NOTES')), 'ALPHA\rBETA\r');
+    } finally { updatedProgram.stop(); await updatedProgram.promise; }
 });
 
 test('CrispWright CPC Code assembly writes the mounted DSK through drive A', async () => {

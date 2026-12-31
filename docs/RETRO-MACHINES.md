@@ -66,7 +66,10 @@ the mounted image into the new session.
 Drive 8 supports LOAD, VERIFY, SAVE and filtered directory listings. It also
 supports sequential reads and writes, including `OPEN 2,8,2,"0:NOTES,A"`
 to append and `OPEN 2,8,2,"@0:NOTES,S,W"` to replace an unlocked SEQ file.
-`CLOSE 2` commits output. Imported images stay intact.
+`CLOSE 2` commits output. Use `0:NAME` with `LOAD`, `VERIFY` and `SAVE`
+to name drive 0 explicitly. `SAVE"@0:NAME",8` replaces an unlocked PRG on
+a writable working copy. A failed replacement leaves the old PRG in place.
+Imported images stay intact.
 
 Use `OPEN 15,8,15` and `INPUT#15,E,M$,T,S` to read DOS status. On a
 writable copy, `PRINT#15,"R0:NEW=OLD"` renames an unlocked file when
