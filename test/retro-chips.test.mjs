@@ -754,6 +754,31 @@ test('CrispWright C64 uses the published D64 service for guest writes, append an
     try {
         assert.equal(runPrg.peek(49154), 42);
     } finally { runPrg.stop(); await runPrg.promise; }
+
+    const closeDrive = await boot({bytes: original, writable: true}, [
+        '10 OPEN15,8,15',
+        '20 OPEN2,8,2,"FIRST,S,W"', '30 PRINT#2,"ALPHA"',
+        '40 OPEN3,8,3,"SECOND,U,W"', '50 PRINT#3,"BETA"',
+        '60 CLOSE15', '70 OPEN2,8,2,"FIRST,S,R"',
+        '80 INPUT#2,T$:POKE49152,ASC(T$)', '90 CLOSE2'
+    ].join('\n'));
+    try {
+        assert.equal(closeDrive.peek(49152), 65);
+        assert.equal(closeDrive.disk.state().drive8Save.sequence, 2);
+        const disk = openD64(closeDrive.disk.export());
+        assert.equal(new TextDecoder().decode(disk.readSequential('FIRST')), 'ALPHA\r');
+        assert.equal(new TextDecoder().decode(disk.readDataFile('SECOND,U')), 'BETA\r');
+        assert.equal(openD64(original).fileCount, 0);
+    } finally { closeDrive.stop(); await closeDrive.promise; }
+
+    const clall = await boot({bytes: original, writable: true}, [
+        '10 OPEN2,8,2,"NOTES,S,W"', '20 PRINT#2,"OLD"', '30 SYS65511',
+        '40 OPEN2,8,2,"NOTES,S,W"', '50 PRINT#2,"NEW"', '60 CLOSE2'
+    ].join('\n'));
+    try {
+        const disk = openD64(clall.disk.export());
+        assert.equal(new TextDecoder().decode(disk.readSequential('NOTES')), 'NEW\r');
+    } finally { clall.stop(); await clall.promise; }
 });
 
 test('CrispWright CPC Code assembly writes the mounted DSK through drive A', async () => {

@@ -71,7 +71,10 @@ support SEQ and USR output. Use `OPEN 2,8,2,"0:NOTES,A"` to append or
 Use `U` for USR or `P` for PRG output. When creating or replacing a PRG,
 write its low and high load-address bytes before the payload. Appending
 adds payload bytes after the existing data. `CLOSE 2` commits output.
-A second writer to the same filename is refused until the channel closes. Use `0:NAME` with `LOAD`, `VERIFY` and `SAVE`
+A second writer to the same filename is refused until the channel closes.
+Closing the DOS command channel closes the other drive 8 channels and
+commits valid pending writes. KERNAL CLALL discards the buffered output
+and releases the filenames for later use. Use `0:NAME` with `LOAD`, `VERIFY` and `SAVE`
 to name drive 0 explicitly. `SAVE"@0:NAME",8` replaces an unlocked PRG on
 a writable working copy. A failed replacement leaves the old PRG in place.
 Imported images stay intact.
