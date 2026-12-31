@@ -68,8 +68,10 @@ supports reads of closed SEQ, PRG and USR files. Use `OPEN 2,8,2,"0:CODE,P,R"`
 to read a PRG as a byte stream, including its load address. Writable images
 support SEQ and USR output. Use `OPEN 2,8,2,"0:NOTES,A"` to append or
 `OPEN 2,8,2,"@0:NOTES,S,W"` to replace an unlocked SEQ file.
-Use the explicit `U` type for creating, appending to, or replacing USR files.
-`CLOSE 2` commits output. Use `0:NAME` with `LOAD`, `VERIFY` and `SAVE`
+Use `U` for USR or `P` for PRG output. When creating or replacing a PRG,
+write its low and high load-address bytes before the payload. Appending
+adds payload bytes after the existing data. `CLOSE 2` commits output.
+A second writer to the same filename is refused until the channel closes. Use `0:NAME` with `LOAD`, `VERIFY` and `SAVE`
 to name drive 0 explicitly. `SAVE"@0:NAME",8` replaces an unlocked PRG on
 a writable working copy. A failed replacement leaves the old PRG in place.
 Imported images stay intact.

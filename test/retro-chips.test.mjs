@@ -731,6 +731,29 @@ test('CrispWright C64 uses the published D64 service for guest writes, append an
         assert.equal(disk.readSequential('USER'), undefined);
         assert.deepEqual(disk.readPrg(1), openD64(withProgram).readPrg(1));
     } finally { user.stop(); await user.promise; }
+
+    const program = await boot({bytes: original, writable: true}, [
+        '10 OPEN2,8,2,"CODE,P,W"',
+        '20 PRINT#2,CHR$(0);CHR$(192);',
+        '30 PRINT#2,CHR$(169);CHR$(42);',
+        '40 CLOSE2',
+        '50 OPEN2,8,2,"CODE,P,A"',
+        '60 PRINT#2,CHR$(141);CHR$(2);',
+        '70 PRINT#2,CHR$(192);CHR$(96);',
+        '80 CLOSE2'
+    ].join('\n'));
+    let programDisk;
+    try {
+        assert.equal(program.disk.state().drive8Save.type, 'PRG');
+        programDisk = program.disk.export();
+        assert.deepEqual(openD64(programDisk).readPrg(1), Uint8Array.of(0, 192, 169, 42, 141, 2, 192, 96));
+        assert.equal(openD64(original).fileCount, 0);
+    } finally { program.stop(); await program.promise; }
+
+    const runPrg = await boot({bytes: programDisk, writable: false}, '10 LOAD"CODE",8,1\n20 SYS49152');
+    try {
+        assert.equal(runPrg.peek(49154), 42);
+    } finally { runPrg.stop(); await runPrg.promise; }
 });
 
 test('CrispWright CPC Code assembly writes the mounted DSK through drive A', async () => {
