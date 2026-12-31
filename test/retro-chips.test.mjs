@@ -779,6 +779,26 @@ test('CrispWright C64 uses the published D64 service for guest writes, append an
         const disk = openD64(clall.disk.export());
         assert.equal(new TextDecoder().decode(disk.readSequential('NOTES')), 'NEW\r');
     } finally { clall.stop(); await clall.promise; }
+
+    const sectorRead = await boot({bytes: original, writable: false}, [
+        '10 OPEN7,8,2,"#":OPEN15,8,15',
+        '20 PRINT#15,"U1:2 0 18 0"',
+        '30 GET#7,T$:POKE49152,ASC(T$)',
+        '40 PRINT#15,"B-P:2,144"',
+        '50 GET#7,T$:POKE49153,ASC(T$)',
+        '60 PRINT#15,"B-P:2,255"',
+        '70 GET#7,T$:POKE49154,ST',
+        '80 PRINT#15,"U1:2 0 18 19"',
+        '90 INPUT#15,E,M$,T,S:POKE49155,E',
+        '100 CLOSE15'
+    ].join('\n'));
+    try {
+        assert.deepEqual([49152, 49153, 49154, 49155].map(address => sectorRead.peek(address)),
+            [18, 67, 64, 66]);
+        assert.equal(sectorRead.disk.state().drive8Dos.sector, 19);
+        assert.equal(sectorRead.disk.state().drive8Save, undefined);
+        assert.deepEqual(sectorRead.disk.snapshot().bytes, original);
+    } finally { sectorRead.stop(); await sectorRead.promise; }
 });
 
 test('CrispWright CPC Code assembly writes the mounted DSK through drive A', async () => {

@@ -88,8 +88,10 @@ file count in `T`. `N0:TITLE,ID` formats the working copy with a
 two-character disk ID. Omit the ID to clear the directory and allocation
 map while retaining the existing ID and data-sector bytes. `V0` frees allocated blocks outside the directory
 and closed files on a supported writable D64, including manually reserved
-blocks. The channel also supports `I0` and `UJ`. Physical IEC and raw
-block commands remain pending.
+blocks. The channel also supports `I0` and `UJ`. To inspect a sector,
+open a read buffer with `OPEN 2,8,2,"#"`. Send `U1:2 0 18 0` to the DOS
+channel to read track 18 sector 0, then `B-P:2,144` to start reading at byte
+144 with `GET#2`. Physical IEC and raw sector writes remain pending.
 
 The Chips distribution manifest records the exact upstream artifact. The D64
 reader, allocator and host KERNAL service are shared with CrispEmu. The
