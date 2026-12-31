@@ -621,7 +621,7 @@ test('CrispWright C64 uses the published D64 service for guest writes, append an
 
     const scratchSession = await boot({bytes: appended, writable: true}, [
         '10 OPEN 15,8,15,"C0:COPY=NOTES"',
-        '20 PRINT#15,"S0:N*"',
+        '20 PRINT#15,"S0:N*,0:NOTES"',
         '30 INPUT#15,E,M$,T,S',
         '40 POKE 49152,E:POKE 49153,T:CLOSE 15'
     ].join('\n'));
@@ -667,6 +667,19 @@ test('CrispWright C64 uses the published D64 service for guest writes, append an
         assert.notDeepEqual(disk.readPrg(1), openD64(withProgram).readPrg(1));
         assert.equal(new TextDecoder().decode(disk.readSequential('NOTES')), 'ALPHA\rBETA\r');
     } finally { updatedProgram.stop(); await updatedProgram.promise; }
+
+    const reserved = withProgram.slice();
+    const trackOneBam = 0x16504;
+    reserved[trackOneBam]--;
+    reserved[trackOneBam + 3] &= ~1;
+    const beforeValidate = reserved.slice();
+    const validated = await boot({bytes: reserved, writable: true}, '10 OPEN 15,8,15,"V0"\n20 CLOSE 15');
+    try {
+        assert.equal(validated.disk.state().drive8Dos.code, 0);
+        assert.equal(validated.disk.state().drive8Save.blocks, 1);
+        assert.deepEqual(validated.disk.export(), withProgram);
+        assert.deepEqual(reserved, beforeValidate);
+    } finally { validated.stop(); await validated.promise; }
 });
 
 test('CrispWright CPC Code assembly writes the mounted DSK through drive A', async () => {

@@ -73,10 +73,13 @@ Imported images stay intact.
 
 Use `OPEN 15,8,15` and `INPUT#15,E,M$,T,S` to read DOS status. On a
 writable copy, `PRINT#15,"R0:NEW=OLD"` renames an unlocked file when
-data channels are closed. `C0:NEW=OLD` copies a closed file, `S0:PATTERN`
-scratches unlocked matches and reports the count in `T`, and `N0:TITLE,ID`
-formats the working copy with a two-character disk ID. The channel also
-supports `I0` and `UJ`. Physical IEC and raw block commands remain pending.
+data channels are closed. `C0:NEW=OLD` copies a closed file, and
+`S0:PATTERN,OTHER` scratches unlocked matches and reports the distinct
+file count in `T`. `N0:TITLE,ID` formats the working copy with a
+two-character disk ID. `V0` frees allocated blocks outside the directory
+and closed files on a supported writable D64, including manually reserved
+blocks. The channel also supports `I0` and `UJ`. Physical IEC and raw
+block commands remain pending.
 
 The Chips distribution manifest records the exact upstream artifact. The D64
 reader, allocator and host KERNAL service are shared with CrispEmu. The
