@@ -66,8 +66,12 @@ the mounted image into the new session.
 Drive 8 supports LOAD, VERIFY, SAVE and filtered directory listings. It also
 supports sequential reads and writes, including `OPEN 2,8,2,"0:NOTES,A"`
 to append and `OPEN 2,8,2,"@0:NOTES,S,W"` to replace an unlocked SEQ file.
-`CLOSE 2` commits output. Imported images stay intact. Physical IEC and DOS
-command channels remain separate work.
+`CLOSE 2` commits output. Imported images stay intact.
+
+Use `OPEN 15,8,15` and `INPUT#15,E,M$,T,S` to read DOS status. On a
+writable copy, `PRINT#15,"R0:NEW=OLD"` renames an unlocked file when
+data channels are closed. The channel also supports `I0` and `UJ`.
+Physical IEC, scratch, format and raw block commands remain pending.
 
 The Chips distribution manifest records the exact upstream artifact. The D64
 reader, allocator and host KERNAL service are shared with CrispEmu. The

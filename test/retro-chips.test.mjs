@@ -603,6 +603,21 @@ test('CrispWright C64 uses the published D64 service for guest writes, append an
         assert.equal(session.disk.catalog().writable, false);
         assert.throws(() => session.disk.export(), /writable/);
     } finally { session.stop(); await session.promise; }
+
+    const command = '10 OPEN 15,8,15,"R0:NEW=NOTES"\n20 INPUT#15,E,M$,T,S\n30 POKE 49152,E:CLOSE 15';
+    const protectedSession = await boot({bytes: appended, writable: false}, command);
+    try {
+        assert.equal(protectedSession.peek(49152), 26);
+        assert.equal(protectedSession.disk.state().drive8Dos.code, 26);
+    } finally { protectedSession.stop(); await protectedSession.promise; }
+    const writableSession = await boot({bytes: appended, writable: true}, command);
+    try {
+        assert.equal(writableSession.disk.state().drive8Dos.code, 0);
+        const renamed = openD64(writableSession.disk.export());
+        assert.equal(new TextDecoder().decode(renamed.readSequential('NEW')), 'ALPHA\rBETA\r');
+        assert.equal(renamed.readSequential('NOTES'), undefined);
+        assert.equal(read(appended), 'ALPHA\rBETA\r');
+    } finally { writableSession.stop(); await writableSession.promise; }
 });
 
 test('CrispWright CPC Code assembly writes the mounted DSK through drive A', async () => {
