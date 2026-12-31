@@ -706,6 +706,31 @@ test('CrispWright C64 uses the published D64 service for guest writes, append an
         assert.deepEqual(snapshot.subarray(0, 0x16500), joinedDisk.subarray(0, 0x16500));
         assert.equal(openD64(joinedDisk).fileCount, 3);
     } finally { cleared.stop(); await cleared.promise; }
+
+    const readPrg = await boot({bytes: withProgram, writable: false}, [
+        '10 OPEN2,8,2,"0:CODE,P,R"',
+        '20 GET#2,L$:GET#2,H$:CLOSE2',
+        '30 POKE49152,ASC(L$):POKE49153,ASC(H$)'
+    ].join('\n'));
+    try {
+        assert.equal(readPrg.peek(49152), 1);
+        assert.equal(readPrg.peek(49153), 8);
+    } finally { readPrg.stop(); await readPrg.promise; }
+
+    const user = await boot({bytes: withProgram, writable: true}, [
+        '10 OPEN3,8,3,"USER,U,W"', '20 PRINT#3,"ALPHA"', '30 CLOSE3',
+        '40 OPEN3,8,3,"0:USER,U,A"', '50 PRINT#3,"BETA"', '60 CLOSE3',
+        '70 OPEN3,8,3,"USER,U,R"', '80 INPUT#3,T$',
+        '90 POKE49154,ASC(T$):CLOSE3'
+    ].join('\n'));
+    try {
+        assert.equal(user.peek(49154), 65);
+        assert.equal(user.disk.state().drive8Save.type, 'USR');
+        const disk = openD64(user.disk.export());
+        assert.equal(new TextDecoder().decode(disk.readDataFile('USER,U,R')), 'ALPHA\rBETA\r');
+        assert.equal(disk.readSequential('USER'), undefined);
+        assert.deepEqual(disk.readPrg(1), openD64(withProgram).readPrg(1));
+    } finally { user.stop(); await user.promise; }
 });
 
 test('CrispWright CPC Code assembly writes the mounted DSK through drive A', async () => {

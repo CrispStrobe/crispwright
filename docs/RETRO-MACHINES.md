@@ -64,8 +64,11 @@ that accesses it at startup. Rerunning from the live C64 Code session carries
 the mounted image into the new session.
 
 Drive 8 supports LOAD, VERIFY, SAVE and filtered directory listings. It also
-supports sequential reads and writes, including `OPEN 2,8,2,"0:NOTES,A"`
-to append and `OPEN 2,8,2,"@0:NOTES,S,W"` to replace an unlocked SEQ file.
+supports reads of closed SEQ, PRG and USR files. Use `OPEN 2,8,2,"0:CODE,P,R"`
+to read a PRG as a byte stream, including its load address. Writable images
+support SEQ and USR output. Use `OPEN 2,8,2,"0:NOTES,A"` to append or
+`OPEN 2,8,2,"@0:NOTES,S,W"` to replace an unlocked SEQ file.
+Use the explicit `U` type for creating, appending to, or replacing USR files.
 `CLOSE 2` commits output. Use `0:NAME` with `LOAD`, `VERIFY` and `SAVE`
 to name drive 0 explicitly. `SAVE"@0:NAME",8` replaces an unlocked PRG on
 a writable working copy. A failed replacement leaves the old PRG in place.
