@@ -680,6 +680,32 @@ test('CrispWright C64 uses the published D64 service for guest writes, append an
         assert.deepEqual(validated.disk.export(), withProgram);
         assert.deepEqual(reserved, beforeValidate);
     } finally { validated.stop(); await validated.promise; }
+
+    const joined = await boot({bytes: appended, writable: true}, [
+        '10 OPEN15,8,15,"C0:SECOND=NOTES"',
+        '20 PRINT#15,"C0:FULL=0:NOTES,0:SECOND"',
+        '30 CLOSE15'
+    ].join('\n'));
+    let joinedDisk;
+    try {
+        assert.equal(joined.disk.state().drive8Dos.code, 0);
+        joinedDisk = joined.disk.export();
+        const catalog = openD64(joinedDisk);
+        assert.equal(catalog.fileCount, 3);
+        assert.equal(new TextDecoder().decode(catalog.readSequential('FULL')), 'ALPHA\rBETA\rALPHA\rBETA\r');
+    } finally { joined.stop(); await joined.promise; }
+
+    const cleared = await boot({bytes: joinedDisk, writable: true}, '10 OPEN15,8,15,"N0:CLASS"\n20 CLOSE15');
+    try {
+        assert.equal(cleared.disk.state().drive8Dos.code, 0);
+        const snapshot = cleared.disk.export();
+        const catalog = openD64(snapshot);
+        assert.equal(catalog.title, 'CLASS');
+        assert.equal(catalog.fileCount, 0);
+        assert.match(new TextDecoder().decode(catalog.directoryPrg(0x0801)), /01 2A/);
+        assert.deepEqual(snapshot.subarray(0, 0x16500), joinedDisk.subarray(0, 0x16500));
+        assert.equal(openD64(joinedDisk).fileCount, 3);
+    } finally { cleared.stop(); await cleared.promise; }
 });
 
 test('CrispWright CPC Code assembly writes the mounted DSK through drive A', async () => {

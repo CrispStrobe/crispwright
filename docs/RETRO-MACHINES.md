@@ -74,9 +74,11 @@ Imported images stay intact.
 Use `OPEN 15,8,15` and `INPUT#15,E,M$,T,S` to read DOS status. On a
 writable copy, `PRINT#15,"R0:NEW=OLD"` renames an unlocked file when
 data channels are closed. `C0:NEW=OLD` copies a closed file, and
+`C0:NEW=FIRST,SECOND` joins up to four same-type SEQ or USR files.
 `S0:PATTERN,OTHER` scratches unlocked matches and reports the distinct
 file count in `T`. `N0:TITLE,ID` formats the working copy with a
-two-character disk ID. `V0` frees allocated blocks outside the directory
+two-character disk ID. Omit the ID to clear the directory and allocation
+map while retaining the existing ID and data-sector bytes. `V0` frees allocated blocks outside the directory
 and closed files on a supported writable D64, including manually reserved
 blocks. The channel also supports `I0` and `UJ`. Physical IEC and raw
 block commands remain pending.
