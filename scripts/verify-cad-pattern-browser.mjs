@@ -50,7 +50,7 @@ try{
  await page.locator('button[data-command="pattern"]').tap();
  const create=page.getByRole('region',{name:'Pattern body',exact:true});
  await create.getByLabel('Total instances').fill('3');
- const spacing=create.getByLabel('Spacing (mm)');
+ const spacing=create.getByLabel('Spacing (mm)',{exact:true});
  await spacing.fill('12');
  await spacing.blur();
  await create.getByRole('button',{name:'Apply',exact:true}).tap();
