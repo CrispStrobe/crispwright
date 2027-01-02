@@ -3,6 +3,13 @@ import downloadBlob from '../download-blob.js';
 
 export const handheldRetroTitles = Object.freeze({nes: 'CrispNES', c64: 'CrispC64'});
 
+export function handheldHexBuilderUrl (machine) {
+    if (!Object.hasOwn(handheldRetroTitles, machine)) {
+        throw new RangeError('Choose a supported handheld firmware.');
+    }
+    return `./static/${handheldRetroTitles[machine].toLowerCase()}/web/hex-builder.html`;
+}
+
 export async function saveHandheldRetro (machine, board, signal) {
     if (!Object.hasOwn(handheldRetroTitles, machine) || !['microbit', 'pybadge'].includes(board)) {
         throw new RangeError('Choose a supported handheld firmware.');

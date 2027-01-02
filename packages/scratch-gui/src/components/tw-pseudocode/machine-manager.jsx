@@ -47,7 +47,7 @@ import {
     openLibraryXv6, readKim1LibraryTape, readKim1TinyBasicSample, readLibraryCode, readMediaManifest,
     readTaliRecovery, readTaliRecoverySource, saveLibraryPlayer
 } from '../../lib/bw-machines/library-media.js';
-import {handheldRetroTitles, saveHandheldRetro} from '../../lib/bw-machines/handheld-retro.js';
+import {handheldHexBuilderUrl, handheldRetroTitles, saveHandheldRetro} from '../../lib/bw-machines/handheld-retro.js';
 import {chip8RuntimeNotices, loadChip8PulsePanel} from '../../lib/bw-machines/chip8.js';
 import {createTaliWorksheetCode} from '../../lib/bw-machines/tali-recovery.js';
 import {aceKimLicenses, createLibraryAceKim} from '../../lib/bw-machines/ace-kim-library.js';
@@ -1120,16 +1120,23 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
                                         info={/^de/i.test(locale) ?
                                             'Für BBC micro:bit v2 mit ELECFREAKS EF08282 die HEX-Datei auf das USB-Laufwerk MICROBIT kopieren. Für Adafruit PyBadge M4 die UF2-Datei auf das Bootloader-Laufwerk kopieren.' :
                                             'For BBC micro:bit v2 with ELECFREAKS EF08282, copy the HEX file to the MICROBIT USB drive. For Adafruit PyBadge M4, copy the UF2 to its bootloader drive.'}
-                                        actions={['microbit', 'pybadge'].map(board => <button key={board}
-                                            type="button" style={btn} data-testid={`bw-mm-download-${group.kind}-${board}`}
-                                            disabled={launching !== null || lessonBusy !== null}
-                                            onClick={() => launchWithMedia(`${group.kind}-${board}`, async signal => {
-                                                await saveHandheldRetro(group.kind, board, signal);
-                                                if (!signal.aborted) setStatus('');
-                                                return false;
-                                            }, /^de/i.test(locale) ? 'Firmware wird geladen…' : 'Downloading firmware…')}>
-                                            {board === 'microbit' ? 'micro:bit v2 (.hex)' : 'PyBadge (.uf2)'}
-                                        </button>)} />}
+                                        actions={<>
+                                            {['microbit', 'pybadge'].map(board => <button key={board}
+                                                type="button" style={btn} data-testid={`bw-mm-download-${group.kind}-${board}`}
+                                                disabled={launching !== null || lessonBusy !== null}
+                                                onClick={() => launchWithMedia(`${group.kind}-${board}`, async signal => {
+                                                    await saveHandheldRetro(group.kind, board, signal);
+                                                    if (!signal.aborted) setStatus('');
+                                                    return false;
+                                                }, /^de/i.test(locale) ? 'Firmware wird geladen…' : 'Downloading firmware…')}>
+                                                {board === 'microbit' ? 'micro:bit v2 (.hex)' : 'PyBadge (.uf2)'}
+                                            </button>)}
+                                            <a style={{...btn, textDecoration: 'none'}} target="_blank" rel="noopener noreferrer"
+                                                data-testid={`bw-mm-hex-builder-${group.kind}`}
+                                                href={handheldHexBuilderUrl(group.kind)}>
+                                                {/^de/i.test(locale) ? 'micro:bit .hex packen' : 'Build micro:bit .hex'}
+                                            </a>
+                                        </>} />}
                                     {group.pdp11 && <MachineEntry title={pdp11('title')} infoPrefix={infoPrefix}
                                         info={<>{pdp11('info')} {pdp11('credit')}</>} actions={<>
                                             {mediaAllowed && <button type="button" style={primary} data-testid="bw-mm-pdp11-run"

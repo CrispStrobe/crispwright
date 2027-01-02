@@ -37,3 +37,27 @@ test('CrispC64 boots open ROMs, runs MIT demo, and saves/restores game state', a
         c64.close();
     }
 });
+
+test('CrispC64 micro:bit v2 JS .hex builder matches firmware/microbit_v2/pack_hex.py byte-for-byte', async () => {
+    const {execFileSync} = await import('node:child_process');
+    const {mkdtemp, rm} = await import('node:fs/promises');
+    const {tmpdir} = await import('node:os');
+    const {join} = await import('node:path');
+    const {fileURLToPath} = await import('node:url');
+    const {packMicrobitC64Hex} = await import('./microbit-hex.mjs');
+
+    const fwBin = new Uint8Array(await readFile(new URL('../dist/microbit_v2/CrispC64_MicrobitV2_EF08282.bin', import.meta.url)));
+    const pyPacker = fileURLToPath(new URL('../firmware/microbit_v2/pack_hex.py', import.meta.url));
+    const demoPath = fileURLToPath(new URL('../tests/demo_prg/crispc64_demo.prg', import.meta.url));
+    const tmp = await mkdtemp(join(tmpdir(), 'crispc64-hex-'));
+    try {
+        const outHex = join(tmp, 'demo.hex');
+        execFileSync('python3', [pyPacker, demoPath, outHex]);
+        const pyHex = await readFile(outHex, 'ascii');
+        const jsRes = packMicrobitC64Hex(fwBin, demo, 'crispc64_demo.prg');
+        assert.equal(jsRes.hex, pyHex);
+        assert.equal(jsRes.kind, 'prg');
+    } finally {
+        await rm(tmp, {recursive: true, force: true});
+    }
+});

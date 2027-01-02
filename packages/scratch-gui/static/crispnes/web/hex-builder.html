@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>micro:bit v2 .HEX Builder · CrispNES</title>
+  <link rel="stylesheet" href="./hex-builder.css">
+  <script type="module" src="./hex-builder.mjs"></script>
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <div>
+        <h1>CrispNES micro:bit v2 .HEX Builder</h1>
+        <p class="subtitle">
+          Pack 1 to 32 <code>.nes</code> ROMs (up to 400 KB) into a single drag-and-drop
+          <code>.hex</code> for BBC micro:bit v2 + ELECFREAKS EF08282 Arcade Shield — 100% offline in your browser.
+        </p>
+      </div>
+      <div class="hero-actions">
+        <a class="btn" href="./player.html">← Back to Player</a>
+      </div>
+    </header>
+
+    <section class="panel">
+      <div id="dropzone" class="dropzone" tabindex="0" role="region" aria-label="Drop NES ROM files here">
+        <p><strong>Drop <code>.nes</code> files here</strong> or choose them below</p>
+        <div class="actions">
+          <label class="btn primary">
+            Add .nes ROM(s)
+            <input id="rom-files" type="file" accept=".nes" multiple>
+          </label>
+          <button id="add-demo" class="btn" type="button">Add built-in MIT Demo (24 KB)</button>
+          <button id="clear-all" class="btn" type="button" disabled>Clear list</button>
+        </div>
+      </div>
+
+      <div class="meter-row">
+        <div class="meter-labels">
+          <span id="usage-label">0 / 400.0 KB used · 0 / 32 games</span>
+          <span id="fw-label">Loading firmware…</span>
+        </div>
+        <div class="meter-track" aria-hidden="true">
+          <div id="meter-fill" class="meter-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <ul id="rom-list" class="rom-list" aria-label="Packed NES ROMs"></ul>
+      <p id="empty-hint" class="empty-hint">
+        No ROMs added yet. With 2 or more ROMs, the micro:bit boots into an on-screen Game Picker.
+        With 1 ROM, it boots straight into the game.
+      </p>
+
+      <div class="build-bar">
+        <label class="filename-field">
+          Output filename
+          <input id="out-name" type="text" value="crispnes-microbit-pack.hex" spellcheck="false">
+        </label>
+        <button id="build-btn" class="btn primary" type="button" disabled>Download .hex</button>
+      </div>
+
+      <output id="status" class="status" role="status"></output>
+    </section>
+
+    <section class="panel info-grid">
+      <div>
+        <h2>How to flash</h2>
+        <ol>
+          <li>Add your <code>.nes</code> ROMs above (e.g. up to 16 × 24 KB classics or 9 × 40 KB games).</li>
+          <li>Click <strong>Download .hex</strong>.</li>
+          <li>Plug your BBC micro:bit v2 into USB so the <code>MICROBIT</code> drive appears.</li>
+          <li>Drag the downloaded <code>.hex</code> file onto <code>MICROBIT</code> and wait a few seconds.</li>
+        </ol>
+      </div>
+      <div>
+        <h2>EF08282 Controls</h2>
+        <ul>
+          <li><strong>D-Pad / A / B</strong> — NES D-Pad / A / B</li>
+          <li><strong>Tap MENU</strong> — NES START</li>
+          <li><strong>MENU + B</strong> — Save State (green bar, persists across power-off!)</li>
+          <li><strong>MENU + A</strong> — Load State (cyan bar)</li>
+          <li><strong>MENU + micro:bit B</strong> — Open Multi-Game Picker</li>
+          <li><strong>MENU + micro:bit A</strong> — Flip screen 180°</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

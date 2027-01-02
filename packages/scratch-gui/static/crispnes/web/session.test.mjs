@@ -95,3 +95,47 @@ test('JSNES runs the same original cartridge with video, controller input and au
     assert.notDeepEqual(driven.pixels(), idle.pixels());
     assert.ok(driven.audio().length > 500);
 });
+
+test('micro:bit v2 JS .hex builder matches firmware/microbit_v2/pack_hex.py byte-for-byte', async () => {
+    const {execFileSync} = await import('node:child_process');
+    const {mkdtemp, rm} = await import('node:fs/promises');
+    const {tmpdir} = await import('node:os');
+    const {join} = await import('node:path');
+    const {fileURLToPath} = await import('node:url');
+    const {packMicrobitNesHex, MB_NES_MAX_SLOT} = await import('./microbit-hex.mjs');
+
+    const fwBin = new Uint8Array(await readFile(new URL('../dist/microbit_v2/CrispNES_MicrobitV2_EF08282.bin', import.meta.url)));
+    const pyPacker = fileURLToPath(new URL('../firmware/microbit_v2/pack_hex.py', import.meta.url));
+    const demoPath = fileURLToPath(new URL('../tests/demo_rom/crispnes_demo.nes', import.meta.url));
+    const tmp = await mkdtemp(join(tmpdir(), 'crispnes-hex-'));
+    try {
+        // 1-game pack comparison
+        const out1 = join(tmp, 'one.hex');
+        execFileSync('python3', [pyPacker, demoPath, out1]);
+        const pyHex1 = await readFile(out1, 'ascii');
+        const jsRes1 = packMicrobitNesHex(fwBin, [{filename: 'crispnes_demo.nes', bytes: rom}]);
+        assert.equal(jsRes1.hex, pyHex1);
+        assert.equal(jsRes1.games.length, 1);
+
+        // 3-game pack comparison
+        const out3 = join(tmp, 'three.hex');
+        execFileSync('python3', [pyPacker, demoPath, demoPath, demoPath, '-o', out3]);
+        const pyHex3 = await readFile(out3, 'ascii');
+        const jsRes3 = packMicrobitNesHex(fwBin, [
+            {filename: 'crispnes_demo.nes', bytes: rom},
+            {filename: 'crispnes_demo.nes', bytes: rom},
+            {filename: 'crispnes_demo.nes', bytes: rom}
+        ]);
+        assert.equal(jsRes3.hex, pyHex3);
+        assert.equal(jsRes3.games.length, 3);
+        assert.equal(jsRes3.maxPackBytes, MB_NES_MAX_SLOT);
+
+        // Reject invalid header & >400 KB overflow
+        assert.throws(() => packMicrobitNesHex(fwBin, [{filename: 'bad.nes', bytes: new Uint8Array(32)}]), /valid iNES/i);
+        const huge = new Uint8Array(MB_NES_MAX_SLOT + 16);
+        huge.set([0x4E, 0x45, 0x53, 0x1A], 0);
+        assert.throws(() => packMicrobitNesHex(fwBin, [{filename: 'huge.nes', bytes: huge}]), /too large/i);
+    } finally {
+        await rm(tmp, {recursive: true, force: true});
+    }
+});

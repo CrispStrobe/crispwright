@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {test} from 'node:test';
-import {saveHandheldRetro} from '../overlay/scratch-gui/src/lib/bw-machines/handheld-retro.js';
+import {handheldHexBuilderUrl, saveHandheldRetro} from '../overlay/scratch-gui/src/lib/bw-machines/handheld-retro.js';
 
 test('firmware saves use the intended local asset and preserve native file bytes', async t => {
     const originalWindow = globalThis.window;
@@ -44,4 +44,29 @@ test('firmware saves use the intended local asset and preserve native file bytes
     await assert.rejects(saveHandheldRetro('nes', 'microbit'), /Unexpected firmware format/);
     globalThis.fetch = async () => new Response(null, {status: 404});
     await assert.rejects(saveHandheldRetro('c64', 'pybadge'), /HTTP 404/);
+});
+
+test('offline micro:bit .hex builder assets are bundled and pack valid Intel HEX images', async () => {
+    assert.equal(handheldHexBuilderUrl('nes'), './static/crispnes/web/hex-builder.html');
+    assert.equal(handheldHexBuilderUrl('c64'), './static/crispc64/web/hex-builder.html');
+    assert.throws(() => handheldHexBuilderUrl('cpc'), /supported handheld/);
+
+    const {packMicrobitNesHex} = await import('../overlay/scratch-gui/static/crispnes/web/microbit-hex.mjs');
+    const nesFw = new Uint8Array(await readFile(new URL('../overlay/scratch-gui/static/crispnes/dist/microbit_v2/CrispNES_MicrobitV2_EF08282.bin', import.meta.url)));
+    const nesDemo = new Uint8Array(await readFile(new URL('../overlay/scratch-gui/static/crispnes/tests/demo_rom/crispnes_demo.nes', import.meta.url)));
+    const nesPack = packMicrobitNesHex(nesFw, [
+        {filename: 'crispnes_demo.nes', bytes: nesDemo},
+        {filename: 'crispnes_demo.nes', bytes: nesDemo}
+    ]);
+    assert.equal(nesPack.games.length, 2);
+    assert.ok(nesPack.hex.startsWith(':020000040000FA\n'));
+    assert.ok(nesPack.hex.endsWith(':00000001FF\n'));
+
+    const {packMicrobitC64Hex} = await import('../overlay/scratch-gui/static/crispc64/web/microbit-hex.mjs');
+    const c64Fw = new Uint8Array(await readFile(new URL('../overlay/scratch-gui/static/crispc64/dist/microbit_v2/CrispC64_MicrobitV2_EF08282.bin', import.meta.url)));
+    const c64Demo = new Uint8Array(await readFile(new URL('../overlay/scratch-gui/static/crispc64/tests/demo_prg/crispc64_demo.prg', import.meta.url)));
+    const c64Pack = packMicrobitC64Hex(c64Fw, c64Demo, 'crispc64_demo.prg');
+    assert.equal(c64Pack.kind, 'prg');
+    assert.ok(c64Pack.hex.startsWith(':020000040000FA\n'));
+    assert.ok(c64Pack.hex.endsWith(':00000001FF\n'));
 });

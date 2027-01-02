@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>micro:bit v2 .HEX Builder · CrispC64</title>
+  <link rel="stylesheet" href="./hex-builder.css">
+  <script type="module" src="./hex-builder.mjs"></script>
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <div>
+        <h1>CrispC64 micro:bit v2 .HEX Builder</h1>
+        <p class="subtitle">
+          Pack any C64 <code>.prg</code> or <code>.crt</code> (up to 352 KB) into a drag-and-drop
+          <code>.hex</code> for BBC micro:bit v2 + ELECFREAKS EF08282 Arcade Shield — 100% offline in your browser.
+        </p>
+      </div>
+      <div class="hero-actions">
+        <a class="btn" href="./player.html">← Back to Player</a>
+      </div>
+    </header>
+
+    <section class="panel">
+      <div id="dropzone" class="dropzone" tabindex="0" role="region" aria-label="Drop C64 PRG or CRT file here">
+        <p><strong>Drop a <code>.prg</code> or <code>.crt</code> file here</strong> or choose one below</p>
+        <div class="actions">
+          <label class="btn primary">
+            Choose .PRG / .CRT
+            <input id="media-file" type="file" accept=".prg,.crt">
+          </label>
+          <button id="use-demo" class="btn" type="button">Use built-in MIT Demo (.prg)</button>
+        </div>
+      </div>
+
+      <div class="meter-row">
+        <div class="meter-labels">
+          <span id="usage-label">No file selected · 352.0 KB max</span>
+          <span id="fw-label">Loading firmware…</span>
+        </div>
+        <div class="meter-track" aria-hidden="true">
+          <div id="meter-fill" class="meter-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="build-bar">
+        <label class="filename-field">
+          Output filename
+          <input id="out-name" type="text" value="crispc64-microbit.hex" spellcheck="false">
+        </label>
+        <button id="build-btn" class="btn primary" type="button" disabled>Download .hex</button>
+      </div>
+
+      <output id="status" class="status" role="status"></output>
+    </section>
+  </main>
+</body>
+</html>
