@@ -6,6 +6,10 @@ const canvas = byId('screen');
 const context = canvas.getContext('2d');
 const image = context.createImageData(canvas.width, canvas.height);
 const status = byId('status');
+const debug = byId('debug');
+const debugStatus = byId('debug-status');
+const hex = (value, digits = 4) => value.toString(16).toUpperCase().padStart(digits, '0');
+const parseAddress = text => /^[0-9a-f]{1,4}$/i.test(text) ? parseInt(text, 16) : null;
 const demo = new URL('../tests/demo_rom/crispnes_demo.nes', import.meta.url);
 const buttons = new Map([
     ['KeyZ', 0], ['KeyX', 1], ['ShiftLeft', 2], ['ShiftRight', 2], ['Enter', 3],
@@ -48,6 +52,22 @@ function draw() {
     context.putImageData(image, 0, 0);
 }
 
+function inspect() {
+    if (debug.hidden || !cartridge) return;
+    const registers = cartridge.registers();
+    byId('registers').textContent = Object.entries(registers).map(([name, value]) =>
+        name + ' $' + hex(value, name === 'PC' ? 4 : 2)).join('  ');
+    const text = byId('address').value.trim();
+    const start = text ? parseAddress(text) : registers.PC;
+    if (start === null) {
+        byId('memory').textContent = 'Enter a hexadecimal address from 0000 to FFFF.';
+        return;
+    }
+    const length = Math.min(16, 0x10000 - start);
+    const bytes = Array.from({length}, (_, index) => hex(cartridge.peek(start + index), 2));
+    byId('memory').textContent = '$' + hex(start) + '  ' + bytes.join(' ');
+}
+
 function tick(now) {
     if (paused || !cartridge) return;
     const period = 1000 / 60.0988;
@@ -61,6 +81,12 @@ function tick(now) {
         for (const bit of pointers.values()) mask |= 1 << bit;
         for (let i = 0; i < steps; i++) {
             cartridge.step(mask);
+            if (cartridge.breakpointHit()) {
+                pause(true);
+                debugStatus.textContent = 'Breakpoint at $' + hex(cartridge.registers().PC);
+                draw();
+                return;
+            }
             playAudio();
         }
         draw();
@@ -74,7 +100,11 @@ function pause(value) {
     clearAudio();
     lastFrame = undefined;
     byId('pause').textContent = paused ? 'Resume' : 'Pause';
-    if (!paused) frame = requestAnimationFrame(tick);
+    if (paused) inspect();
+    else {
+        if (cartridge?.breakpointHit()) cartridge.stepInstruction();
+        frame = requestAnimationFrame(tick);
+    }
 }
 
 async function load(label, read) {
@@ -92,6 +122,10 @@ async function load(label, read) {
         pointers.clear();
         byId('pause').disabled = byId('reset').disabled = false;
         status.textContent = label;
+        debugStatus.textContent = '';
+        byId('breakpoint').value = '';
+        for (const control of debug.querySelectorAll('button')) control.disabled = false;
+        inspect();
         pause(document.hidden);
     } catch (error) {
         if (id === loadId) status.textContent = error.message;
@@ -125,8 +159,38 @@ byId('reset').onclick = () => {
     cartridge.reset();
     cartridge.step();
     draw();
+    inspect();
     canvas.focus();
 };
+const debugToggle = byId('debug-toggle');
+debugToggle.hidden = new URLSearchParams(location.search).has('embedded');
+debugToggle.onclick = () => {
+    debug.hidden = !debug.hidden;
+    debugToggle.setAttribute('aria-expanded', String(!debug.hidden));
+    inspect();
+};
+byId('step').onclick = () => {
+    pause(true);
+    cartridge.stepInstruction();
+    debugStatus.textContent = 'Stepped one instruction';
+    inspect();
+};
+byId('breakpoint-form').onsubmit = event => {
+    event.preventDefault();
+    const address = parseAddress(byId('breakpoint').value.trim());
+    if (address === null) {
+        debugStatus.textContent = 'Enter a breakpoint from 0000 to FFFF.';
+        return;
+    }
+    cartridge.setBreakpoint(address);
+    debugStatus.textContent = 'Break at $' + hex(address);
+};
+byId('clear-break').onclick = () => {
+    cartridge.setBreakpoint(null);
+    byId('breakpoint').value = '';
+    debugStatus.textContent = 'Breakpoint cleared';
+};
+byId('address').oninput = inspect;
 byId('fullscreen').onclick = async () => {
     try {
         if (document.fullscreenElement) await document.exitFullscreen();

@@ -2250,7 +2250,7 @@ const GUIComponent = props => {
                                             ) : null}
                                             simulatorWidget={
                                                 dockMode === 'controller' && nesSession && nesSession.runtime === controllerRuntime ?
-                                                    <iframe key={nesSession.id} src="./static/crispnes/web/player.html" title="CrispNES" allowFullScreen
+                                                    <iframe key={nesSession.id} src="./static/crispnes/web/player.html?embedded" title="CrispNES" allowFullScreen
                                                         data-testid="bw-nes-player"
                                                         style={{display: 'block', width: '100%', height: '100%', border: 0}} /> :
                                                 dockMode === 'controller' && wiredVideoSelected && wiredDisplay ?

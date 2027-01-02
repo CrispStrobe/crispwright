@@ -80,5 +80,5 @@ test('the bundled NES launches in Controller and has a fresh player on each run'
     assert.match(manager, /nes: kind === 'nes' && onRunNes/);
     assert.match(manager, /data-testid="bw-mm-nes-run"[\s\S]*?onRunNes\(\);\s+closeManager\(\);/);
     assert.match(gui, /onRunNes=\{\(\) => \{[\s\S]*?focusMachineController\(\);\s+setNesSession\(\{runtime: controllerRuntime, id: \+\+nesLaunchId.current\}\);\s+ownedControllerSession.current = \(\) => setNesSession\(null\)/);
-    assert.match(gui, /dockMode === 'controller' && nesSession && nesSession.runtime === controllerRuntime \?\s+<iframe key=\{nesSession.id\} src="\.\/static\/crispnes\/web\/player.html"/);
+    assert.match(gui, /dockMode === 'controller' && nesSession && nesSession.runtime === controllerRuntime \?\s+<iframe key=\{nesSession.id\} src="\.\/static\/crispnes\/web\/player\.html\?embedded"/);
 });

@@ -28,6 +28,12 @@ export async function openCartridge(rom) {
     }
     const width = wasm._cnes_web_fb_width();
     const height = wasm._cnes_web_fb_height();
+    const address = value => {
+        if (!Number.isInteger(value) || value < 0 || value > 0xffff) {
+            throw new RangeError('CPU address must be between $0000 and $FFFF.');
+        }
+        return value;
+    };
     return {
         width,
         height,
@@ -44,6 +50,17 @@ export async function openCartridge(rom) {
             const ptr = wasm._cnes_web_audio_ptr(handle) >>> 1;
             return wasm.HEAP16.subarray(ptr, ptr + wasm._cnes_web_audio_count(handle));
         },
+        registers() {
+            return Object.fromEntries(['PC', 'A', 'X', 'Y', 'SP', 'P'].map((name, id) =>
+                [name, wasm._cnes_web_cpu_reg(handle, id)]));
+        },
+        peek(cpuAddress) { return wasm._cnes_web_mem_read(handle, address(cpuAddress)); },
+        stepInstruction() { return wasm._cnes_web_step_instruction(handle); },
+        setBreakpoint(cpuAddress) {
+            if (cpuAddress == null) wasm._cnes_web_clear_breakpoint(handle);
+            else wasm._cnes_web_set_breakpoint(handle, address(cpuAddress));
+        },
+        breakpointHit() { return Boolean(wasm._cnes_web_stopped(handle)); },
         reset() { wasm._cnes_web_reset(handle); },
         close() { wasm._cnes_web_destroy(handle); }
     };

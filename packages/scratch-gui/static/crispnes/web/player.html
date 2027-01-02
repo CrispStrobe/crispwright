@@ -17,6 +17,7 @@
       <button id="reset" type="button" disabled>Reset</button>
       <button id="sound" type="button" aria-pressed="false">Sound</button>
       <button id="fullscreen" type="button">Full screen</button>
+      <button id="debug-toggle" type="button" aria-expanded="false" aria-controls="debug" hidden>Debugger</button>
       <details>
         <summary aria-label="Controls and license">ⓘ</summary>
         <p>Click the screen for keyboard input. Arrows move, Z and X are A and B, Shift is Select, and Enter is Start.</p>
@@ -36,6 +37,20 @@
       <button data-bit="1" type="button">B</button>
       <button data-bit="0" type="button">A</button>
     </div>
+    <section id="debug" aria-label="CPU debugger" hidden>
+      <div class="toolbar">
+        <button id="step" type="button" disabled>Step instruction</button>
+        <form id="breakpoint-form">
+          <label>Break at <input id="breakpoint" type="text" size="5" maxlength="4" placeholder="FFFF" spellcheck="false"></label>
+          <button type="submit" disabled>Set</button>
+          <button id="clear-break" type="button" disabled>Clear</button>
+        </form>
+        <label>Inspect <input id="address" type="text" size="5" maxlength="4" placeholder="PC" spellcheck="false"></label>
+      </div>
+      <output id="registers" aria-label="CPU registers"></output>
+      <output id="memory" aria-label="CPU memory"></output>
+      <output id="debug-status" role="status"></output>
+    </section>
     <output id="status" role="status"></output>
   </main>
 </body>

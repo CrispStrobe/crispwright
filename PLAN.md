@@ -83,7 +83,6 @@ Each is recorded in the linked notes once decided; agents do not decide these.
 
 ## NES cartridge development — [notes](notes/crispnes.md), [roadmap](docs/NES-AMIGA-ROADMAP.md)
 
-- NES-D1: Pin the MIT CrispNES player and original NROM demo in both consumers, then expose the CPU debugger in CrispEmu. *Done when:* the ROM rebuilds byte for byte and unit and live WebKit tests verify pause, step, breakpoint, resume and memory inspection on the real cartridge.
 - NES-D2: Connect CrispWright Debugger to the same cartridge session that drives Controller. *Done when:* a live Machines launch, dock switch, breakpoint, continued input and Stop work without rebooting or leaking the old session.
 - NES-D3: Qualify ca65/ld65 and CrispLLVM NROM builds and wire Code to Run with ROM-bound maps. *Done when:* real assembly and C fixtures run in the emulator, a C edit changes 42 to 48, and live source breakpoints follow the edit and reject an old map.
 - NES-D4: Add bounded CrispLib tile, sprite, input and sound services and compile a CrispBASIC cartridge. *Done when:* BASIC matches its reference output in the emulator within RAM and vblank budgets, with tested errors for unsupported features.

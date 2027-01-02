@@ -5,6 +5,16 @@ moves here from [PLAN.md](PLAN.md) in the same commit that deletes it there; lan
 detail stays in `notes/`. Detailed commit, CI and ownership evidence remains in Git
 and `LANES.md`.
 
+## 2027-01-02
+
+- NES-D1. Both apps use the same MIT CrispNES runtime and original NROM cartridge.
+  CrispEmu exposes CPU registers, memory inspection, instruction stepping and a
+  breakpoint in the standalone player. The demo rebuilds byte for byte and the
+  live WebKit regression exercises pause, step, breakpoint and resume.
+  [CrispNES a8f0540](https://github.com/CrispStrobe/CrispNES/commit/a8f0540251867666b735130aa02e7ed80fc5776e)
+  · [CrispEmu e29fa7b](https://github.com/CrispStrobe/CrispEmu/commit/e29fa7bb7465fc5084ac2d424e9a9778b925d6bc)
+  · [Qualification](lanes/2027-01-02-crispnes-debug.md)
+
 ## 2026-12-28
 
 - Updated Code's offline ACK package and circuit reference to `1077fe444`.
