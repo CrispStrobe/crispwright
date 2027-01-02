@@ -1084,6 +1084,34 @@ const pseudocodeImporterActions = {
         });
     },
 
+    async runArcadeGalleryGame (entry) {
+        const build = this.beginMakeCodeBuild(() => entry.sourceSha256);
+        if (!build) return;
+        this.setState({busy: true, showArcadeGallery: false, status: this.L.mcRunCompiling(entry.title)});
+        let status;
+        try {
+            const {readArcadeGalleryProject} = await import(
+                /* webpackChunkName: "bw-makecode" */ '../../lib/bw-makecode/arcade-gallery.js');
+            const files = await readArcadeGalleryProject(entry, document.baseURI, {signal: build.signal});
+            if (!build.current()) return;
+            const {compileMakeCode} = await import(
+                /* webpackChunkName: "bw-makecode-pxt" */ '../../lib/bw-makecode/pxt-runtime.js');
+            const result = await compileMakeCode({target: 'arcade', files, signal: build.signal, fetchExtensions: false});
+            if (!build.current()) return;
+            const js = result.outfiles?.['binary.js'];
+            if (!result.success || !js?.trim()) {
+                const diagnostic = result.diagnostics?.[0];
+                throw new Error(diagnostic?.message || 'No Arcade simulator program was produced.');
+            }
+            this.publishMakeCodeProgram({target: 'arcade', js, name: entry.title});
+            status = this.L.arcStarted(0);
+        } catch (error) {
+            status = this.makeCodeFailure(error, 'arcade');
+        } finally {
+            if (build.finish()) this.setState({busy: false, status});
+        }
+    },
+
     async runAsArcade () {
         const build = this.beginMakeCodeBuild(() => this._arcadeReportRevision || 0);
         if (!build) return;

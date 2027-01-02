@@ -94,6 +94,13 @@ Each is recorded in the linked notes once decided; agents do not decide these.
 - Build separate browser packages for the Z80 and Xtensa CrispLLVM targets.
   *Done when:* both load in the browser and pass their checks in docs/LLVM-WASM-ROADMAP.md.
 
+## Licensed MakeCode Arcade gallery
+
+The first CrispWright gallery uses the pinned [source and screenshot catalog](docs/ARCADE-GALLERY.md).
+Review complete games and their asset and dependency grants before adding them.
+Keep Tier B distribution opt-in with its required source and notices.
+Adopt the same catalog in CrispEmu once its Arcade launch route is qualified.
+
 ## MakeCode Arcade audit and failure census — [runbook](notes/makecode-linux-audit.md)
 
 - MC-AUDIT: reproduce the pinned Linux corpus baseline, group first blockers by stage and capability, and re-audit each qualified batch.

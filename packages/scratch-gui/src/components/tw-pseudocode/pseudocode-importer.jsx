@@ -4199,6 +4199,8 @@ class PseudocodeImporter extends React.Component {
         } catch { /* Reporting must not replace the original export/run outcome. */ }
     }
 
+    runArcadeGalleryGame (...args) { return importerAction(this, 'runArcadeGalleryGame', args); }
+
     runAsArcade (...args) { return importerAction(this, 'runAsArcade', args); }
 
     exportArcade (...args) { return importerAction(this, 'exportArcade', args); }
@@ -9956,6 +9958,53 @@ class PseudocodeImporter extends React.Component {
         </details>;
     }
 
+    async openArcadeGallery () {
+        this.setState({actionsOpen: false, showArcadeGallery: true, arcadeGalleryError: ''});
+        if (this.state.arcadeGalleryEntries) return;
+        try {
+            const {readArcadeGallery} = await import(
+                /* webpackChunkName: "bw-makecode" */ '../../lib/bw-makecode/arcade-gallery.js');
+            const arcadeGalleryEntries = await readArcadeGallery(document.baseURI);
+            this.setState({arcadeGalleryEntries});
+        } catch (error) {
+            this.setState({arcadeGalleryError: this.makeCodeFailure(error, 'arcade')});
+        }
+    }
+
+    renderArcadeGallery () {
+        if (!this.state.showArcadeGallery || this.props.isVisible === false) return null;
+        const de = pickLocale(this.props.locale) === 'de';
+        const title = de ? 'Arcade-Galerie' : 'Arcade gallery';
+        const close = () => this.setState({showArcadeGallery: false});
+        const {arcadeGalleryEntries, arcadeGalleryError} = this.state;
+        return createPortal(<dialog aria-label={title} data-testid="bw-arcade-gallery-dialog"
+            ref={node => { if (node && !node.open) node.showModal(); }}
+            onCancel={event => { event.preventDefault(); close(); }}
+            style={{width: 'min(720px, 85vw)', maxHeight: '85vh', overflow: 'auto'}}>
+            <header style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12}}>
+                <strong>{title}</strong>
+                <button type="button" onClick={close}>{de ? 'Schließen' : 'Close'}</button>
+            </header>
+            {arcadeGalleryError && <p role="alert">{arcadeGalleryError}</p>}
+            {!arcadeGalleryEntries && !arcadeGalleryError && <p role="status">{de ? 'Lade Spiele…' : 'Loading games…'}</p>}
+            <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12}}>
+                {(arcadeGalleryEntries || []).map(entry => <article key={entry.id} style={{display: 'flex',
+                    flexDirection: 'column', border: '1px solid #97a6bc', borderRadius: 8, overflow: 'hidden'}}>
+                    <img src={entry.screenshotUrl} alt={de ? `Spielszene aus ${entry.title}` : `${entry.title} gameplay`}
+                        width="160" height="120" style={{width: '100%', height: 'auto', imageRendering: 'pixelated'}} />
+                    <div style={{padding: 10, display: 'flex', flexDirection: 'column', flex: 1, gap: 8}}>
+                        <strong>{entry.title}</strong>
+                        <small style={{flex: 1}}>{entry.instructions}</small>
+                        <small><a href={entry.sourceUrl} target="_blank" rel="noopener noreferrer">{de ? 'Quelle' : 'Source'}</a>
+                            {' · '}<a href={entry.noticeUrl} target="_blank" rel="noopener noreferrer">{entry.license}</a></small>
+                        <button type="button" disabled={this.state.busy} data-arcade-gallery-game={entry.id}
+                            onClick={() => this.runArcadeGalleryGame(entry)}>{de ? 'Spielen' : 'Play'}</button>
+                    </div>
+                </article>)}
+            </div>
+        </dialog>, document.body);
+    }
+
     renderActionMenu (csel, renderCodeControls, renderLanguages, machine, renderDeviceSelect, profileOptions, overflow) {
         const item = {...csel, ...toolStyles(false).button, display: 'flex', alignItems: 'center', justifyContent: 'flex-start',
             width: '100%', boxSizing: 'border-box', textAlign: 'left', cursor: 'pointer', height: 'auto',
@@ -10131,6 +10180,9 @@ class PseudocodeImporter extends React.Component {
                         ) : null}
                     </>}
                     {arcade && <>
+                    <button type="button" onClick={() => this.openArcadeGallery()} data-overflow-action style={item}
+                        data-testid="bw-arcade-gallery-open"><Icon name="example" />
+                        {pickLocale(this.props.locale) === 'de' ? 'Arcade-Galerie' : 'Arcade gallery'}</button>
                     <button type="button" onClick={() => this.runAsArcade()} data-overflow-action style={item}
                         title={this.L.arcRunTitle} disabled={this.state.busy}
                         data-testid="bw-makecode-arcade-run"><Icon name="run" />{this.L.arcRun.replace(/^▶\s*/, '')}</button>
@@ -12210,6 +12262,7 @@ class PseudocodeImporter extends React.Component {
                 {this.renderCodeTargetDialog()}
                 {this.renderCodeIde()}
                 {this.renderPdp11DiskDialog()}
+                {this.renderArcadeGallery()}
                 {this.renderCpcRomDialog()}
                 {this.state.microtronicActive ? (
                     <div style={{minHeight: 0, overflow: 'auto'}} ref={node => { this.machineCodeRoot = node; }}>
