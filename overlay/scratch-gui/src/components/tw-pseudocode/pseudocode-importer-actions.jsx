@@ -422,6 +422,39 @@ const pseudocodeImporterActions = {
         }
     },
 
+    async flashMicrobitHexViaBluetooth (hex, build) {
+        const {isUniversalHex, separateUniversalHex} = await import('@microbit/microbit-universal-hex');
+        const {DEVICE_INFO, PARTIAL_SERVICE, validateUniversalHex, readFlashImage, preparePartialImage,
+            flashPartialImage} =
+            await import(/* webpackChunkName: "bw-microbit-ble-flash" */ '../../lib/bw-microbit/partial-flash.js');
+        if (!build.current()) return;
+        let boardHex = hex.trim();
+        if (isUniversalHex(boardHex)) {
+            validateUniversalHex(boardHex);
+            const v2 = separateUniversalHex(boardHex).filter(({boardId}) =>
+                [0x9903, 0x9904, 0x9905, 0x9906].includes(boardId));
+            if (v2.length !== 1) throw new Error('Choose a HEX file with one micro:bit V2 image.');
+            boardHex = v2[0].hex;
+        }
+        const image = preparePartialImage(readFlashImage(boardHex));
+        const result = await this.writeFirmwareWhenAvailable(build, async () => {
+            this.setState({status: this.L.microbitBluetoothPick});
+            const device = await navigator.bluetooth.requestDevice({
+                filters: [{namePrefix: 'BBC micro:bit'}, {services: [PARTIAL_SERVICE]}],
+                optionalServices: [DEVICE_INFO, PARTIAL_SERVICE]
+            });
+            if (!build.current()) return null;
+            this.setState({status: this.L.microbitBluetoothCheck});
+            return flashPartialImage(device, image, {
+                beforeWrite: build.current,
+                onProgress: fraction => {
+                    if (build.current()) this.setState({status: this.L.microbitBluetoothProgress(Math.floor(fraction * 100))});
+                }
+            });
+        });
+        if (result) return result.bytes ? this.L.microbitBluetoothDone : this.L.microbitBluetoothSame;
+    },
+
     /** Flash a micro:bit V2 over its DAPLink WebUSB interface. */
     async flashMicrobitViaSwd () {
         const readSource = () => this.state.buffers.micropython || '';

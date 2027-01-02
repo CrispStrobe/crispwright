@@ -56,9 +56,9 @@
 
   <!-- CoreBluetooth (btleplug / tauri-plugin-blec) permission prompt. -->
   <key>NSBluetoothAlwaysUsageDescription</key>
-  <string>CrispWright uses Bluetooth to connect to LEGO hubs (SPIKE, Boost, WeDo, Powered-Up, and more).</string>
+  <string>CrispWright uses Bluetooth to send programs to a micro:bit and connect to LEGO hubs.</string>
   <key>NSBluetoothPeripheralUsageDescription</key>
-  <string>CrispWright uses Bluetooth to connect to LEGO hubs (SPIKE, Boost, WeDo, Powered-Up, and more).</string>
+  <string>CrispWright uses Bluetooth to send programs to a micro:bit and connect to LEGO hubs.</string>
 
   <!-- getUserMedia: Video Sensing (camera), the loudness/sound blocks and
        "record a sound" (microphone), and the Speech-to-Text extension. wry's

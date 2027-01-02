@@ -279,6 +279,12 @@ const L10N = {
         microbitNeedFirmware: 'Pick a MicroPython .hex once (from python.microbit.org, or the one that came with the board) — it is kept for this session.',
         microbitFirmwareBad: f => `${f} is not an Intel HEX file.`,
         microbitHexReady: f => `${f} saved. Copy it onto the MICROBIT drive.`,
+        microbitBluetooth: 'Flash HEX over Bluetooth…',
+        microbitBluetoothPick: 'Put your micro:bit V2 in pairing mode and select it.',
+        microbitBluetoothCheck: 'Checking the micro:bit firmware…',
+        microbitBluetoothProgress: percent => `Flashing micro:bit over Bluetooth… ${percent}%`,
+        microbitBluetoothDone: 'Transfer complete. Check that the micro:bit starts your program.',
+        microbitBluetoothSame: 'The micro:bit already has this program.',
         microbitFlash: '⚡ flash the micro:bit',
         microbitFlashTitle: 'Program the board directly over WebUSB (micro:bit V2 only) — no drag-and-drop.',
         microbitFlashPrep: 'Building the .hex to flash…',
@@ -744,6 +750,12 @@ const L10N = {
         microbitNeedFirmware: 'Einmal eine MicroPython-.hex wählen (von python.microbit.org oder die vom Board) — sie bleibt für diese Sitzung gespeichert.',
         microbitFirmwareBad: f => `${f} ist keine Intel-HEX-Datei.`,
         microbitHexReady: f => `${f} gespeichert. Auf das MICROBIT-Laufwerk kopieren.`,
+        microbitBluetooth: 'HEX per Bluetooth übertragen…',
+        microbitBluetoothPick: 'Versetze deinen micro:bit V2 in den Kopplungsmodus und wähle ihn aus.',
+        microbitBluetoothCheck: 'Firmware des micro:bit wird geprüft…',
+        microbitBluetoothProgress: percent => `Übertragung per Bluetooth… ${percent}%`,
+        microbitBluetoothDone: 'Übertragung abgeschlossen. Prüfe, ob der micro:bit dein Programm startet.',
+        microbitBluetoothSame: 'Dieses Programm ist bereits auf dem micro:bit.',
         microbitFlash: '⚡ micro:bit flashen',
         microbitFlashTitle: 'Das Board direkt über WebUSB programmieren (nur micro:bit V2) — kein Ziehen und Ablegen.',
         microbitFlashPrep: 'Die .hex zum Flashen wird erstellt…',
@@ -3694,7 +3706,26 @@ class PseudocodeImporter extends React.Component {
     prepareMicrobitHex (...args) { return importerAction(this, 'prepareMicrobitHex', args); }
 
     /** Pick runtime firmware. Closing the chooser or switching routes releases the build. */
-    _askForFirmware (build) {
+    async flashMicrobitHexViaBluetooth () {
+        if (this.state.busy || this.state.running) return;
+        const build = this.beginCodeBuild(() => this.currentDevice());
+        if (!build) return;
+        this.setState({busy: true, status: ''});
+        let status;
+        try {
+            // Open Files on the user's click, before loading the action chunk.
+            const hex = await this._askForFirmware(build, {forBluetooth: true});
+            if (hex && build.current()) {
+                status = await importerAction(this, 'flashMicrobitHexViaBluetooth', [hex, build]);
+            }
+        } catch (error) {
+            status = error.name === 'NotFoundError' ? '' : this.L.flashFail(error.message);
+        } finally {
+            if (build.finish()) this.setState({busy: false, ...(status !== undefined && {status})});
+        }
+    }
+
+    _askForFirmware (build, {forBluetooth = false} = {}) {
         if (!build.current()) return Promise.resolve(null);
         return new Promise((resolve, reject) => {
             const input = document.createElement('input');
@@ -3711,6 +3742,10 @@ class PseudocodeImporter extends React.Component {
             input.onchange = () => {
                 const file = input.files?.[0];
                 if (!file || !build.current()) { cancel(); return; }
+                if (forBluetooth && file.size > 8 * 1024 * 1024) {
+                    finish(null, new Error('Choose a micro:bit HEX file smaller than 8 MB.'));
+                    return;
+                }
                 const reader = new FileReader();
                 reader.onload = () => {
                     if (!build.current()) { cancel(); return; }
@@ -3726,7 +3761,7 @@ class PseudocodeImporter extends React.Component {
                 try { reader.readAsText(file); } catch (error) { finish(null, error); }
             };
             build.signal.addEventListener('abort', cancel, {once: true});
-            this.setState({status: this.L.microbitNeedFirmware});
+            this.setState({status: forBluetooth ? '' : this.L.microbitNeedFirmware});
             if (!build.current()) { cancel(); return; }
             try { input.click(); } catch (error) { finish(null, error); }
         });
@@ -10155,6 +10190,12 @@ class PseudocodeImporter extends React.Component {
                             <button type="button" onClick={() => this.runOnEmulatedMicrobit()} data-overflow-action style={item}
                                 title={this.L.mcEmulateTitle} disabled={this.state.busy}
                                 data-testid="bw-makecode-emulate">{this.L.mcEmulate}</button>
+                        ) : null}
+                    {this.currentDevice() === 'microbit' && typeof window !== 'undefined' && window.__TAURI__ &&
+                        typeof navigator !== 'undefined' && navigator.bluetooth?.requestDevice ? (
+                            <button type="button" onClick={() => this.flashMicrobitHexViaBluetooth()}
+                                data-overflow-action style={item} disabled={this.state.busy || this.state.running}
+                                data-testid="bw-microbit-flash-bluetooth">{this.L.microbitBluetooth}</button>
                         ) : null}
                     {this._makeCodeProject && this._makeCodeProject.target === 'arcade' ? (
                         <select value={this.state.arcadeBoard} data-overflow-action style={item} disabled={this.state.busy}
