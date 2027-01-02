@@ -518,7 +518,7 @@ const MUTATIONS = [
         scenario: 'cached-failure-is-not-served',
         why: 'the `.ok` guard on the cache-first branch is defeated if the ' +
             'revalidate branch below it will hand back the same non-ok entry.',
-        apply: (src) => src.replace('if (cached && cached.ok) {', 'if (cached) {')
+        apply: (src) => src.replace("if (cached && cached.ok && req.cache !== 'reload') {", 'if (cached) {')
     },
     {
         name: 'unhashed-chunks-stale-while-revalidate',

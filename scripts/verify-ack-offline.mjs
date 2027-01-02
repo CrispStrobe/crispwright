@@ -55,6 +55,11 @@ try {
     const row = kind => page.getByTestId(`bw-asset-${kind}-ack-offline`);
     const state = value => page.locator(`[data-testid="bw-asset-pack-ack-offline"][data-state="${value}"]`).waitFor();
     await state('missing');
+    // A copy from an older deployment must be replaced, not checked and refused.
+    await page.evaluate(async () => {
+        const name = (await caches.keys()).find(key => /^brickwright-v\d+$/.test(key));
+        await (await caches.open(name)).put(new URL('static/ack-wasm-cpm/ack.mjs', document.baseURI), new Response('older'));
+    });
     await row('add').click();
     await page.waitForFunction(() => document.querySelector('[data-testid="bw-asset-download-ack-offline"] progress')?.value > 30);
     await row('pause').click();
