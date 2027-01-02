@@ -79,13 +79,13 @@ produces a validated cartridge, relocated ELF and ROM-bound source map. Code
 Run should mount the returned image in the existing player session. Keep the
 separate wiring and timing qualification for the circuit model.
 
-CrispNES already provides native instruction stepping, CPU state, CPU/PPU
-memory inspection and trace hooks. Export those through the Wasm shim and put
-breakpoint and stop checks in a bounded execution loop. Connect the existing
-IDE debugger to that session, then add NROM source breakpoints from CrispLLVM
-metadata. Confirm that CPU and PPU reads used for inspection avoid guest I/O
-side effects. Add mapper bank identities before enabling symbolic breakpoints
-on bank-switched cartridges.
+The pinned CrispNES Wasm already exports instruction stepping, CPU registers,
+CPU memory inspection and a single execution breakpoint. A Node check on the
+bundled demo verified the reset vector, a step, a breakpoint hit, and continued
+execution after clearing it. Connect these calls to the existing IDE debugger
+over the active cartridge session. Add NROM source breakpoints with
+CrispLLVM's ROM-bound debug map, then PPU state and mapper bank identities
+before enabling symbolic breakpoints on bank-switched cartridges.
 
 
 | ID / priority / owner | Scope, prerequisites and definition of done |
