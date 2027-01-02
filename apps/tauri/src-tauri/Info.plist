@@ -15,9 +15,9 @@
   <key>ITSAppUsesNonExemptEncryption</key>
   <false/>
   <key>NSBluetoothAlwaysUsageDescription</key>
-  <string>CrispWright uses Bluetooth to connect to LEGO hubs (SPIKE, Boost, WeDo, Powered-Up, and more).</string>
+  <string>CrispWright uses Bluetooth to send programs to a micro:bit and connect to LEGO hubs.</string>
   <key>NSBluetoothPeripheralUsageDescription</key>
-  <string>CrispWright uses Bluetooth to connect to LEGO hubs (SPIKE, Boost, WeDo, Powered-Up, and more).</string>
+  <string>CrispWright uses Bluetooth to send programs to a micro:bit and connect to LEGO hubs.</string>
   <!-- getUserMedia: the Video Sensing extension (camera) and the sound/loudness
        blocks + "record a sound" (microphone). wry's WKWebView UI delegate grants
        the in-page request; macOS still shows the system TCC prompt gated by these
