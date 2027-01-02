@@ -71,8 +71,8 @@ import {runCpmForth, runMachineConfig} from '../../lib/bw-machines/run-machine.j
 import {compileOpenSeBasic, OPENSE_BASIC_PROFILE} from '../../lib/bw-machines/opense-code.js';
 import {readOpenSeMedia} from '../../lib/bw-machines/opense-basic.js';
 import {
-    LOGO_BERKELEY_PROFILE, logoDiagnostic, logoEmAvailable, logoEmLabel, logoEmProfile, logoEmRoute,
-    logoEmTargetFor, logoEmTargets, prepareCompactLogo
+    LOGO_BERKELEY_PROFILE, LOGO_FTLC_PROFILE, logoDiagnostic, logoEmAvailable, logoEmLabel, logoEmProfile, logoEmRoute,
+    logoEmTargetFor, logoEmTargets, prepareCompactLogo, prepareConsoleLogo
 } from '../../lib/logo-compact-compiler.js';
 import {loadProjectPreservingHistory} from '../../lib/bw-project-history.js';
 import {
@@ -200,6 +200,50 @@ const pseudocodeImporterActions = {
             }
         } finally {
             this.finishLibraryBuild(build, current);
+        }
+    },
+
+    // Logo -> logoc's C99 -> FTLC -> a console program, with its output in the editor.
+    async runConsoleLogo () {
+        const {lang, buffers, logoProfile} = this.state;
+        if (lang !== 'logo' || this.selectedLogoProfile() !== LOGO_FTLC_PROFILE ||
+            this._unmounted || this.state.busy || this.state.running) return;
+        const source = this.activeCode();
+        if (!source.trim()) return;
+        const de = pickLocale(this.props.locale) === 'de';
+        const codeRoute = this._codeRunRoute;
+        const vm = this.props.vm;
+        const controller = new AbortController();
+        const matchesSource = (state = this.state) => state.lang === lang && state.buffers === buffers &&
+            state.logoProfile === logoProfile && this.props.vm === vm;
+        const build = {signal: controller.signal, abort: () => controller.abort(), matchesSource, allowLanguageSwitch: true, stopOnCodeStop: true};
+        this._libraryBuild = build;
+        const current = (state = this.state) => !this._unmounted && !build.signal.aborted &&
+            this._libraryBuild === build && this._codeRunRoute === codeRoute && matchesSource(state);
+        // What the console cannot do, in the words of the editor.
+        const explain = message => message
+            .replace('Turtle host unavailable', de ? 'Turtle-Grafik braucht das Profil Berkeley Logo.' :
+                'Turtle graphics need the Berkeley Logo profile.')
+            .replace('Input failed', de ? 'Tastatureingabe braucht das Profil Berkeley Logo.' :
+                'Keyboard input needs the Berkeley Logo profile.');
+        const report = (diagnostic, message) => {
+            this.setState({status: explain(message)});
+            if (diagnostic?.line) this.setHighlightedLine(diagnostic.line);
+        };
+        this.setState({busy: true, output: '', status: de ? 'Logo wird mit FTLC übersetzt…' : 'Compiling Logo with FTLC…'});
+        try {
+            const ended = await this.runGeneratedC('ftlc', async () =>
+                (await prepareConsoleLogo({source, signal: build.signal})).c, {build, current});
+            if (!ended) return;
+            this.setState({output: explain(ended.output)});
+            const diagnostic = ended.exitCode ? logoDiagnostic(ended.stderr) : null;
+            report(diagnostic, diagnostic?.message || this.generatedCEnded(ended));
+        } catch (error) {
+            if (!current() || error?.code === 'stopped' || error?.code === 'cancelled' || error?.name === 'AbortError') return;
+            report(logoDiagnostic(error.message), String(error.message || error));
+        } finally {
+            this.finishLibraryBuild(build, current);
+            if (!this._unmounted) this.setState({running: false});
         }
     },
 
@@ -7448,10 +7492,13 @@ ${document.code}` : document.code;
                 const activeLogoTarget = compactLogoTargets.length ? logoEmTargetFor(this.selectedLogoProfile()) : null;
                 const compactLogoTarget = compactLogoTargets.includes(activeLogoTarget) ?
                     activeLogoTarget : compactLogoTargets[0];
-                const logoProfile = compactLogoTarget ? logoEmProfile(compactLogoTarget) :
+                // Keep the FTLC console when it is selected; otherwise use it only for what Compact Logo refuses.
+                const consoleLogo = language === 'logo' && !machine && example.routes?.includes(LOGO_FTLC_PROFILE) &&
+                    (!compactLogoTarget || this.selectedLogoProfile() === LOGO_FTLC_PROFILE);
+                const logoProfile = consoleLogo ? LOGO_FTLC_PROFILE : compactLogoTarget ? logoEmProfile(compactLogoTarget) :
                     language === 'logo' && machine === 'i8086' ? LOGO_BERKELEY_PROFILE : null;
                 if (!await this.applyCodeExamplePatch(request, {lang: language, libraryTarget: machine,
-                    libraryProgram: compactLogoTarget ? null : libraryProgram,
+                    libraryProgram: compactLogoTarget || consoleLogo ? null : libraryProgram,
                     ...(logoProfile && {logoProfile}),
                     buffers: {...this.state.buffers, [language]: source}, codeExampleTitle: title, output: null, status: ''})) return;
                 this.props.dispatch(setProjectTitle(title));
