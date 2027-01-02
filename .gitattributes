@@ -51,3 +51,9 @@ scripts/patches/ack-em22-console.patch -text -whitespace
 
 # The compiled Electron catalogue matches UTF-8 BASIC and compressed WASM byte for byte.
 overlay/scratch-gui/static/electron-wasm/** -text
+
+# Preserve firmware bytes and source digests from the pinned emulator bundles.
+overlay/scratch-gui/static/crispnes/** -text
+overlay/scratch-gui/static/crispc64/** -text
+overlay/scratch-gui/static/crispnes/dist/microbit_v2/*.hex whitespace=cr-at-eol
+overlay/scratch-gui/static/crispc64/dist/microbit_v2/*.hex whitespace=cr-at-eol

@@ -39,3 +39,9 @@ README text eol=lf
 TRADEMARK text eol=lf
 
 # Use CRLF for Windows-specific file types
+
+# Keep the offline emulator bundle identical to its pinned upstream bytes.
+static/crispnes/** -text !eol
+static/crispc64/** -text !eol
+static/crispnes/dist/microbit_v2/*.hex whitespace=cr-at-eol
+static/crispc64/dist/microbit_v2/*.hex whitespace=cr-at-eol

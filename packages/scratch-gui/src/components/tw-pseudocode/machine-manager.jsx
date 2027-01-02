@@ -47,6 +47,7 @@ import {
     openLibraryXv6, readKim1LibraryTape, readKim1TinyBasicSample, readLibraryCode, readMediaManifest,
     readTaliRecovery, readTaliRecoverySource, saveLibraryPlayer
 } from '../../lib/bw-machines/library-media.js';
+import {handheldRetroTitles, saveHandheldRetro} from '../../lib/bw-machines/handheld-retro.js';
 import {chip8RuntimeNotices, loadChip8PulsePanel} from '../../lib/bw-machines/chip8.js';
 import {createTaliWorksheetCode} from '../../lib/bw-machines/tali-recovery.js';
 import {aceKimLicenses, createLibraryAceKim} from '../../lib/bw-machines/ace-kim-library.js';
@@ -873,7 +874,7 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
     const graphicsPreset = availableGraphics.find(([, name]) => name === graphics8086) || availableGraphics[0];
     const hasWired386Lesson = group => group.wired386 || group.wired386COM1 || group.wired386IRQ ||
         group.wired386CGA || group.wired386PC;
-    const hasEntries = group => group.m68k || group.pdp11 || group.nes || group.c64 || group.bios || hasWired386Lesson(group) || group.local || group.localXt || group.graphics ||
+    const hasEntries = group => group.m68k || group.pdp11 || group.nes || group.c64 || group.handheld || group.bios || hasWired386Lesson(group) || group.local || group.localXt || group.graphics ||
         group.virtual.length || group.presets.length || group.lessons.length || group.saved.length ||
         group.media.length || group.examples.length || group.cpm65 || group.xkim;
     const groups = machineKinds.filter(matchesType).map(kind => ({
@@ -883,6 +884,8 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
         pdp11: kind === PDP11_DEVICE && onRunPdp11 && (matchesTitle(pdp11('title'), kind) || matchesTitle(PDP11_LABEL, kind)),
         nes: kind === 'nes' && onRunNes && matchesTitle('CrispNES JSNES JavaScript demo', kind),
         c64: kind === 'c64' && onRunC64 && matchesTitle('CrispC64 floooh/chips BASIC', kind),
+        handheld: Object.hasOwn(handheldRetroTitles, kind) && matchesTitle(
+            handheldRetroTitles[kind] + ' micro:bit microbit EF08282 PyBadge handheld firmware', kind),
         bios: kind === 'i80386' && matchesTitle('386 AT BIOS', kind),
         wired386: kind === 'i80386' && Boolean(onOpenWired386DX) && matchesTitle(t('wired386Title'), kind),
         wired386COM1: kind === 'i80386' && Boolean(onOpenWired386DXCOM1) && matchesTitle(t('wired386COM1Title'), kind),
@@ -911,7 +914,7 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
                 (canOpenExample && group.lessons.some(lesson => lesson.wiredExample)) ||
                 group.saved.some(usesWiredCircuit) ||
                 group.media.some(item => isCircuitMedia(item) || (canOpenExample && item.wiredExample));
-            const hasFunctionalPath = group.pdp11 || group.nes || group.c64 || group.bios || group.local || group.localXt || group.graphics || group.virtual.length ||
+            const hasFunctionalPath = group.pdp11 || group.nes || group.c64 || group.handheld || group.bios || group.local || group.localXt || group.graphics || group.virtual.length ||
                 group.lessons.length || group.cpm65 || group.xkim || group.examples.some(example => !isCircuitExample(example)) ||
                 group.saved.some(config => !usesWiredCircuit(config)) || group.media.some(item => !isCircuitMedia(item));
             const bothPaths = Boolean(hasCircuitPath && hasFunctionalPath);
@@ -924,6 +927,7 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
                 ...group, bothPaths, path,
                 nes: !circuit && group.nes,
                 c64: !circuit && group.c64,
+                handheld: !circuit && group.handheld,
                 pdp11: !circuit && group.pdp11,
                 wired386: circuit && group.wired386,
                 wired386COM1: circuit && group.wired386COM1,
@@ -1110,6 +1114,22 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
                                             disabled={launching !== null || lessonBusy !== null}
                                             onClick={() => launchWithMedia('chips-c64', signal => onRunC64('chips', signal))}>
                                             {t('runInController')}</button>} />}
+                                    {group.handheld && <MachineEntry
+                                        title={handheldRetroTitles[group.kind] + ' · ' + (/^de/i.test(locale) ? 'Handheld-Firmware' : 'Handheld firmware')}
+                                        infoPrefix={infoPrefix} rowAttributes={{'data-testid': 'bw-mm-retro-handheld'}}
+                                        info={/^de/i.test(locale) ?
+                                            'Für BBC micro:bit v2 mit ELECFREAKS EF08282 die HEX-Datei auf das USB-Laufwerk MICROBIT kopieren. Für Adafruit PyBadge M4 die UF2-Datei auf das Bootloader-Laufwerk kopieren.' :
+                                            'For BBC micro:bit v2 with ELECFREAKS EF08282, copy the HEX file to the MICROBIT USB drive. For Adafruit PyBadge M4, copy the UF2 to its bootloader drive.'}
+                                        actions={['microbit', 'pybadge'].map(board => <button key={board}
+                                            type="button" style={btn} data-testid={`bw-mm-download-${group.kind}-${board}`}
+                                            disabled={launching !== null || lessonBusy !== null}
+                                            onClick={() => launchWithMedia(`${group.kind}-${board}`, async signal => {
+                                                await saveHandheldRetro(group.kind, board, signal);
+                                                if (!signal.aborted) setStatus('');
+                                                return false;
+                                            }, /^de/i.test(locale) ? 'Firmware wird geladen…' : 'Downloading firmware…')}>
+                                            {board === 'microbit' ? 'micro:bit v2 (.hex)' : 'PyBadge (.uf2)'}
+                                        </button>)} />}
                                     {group.pdp11 && <MachineEntry title={pdp11('title')} infoPrefix={infoPrefix}
                                         info={<>{pdp11('info')} {pdp11('credit')}</>} actions={<>
                                             {mediaAllowed && <button type="button" style={primary} data-testid="bw-mm-pdp11-run"

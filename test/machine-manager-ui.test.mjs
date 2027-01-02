@@ -112,3 +112,10 @@ test('Machines lists the open C64 boots and the NES JavaScript route', () => {
     assert.match(gui, /createRetroSession\(\{profile: 'c64-basic', roms, onFrame: frames.publish\}\)/);
     assert.match(gui, /disk: machine.disk, keys: SCREEN_FACE_KEYS.c64/);
 });
+
+test('Machines exposes handheld firmware as a download without launching the emulator', () => {
+    const src = O('components/tw-pseudocode/machine-manager.jsx');
+    assert.match(src, /handheld: Object.hasOwn\(handheldRetroTitles, kind\) && matchesTitle/);
+    assert.match(src, /data-testid: 'bw-mm-retro-handheld'|['"]data-testid['"]: 'bw-mm-retro-handheld'/);
+    assert.match(src, /await saveHandheldRetro\(group.kind, board, signal\);[\s\S]*?return false;/);
+});

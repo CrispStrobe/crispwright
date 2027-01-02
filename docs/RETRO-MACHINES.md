@@ -110,6 +110,19 @@ Both C64 cores are implemented in C and run as Wasm. Machines → NES offers
 an additional independent JavaScript engine, JSNES, alongside CrispNES Wasm.
 The binary save states and CPU debugger belong to CrispNES Wasm.
 
+### NES and C64 handheld downloads
+
+In Machines, expand NES or Commodore 64 and choose **micro:bit v2 (.hex)**
+under **Handheld firmware**. Both files target the BBC micro:bit v2 paired
+with the ELECFREAKS EF08282 Arcade shield and boot their bundled demos.
+Copy the downloaded file onto the USB drive named MICROBIT.
+[Transfer code to the micro:bit](https://www.microbit.org/get-started/user-guide/transfer-code-to-the-microbit/)
+
+The adjacent PyBadge option supplies the UF2 for an Adafruit PyBadge M4.
+CrispEmu has the same downloads under Handheld firmware on each machine
+card. Its complete portable export also carries the upstream Python packers
+and the micro:bit BIN images for preparing HEX files with local media.
+
 ## 2. Rules that apply to every task
 
 - **Worktrees:** work in your own git worktree, or a fresh clone in a scratch directory. Never edit another session's checkout.
