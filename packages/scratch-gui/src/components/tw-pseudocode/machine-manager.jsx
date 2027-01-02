@@ -283,7 +283,7 @@ const pdp11T = makeT({
 
 const machineLabels = {i8086: '8086', i80286: '80286', i80386: '80386',
     eater6502: '6502', kim1: 'KIM-1 (6502)', z80: 'Z80',
-    cp1: 'Kosmos CP1 (8049)', microtronic: 'Busch Microtronic (TMS1600)', cardiac: 'CARDIAC', chip8: 'CHIP-8', nes: 'NES',
+    cp1: 'Kosmos CP1 (8049)', microtronic: 'Busch Microtronic (TMS1600)', cardiac: 'CARDIAC', chip8: 'CHIP-8', nes: 'NES', c64: 'Commodore 64',
     [PDP11_DEVICE]: 'PDP-11', riscv32: 'RISC-V (RV32IMA)', rp2040js: 'Raspberry Pi Pico (RP2040)', [M68K_SERIAL_MACHINE]: M68K_SERIAL_LABEL};
 const machineOrder = Object.keys(machineLabels);
 const machineRank = kind => {
@@ -321,7 +321,7 @@ function MachineEntry({title, info, infoPrefix, actions, children, rowAttributes
     );
 }
 
-export default function MachineManager({store, onRun, onClose, locale, preferredMachine, wiredPresets, onOpenExample, onOpenWired386DX, onOpenWired386DXCOM1, onOpenWired386DXIRQ, onOpenWired386DXCGA, onOpenWired386DXPC, onOpenWired386DXVGA, onOpenWired386DXNetwork, onRunKim1Tty, onOpenKim1Code, onOpenKim1BasicCode, onOpenKim1PascalCode, onRunAceKim, onRunChip8, onRunNes, onRunM68k, onRunPdp11}) {
+export default function MachineManager({store, onRun, onClose, locale, preferredMachine, wiredPresets, onOpenExample, onOpenWired386DX, onOpenWired386DXCOM1, onOpenWired386DXIRQ, onOpenWired386DXCGA, onOpenWired386DXPC, onOpenWired386DXVGA, onOpenWired386DXNetwork, onRunKim1Tty, onOpenKim1Code, onOpenKim1BasicCode, onOpenKim1PascalCode, onRunAceKim, onRunChip8, onRunNes, onRunC64, onRunM68k, onRunPdp11}) {
     // WHERE THE SCREEN IS, not where the page is. `inset: 0` covers the LAYOUT
     // viewport, which this app floors at 1024px wide — so on a 430pt phone the
     // modal centred at x=512 and its buttons sat off the side of the screen.
@@ -615,7 +615,7 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
     const allLessons = React.useMemo(() => lessonMachines(locale), [locale]);
     const lessons = allLessons.filter(lesson => matchesType(lesson.config.machine) && matchesTitle(lesson.config.title, lesson.config.machine));
     const machineKinds = [...new Set([preferredMachine, 'i8086', 'i80386', ...(onRunM68k ? [M68K_SERIAL_MACHINE] : []),
-        ...(onRunPdp11 ? [PDP11_DEVICE] : []), ...(onRunNes ? ['nes'] : []), ...CIRCUIT_LIBRARY_MACHINES,
+        ...(onRunPdp11 ? [PDP11_DEVICE] : []), ...(onRunNes ? ['nes'] : []), ...(onRunC64 ? ['c64'] : []), ...CIRCUIT_LIBRARY_MACHINES,
         ...allLessons.map(lesson => lesson.config.machine), ...availableMedia.map(item => item.machine),
         ...machines.map(machine => machine.machine)].filter(Boolean))].sort(sortMachines);
     const circuitTitle = example => example.title?.[/^de/i.test(locale) ? 'de' : 'en'] || example.title?.en || example.id;
@@ -873,7 +873,7 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
     const graphicsPreset = availableGraphics.find(([, name]) => name === graphics8086) || availableGraphics[0];
     const hasWired386Lesson = group => group.wired386 || group.wired386COM1 || group.wired386IRQ ||
         group.wired386CGA || group.wired386PC;
-    const hasEntries = group => group.m68k || group.pdp11 || group.nes || group.bios || hasWired386Lesson(group) || group.local || group.localXt || group.graphics ||
+    const hasEntries = group => group.m68k || group.pdp11 || group.nes || group.c64 || group.bios || hasWired386Lesson(group) || group.local || group.localXt || group.graphics ||
         group.virtual.length || group.presets.length || group.lessons.length || group.saved.length ||
         group.media.length || group.examples.length || group.cpm65 || group.xkim;
     const groups = machineKinds.filter(matchesType).map(kind => ({
@@ -881,7 +881,8 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
         m68k: kind === M68K_SERIAL_MACHINE && onRunM68k &&
             (matchesTitle(m68kDemoTitle, kind) || matchesTitle(m68kImportTitle)),
         pdp11: kind === PDP11_DEVICE && onRunPdp11 && (matchesTitle(pdp11('title'), kind) || matchesTitle(PDP11_LABEL, kind)),
-        nes: kind === 'nes' && onRunNes && matchesTitle('CrispNES demo', kind),
+        nes: kind === 'nes' && onRunNes && matchesTitle('CrispNES JSNES JavaScript demo', kind),
+        c64: kind === 'c64' && onRunC64 && matchesTitle('CrispC64 floooh/chips BASIC', kind),
         bios: kind === 'i80386' && matchesTitle('386 AT BIOS', kind),
         wired386: kind === 'i80386' && Boolean(onOpenWired386DX) && matchesTitle(t('wired386Title'), kind),
         wired386COM1: kind === 'i80386' && Boolean(onOpenWired386DXCOM1) && matchesTitle(t('wired386COM1Title'), kind),
@@ -910,7 +911,7 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
                 (canOpenExample && group.lessons.some(lesson => lesson.wiredExample)) ||
                 group.saved.some(usesWiredCircuit) ||
                 group.media.some(item => isCircuitMedia(item) || (canOpenExample && item.wiredExample));
-            const hasFunctionalPath = group.pdp11 || group.nes || group.bios || group.local || group.localXt || group.graphics || group.virtual.length ||
+            const hasFunctionalPath = group.pdp11 || group.nes || group.c64 || group.bios || group.local || group.localXt || group.graphics || group.virtual.length ||
                 group.lessons.length || group.cpm65 || group.xkim || group.examples.some(example => !isCircuitExample(example)) ||
                 group.saved.some(config => !usesWiredCircuit(config)) || group.media.some(item => !isCircuitMedia(item));
             const bothPaths = Boolean(hasCircuitPath && hasFunctionalPath);
@@ -922,6 +923,7 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
             return {
                 ...group, bothPaths, path,
                 nes: !circuit && group.nes,
+                c64: !circuit && group.c64,
                 pdp11: !circuit && group.pdp11,
                 wired386: circuit && group.wired386,
                 wired386COM1: circuit && group.wired386COM1,
@@ -1082,9 +1084,32 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
                                         actions={<button type="button" style={primary} data-testid="bw-mm-nes-run"
                                             disabled={launching !== null || lessonBusy !== null}
                                             onClick={() => {
-                                                onRunNes();
+                                                onRunNes('crispnes');
                                                 closeManager();
                                             }}>{t('runInController')}</button>} />}
+                                    {group.nes && <MachineEntry title="JSNES · JavaScript" infoPrefix={infoPrefix}
+                                        info={<a href="./static/crispnes/web/vendor/jsnes/LICENSE" target="_blank" rel="noopener noreferrer">Apache-2.0</a>}
+                                        actions={<button type="button" style={primary} data-testid="bw-mm-jsnes-run"
+                                            disabled={launching !== null || lessonBusy !== null}
+                                            onClick={() => {
+                                                onRunNes('jsnes');
+                                                closeManager();
+                                            }}>{t('runInController')}</button>} />}
+                                    {group.c64 && <MachineEntry title="CrispC64 demo" infoPrefix={infoPrefix}
+                                        info={<a href="./static/crispc64/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener noreferrer">
+                                            MIT · BSD-2-Clause
+                                        </a>}
+                                        actions={<button type="button" style={primary} data-testid="bw-mm-crispc64-run"
+                                            disabled={launching !== null || lessonBusy !== null}
+                                            onClick={() => {
+                                                onRunC64('crispc64');
+                                                closeManager();
+                                            }}>{t('runInController')}</button>} />}
+                                    {group.c64 && <MachineEntry title="C64 BASIC · floooh/chips" infoPrefix={infoPrefix}
+                                        actions={<button type="button" style={primary} data-testid="bw-mm-chips-c64-run"
+                                            disabled={launching !== null || lessonBusy !== null}
+                                            onClick={() => launchWithMedia('chips-c64', signal => onRunC64('chips', signal))}>
+                                            {t('runInController')}</button>} />}
                                     {group.pdp11 && <MachineEntry title={pdp11('title')} infoPrefix={infoPrefix}
                                         info={<>{pdp11('info')} {pdp11('credit')}</>} actions={<>
                                             {mediaAllowed && <button type="button" style={primary} data-testid="bw-mm-pdp11-run"

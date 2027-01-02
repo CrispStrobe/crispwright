@@ -97,6 +97,19 @@ The Chips distribution manifest records the exact upstream artifact. The D64
 reader, allocator and host KERNAL service are shared with CrispEmu. The
 Controller owns the display and file controls.
 
+### C64 engine choices
+
+Machines → Commodore 64 offers CrispC64 and floooh/chips. CrispC64 uses
+the clean-room Wasm core and starts the bundled original PRG. Its BASIC
+button boots the open ROMs for typing directly. The player also loads local
+PRG and CRT media and saves states. The floooh/chips route boots the existing
+C64 screen face and keeps the Drive 8 interface used by Code. CrispEmu offers
+the same two engines in its machine card.
+
+Both C64 cores are implemented in C and run as Wasm. Machines → NES offers
+an additional independent JavaScript engine, JSNES, alongside CrispNES Wasm.
+The binary save states and CPU debugger belong to CrispNES Wasm.
+
 ## 2. Rules that apply to every task
 
 - **Worktrees:** work in your own git worktree, or a fresh clone in a scratch directory. Never edit another session's checkout.

@@ -1,7 +1,7 @@
 import {addAceKimFace, addChip8Face, addCp1Face, addScreenFace, CODE_SCREEN_FACE, machineScreenFace, placeClear,
     placeMachineScreen, controllerDockForDevice, controllerRouteRetiresSession} from '../../lib/controller-machine-faces.js';
 import {ROBOT_LAB_EVENTS, queueRobotLabExample, robotExampleIsCurrent, takeRobotLabExample} from '../../lib/robot-lab-events.js';
-import {createDisplayStore} from '../../lib/screen-session.js';
+import {createDisplayStore, createFrameChannel, SCREEN_FACE_KEYS} from '../../lib/screen-session.js';
 import {createKim1PascalWorksheet, prepareKim1WorksheetTerminal} from '../../lib/bw-machines/kim1-pascal-worksheet.js';
 import {kim1T} from '../../lib/bw-machines/kim1-l10n.js';
 import {attachVmDiagnostics, attachWindowDiagnostics} from '../../lib/bw-diagnostic-log.js';
@@ -1493,6 +1493,65 @@ const GUIComponent = props => {
         setStagePaneVisible(true);
         setDockMode('controller');
     };
+    const runCartridgePlayer = (kind, engine) => {
+        props.vm.stopAll();
+        window.bwStopMachineVideo?.();
+        ownedControllerSession.current?.();
+        setMachineTerminal(null);
+        setCodeDisplay(null);
+        focusMachineController();
+        setNesSession({runtime: controllerRuntime, id: ++nesLaunchId.current, kind, engine});
+        ownedControllerSession.current = () => {
+            setNesSession(null);
+            setStandaloneMachine(false);
+        };
+        window.dispatchEvent(new CustomEvent('bw-settings-change',
+            {detail: {key: 'bw-debug-dock', value: 'controller'}}));
+    };
+    const runChipsC64 = async signal => {
+        props.vm.stopAll();
+        window.bwStopMachineVideo?.();
+        let machine, unmount;
+        const stop = () => {
+            machine?.stop();
+            unmount?.();
+            if (!ownedControllerSession.current || ownedControllerSession.current === stop) setStandaloneMachine(false);
+        };
+        ownedControllerSession.current = stop;
+        signal.addEventListener('abort', stop, {once: true});
+        try {
+            const {createRetroSession, loadOpenC64Roms} = await import('../../lib/retro-chips.js');
+            const roms = await loadOpenC64Roms();
+            if (signal.aborted || ownedControllerSession.current !== stop) return false;
+            const frames = createFrameChannel();
+            machine = await createRetroSession({profile: 'c64-basic', roms, onFrame: frames.publish});
+            if (signal.aborted || ownedControllerSession.current !== stop) {
+                machine.stop();
+                return false;
+            }
+            unmount = window.bwMountScreenSession({
+                title: 'Commodore 64 · floooh/chips', face: 'c64', frames,
+                disk: machine.disk, keys: SCREEN_FACE_KEYS.c64,
+                keyDown: machine.keyDown, keyUp: machine.keyUp,
+                joystick: {ports: machine.joystickPorts, set: machine.joystick}
+            });
+            machine.promise.catch(error => {
+                if (ownedControllerSession.current === stop) {
+                    ownedControllerSession.current = null;
+                    stop();
+                    console.error('C64 session stopped', error);
+                }
+            });
+            focusMachineController();
+            return true;
+        } catch (error) {
+            if (ownedControllerSession.current === stop) ownedControllerSession.current = null;
+            stop();
+            throw error;
+        } finally {
+            signal.removeEventListener('abort', stop);
+        }
+    };
     const returnToCode = () => {
         setStandaloneMachine(false);
         if (isCollapsed(props.paneLayout?.right?.size)) props.onSetPaneSize?.('right', 'm');
@@ -1681,21 +1740,9 @@ const GUIComponent = props => {
                     window.dispatchEvent(new CustomEvent('bw-library-code', {detail: program}));
                     activateCodeTab();
                 }}
-                onRunNes={() => {
-                    props.vm.stopAll();
-                    window.bwStopMachineVideo?.();
-                    ownedControllerSession.current?.();
-                    setMachineTerminal(null);
-                    setCodeDisplay(null);
-                    focusMachineController();
-                    setNesSession({runtime: controllerRuntime, id: ++nesLaunchId.current});
-                    ownedControllerSession.current = () => {
-                        setNesSession(null);
-                        setStandaloneMachine(false);
-                    };
-                    window.dispatchEvent(new CustomEvent('bw-settings-change',
-                        {detail: {key: 'bw-debug-dock', value: 'controller'}}));
-                }}
+                onRunNes={engine => runCartridgePlayer('nes', engine)}
+                onRunC64={(engine, signal) =>
+                    engine === 'chips' ? runChipsC64(signal) : runCartridgePlayer('c64', engine)}
                 onRunChip8={session => {
                     props.vm.stopAll();
                     window.bwStopMachineVideo?.();
@@ -2206,7 +2253,8 @@ const GUIComponent = props => {
                                     vm={vm}
                                 /></EditorErrorBoundary>
                             </div>
-                            {nesView && <NesDock key={nesSession.id} view={nesView} fullScreenStyle={dockFullScreenStyle}
+                            {nesView && <NesDock key={nesSession.id} view={nesView} kind={nesSession.kind}
+                                engine={nesSession.engine} fullScreenStyle={dockFullScreenStyle}
                                 onExitFullScreen={onExitFullScreen} />}
                             <div data-bw-circuit-stage-slot style={circuitOwnsStage && !nesOwnsStage ? {
                                 position: 'relative', flex: '1 1 0', minHeight: 0, minWidth: 0

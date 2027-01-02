@@ -1,0 +1,7 @@
+{
+  "name": "jsnes",
+  "version": "3.1.0",
+  "repository": "https://github.com/bfirsh/jsnes/tree/v3.1.0",
+  "license": "Apache-2.0",
+  "npmIntegrity": "sha512-BGuJwA8n76NrJMOrPACC/3tJyFoxlPOn8Lw8QzdvsE7+q7IASYwf8GnNBJbbp32XZZl1NKHS/ORE4LFGjwMkTg=="
+}

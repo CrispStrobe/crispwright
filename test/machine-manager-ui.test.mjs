@@ -79,8 +79,8 @@ test('NES switches between two views of one machine and retires it on Stop', () 
     const gui = O('components/gui/gui.jsx');
     const dock = O('components/gui/nes-dock.jsx');
     assert.match(manager, /nes: kind === 'nes' && onRunNes/);
-    assert.match(manager, /data-testid="bw-mm-nes-run"[\s\S]*?onRunNes\(\);\s+closeManager\(\);/);
-    assert.match(gui, /setNesSession\(\{runtime: controllerRuntime, id: \+\+nesLaunchId.current\}\)/);
+    assert.match(manager, /data-testid="bw-mm-nes-run"[\s\S]*?onRunNes\('crispnes'\);\s+closeManager\(\);/);
+    assert.match(gui, /setNesSession\(\{runtime: controllerRuntime, id: \+\+nesLaunchId.current, kind, engine\}\)/);
     assert.match(gui, /ownedControllerSession.current = \(\) => \{\s+setNesSession\(null\);/);
     assert.match(gui, /subscribeProjectStop\(controllerRuntime, stop\)/);
     assert.match(gui, /<NesDock key=\{nesSession.id\} view=\{nesView\}/);
@@ -95,6 +95,20 @@ test('NES switches between two views of one machine and retires it on Stop', () 
     assert.equal(select('right', {runtime}, runtime), 'debugger');
     assert.equal(select('solo', {runtime}, runtime), 'debugger');
     assert.equal(select('off', {runtime}, runtime), 'hidden');
+    assert.equal(select('right', {runtime, kind: 'c64'}, runtime), 'hidden');
+    assert.equal(select('right', {runtime, engine: 'jsnes'}, runtime), 'hidden');
+    assert.equal(select('controller', {runtime, kind: 'c64'}, runtime), 'controller');
     assert.equal(select('right', {runtime}, {}), null);
     assert.equal(select('right', null, runtime), null);
+});
+
+test('Machines lists the open C64 boots and the NES JavaScript route', () => {
+    const manager = O('components/tw-pseudocode/machine-manager.jsx');
+    const gui = O('components/gui/gui.jsx');
+    assert.match(manager, /data-testid="bw-mm-jsnes-run"[\s\S]*?onRunNes\('jsnes'\)/);
+    assert.match(manager, /data-testid="bw-mm-crispc64-run"[\s\S]*?onRunC64\('crispc64'\)/);
+    assert.match(manager, /data-testid="bw-mm-chips-c64-run"[\s\S]*?onRunC64\('chips', signal\)/);
+    assert.match(gui, /onRunC64=\{\(engine, signal\) =>\s+engine === 'chips' \? runChipsC64\(signal\) : runCartridgePlayer\('c64', engine\)/);
+    assert.match(gui, /createRetroSession\(\{profile: 'c64-basic', roms, onFrame: frames.publish\}\)/);
+    assert.match(gui, /disk: machine.disk, keys: SCREEN_FACE_KEYS.c64/);
 });

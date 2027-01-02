@@ -89,6 +89,11 @@ Each is recorded in the linked notes once decided; agents do not decide these.
 - NES-D5: Add an ACK C NROM platform with startup, vectors and cartridge packaging. *Done when:* native and Wasm compiler output runs an edited cartridge through reset and NMI with verified 2A03 code and memory budgets.
 - NES-D6: Reuse the Arcade Linux export lowering for a restricted NES target. *Done when:* an original game boots from a cartridge, input updates a sprite and score, and unit and live tests cover source mapping, resource budgets and unsupported operations.
 
+## Commodore 64 engines — [notes](docs/RETRO-MACHINES.md#c64-engine-choices)
+
+- Qualify a pure-JavaScript C64 engine using the admitted open ROM set. *Done when:* the source and dependency licenses are verified, the engine boots open BASIC, runs an original PRG with keyboard/video, and passes a live Controller test.
+- Add a CrispC64 run profile to the Code editor. *Done when:* edits run in the selected backend, Controller and Stop follow the active session, and profiles expose disk and source-debugging capabilities only where supported.
+
 ## Native graphical applications, NES/Amiga, LLVM/WASM — [notes](notes/native-apps.md)
 
 - NES/Amiga P0 per docs/NES-AMIGA-ROADMAP.md (RETRO-00–04: contracts, core audits, 68000 bare image, MOS pack, Arcade runtime split, debugger adapters), no proprietary ROMs.

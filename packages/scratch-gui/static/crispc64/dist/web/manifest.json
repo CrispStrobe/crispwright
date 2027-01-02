@@ -1,0 +1,9 @@
+{
+  "name": "crispc64",
+  "license": "MIT",
+  "compiler": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.2-git",
+  "files": {
+    "crispc64.mjs": { "sha256": "55a51fc1f82a96013b8ac07467bf6d376e67eb3e3b7f5e5c4e4c302fc24ea44e" },
+    "crispc64.wasm": { "sha256": "9afacf7bbd511b9238a146d1b5da0a5e87fe4650ad5c3c411ab4341cf383f7c7" }
+  }
+}

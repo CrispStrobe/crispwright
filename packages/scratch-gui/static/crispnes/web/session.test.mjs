@@ -60,3 +60,38 @@ test('debugger reads the reset vector, steps, stops at a breakpoint, and resumes
         cart.close();
     }
 });
+
+test('saves and restores portable binary game state', async () => {
+    const cart = await openCartridge(rom);
+    try {
+        for (let i = 0; i < 12; i++) cart.step(129);
+        const saved = cart.saveState();
+        assert.ok(saved.length > 2048);
+        cart.step(0);
+        const expected = cart.pixels().slice();
+
+        for (let i = 0; i < 15; i++) cart.step(0);
+        cart.loadState(saved);
+        cart.step(0);
+        assert.deepEqual(cart.pixels(), expected);
+
+        const corrupt = saved.slice();
+        corrupt[corrupt.length - 1] ^= 0xff;
+        assert.throws(() => cart.loadState(corrupt), /could not load/i);
+    } finally {
+        cart.close();
+    }
+});
+
+test('JSNES runs the same original cartridge with video, controller input and audio', async () => {
+    const {openJsnes} = await import('./jsnes-session.mjs');
+    const idle = await openJsnes(rom);
+    const driven = await openJsnes(rom);
+    for (let frame = 0; frame < 10; frame++) {
+        idle.step();
+        driven.step(129);
+    }
+    assert.ok(idle.pixels().some((value, i) => i % 4 !== 3 && value > 0));
+    assert.notDeepEqual(driven.pixels(), idle.pixels());
+    assert.ok(driven.audio().length > 500);
+});

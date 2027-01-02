@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>C64 · CrispC64</title>
+  <link rel="stylesheet" href="./player.css">
+  <script type="module" src="./player.mjs"></script>
+</head>
+<body>
+  <main>
+    <div class="toolbar">
+      <strong>C64</strong>
+      <button id="basic" type="button">BASIC</button>
+      <button id="demo" type="button">Demo</button>
+      <label class="file">Open PRG/CRT<input id="media" aria-label="Open PRG or CRT" type="file" accept=".prg,.crt"></label>
+      <button id="pause" type="button" disabled>Pause</button>
+      <button id="reset" type="button" disabled>Reset</button>
+      <button id="save" type="button" disabled>Save</button>
+      <button id="load" type="button" disabled>Load</button>
+      <button id="joystick" type="button" aria-pressed="true">Joystick</button>
+      <button id="sound" type="button" aria-pressed="false">Sound</button>
+      <button id="fullscreen" type="button">Full screen</button>
+      <details>
+        <summary aria-label="Controls and license">ⓘ</summary>
+        <p>Click the screen to type. Joystick mode maps arrows and Z to port 2. Use Save and Load for quick states.</p>
+        <p class="state-io">
+          <button id="export-state" type="button" disabled>Export state</button>
+          <label class="file">Import state<input id="import-state" aria-label="Import state" type="file" accept=".s1,.s2,.s3,.state,.bin"></label>
+        </p>
+        <a href="../dist/web/LICENSE" target="_blank" rel="noopener">CrispC64 · MIT + BSD-2-Clause ROMs</a>
+      </details>
+    </div>
+    <div class="picture">
+      <canvas id="screen" width="384" height="240" tabindex="0" aria-label="C64 display and keyboard input"></canvas>
+    </div>
+    <div class="pad" aria-label="C64 Joystick 2 controls">
+      <button data-joy="2" type="button" aria-label="Left">←</button>
+      <button data-joy="0" type="button" aria-label="Up">↑</button>
+      <button data-joy="1" type="button" aria-label="Down">↓</button>
+      <button data-joy="3" type="button" aria-label="Right">→</button>
+      <button data-joy="4" type="button">Fire</button>
+    </div>
+    <output id="status" role="status"></output>
+  </main>
+</body>
+</html>

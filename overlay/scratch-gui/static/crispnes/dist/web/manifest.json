@@ -4,6 +4,6 @@
   "compiler": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.2-git",
   "files": {
     "crispnes.mjs": { "sha256": "16535241687b1b363c691a9f3cf2a25c739e4f7db7e42726a44e6cdab0f73052" },
-    "crispnes.wasm": { "sha256": "9792e2b2504f2790e4a7e44070521632c0d2a15087d3228a6929316870b04505" }
+    "crispnes.wasm": { "sha256": "4a6759e2cbd92cff7c419e3f6c8069ad4515ae3ab5a6c2905a38f3da7b267a31" }
   }
 }

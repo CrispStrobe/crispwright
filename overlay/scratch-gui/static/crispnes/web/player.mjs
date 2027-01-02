@@ -2,6 +2,19 @@
 import {maxRomBytes, openCartridge} from './session.mjs';
 
 const byId = id => document.getElementById(id);
+const query = new URLSearchParams(location.search);
+const embedded = query.has('embedded');
+const jsEngine = query.get('engine') === 'jsnes';
+const enginePicker = byId('engine');
+enginePicker.hidden = embedded;
+enginePicker.value = jsEngine ? 'jsnes' : 'crispnes';
+enginePicker.onchange = () => {
+    query.set('engine', enginePicker.value);
+    location.search = query.toString();
+};
+if (jsEngine) {
+    for (const control of document.querySelectorAll('[data-wasm-only]')) control.hidden = true;
+}
 const canvas = byId('screen');
 const context = canvas.getContext('2d');
 const image = context.createImageData(canvas.width, canvas.height);
@@ -17,9 +30,75 @@ const buttons = new Map([
 ]);
 const keys = new Map();
 const pointers = new Map();
-let cartridge, audio, paused, lastFrame, nextAudio, frame;
+let cartridge, audio, paused, lastFrame, nextAudio, frame, stateKey, currentLabel;
 let loadId = 0;
 const audioSources = new Set();
+
+function hashRom(bytes) {
+    let h = 2166136261;
+    for (let i = 0; i < bytes.length; i++) {
+        h = Math.imul(h ^ bytes[i], 16777619);
+    }
+    return `crispnes.state.${(h >>> 0).toString(16)}.${bytes.length}`;
+}
+
+function bytesToBase64(bytes) {
+    let out = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+        out += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(out);
+}
+
+function base64ToBytes(text) {
+    const raw = atob(text);
+    const bytes = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+    return bytes;
+}
+
+function hasSavedState() {
+    try {
+        return Boolean(stateKey && localStorage.getItem(stateKey));
+    } catch {
+        return false;
+    }
+}
+
+function updateStateButtons() {
+    const active = Boolean(cartridge);
+    byId('save').disabled = !active;
+    byId('export-state').disabled = !active;
+    byId('load').disabled = !active || !hasSavedState();
+}
+
+function saveQuickState() {
+    if (!cartridge || !stateKey) return;
+    try {
+        const bytes = cartridge.saveState();
+        localStorage.setItem(stateKey, bytesToBase64(bytes));
+        updateStateButtons();
+        status.textContent = `Saved state for ${currentLabel}.`;
+    } catch (error) {
+        status.textContent = error.message || 'Could not save state.';
+    }
+}
+
+function loadQuickState() {
+    if (!cartridge || !stateKey) return;
+    try {
+        const raw = localStorage.getItem(stateKey);
+        if (!raw) throw new Error('No saved state for this cartridge yet.');
+        clearAudio();
+        cartridge.loadState(base64ToBytes(raw));
+        cartridge.step();
+        draw();
+        inspect();
+        status.textContent = `Loaded state for ${currentLabel}.`;
+    } catch (error) {
+        status.textContent = error.message || 'Could not load state.';
+    }
+}
 
 function clearAudio() {
     for (const source of audioSources) source.stop();
@@ -81,7 +160,7 @@ function tick(now) {
         for (const bit of pointers.values()) mask |= 1 << bit;
         for (let i = 0; i < steps; i++) {
             cartridge.step(mask);
-            if (cartridge.breakpointHit()) {
+            if (cartridge.breakpointHit?.()) {
                 pause(true);
                 debugStatus.textContent = 'Breakpoint at $' + hex(cartridge.registers().PC);
                 draw();
@@ -102,7 +181,7 @@ function pause(value) {
     byId('pause').textContent = paused ? 'Resume' : 'Pause';
     if (paused) inspect();
     else {
-        if (cartridge?.breakpointHit()) cartridge.stepInstruction();
+        if (cartridge?.breakpointHit?.()) cartridge.stepInstruction();
         frame = requestAnimationFrame(tick);
     }
 }
@@ -111,15 +190,20 @@ async function load(label, read) {
     const id = ++loadId;
     status.textContent = 'Loading ' + label + '…';
     try {
-        const fresh = await openCartridge(await read());
+        const romBytes = await read();
+        const open = jsEngine ? (await import('./jsnes-session.mjs')).openJsnes : openCartridge;
+        const fresh = await open(romBytes);
         if (id !== loadId) {
             fresh.close();
             return;
         }
         cartridge?.close();
         cartridge = fresh;
+        stateKey = jsEngine ? null : hashRom(romBytes);
+        currentLabel = label;
         releaseInput();
         byId('pause').disabled = byId('reset').disabled = false;
+        updateStateButtons();
         status.textContent = label;
         debugStatus.textContent = '';
         byId('breakpoint').value = '';
@@ -166,18 +250,60 @@ byId('reset').onclick = () => {
     inspect();
     canvas.focus();
 };
+byId('save').onclick = () => {
+    saveQuickState();
+    canvas.focus();
+};
+byId('load').onclick = () => {
+    loadQuickState();
+    canvas.focus();
+};
+byId('export-state').onclick = () => {
+    if (!cartridge) return;
+    try {
+        const bytes = cartridge.saveState();
+        const blob = new Blob([bytes], {type: 'application/octet-stream'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${(currentLabel || 'crispnes').replace(/[^\w.-]+/g, '_')}.s1`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        status.textContent = `Exported state file (${bytes.length} bytes).`;
+    } catch (error) {
+        status.textContent = error.message;
+    }
+    canvas.focus();
+};
+byId('import-state').onchange = async event => {
+    const [file] = event.target.files;
+    event.target.value = '';
+    if (!file || !cartridge) return;
+    try {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        clearAudio();
+        cartridge.loadState(bytes);
+        cartridge.step();
+        draw();
+        inspect();
+        status.textContent = `Loaded state from ${file.name}.`;
+    } catch (error) {
+        status.textContent = error.message;
+    }
+    canvas.focus();
+};
 const debugToggle = byId('debug-toggle');
-const embedded = new URLSearchParams(location.search).has('embedded');
-debugToggle.hidden = embedded;
+debugToggle.hidden = embedded || jsEngine;
 const root = document.documentElement;
 if (embedded) {
     // The host changes the presentation of this document in place. Cartridge
     // state, pause state, breakpoints and user-loaded files stay in this realm.
     const showDock = () => {
         releaseInput();
-        const showDebugger = root.dataset.crispnesView === 'debugger';
+        const showDebugger = !jsEngine && root.dataset.crispnesView === 'debugger';
         debug.hidden = !showDebugger;
-        byId('player-title').textContent = showDebugger ? 'NES Debugger' : 'NES Controller';
+        byId('player-title').textContent = showDebugger ? 'NES Debugger' :
+            jsEngine ? 'NES Controller · JSNES' : 'NES Controller';
         inspect();
     };
     new MutationObserver(showDock).observe(root, {attributeFilter: ['data-crispnes-view']});
@@ -237,6 +363,16 @@ byId('sound').onclick = async () => {
     }
 };
 canvas.onkeydown = event => {
+    if (event.code === 'F5') {
+        event.preventDefault();
+        saveQuickState();
+        return;
+    }
+    if (event.code === 'F8') {
+        event.preventDefault();
+        loadQuickState();
+        return;
+    }
     if (!buttons.has(event.code) || event.altKey || event.metaKey || event.ctrlKey) return;
     event.preventDefault();
     keys.set(event.code, buttons.get(event.code));

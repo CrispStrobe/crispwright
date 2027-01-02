@@ -61,6 +61,33 @@ export async function openCartridge(rom) {
             else wasm._cnes_web_set_breakpoint(handle, address(cpuAddress));
         },
         breakpointHit() { return Boolean(wasm._cnes_web_stopped(handle)); },
+        saveState() {
+            const size = wasm._cnes_web_state_size();
+            const ptr = wasm._malloc(size);
+            if (!ptr) throw new Error('Could not allocate save-state buffer.');
+            try {
+                const written = wasm._cnes_web_save_state(handle, ptr, size);
+                if (written <= 0) throw new Error('Could not save game state.');
+                return wasm.HEAPU8.slice(ptr, ptr + written);
+            } finally {
+                wasm._free(ptr);
+            }
+        },
+        loadState(bytes) {
+            if (!(bytes instanceof Uint8Array) || bytes.length === 0) {
+                throw new Error('Choose a valid CrispNES save state.');
+            }
+            const ptr = wasm._malloc(bytes.length);
+            if (!ptr) throw new Error('Could not allocate save-state buffer.');
+            try {
+                wasm.HEAPU8.set(bytes, ptr);
+                if (wasm._cnes_web_load_state(handle, ptr, bytes.length) !== 0) {
+                    throw new Error('Could not load save state (corrupted or incompatible).');
+                }
+            } finally {
+                wasm._free(ptr);
+            }
+        },
         reset() { wasm._cnes_web_reset(handle); },
         close() { wasm._cnes_web_destroy(handle); }
     };

@@ -11,16 +11,26 @@
   <main>
     <div class="toolbar">
       <strong id="player-title">NES</strong>
+      <select id="engine" aria-label="NES emulator" data-controller-only>
+        <option value="crispnes">CrispNES (WASM)</option>
+        <option value="jsnes">JSNES (JavaScript)</option>
+      </select>
       <button id="demo" data-controller-only type="button">Demo</button>
       <label class="file" data-controller-only>Open ROM<input id="rom" aria-label="Open ROM" type="file" accept=".nes"></label>
       <button id="pause" type="button" disabled>Pause</button>
       <button id="reset" type="button" disabled>Reset</button>
+      <button data-wasm-only id="save" type="button" disabled>Save</button>
+      <button data-wasm-only id="load" type="button" disabled>Load</button>
       <button id="sound" data-controller-only type="button" aria-pressed="false">Sound</button>
       <button id="fullscreen" data-controller-only type="button">Full screen</button>
       <button id="debug-toggle" type="button" aria-expanded="false" aria-controls="debug" hidden>Debugger</button>
       <details data-controller-only>
         <summary aria-label="Controls and license">ⓘ</summary>
-        <p>Click the screen for keyboard input. Arrows move, Z and X are A and B, Shift is Select, and Enter is Start.</p>
+        <p>Click the screen for keyboard input. Arrows move, Z and X are A and B, Shift is Select, Enter is Start, F5 saves state, and F8 loads state.</p>
+        <p class="state-io" data-wasm-only>
+          <button id="export-state" type="button" disabled>Export state</button>
+          <label class="file">Import state<input id="import-state" aria-label="Import state" type="file" accept=".s1,.s2,.s3,.state,.bin"></label>
+        </p>
         <a href="../dist/web/LICENSE" target="_blank" rel="noopener">CrispNES and original demo · MIT</a>
       </details>
     </div>
