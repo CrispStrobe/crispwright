@@ -1,0 +1,22 @@
+/* SPDX-License-Identifier: MIT */
+:root { color-scheme: dark; font: 14px system-ui, sans-serif; background: #101927; color: #e2e8f0; }
+body { margin: 0; }
+main { box-sizing: border-box; height: 100dvh; min-height: 230px; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: .55rem; padding: .65rem; }
+.toolbar, .pad { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.toolbar strong { margin-inline-end: .3rem; }
+button, .file, summary { font: inherit; background: #233149; color: inherit; border: 1px solid #536682; border-radius: .35rem; padding: .28rem .55rem; cursor: pointer; white-space: nowrap; }
+button[aria-pressed="true"], button:active { background: #386086; }
+button:disabled { opacity: .5; cursor: default; }
+.file { position: relative; }
+.file input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.file:focus-within { outline: 2px solid #93c5fd; }
+details { position: relative; }
+details[open] { background: #233149; z-index: 1; }
+details p { max-width: 24rem; margin: .55rem 0; }
+a { color: #bfdbfe; }
+.picture { display: grid; place-items: center; overflow: hidden; background: black; container-type: size; }
+canvas { display: block; width: min(100cqw, 106.6667cqh); aspect-ratio: 16 / 15; image-rendering: pixelated; }
+canvas:focus-visible { outline: 2px solid #93c5fd; outline-offset: -2px; }
+.pad { justify-content: center; }
+.pad button { touch-action: none; user-select: none; }
+output { min-height: 1.2em; }

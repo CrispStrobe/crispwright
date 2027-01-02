@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NES · CrispNES</title>
+  <link rel="stylesheet" href="./player.css">
+  <script type="module" src="./player.mjs"></script>
+</head>
+<body>
+  <main>
+    <div class="toolbar">
+      <strong>NES</strong>
+      <button id="demo" type="button">Demo</button>
+      <label class="file">Open ROM<input id="rom" aria-label="Open ROM" type="file" accept=".nes"></label>
+      <button id="pause" type="button" disabled>Pause</button>
+      <button id="reset" type="button" disabled>Reset</button>
+      <button id="sound" type="button" aria-pressed="false">Sound</button>
+      <button id="fullscreen" type="button">Full screen</button>
+      <details>
+        <summary aria-label="Controls and license">ⓘ</summary>
+        <p>Click the screen for keyboard input. Arrows move, Z and X are A and B, Shift is Select, and Enter is Start.</p>
+        <a href="../dist/web/LICENSE" target="_blank" rel="noopener">CrispNES and original demo · MIT</a>
+      </details>
+    </div>
+    <div class="picture">
+      <canvas id="screen" width="256" height="240" tabindex="0" aria-label="NES display and keyboard input"></canvas>
+    </div>
+    <div class="pad" aria-label="NES controls">
+      <button data-bit="6" type="button" aria-label="Left">←</button>
+      <button data-bit="4" type="button" aria-label="Up">↑</button>
+      <button data-bit="5" type="button" aria-label="Down">↓</button>
+      <button data-bit="7" type="button" aria-label="Right">→</button>
+      <button data-bit="2" type="button">Select</button>
+      <button data-bit="3" type="button">Start</button>
+      <button data-bit="1" type="button">B</button>
+      <button data-bit="0" type="button">A</button>
+    </div>
+    <output id="status" role="status"></output>
+  </main>
+</body>
+</html>

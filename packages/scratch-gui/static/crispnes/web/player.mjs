@@ -1,0 +1,191 @@
+// SPDX-License-Identifier: MIT
+import {maxRomBytes, openCartridge} from './session.mjs';
+
+const byId = id => document.getElementById(id);
+const canvas = byId('screen');
+const context = canvas.getContext('2d');
+const image = context.createImageData(canvas.width, canvas.height);
+const status = byId('status');
+const demo = new URL('../tests/demo_rom/crispnes_demo.nes', import.meta.url);
+const buttons = new Map([
+    ['KeyZ', 0], ['KeyX', 1], ['ShiftLeft', 2], ['ShiftRight', 2], ['Enter', 3],
+    ['ArrowUp', 4], ['ArrowDown', 5], ['ArrowLeft', 6], ['ArrowRight', 7]
+]);
+const keys = new Map();
+const pointers = new Map();
+let cartridge, audio, paused, lastFrame, nextAudio, frame;
+let loadId = 0;
+const audioSources = new Set();
+
+function clearAudio() {
+    for (const source of audioSources) source.stop();
+    audioSources.clear();
+    nextAudio = 0;
+}
+
+function playAudio() {
+    if (audio?.state !== 'running' || byId('sound').getAttribute('aria-pressed') !== 'true') return;
+    const pcm = cartridge.audio();
+    if (!pcm.length) return;
+    const buffer = audio.createBuffer(1, pcm.length, 44100);
+    const channel = buffer.getChannelData(0);
+    for (let i = 0; i < pcm.length; i++) channel[i] = pcm[i] / 32768;
+    const source = audio.createBufferSource();
+    source.buffer = buffer;
+    source.connect(audio.destination);
+    source.onended = () => {
+        source.disconnect();
+        audioSources.delete(source);
+    };
+    nextAudio = Math.max(audio.currentTime + 0.015, nextAudio);
+    source.start(nextAudio);
+    audioSources.add(source);
+    nextAudio += buffer.duration;
+}
+
+function draw() {
+    image.data.set(cartridge.pixels());
+    context.putImageData(image, 0, 0);
+}
+
+function tick(now) {
+    if (paused || !cartridge) return;
+    const period = 1000 / 60.0988;
+    lastFrame ??= now - period;
+    const elapsed = now - lastFrame;
+    if (elapsed >= period) {
+        const steps = Math.min(3, Math.floor(elapsed / period));
+        lastFrame = now - elapsed % period;
+        let mask = 0;
+        for (const bit of keys.values()) mask |= 1 << bit;
+        for (const bit of pointers.values()) mask |= 1 << bit;
+        for (let i = 0; i < steps; i++) {
+            cartridge.step(mask);
+            playAudio();
+        }
+        draw();
+    }
+    frame = requestAnimationFrame(tick);
+}
+
+function pause(value) {
+    paused = value;
+    cancelAnimationFrame(frame);
+    clearAudio();
+    lastFrame = undefined;
+    byId('pause').textContent = paused ? 'Resume' : 'Pause';
+    if (!paused) frame = requestAnimationFrame(tick);
+}
+
+async function load(label, read) {
+    const id = ++loadId;
+    status.textContent = 'Loading ' + label + '…';
+    try {
+        const fresh = await openCartridge(await read());
+        if (id !== loadId) {
+            fresh.close();
+            return;
+        }
+        cartridge?.close();
+        cartridge = fresh;
+        keys.clear();
+        pointers.clear();
+        byId('pause').disabled = byId('reset').disabled = false;
+        status.textContent = label;
+        pause(document.hidden);
+    } catch (error) {
+        if (id === loadId) status.textContent = error.message;
+    }
+}
+
+function loadDemo() {
+    void load('CrispNES demo', async () => {
+        const response = await fetch(demo);
+        if (!response.ok) throw new Error('Could not open the bundled demo.');
+        return new Uint8Array(await response.arrayBuffer());
+    });
+}
+
+byId('demo').onclick = loadDemo;
+byId('rom').onchange = event => {
+    const [file] = event.target.files;
+    event.target.value = '';
+    if (!file) return;
+    void load(file.name, async () => {
+        if (file.size > maxRomBytes) throw new Error('Cartridge images must be at most 16 MiB.');
+        return new Uint8Array(await file.arrayBuffer());
+    });
+};
+byId('pause').onclick = () => {
+    pause(!paused);
+    canvas.focus();
+};
+byId('reset').onclick = () => {
+    clearAudio();
+    cartridge.reset();
+    cartridge.step();
+    draw();
+    canvas.focus();
+};
+byId('fullscreen').onclick = async () => {
+    try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+    } catch {
+        status.textContent = 'Full screen is unavailable in this window.';
+    }
+};
+document.addEventListener('fullscreenchange', () => {
+    byId('fullscreen').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen';
+    canvas.focus();
+});
+byId('sound').onclick = async () => {
+    const button = byId('sound');
+    const enable = button.getAttribute('aria-pressed') !== 'true';
+    try {
+        if (enable) {
+            audio ??= new AudioContext();
+            await audio.resume();
+        } else clearAudio();
+        button.setAttribute('aria-pressed', String(enable));
+    } catch {
+        status.textContent = 'Audio is unavailable in this window.';
+    }
+};
+canvas.onkeydown = event => {
+    if (!buttons.has(event.code) || event.altKey || event.metaKey || event.ctrlKey) return;
+    event.preventDefault();
+    keys.set(event.code, buttons.get(event.code));
+};
+canvas.onkeyup = event => {
+    if (keys.delete(event.code)) event.preventDefault();
+};
+canvas.onblur = () => keys.clear();
+for (const button of document.querySelectorAll('[data-bit]')) {
+    const release = event => pointers.delete(event.pointerId);
+    button.onpointerdown = event => {
+        button.setPointerCapture(event.pointerId);
+        pointers.set(event.pointerId, Number(button.dataset.bit));
+    };
+    button.onpointerup = button.onpointercancel = button.onlostpointercapture = release;
+    button.onkeydown = event => {
+        if (event.code === 'Space' || event.code === 'Enter') keys.set(event.code, Number(button.dataset.bit));
+    };
+    button.onkeyup = event => keys.delete(event.code);
+    button.onblur = () => keys.clear();
+}
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden && cartridge) pause(true);
+});
+window.addEventListener('pagehide', event => {
+    if (event.persisted) {
+        if (cartridge) pause(true);
+        return;
+    }
+    ++loadId;
+    cancelAnimationFrame(frame);
+    clearAudio();
+    cartridge?.close();
+    void audio?.close();
+});
+loadDemo();

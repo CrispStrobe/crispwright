@@ -63,6 +63,31 @@ Production dependency policy: prefer MIT/BSD/Apache, explicitly accepted MPL (fi
 
 ## 4. NES milestones
 
+
+### Functional player and first toolchain
+
+CrispWright ships the pinned MIT [CrispNES player](https://github.com/CrispStrobe/CrispNES)
+in Machines → NES → CrispNES demo. It boots an original mapper-0 cartridge
+directly in Controller and accepts local cartridge files. CrispEmu uses the
+same player, cartridge and Wasm build. The demo has ca65 source and an ld65
+linker script alongside it. The linked binary was reproduced byte for byte.
+
+For the first Code integration, qualify the
+[CrispLLVM freestanding NROM build](https://github.com/CrispStrobe/CrispLLVM/tree/main/packs/mos/nes)
+by running its 42→48 fixture under this core. The compiler candidate already
+produces a validated cartridge, relocated ELF and ROM-bound source map. Code
+Run should mount the returned image in the existing player session. Keep the
+separate wiring and timing qualification for the circuit model.
+
+CrispNES already provides native instruction stepping, CPU state, CPU/PPU
+memory inspection and trace hooks. Export those through the Wasm shim and put
+breakpoint and stop checks in a bounded execution loop. Connect the existing
+IDE debugger to that session, then add NROM source breakpoints from CrispLLVM
+metadata. Confirm that CPU and PPU reads used for inspection avoid guest I/O
+side effects. Add mapper bank identities before enabling symbolic breakpoints
+on bank-switched cartridges.
+
+
 | ID / priority / owner | Scope, prerequisites and definition of done |
 | --- | --- |
 | NES-01 / P0 / CrispLLVM | Extend the existing MOS pack, not a new compiler: selected pinned upstream NES SDK startup/linker/runtime, correct Ricoh CPU flags, NROM iNES geometry/CHR assets, retained ELF or map and explicit result. Depends RETRO-00. Host + offline worker build identical images at declared optimization modes, 42->48 guest signature and original controller/tile example; verify vector/PRG/CHR header, NMOS opcode legality, decimal assumption, RAM/ROM/ZP/stack overflow and malformed artifact refusals. Publish immutable version then adopt separately. |

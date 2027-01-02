@@ -799,6 +799,8 @@ const GUIComponent = props => {
     }, [wiredCOM1Selected, wiredCOM1Port]);
     const [codeDisplay, setCodeDisplay] = React.useState(null);
     const [aceKimMachine, setAceKimMachine] = React.useState(null);
+    const [nesSession, setNesSession] = React.useState(null);
+    const nesLaunchId = React.useRef(0);
     const [chip8Session, setChip8Session] = React.useState(null);
     // A running CPC/C64 (or other frame-producing machine) bound to its screen face.
     const [screenMount, setScreenSession] = React.useState(null);
@@ -1671,6 +1673,16 @@ const GUIComponent = props => {
                     window.dispatchEvent(new CustomEvent('bw-library-code', {detail: program}));
                     activateCodeTab();
                 }}
+                onRunNes={() => {
+                    props.vm.stopAll();
+                    window.bwStopMachineVideo?.();
+                    ownedControllerSession.current?.();
+                    setMachineTerminal(null);
+                    setCodeDisplay(null);
+                    focusMachineController();
+                    setNesSession({runtime: controllerRuntime, id: ++nesLaunchId.current});
+                    ownedControllerSession.current = () => setNesSession(null);
+                }}
                 onRunChip8={session => {
                     props.vm.stopAll();
                     window.bwStopMachineVideo?.();
@@ -2237,6 +2249,10 @@ const GUIComponent = props => {
                                                 <React.Suspense fallback={null}><MicrobitSimPane vm={vm} mountControllerSerial={mountSimulatorTerminal} /></React.Suspense>
                                             ) : null}
                                             simulatorWidget={
+                                                dockMode === 'controller' && nesSession && nesSession.runtime === controllerRuntime ?
+                                                    <iframe key={nesSession.id} src="./static/crispnes/web/player.html" title="CrispNES" allowFullScreen
+                                                        data-testid="bw-nes-player"
+                                                        style={{display: 'block', width: '100%', height: '100%', border: 0}} /> :
                                                 dockMode === 'controller' && wiredVideoSelected && wiredDisplay ?
                                                     <Wired386DXPicture display={wiredDisplay} lang={intl.locale} fit /> :
                                                 dockMode === 'arcade' ? <ArcadeDevicePane vm={vm} /> :
