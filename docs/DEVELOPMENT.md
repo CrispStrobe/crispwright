@@ -429,7 +429,10 @@ For a physical iPad development build that can open offline, run
 production web assets. Do not package a device app with `tauri ios dev --no-dev-server`:
 it compiles Tauri in development mode, where `tauri://localhost` expects a live dev
 server instead of serving the embedded web build, so the app installs but cannot open
-its start page offline. See the [local macOS guide](LOCAL-MACOS-ROBOT-CAD.md)
+its start page offline. The packaged app starts from its embedded editor
+without Local Network access. iPadOS may request that permission later for
+features such as the hardware bridge or LAN sharing. See the
+[local macOS guide](LOCAL-MACOS-ROBOT-CAD.md)
 for preparing a build to test Robot Lab and CAD.
 
 For a hosted Apple Silicon test build, run the [macOS test app workflow](../.github/workflows/macos-test-app.yml)

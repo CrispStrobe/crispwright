@@ -109,10 +109,15 @@ if (pbx.includes(anchored)) {
     process.exit(0);
 }
 
-const needle = `shellScript = "${command}`;
-if (!pbx.includes(needle)) {
+const commands = [
+    command,
+    'node tauri ios xcode-script'
+];
+const needles = commands.map(candidate => `shellScript = "${candidate}`);
+const matches = needles.filter(needle => pbx.includes(needle));
+if (matches.length !== 1) {
     die('generated Rust build phase changed shape — re-anchor this script');
 }
-pbx = pbx.replace(needle, `shellScript = "${anchored}`);
+pbx = pbx.replace(matches[0], `shellScript = "${anchored}`);
 writeFileSync(pbxPath, pbx);
 console.log(`prepare-ios-device-build: anchored generated Rust build phase at ${root}`);
