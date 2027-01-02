@@ -3212,7 +3212,7 @@ jobs:
 
           node scripts/patch-ios-signing.mjs "$APPLE_DEVELOPMENT_TEAM" "$NAME"
 
-          npx tauri ios build --export-method app-store-connect
+          npx tauri ios build --features custom-protocol --export-method app-store-connect
 
       - name: Verify the IPA is really signed
         working-directory: apps/tauri
@@ -3427,7 +3427,7 @@ jobs:
 
           node scripts/patch-ios-signing.mjs "$APPLE_DEVELOPMENT_TEAM" "$NAME"
 
-          npx tauri ios build --target aarch64 --export-method release-testing
+          npx tauri ios build --target aarch64 --features custom-protocol --export-method release-testing
 
       - name: Verify the IPA can actually be installed on a device
         working-directory: apps/tauri

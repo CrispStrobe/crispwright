@@ -19,6 +19,7 @@ test('physical iOS packages use the embedded production asset pipeline', async (
     assert.match(command, /^tauri ios build\b/);
     assert.match(command, /--target aarch64\b/);
     assert.match(command, /--export-method debugging\b/);
+    assert.match(command, /--features custom-protocol\b/);
     assert.doesNotMatch(command, /\bios dev\b|--no-dev-server\b/);
 });
 
@@ -99,6 +100,12 @@ test('iOS preparation excludes duplicate archives/frontend resources, including 
         assert.ok(pbx.includes(other));
         assert.ok(!pbx.includes(frontendResource));
         assert.ok(pbx.includes(nestedResource));
+        await writeFile(pbxPath, pbx.replace(/shellScript = "[^\n]+/,
+            'shellScript = "node tauri ios xcode-script --verbose";'));
+        prepare();
+        pbx = await readFile(pbxPath, 'utf8');
+        assert.match(pbx, /cd .* && npm run -- tauri ios xcode-script --verbose/);
+        assert.doesNotMatch(pbx, /shellScript = "node tauri/);
         const changedShape = frontendBuild + pbx.replace('path = assets;', 'path = moved-assets;');
         await writeFile(pbxPath, changedShape);
         const refused = spawnSync(process.execPath, [script], {encoding: 'utf8'});
