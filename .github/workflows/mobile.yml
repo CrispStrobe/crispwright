@@ -22,9 +22,12 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 22
+      - name: Install Emscripten for the bundled BASIC interpreter
+        run: bash scripts/setup-crispbasic-emsdk.sh "$RUNNER_TEMP/crispbasic-emsdk" >> "$GITHUB_ENV"
       - name: Build frontend
         env:
           GH_TOKEN: ${{ github.token }}
+          BW_RELEASE_CRISPBASIC: 1
           BW_ENABLE_PEERS: ${{ matrix.peers }}
           BW_DISTRIBUTION_CHANNEL: ${{ matrix.channel }}
           BW_REMOTE_CODE_POLICY: ${{ matrix.policy }}
