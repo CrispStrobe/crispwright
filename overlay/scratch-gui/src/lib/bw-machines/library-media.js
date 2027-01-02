@@ -51,6 +51,7 @@ const mediaInfo = makeT({
         msdos40: 'Click the Controller screen for keyboard input. At A>, try VER or DIR.',
         freedosXt: 'Click the Controller screen and enter DIR or VER at the FreeDOS prompt.',
         svardosInstaller: 'Select the original publisher ZIP, its floppy, or a floppy exported with Save image. In Controller, press Esc at the language menu and try VER or DIR INSTALL.COM.',
+        pdos86MitAt: 'Boot takes about 90 seconds of guest time. At the PCOMM prompt, try DIR or TYPE README.TXT. The floppy is write-protected.',
         pdos86At: 'Wait for PCOMM, then click the Controller screen. The AT clock supplies timestamps. Use Save image in Controller, then select that floppy here to reopen it.',
         kim1TinyBasic: 'Enter BASIC in Controller. Try PRINT 7*6, or enter numbered lines followed by LIST and RUN.',
         floppyBird: 'Click the Controller screen for keyboard input. Press Space to start and flap. Backspace changes the palette.',
@@ -79,6 +80,7 @@ const mediaInfo = makeT({
         msdos40: 'Klicke für die Tastatureingabe auf den Controller-Bildschirm. Probiere VER oder DIR bei A>.',
         freedosXt: 'Klicke auf den Controller-Bildschirm und gib DIR oder VER ein.',
         svardosInstaller: 'Wähle die Original-ZIP-Datei, das darin enthaltene Diskettenabbild oder ein mit „Abbild speichern“ exportiertes Abbild. Drücke im Sprachmenü im Controller Esc und probiere VER oder DIR INSTALL.COM.',
+        pdos86MitAt: 'Der Start dauert etwa 90 Sekunden Gastzeit. Gib bei der PCOMM-Eingabeaufforderung DIR oder TYPE README.TXT ein. Die Diskette ist schreibgeschützt.',
         pdos86At: 'Warte auf PCOMM und klicke auf den Controller-Bildschirm. Die AT-Uhr liefert Zeitstempel. Speichere das Abbild im Controller und wähle es hier zum erneuten Öffnen aus.',
         kim1TinyBasic: 'Gib BASIC im Controller ein. Probiere PRINT 7*6 oder nummerierte Zeilen mit LIST und RUN.',
         floppyBird: 'Klicke für die Tastatureingabe auf den Controller-Bildschirm. Leertaste startet das Spiel und lässt den Vogel flattern. Rücktaste wechselt die Palette.',
@@ -147,6 +149,14 @@ const pdos86 = {
         sha256: 'e977ac9a1c95d283777dbcb0a25e913d977770c6ebbc47ebdda10e46b7d75e0f',
         bootSectorSha256: 'b923053746c439da30c1c652e89dc97440e71f8ccc22d6923fa3338b4371d039'}
 };
+
+const pdos86MitAtRevision = '3d2e75ba6600458cd7fe2c13343d07e496d8fa92';
+const pdos86MitAt = {...pdos86, id: 'pdos86-mit-at', title: 'PDOS/86 (MIT BIOS)', machine: 'i80386',
+    infoKey: 'pdos86MitAt', revision: pdos86MitAtRevision,
+    localFloppy: {...pdos86.localFloppy, atCgaBios: {
+        url: new URL('at-bios.rom', mediaDirectory({...pdos86, revision: pdos86MitAtRevision})).href,
+        sha256: 'c56b6e0a2a1e780ccb512b1d55cc9e53f278f7eb85b1378a58dfc80e1c1eede5'
+    }}};
 
 const msdos40 = {
     project: 'ms-dos-4.00',
@@ -428,6 +438,7 @@ export const libraryMedia = [
     {id: 'xv6-x86', title: 'xv6 (extended 386 AT)', machine: 'i80386', license: 'MIT',
         licenseFile: 'media/LICENSE', revision: 'fd2dc10a49d357673c615bc491a5b9ba212d9a7c', xv6: true,
         summary: 'Boots xv6 with two ATA disks and opens COM1 in Controller. Type bwlesson to run the pipe exercise.'},
+    pdos86MitAt,
     {...pdos86, id: 'pdos86-at', title: 'PDOS/86 (AT with RTC)', machine: 'i80386', infoKey: 'pdos86At'},
     {...edrDos, id: 'edr-dos-at', title: 'EDR-DOS 20260309 (AT)', machine: 'i80386'},
     {...relayRoomDos, id: 'relay-room-dos-at', machine: 'i80386', freedosGuest: createRelayRoomAtMachine, freedosHelp: 'relayRoomAtHelp'},

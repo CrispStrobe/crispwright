@@ -333,6 +333,11 @@ export async function activateConfig(config, opts = {}) {
         throw new Error('The XT firmware profile requires a floppy and a checksum-pinned BIOS.');
     }
 
+    if (machinePreset === 'at-cga' && (cfg.machine !== 'i80386' || bootSlotId !== 'floppy' ||
+        !cfg.slots.bios?.sha256 || Object.keys(cfg.slots).some(id => id !== 'bios' && id !== 'floppy'))) {
+        throw new Error('The AT/CGA profile requires a floppy and a checksum-pinned BIOS.');
+    }
+
     // Additional media a full boot needs beyond the primary image: the 386's
     // BIOS + VGA option ROM (cw-board marks the 386 `bios` slot required). These
     // are resolved here so the caller has every byte a boot needs; the i8086

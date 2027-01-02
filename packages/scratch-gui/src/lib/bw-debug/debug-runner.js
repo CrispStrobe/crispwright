@@ -4563,6 +4563,11 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
             return attachI80386FreedosVgaProfile();
         }
         if (bootMedia?.machinePreset === 'xv6-4m') return attachI80386Xv6();
+        const atCga = bootMedia?.machinePreset === 'at-cga';
+        if (atCga && (bootMedia.slot !== 'floppy' || bootMedia.i80386Media?.bios?.length !== 0x10000 ||
+            Object.keys(bootMedia.i80386Media).some(id => id !== 'bios'))) {
+            throw new Error('AT/CGA requires a floppy and a 64 KiB system BIOS.');
+        }
         setStatus('attaching', bootMedia && bootMedia.name
             ? S('boot.free386Named', {name: bootMedia.name})
             : S('boot.free386'));
@@ -4571,7 +4576,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         // machine module directly for the FreeDOS-VGA config the qualification uses.
         const { createDebugTarget, createDebugSession } =
             await import(/* webpackChunkName: "bw-board-i80386" */ 'cw-board');
-        const { PCAT80386_EXPERIMENTAL_4M_HDD_FREEDOS_VGA } =
+        const { PCAT80386_EXPERIMENTAL, PCAT80386_EXPERIMENTAL_4M_HDD_FREEDOS_VGA } =
             await import(/* webpackChunkName: "bw-board-i80386" */ 'cw-board/experimental/i80386-at-machine.js');
 
         // Vendored LGPL firmware. The Bochs legacy BIOS is a 64K image whose
@@ -4591,13 +4596,13 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         };
         const [bios, vga] = await Promise.all([
             dosBios?.bytes ?? companionBios ?? fallback(biosUrl, 'the free-386 BIOS'),
-            companionVga ?? fallback(vgaUrl, 'the free-386 VGA BIOS')
+            atCga ? null : companionVga ?? fallback(vgaUrl, 'the free-386 VGA BIOS')
         ]);
         const biosAddress = dosBios?.origin ?? (biosBoot ? bootMedia.romAt : null) ?? (0x100000 - bios.length);
         if (biosAddress < 0xf0000 || biosAddress + bios.length !== 0x100000 || bios.length < 16) {
             throw new Error('The 386 BIOS must fit the 64 KiB ROM window through FFFFFh.');
         }
-        if (vga.length > 0xa000) throw new Error('The VGA option ROM exceeds its 40 KiB window.');
+        if (vga && vga.length > 0xa000) throw new Error('The VGA option ROM exceeds its 40 KiB window.');
 
         const isFloppy = bootMedia?.slot === 'floppy' || bootMedia?.profile === 'floppy-os';
         const isHdd = ['hdd', 'disk', 'hd'].includes(bootMedia?.slot);
@@ -4631,7 +4636,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
             [0x23, g.sectors & 0xff],
             [0x39, 0x00],
         ])(hdGeom) : [];
-        const config = {
+        const config = atCga ? PCAT80386_EXPERIMENTAL : {
             ...base,
             a20: {...base.a20, mouse: true},
             functionalInstructionCycles: 6,
@@ -4672,9 +4677,12 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         }
         // Firmware at its three aliases (F0000h, FF0000h, C0000h), before the
         // media so the BIOS is resident when the machine boots the disk.
-        machine.loadRom(bios, biosAddress);
-        machine.loadRom(bios, 0xf00000 + biosAddress);
-        machine.loadRom(vga, 0xc0000);
+        if (atCga) result.adapter.loadBiosRom(bios);
+        else {
+            machine.loadRom(bios, biosAddress);
+            machine.loadRom(bios, 0xf00000 + biosAddress);
+            machine.loadRom(vga, 0xc0000);
+        }
 
         let readyMsg = S('ready.free386NoMedia');
         if (isFloppy) {
@@ -4685,7 +4693,8 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
             if (!fdc || typeof fdc.insert !== 'function') {
                 throw new Error('the free-386 FreeDOS floppy profile needs a µPD765 (fdc1) — none was built');
             }
-            fdc.insert(0, bootImg.bytes, floppyGeom);
+            if (atCga) result.adapter.attachFloppyImage(bootImg.bytes, true);
+            else fdc.insert(0, bootImg.bytes, floppyGeom);
             readyMsg = S('ready.free386Floppy', {name: bootMedia.name || S('noun.floppy')});
         } else if (isHdd) {
             readyMsg = S('ready.free386Disk', {name: bootMedia.name || S('noun.hardDisk')});

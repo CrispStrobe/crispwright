@@ -45,7 +45,7 @@ export async function readLocalXtFloppy (file, signal) {
 }
 
 export async function readLibraryFloppy (file, {title, machine, localFloppy}, signal) {
-    const {cylinders, sectors = 9, sha256, hostedSha256, bootSectorSha256, name, archive} = localFloppy;
+    const {cylinders, sectors = 9, sha256, hostedSha256, bootSectorSha256, name, archive, atCgaBios} = localFloppy;
     signal?.throwIfAborted();
     const geometry = xtFloppyGeometry(cylinders, sectors);
     const size = geometry.cylinders * geometry.heads * geometry.sectors * geometry.bytesPerSector;
@@ -86,6 +86,19 @@ export async function readLibraryFloppy (file, {title, machine, localFloppy}, si
         await localFloppy.verifySaved?.(bytes, signal);
     }
     signal?.throwIfAborted();
+    if (atCgaBios) {
+        const config = newMachineConfig({
+            title, machine, machineConfig: 'at-cga', executionMode: 'functional',
+            bios: {kind: 'supplied'},
+            slots: {
+                floppy: {url: 'local-media:floppy', geometry: xtFloppyGeometry(cylinders, sectors)},
+                bios: atCgaBios
+            },
+            bootOrder: ['floppy'],
+            widgets: [{name: 'AT CGA', type: 'simplevga', source: 'video', config: {width: 720, height: 400}}]
+        });
+        return localFloppyMedia(config, bytes);
+    }
     if (machine === 'i80386') {
         return localFloppyMedia(localFreedosVgaMachine({floppy: {size: bytes.length, name: title}}), bytes);
     }

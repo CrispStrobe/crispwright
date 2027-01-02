@@ -64,6 +64,7 @@ const AT_PRESET_BOOT_SLOTS = {
     'dos-service': ['com', 'exe'],
     'dos-boot': ['disk'],
     'freedos-vga': ['floppy', 'hdd'],
+    'at-cga': ['floppy'],
     'xv6-4m': ['hdd']
 };
 const ROM_ADDRESS_LIMIT = {
