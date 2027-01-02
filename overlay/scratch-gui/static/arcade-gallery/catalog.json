@@ -1,0 +1,92 @@
+{
+  "schema": "crispwright/arcade-gallery/v1",
+  "entries": [
+    {
+      "id": "car-race",
+      "title": "Car Race",
+      "instructions": "Steer left and right to stay between the borders. Press A to start.",
+      "tier": "A",
+      "license": "MIT",
+      "notice": "LICENSE-MIT.txt",
+      "sourceUrl": "https://github.com/microsoft/pxt-arcade/blob/8ae4f42df2b2f4a0472b0da04c3cdcd3438dbb02/docs/examples/car-race.md",
+      "upstreamSha256": "0de407784ad553f1d1c9148c49e5a1072e0663a503e74ba4a813b14579c01e33",
+      "source": "car-race.ts",
+      "sourceSha256": "37c9ceafbedd7b15db3ce4813f13b828f885578a0d38208890faa6168135ed09",
+      "screenshot": "car-race.png",
+      "screenshotSha256": "4ad2fd751e344e12ff8c320d1b7d967cb5cb8a2e69c55e569b0192a7ec2ed1e6",
+      "capture": {
+        "engine": "crisp-arcade",
+        "revision": "c464cbdd66e343df958552a52086e5fd2955e041",
+        "frame": 7,
+        "commands": [
+          "wait=200",
+          "+a",
+          "wait=60",
+          "-a",
+          "wait=600",
+          "+right",
+          "wait=180",
+          "-right",
+          "wait=640"
+        ]
+      },
+      "extensions": []
+    },
+    {
+      "id": "runner",
+      "title": "Runner",
+      "instructions": "Press A to jump between moving rooftops.",
+      "tier": "A",
+      "license": "MIT",
+      "notice": "LICENSE-MIT.txt",
+      "sourceUrl": "https://github.com/microsoft/pxt-arcade/blob/8ae4f42df2b2f4a0472b0da04c3cdcd3438dbb02/docs/examples/runner.md",
+      "upstreamSha256": "3e7048c4df186b0aa90b9e7b0fda419aa29284e36656d6653b471729f5275553",
+      "source": "runner.ts",
+      "sourceSha256": "8c64b3377375e6c675a41bfa6ceb5d8b5e3c63d475c755b34f7bdc24797efeb3",
+      "screenshot": "runner.png",
+      "screenshotSha256": "032a5e9a39ddeccfb71b2e1b70940cfb2d5a399455485270c7e79e997f02b482",
+      "capture": {
+        "engine": "crisp-arcade",
+        "revision": "c464cbdd66e343df958552a52086e5fd2955e041",
+        "frame": 2,
+        "commands": [
+          "wait=320",
+          "a",
+          "wait=250",
+          "right",
+          "wait=150"
+        ]
+      },
+      "extensions": []
+    },
+    {
+      "id": "jumper",
+      "title": "Jumper",
+      "instructions": "Press A to jump over the blocks.",
+      "tier": "A",
+      "license": "MIT",
+      "notice": "LICENSE-MIT.txt",
+      "sourceUrl": "https://github.com/microsoft/pxt-arcade/blob/8ae4f42df2b2f4a0472b0da04c3cdcd3438dbb02/docs/examples/jumper.md",
+      "upstreamSha256": "114c43c23dfba956a5a3a761e02ffa6fbd86636d9e84715f538d7713c78dcc8a",
+      "source": "jumper.ts",
+      "sourceSha256": "2680ba9f797f9bf3647ebc9577499826cc72ad6da6dc7a7d0bdeb64757d54458",
+      "screenshot": "jumper.png",
+      "screenshotSha256": "0de0ca45cbd1d1b025fcd7244265a2ddfd0c39e4561c96932087906008d274c5",
+      "capture": {
+        "engine": "crisp-arcade",
+        "revision": "c464cbdd66e343df958552a52086e5fd2955e041",
+        "frame": 7,
+        "commands": [
+          "wait=1600",
+          "wait=900",
+          "wait=550",
+          "+a",
+          "wait=100",
+          "-a",
+          "wait=250"
+        ]
+      },
+      "extensions": []
+    }
+  ]
+}
