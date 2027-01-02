@@ -81,6 +81,15 @@ Each is recorded in the linked notes once decided; agents do not decide these.
 - GB-5: qualify native GBA as a separate ARM/Thumb machine, BIOS and cartridge lane.
   *Done when:* the approved supplier package and independently tested boot modes run an authored ARM/Thumb cartridge in Controller with native and WASM evidence.
 
+## NES cartridge development — [notes](notes/crispnes.md), [roadmap](docs/NES-AMIGA-ROADMAP.md)
+
+- NES-D1: Pin the MIT CrispNES player and original NROM demo in both consumers, then expose the CPU debugger in CrispEmu. *Done when:* the ROM rebuilds byte for byte and unit and live WebKit tests verify pause, step, breakpoint, resume and memory inspection on the real cartridge.
+- NES-D2: Connect CrispWright Debugger to the same cartridge session that drives Controller. *Done when:* a live Machines launch, dock switch, breakpoint, continued input and Stop work without rebooting or leaking the old session.
+- NES-D3: Qualify ca65/ld65 and CrispLLVM NROM builds and wire Code to Run with ROM-bound maps. *Done when:* real assembly and C fixtures run in the emulator, a C edit changes 42 to 48, and live source breakpoints follow the edit and reject an old map.
+- NES-D4: Add bounded CrispLib tile, sprite, input and sound services and compile a CrispBASIC cartridge. *Done when:* BASIC matches its reference output in the emulator within RAM and vblank budgets, with tested errors for unsupported features.
+- NES-D5: Add an ACK C NROM platform with startup, vectors and cartridge packaging. *Done when:* native and Wasm compiler output runs an edited cartridge through reset and NMI with verified 2A03 code and memory budgets.
+- NES-D6: Reuse the Arcade Linux export lowering for a restricted NES target. *Done when:* an original game boots from a cartridge, input updates a sprite and score, and unit and live tests cover source mapping, resource budgets and unsupported operations.
+
 ## Native graphical applications, NES/Amiga, LLVM/WASM — [notes](notes/native-apps.md)
 
 - NES/Amiga P0 per docs/NES-AMIGA-ROADMAP.md (RETRO-00–04: contracts, core audits, 68000 bare image, MOS pack, Arcade runtime split, debugger adapters), no proprietary ROMs.
