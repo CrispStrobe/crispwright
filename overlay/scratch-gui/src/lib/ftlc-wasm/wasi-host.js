@@ -21,18 +21,18 @@ const normalize = path => {
 /**
  * Run a WASI command. `files` (Map path -> Uint8Array) is the whole file system
  * and is changed in place; omit it for a console program without files.
- * `onOutput(fd, text)` receives console output as it is written; the result then
- * carries no stdout or stderr of its own.
+ * `onOutput(fd, text)` receives console output as it is written, decoded as
+ * `encoding`; the result then carries no stdout or stderr of its own.
  */
 export function runWasi (module, {args = ['program'], env = {}, stdin = new Uint8Array(0), files = null,
-    maxOutputBytes = 1 << 20, onOutput = null} = {}) {
+    maxOutputBytes = 1 << 20, onOutput = null, encoding = 'utf-8'} = {}) {
     const input = typeof stdin === 'string' ? new TextEncoder().encode(stdin) : stdin;
     const text = new TextDecoder();
     const strings = list => list.map(s => new TextEncoder().encode(`${s}\0`));
     const argv = strings(args);
     const envp = strings(Object.entries(env).map(([k, v]) => `${k}=${v}`));
     const output = {1: [], 2: []};
-    const streams = onOutput && {1: new TextDecoder(), 2: new TextDecoder()};
+    const streams = onOutput && {1: new TextDecoder(encoding), 2: new TextDecoder(encoding)};
     const emit = (fd, bytes) => {
         if (!streams) return output[fd].push(bytes.slice());
         const part = streams[fd].decode(bytes, {stream: true});
@@ -239,7 +239,10 @@ export function runWasi (module, {args = ['program'], env = {}, stdin = new Uint
             inodes.delete(from);
             return 0;
         },
+        // FTLC passes a pointer as i64 when a program declares this import itself, as
+        // CrispBASIC's runtime does for its clock.
         clock_time_get: (id, _precision, out) => {
+            out = Number(out);
             const ms = id === 0 ? Date.now() : performance.now();
             dv().setBigUint64(out >>> 0, BigInt(Math.round(ms * 1e6)), true);
             return 0;

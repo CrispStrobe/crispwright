@@ -2,10 +2,12 @@
 // LLVM-08b: compiled CrispBASIC entirely in the browser. The bundled CrispBASIC
 // compiler exports C99 for its wasm32-wasi target (binary64 profile); the
 // CrispLLVM pack compiles it with the wasm32-wasi-console profile (wasi-libc,
-// setjmp for error trapping); the program runs in the adapter's WASI Worker.
+// setjmp for error trapping), or the FTLC pack does; the program runs in that
+// engine's WASI Worker.
 import {llvmPackRecord} from './llvm-pack.js';
 
 export const BASIC_LLVM_PROFILE = 'crispbasic-clang';
+export const BASIC_FTLC_PROFILE = 'crispbasic-ftlc';
 export const BASIC_C_FILENAME = 'program.c';
 
 export const llvmBasicAvailable = (record = llvmPackRecord()) =>

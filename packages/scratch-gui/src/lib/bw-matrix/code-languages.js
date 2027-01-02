@@ -15,7 +15,7 @@ import {LLVM_ROUTE_ID, LLVM_PROFILES, DEFAULT_LLVM_PROFILE, llvmCxxAvailable} fr
 import {FTLC_PROFILES} from '../ftlc-wasm/ftlc-route.js';
 import {llvmMosAvailable} from '../llvm-wasm/llvm-mos.js';
 import {llvmAvrAvailable} from '../llvm-wasm/llvm-avr.js';
-import {llvmBasicAvailable, BASIC_LLVM_PROFILE} from '../llvm-wasm/llvm-basic.js';
+import {llvmBasicAvailable, BASIC_FTLC_PROFILE, BASIC_LLVM_PROFILE} from '../llvm-wasm/llvm-basic.js';
 import {llvmStm32Available, STM32_LLVM_ROUTE} from '../llvm-wasm/llvm-stm32.js';
 import {DOS_SOURCE_LANGUAGES, OWNED_CONSOLE_EXECUTION} from '../code-source-document.js';
 import {isSpectrumAssemblyTarget, SPECTRUM_C_PROFILE} from '../bw-asm/spectrum-assembly.js';
@@ -36,7 +36,7 @@ import {pythonCodeProfiles, usesMicrobitPythonSimulator} from '../python-code-pr
 import {crispBasicAvrAvailable, crispBasicStcAvailable, crispBasicCpmAvailable, crispBasicConsoleLabel, crispBasicConsoleRoute, crispBasicConsoleTargets,
     crispBasicSourceTargets, CRISPBASIC_CPM_PROFILE, CRISPBASIC_RISCV_PROFILE,
     crispBasicSpectrumProfile, CRISPBASIC_SPECTRUM_TARGET} from '../crispbasic-compiler.js';
-import {logoEmAvailable, logoEmLabel, logoEmProfile, logoEmTargets} from '../logo-compact-compiler.js';
+import {LOGO_FTLC_LABEL, LOGO_FTLC_PROFILE, logoEmAvailable, logoEmLabel, logoEmProfile, logoEmTargets} from '../logo-compact-compiler.js';
 import {CRISPBASIC_WASM_RUNS, CRISPBASIC_WASM_EXPORTS, crispBasicWasmBuildAvailable, crispBasicWasmRunAvailable}
     from '../crispbasic-wasm-build.js';
 
@@ -189,7 +189,8 @@ END
 `},
     {id: 'crispbasic-sdl', dialect: 'bbc', standalone: true, inApp: true},
     // LLVM-08b: compiled CrispBASIC in the browser (CrispLLVM pack, WASI console).
-    ...(llvmBasicAvailable() ? [{id: BASIC_LLVM_PROFILE, dialect: 'bbc', standalone: true, inApp: true, llvm: true, afterDefault: true}] : []),
+    ...(llvmBasicAvailable() ? [{id: BASIC_LLVM_PROFILE, dialect: 'bbc', standalone: true, inApp: true, compiledWith: 'clang', afterDefault: true}] : []),
+    {id: BASIC_FTLC_PROFILE, dialect: 'bbc', standalone: true, inApp: true, compiledWith: 'ftlc', afterDefault: true},
     ...crispBasicConsoleTargets.map(ackTarget => ({id: `crispbasic-${ackTarget}`, dialect: 'bbc',
         standalone: true, inApp: true, ackTarget})),
     {id: CRISPBASIC_RISCV_PROFILE, device: 'riscv32', dialect: 'bbc', compiled: true, sourceTarget: 'riscv32'},
@@ -335,6 +336,7 @@ const basicLabels = {
         return [id, `CrispBASIC · ${label} (${compact ? 'C89' : 'C99'} source)`];
     })),
     crispbasic: 'CrispBASIC (in app)', cpcbasic: 'CPCBasic (Locomotive BASIC 1.1)', 'c64-basic': 'Commodore 64 BASIC (open ROMs)', 'crispbasic-cpc': 'CrispBASIC CPC (open ROMs)', 'compact-cpc': 'CrispBASIC Compact CPC (open ROMs)', 'compact-c64': 'CrispBASIC Compact C64 (open ROMs)', 'cpc6128-basic': 'Amstrad CPC 6128 BASIC (your ROMs)', [CRISPBASIC_CIRCUIT_PROFILE]: 'CrispBASIC · simulated board', 'crispbasic-sdl': 'CrispBASIC · SDL (Controller)', [BASIC_LLVM_PROFILE]: 'CrispBASIC · compiled with Clang (in the browser)',
+    [BASIC_FTLC_PROFILE]: 'CrispBASIC · compiled with FTLC (in the browser)',
     ...Object.fromEntries(crispBasicConsoleTargets.map(target =>
         [`crispbasic-${target}`, `CrispBASIC · ${crispBasicConsoleLabel(target)} (Controller)`])), 'bbc-c99': 'BBC BASIC (compiled C99)',
     [CRISPBASIC_CPM_PROFILE]: 'CrispBASIC · CP/M (8080)',
@@ -617,8 +619,9 @@ const definitions = {
     logo: {label: 'Logo', editor: device => device === DOS_SOURCE_LANGUAGES.logo,
         routes: ({device}) => device === DOS_SOURCE_LANGUAGES.logo ?
             [run('guest-program', 'Machine library program', 'guest')] :
-            !device ? logoEmTargets.filter(target => logoEmAvailable(device, target))
-                .map(target => run(logoEmProfile(target), logoEmLabel(target))) : []},
+            !device ? [...logoEmTargets.filter(target => logoEmAvailable(device, target))
+                .map(target => run(logoEmProfile(target), logoEmLabel(target))),
+            run(LOGO_FTLC_PROFILE, LOGO_FTLC_LABEL, 'browser')] : []},
     nqc: {label: 'NQC', inApp: true, editor: device => device === 'rcx',
         routes: ({device}) => !device || device === 'rcx' ? [run('robot-lab-rcx', 'Robot Lab · RCX')] : []},
     cp1: {label: 'CP1', editor: device => device === 'kosmos-cp1',

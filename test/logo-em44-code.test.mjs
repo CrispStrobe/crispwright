@@ -13,9 +13,9 @@ import {ackArtifactFormat, ackRouteFor, compileAck} from '../overlay/scratch-gui
 import {runAckExternalEm} from '../overlay/scratch-gui/src/lib/bw-lang/ack-em-console.js';
 import {codeLanguageRoutes} from '../overlay/scratch-gui/src/lib/bw-matrix/code-languages.js';
 import {createCodeDocument} from '../overlay/scratch-gui/src/lib/code-source-document.js';
-import {compactLogoExamples} from '../overlay/scratch-gui/src/lib/code-example-retro.js';
+import {compactLogoExamples, consoleLogoExamples} from '../overlay/scratch-gui/src/lib/code-example-retro.js';
 import {examplesForCode, matchesCodeExampleScope} from '../overlay/scratch-gui/src/lib/code-example-library.js';
-import {LOGO_BERKELEY_PROFILE, logoDiagnostic, logoEmAvailable, logoEmLabel, logoEmProfile, logoEmRoute, logoEmTargets,
+import {LOGO_BERKELEY_PROFILE, LOGO_FTLC_PROFILE, logoDiagnostic, logoEmAvailable, logoEmLabel, logoEmProfile, logoEmRoute, logoEmTargets,
     prepareCompactLogo} from '../overlay/scratch-gui/src/lib/logo-compact-compiler.js';
 import {readAckEmImagePlatform} from '../overlay/scratch-gui/static/ack-em22/runtime.mjs';
 import {CRISPLOGO_COMPILER_DESTINATION, readCrispLogoCompilerLock, stageCrispLogoCompilerPackage,
@@ -82,9 +82,9 @@ test('the staged logoc package matches its lock and refuses altered bytes', asyn
     assert.equal(lock.files['compiler/logoc.wasm'].sha256.length, 64);
 });
 
-test('Logo offers Compact Logo EM44 and EM22 on the Stage only', () => {
+test('Logo offers Compact Logo EM44 and EM22 and the FTLC console on the Stage only', () => {
     const routes = codeLanguageRoutes('logo', null).map(route => route.id);
-    assert.deepEqual(routes, ['logo-em44', 'logo-em22']);
+    assert.deepEqual(routes, ['logo-em44', 'logo-em22', LOGO_FTLC_PROFILE]);
     for (const target of logoEmTargets) {
         assert.equal(logoEmAvailable(null, target), true);
         assert.equal(logoEmRoute('i8086', target), null);
@@ -101,13 +101,14 @@ for (const target of logoEmTargets) {
     }
 }
 
-test('the in-app Logo gallery has twelve unique lessons scoped to both compact consoles', () => {
+test('the in-app Logo gallery has twelve lessons for every console and five for FTLC alone', () => {
     const lessons = examplesForCode.filter(lesson =>
         matchesCodeExampleScope(lesson, {language: 'logo', machine: 'stage'}));
-    assert.deepEqual(lessons.map(lesson => lesson.id), compactLogoExamples.map(lesson => lesson.id));
-    assert.equal(new Set(lessons.map(lesson => lesson.title.en)).size, 12);
+    assert.deepEqual(lessons.map(lesson => lesson.id), [...compactLogoExamples, ...consoleLogoExamples].map(lesson => lesson.id));
+    assert.equal(new Set(lessons.map(lesson => lesson.title.en)).size, 17);
     for (const lesson of lessons) {
-        assert.deepEqual(lesson.routes, logoEmTargets.map(logoEmProfile));
+        assert.deepEqual(lesson.routes, [...(compactLogoExamples.some(({id}) => id === lesson.id) ?
+            logoEmTargets.map(logoEmProfile) : []), LOGO_FTLC_PROFILE]);
         assert.equal(matchesCodeExampleScope(lesson, {language: 'logo', machine: 'i8086'}), false);
     }
 });

@@ -4,7 +4,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
 import {createDownloadQueue} from '../overlay/scratch-gui/src/lib/asset-packs/download-queue.js';
-import {ASSET_PACKS, favouritePacks, setFavouritePack} from '../overlay/scratch-gui/src/lib/asset-packs/asset-catalog.js';
+import {ASSET_PACKS, favouritePacks, offeredPacks, setFavouritePack} from '../overlay/scratch-gui/src/lib/asset-packs/asset-catalog.js';
 
 const memoryStorage = () => {
     const values = new Map();
@@ -134,11 +134,13 @@ test('after a reload the list is there, paused, and downloads nothing by itself'
     assert.equal(rows(setup(storage).queue), '');
 });
 
-test('every pack states its licence, sizes and both descriptions, and none is bundled', () => {
-    assert.deepEqual(ASSET_PACKS.map(({id}) => id), ['ftlc-wasm', 'crispllvm-wasm', 'crispllvm-mos-eater', 'sdcc-wasm']);
+test('every pack states its licence, sizes and both descriptions, and no optional compiler is bundled', () => {
+    assert.deepEqual(ASSET_PACKS.map(({id}) => id), ['ftlc-wasm', 'crispllvm-wasm', 'crispllvm-mos-eater', 'sdcc-wasm', 'ack-offline']);
+    assert.equal(offeredPacks().length, 4, 'without a service worker there is nothing to keep ACK in');
     for (const pack of ASSET_PACKS) {
         assert.ok(pack.name && pack.version && pack.license && pack.about.en && pack.about.de, pack.id);
-        for (const url of [pack.licenseUrl, pack.sourceUrl]) assert.match(url, /^https:\/\//, pack.id);
+        // ACK's licence is one of the app's own files.
+        for (const url of [pack.licenseUrl, pack.sourceUrl]) assert.match(url, /^(https:\/\/|static\/ack-wasm-cpm\/)/, pack.id);
         assert.ok(pack.downloadBytes > 1e6 && pack.downloadBytes <= pack.bytes, pack.id);
     }
     assert.equal(existsSync(new URL('../overlay/scratch-gui/static/ftlc/ftlc.wasm.gz', import.meta.url)), false);

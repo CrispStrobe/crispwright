@@ -2,7 +2,7 @@
 
 import {ALL_ASM_EXAMPLES} from './bw-asm/examples.js';
 import {OPENSE_BASIC_PROFILE} from './bw-machines/opense-code.js';
-import {logoEmProfile, logoEmTargets} from './logo-compact-compiler.js';
+import {LOGO_FTLC_PROFILE, logoEmProfile, logoEmTargets} from './logo-compact-compiler.js';
 import {retroConsoleExamples} from './code-example-retro-console.js';
 import {sqliteExamples} from './code-example-sqlite.js';
 import {cowgolAvrBoardLessons} from './code-example-cowgol-avr.js';
@@ -69,7 +69,22 @@ export const compactLogoExamples = [
         'to preview :score\n  make "score sum :score 5\n  print :score\nend\nmake "score 40\npreview :score\nprint :score'],
     ['compact-table', 'Print a multiplication table column', 'Eine Spalte des Einmaleins ausgeben',
         'make "n 1\nrepeat 4 [print product 7 :n make "n sum :n 1]']
-].map(example('logo', null, 'stage', logoEmTargets.map(logoEmProfile), []));
+].map(example('logo', null, 'stage', [...logoEmTargets.map(logoEmProfile), LOGO_FTLC_PROFILE], []));
+
+// What Compact Logo refuses: lists, decimals, large and random numbers.
+export const consoleLogoExamples = [
+    ['console-average', 'Average three temperatures', 'Drei Temperaturen mitteln',
+        'make "total 18.5 + 21 + 19.25\nprint :total / 3'],
+    ['console-list', 'Print each item of a list', 'Jeden Eintrag einer Liste ausgeben',
+        'make "colors [red green blue]\nrepeat count :colors [print first :colors make "colors butfirst :colors]'],
+    ['console-largest', 'Find the largest number in a list', 'Die größte Zahl einer Liste finden',
+        'to largest :items\n  if 1 = count :items [output first :items]\n  make "rest largest butfirst :items\n' +
+        '  make "head first :items\n  if :head > :rest [output :head]\n  output :rest\nend\nprint largest [12 47 8 31]'],
+    ['console-powers', 'Double a number until it passes 100000', 'Eine Zahl verdoppeln, bis sie 100000 übersteigt',
+        'make "n 1\nwhile [:n < 100000] [make "n :n * 2]\nprint :n'],
+    ['console-dice', 'Roll two dice', 'Zwei Würfel werfen',
+        'make "a 1 + random 6\nmake "b 1 + random 6\nprint sentence [You rolled] sentence :a :b\nprint :a + :b']
+].map(example('logo', null, 'stage', [LOGO_FTLC_PROFILE], []));
 
 const portRecipes = [
     ['add', 'Add two values', 'Zwei Werte addieren', 'lda #3\n    clc\n    adc #4', 'ld a, #3\n    add a, #4', 7],
@@ -425,4 +440,4 @@ export const openSeBasicExamples = [
     profile: OPENSE_BASIC_PROFILE
 }));
 
-export default [...openSeBasicExamples, ...asm, ...portExamples, ...riscv, ...armExamples, ...stc, ...retroConsoleExamples, ...forthPins, ...cowgol, ...cowgolApplications, ...sqliteExamples, ...logo, ...compactLogoExamples];
+export default [...openSeBasicExamples, ...asm, ...portExamples, ...riscv, ...armExamples, ...stc, ...retroConsoleExamples, ...forthPins, ...cowgol, ...cowgolApplications, ...sqliteExamples, ...logo, ...compactLogoExamples, ...consoleLogoExamples];

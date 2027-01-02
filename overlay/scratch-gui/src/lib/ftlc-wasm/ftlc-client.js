@@ -78,7 +78,7 @@ export function createFtlcClient ({spawn = spawnWorker, pin = FTLC_PIN,
 }
 
 /** Run a console program. `result` resolves {exitCode, truncated} or rejects ('stopped' | 'timeout' | 'failed'). */
-export function runFtlcProgram (bytes, {onOutput, timeoutMs = 30000, spawn = spawnWorker} = {}) {
+export function runFtlcProgram (bytes, {onOutput, timeoutMs = 30000, encoding, spawn = spawnWorker} = {}) {
     if (!bytes?.byteLength) throw new Error('No compiled program: refusing to run.');
     const worker = spawn();
     const run = pending(worker);
@@ -97,6 +97,6 @@ export function runFtlcProgram (bytes, {onOutput, timeoutMs = 30000, spawn = spa
         end('reject', failure('failed', event.message || 'The program worker stopped.'));
     };
     worker.onmessageerror = () => end('reject', failure('failed', 'The program worker returned an unreadable message.'));
-    worker.postMessage({run: bytes});
+    worker.postMessage({run: bytes, encoding});
     return {result: run.result, stop: () => end('reject', failure('stopped', 'Stopped.'))};
 }

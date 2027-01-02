@@ -6,6 +6,8 @@
  */
 import inventory from '../runtime-package-inventory.mjs';
 import {remoteToolchainsAllowed} from '../distribution-policy.js';
+import {ackWasmRevision} from '../bw-lang/ack-packaged-profiles.js';
+import {ackOfflineAvailable, inspectAckOffline, installAckOffline, removeAckOffline} from './ack-offline.js';
 import {createDownloadQueue} from './download-queue.js';
 import {PackError, deletePack, discardPartialPack} from './pack-store.js';
 import {FTLC_PACKAGE_ID, inspectFtlcPack, installFtlcPack} from '../ftlc-wasm/ftlc-pack.js';
@@ -81,8 +83,24 @@ export const ASSET_PACKS = Object.freeze([
             await removeToolchain();
             setToolchainMode('online'); // or every 8051 build would fail
         }
+    }),
+    // Part of the app, unlike the packs above: this only keeps it for offline use.
+    // Not the simulator that CP/M, DOS and the boards run in: that is most of the app.
+    Object.freeze({
+        id: 'ack-offline', name: 'ACK', version: ackWasmRevision.slice(0, 9), available: ackOfflineAvailable,
+        license: 'BSD-3-Clause', licenseUrl: 'static/ack-wasm-cpm/ACK-Copyright.txt',
+        sourceUrl: `https://github.com/CrispStrobe/ack/tree/${ackWasmRevision}`,
+        downloadBytes: 17400000, bytes: 57300000,
+        about: {en: 'Keeps ACK (C, Pascal, Modula-2, BASIC, Fortran, Occam and Algol 68S) and its EM consoles ready without a connection. ' +
+                'CP/M, DOS and boards also need the simulator, which is kept once you have used it.',
+            de: 'Hält ACK (C, Pascal, Modula-2, BASIC, Fortran, Occam und Algol 68S) und seine EM-Konsolen ohne Verbindung bereit. ' +
+                'CP/M, DOS und Boards brauchen auch den Simulator; er bleibt nach der ersten Nutzung erhalten.'},
+        inspect: inspectAckOffline, install: options => checked(() => installAckOffline(options), inspectAckOffline),
+        discard: removeAckOffline, remove: removeAckOffline
     })
 ]);
+/** The packs that make sense where this page runs. */
+export const offeredPacks = () => ASSET_PACKS.filter(({available}) => !available || available());
 export const assetPack = id => ASSET_PACKS.find(item => item.id === id) || null;
 
 /** Dispatched on window with {id} after a pack was installed or removed. */

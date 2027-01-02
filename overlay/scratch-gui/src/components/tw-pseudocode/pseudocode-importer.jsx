@@ -117,7 +117,7 @@ import {runMachineConfig} from '../../lib/bw-machines/run-machine.js';
 import {resolveGuestDownloads} from '../../lib/bw-machines/guest-downloads.js';
 import {logoStarter, readBerkeleyLogoCode} from '../../lib/bw-machines/berkeley-logo.js';
 import {
-    LOGO_BERKELEY_PROFILE, logoEmAvailable, logoEmLabel, logoEmProfile, logoEmTargetFor, logoEmTargets
+    LOGO_BERKELEY_PROFILE, LOGO_FTLC_LABEL, LOGO_FTLC_PROFILE, logoEmAvailable, logoEmLabel, logoEmProfile, logoEmTargetFor, logoEmTargets
 } from '../../lib/logo-compact-compiler.js';
 import {readSqliteCode, sqliteSandboxWorksheet, sqliteWorksheet} from '../../lib/bw-machines/sqlite-dos.js';
 import {recordProjectEdit} from '../../lib/bw-undo-coordinator.js';
@@ -2042,6 +2042,7 @@ class PseudocodeImporter extends React.Component {
     selectedLogoProfile () {
         const {logoProfile, libraryProgram} = this.state;
         if (libraryProgram?.language === 'logo') return LOGO_BERKELEY_PROFILE;
+        if (logoProfile === LOGO_FTLC_PROFILE) return logoProfile;
         const target = logoEmTargetFor(logoProfile);
         if (target) return logoEmAvailable(null, target) ? logoProfile : LOGO_BERKELEY_PROFILE;
         // Without downloadable machine images, the offline EM44 route is the default.
@@ -2049,7 +2050,17 @@ class PseudocodeImporter extends React.Component {
             logoEmProfile('em44') : LOGO_BERKELEY_PROFILE;
     }
 
+    // The selected BASIC or Logo profile compiles with FTLC, which is not on this device yet.
+    needsFtlcPack () {
+        const {lang, ftlcPackState} = this.state;
+        return (lang === 'basic' ? this.selectedBasicProfile()?.compiledWith === 'ftlc' :
+            lang === 'logo' && this.selectedLogoProfile() === LOGO_FTLC_PROFILE) &&
+            remoteToolchainsAllowed() && Boolean(ftlcPackState) && !ftlcPackState.complete;
+    }
+
     runCompactLogo (...args) { return importerAction(this, 'runCompactLogo', args); }
+
+    runConsoleLogo (...args) { return importerAction(this, 'runConsoleLogo', args); }
 
     runHostedLogo = async () => {
         const source = this.activeCode();
@@ -6671,12 +6682,84 @@ class PseudocodeImporter extends React.Component {
 
     runCrispBasicConsole (...args) { return importerAction(this, 'runCrispBasicConsole', args); }
 
-    // LLVM-08b: BASIC -> CrispBASIC's C99 (wasm32-wasi) -> Clang (CrispLLVM pack)
-    // -> the WASI console Worker, with streamed output; Stop ends the compile or
-    // the program. Runtime errors name their BASIC line.
-    async runCrispBasicWithLlvm () {
+    /**
+     * Compile C that the app generated from BASIC or Logo with an installed engine
+     * ('clang' or 'ftlc'), run it as a console program and stream its output.
+     * Aborting `build` ends the compile or the program. Resolves {output, stderr,
+     * exitCode, truncated}, or null once stopped or after reporting why it cannot run.
+     */
+    async runGeneratedC (engine, makeC, {build, current, encoding}) {
+        const de = pickLocale(this.props.locale) === 'de';
+        const ftlc = engine === 'ftlc';
+        const name = ftlc ? 'FTLC' : 'Clang';
+        const file = BASIC_C_FILENAME;
+        if (ftlc && !ftlcSupported()) {
+            this.setState({status: de ? 'Dieser Browser ist zu alt für FTLC. Bitte aktualisieren.' :
+                'This browser is too old for FTLC. Update it.'});
+            return null;
+        }
+        const packState = await (ftlc ? inspectFtlcPack() : inspectLlvmPack());
+        if (!current()) return null;
+        this.setState({[ftlc ? 'ftlcPackState' : 'llvmPackState']: packState});
+        if (!packState.complete) {
+            this.setState({status: de ? `Das ${name}-Paket ist nicht installiert (Einstellungen → Paketverwaltung).` :
+                `The ${name} pack is not installed (Settings → Assets Manager).`});
+            return null;
+        }
+        const c = await makeC();
+        if (!current()) return null;
+        const clang = ftlc ? null : await this.llvmCompiler();
+        if (!current()) return null;
+        const request = {target: 'wasm32-wasi-console', opt: '-O2', units: [file], exports: [], files: {[file]: c}};
+        if (ftlc) this._ftlc ||= createFtlcClient();
+        const job = ftlc ? this._ftlc.submit(request) : clang.compiler.submit({...request,
+            package: {manifestSha256: llvmPackIdentity(llvmPackRecord()).manifestSha256}});
+        build.signal.addEventListener('abort', () => job.cancel(), {once: true});
+        const result = await job.result;
+        if (!current()) return null;
+        if (!result.ok) {
+            // Generated C refused: a compiler/exporter defect, not an edit the user can locate in the source.
+            this.setState({output: result.log, status: de ? `${name} hat das erzeugte C abgelehnt (siehe Ausgabe).` :
+                `${name} refused the generated C (see output).`});
+            return null;
+        }
+        this.setState({running: true, status: de ? 'Programm läuft…' : 'Program running…'});
+        let output = '';
+        let errors = '';
+        let flushTimer = null;
+        const flush = () => { flushTimer = null; if (current()) this.setState({output}); };
+        const onOutput = (fd, chunk) => {
+            output += chunk;
+            if (fd === 2) errors += chunk;
+            if (!flushTimer) flushTimer = setTimeout(flush, 100);
+        };
+        const run = ftlc ? runFtlcProgram(result.artifact, {timeoutMs: 120000, encoding, onOutput}) :
+            clang.adapter.runWasiInWorker(result.artifact, {timeoutMs: 120000, stdoutEncoding: encoding, onOutput});
+        build.signal.addEventListener('abort', () => run.stop(), {once: true});
+        try {
+            const ended = await run.result;
+            return current() ? {output, stderr: ended.stderr ?? errors, exitCode: ended.exitCode, truncated: ended.truncated} : null;
+        } catch (error) {
+            if (error?.code !== 'timeout') throw error;
+            if (current()) this.setState({output, status: de ? 'Nach 120 s angehalten' : 'Stopped after 120 s'});
+            return null;
+        } finally {
+            clearTimeout(flushTimer);
+        }
+    }
+
+    generatedCEnded ({exitCode, truncated}) {
+        const de = pickLocale(this.props.locale) === 'de';
+        return (de ? `Programm beendet (Code ${exitCode})` : `Program finished (code ${exitCode})`) +
+            (truncated ? (de ? ', Ausgabe gekürzt' : ', output truncated') : '');
+    }
+
+    // LLVM-08b: BASIC -> CrispBASIC's C99 (wasm32-wasi) -> Clang or FTLC -> a WASI
+    // console Worker. Runtime errors name their BASIC line.
+    async runCompiledCrispBasic () {
         const {lang, buffers, basicFilename, basicProfile} = this.state;
-        if (lang !== 'basic' || !this.selectedBasicProfile()?.llvm ||
+        const engine = this.selectedBasicProfile()?.compiledWith;
+        if (lang !== 'basic' || !engine ||
             this._unmounted || this.state.busy || this.state.running || this.state.basicResetting ||
             this.state.basicGenerationFailed) return;
         const source = this.activeCode();
@@ -6692,53 +6775,20 @@ class PseudocodeImporter extends React.Component {
         const current = (state = this.state) => !this._unmounted && !build.signal.aborted &&
             this._libraryBuild === build && this._codeRunRoute === codeRoute && matchesSource(state);
         const filename = basicFilename || 'editor.bas';
+        const name = engine === 'ftlc' ? 'FTLC' : 'Clang';
         this.setState({busy: true, output: '', basicRawOutput: '', basicDiagnostic: null,
-            status: de ? 'BASIC wird mit Clang übersetzt…' : 'Compiling BASIC with Clang…'});
-        let job = null;
-        let run = null;
-        build.signal.addEventListener('abort', () => { job?.cancel(); run?.stop(); }, {once: true});
+            status: de ? `BASIC wird mit ${name} übersetzt…` : `Compiling BASIC with ${name}…`});
         try {
-            const packState = await inspectLlvmPack();
-            if (!current()) return;
-            if (!packState.complete) {
-                this.setState({llvmPackState: packState, status: de ? 'Das Clang-Paket ist nicht installiert (Einstellungen → Paketverwaltung).' :
-                    'The Clang pack is not installed (Settings → Assets Manager).'});
-                return;
-            }
-            const exported = await exportBasicForWasi(source, {filename});
-            if (!current()) return;
-            const {compiler, adapter} = await this.llvmCompiler();
-            if (!current()) return;
-            job = compiler.submit({target: 'wasm32-wasi-console', opt: '-O2', units: [BASIC_C_FILENAME], exports: [],
-                files: {[BASIC_C_FILENAME]: exported.c}, package: {manifestSha256: llvmPackIdentity(llvmPackRecord()).manifestSha256}});
-            const result = await job.result;
-            if (!current()) return;
-            if (!result.ok) {
-                // Generated C refused: a compiler/exporter defect, not an edit the user can locate in BASIC.
-                this.setState({output: result.log, status: de ? 'Clang hat das erzeugte C abgelehnt (siehe Ausgabe).' :
-                    'Clang refused the generated C (see output).'});
-                return;
-            }
-            this.setState({running: true, status: de ? 'Programm läuft…' : 'Program running…'});
-            let text = '';
-            let flushTimer = null;
-            const flush = () => { flushTimer = null; if (current()) this.setState({output: text}); };
-            run = adapter.runWasiInWorker(result.artifact, {timeoutMs: 120000, stdoutEncoding: 'latin1',
-                onOutput: (_fd, chunk) => { text += chunk; if (!flushTimer) flushTimer = setTimeout(flush, 100); }});
-            let ended;
-            try { ended = await run.result; } finally { clearTimeout(flushTimer); }
-            if (!current()) return;
+            const ended = await this.runGeneratedC(engine, async () => (await exportBasicForWasi(source, {filename})).c,
+                {build, current, encoding: 'latin1'});
+            if (!ended) return;
             const failure = basicRuntimeError(ended.stderr);
-            this.setState({output: text, status: failure ? `${de ? 'Zeile' : 'Line'} ${failure.line}: ${failure.message}` :
-                (de ? `Programm beendet (Code ${ended.exitCode})` : `Program finished (code ${ended.exitCode})`),
+            this.setState({output: ended.output, status: failure ? `${de ? 'Zeile' : 'Line'} ${failure.line}: ${failure.message}` :
+                this.generatedCEnded(ended),
             ...(failure ? {basicDiagnostic: {line: failure.line, message: failure.message}} : {})});
             if (failure) this.setHighlightedLine(failure.line);
         } catch (error) {
             if (!current() || error?.code === 'stopped' || error?.code === 'cancelled' || error?.name === 'AbortError') return;
-            if (error?.code === 'timeout') {
-                this.setState({status: de ? 'Nach 120 s angehalten' : 'Stopped after 120 s'});
-                return;
-            }
             const diagnostic = this.crispBasicDiagnostic(error, filename);
             this.setState({status: diagnostic.message, basicDiagnostic: diagnostic});
             if (diagnostic.line && current()) this.setHighlightedLine(diagnostic.line);
@@ -8132,7 +8182,7 @@ class PseudocodeImporter extends React.Component {
         }
         if (selection.openSe) return this.runOpenSeBasic(code);
         if (profile === 'crispbasic-sdl') return this.runCrispBasicSdl(code);
-        if (selection.llvm) return this.runCrispBasicWithLlvm();
+        if (selection.compiledWith) return this.runCompiledCrispBasic();
         if (selection.ackTarget) return this.runCrispBasicConsole(selection.ackTarget);
         if (this.usesCrispBasicInterpreter(selection)) {
             const connectCircuit = Boolean(selection.circuitHost || this.state.basicConnectCircuit);
@@ -9628,6 +9678,10 @@ class PseudocodeImporter extends React.Component {
             'SQL ausführen startet SQLite unter FreeDOS. Weitere Läufe nutzen dieselbe Maschine. Unter Maschinen kannst du lokale Medien und eine gespeicherte Datenbank verwenden.'
         ));
         const logoSetup = lang === 'logo' && this.state.libraryProgram?.language !== 'logo' &&
+            this.selectedLogoProfile() === LOGO_FTLC_PROFILE ? local(
+                'Run compiles Logo to C with logoc and FTLC and shows the output below. Lists, words, decimals and random numbers work. Turtle graphics and keyboard input need Berkeley Logo.',
+                'Ausführen übersetzt Logo mit logoc und FTLC nach C und zeigt die Ausgabe unten. Listen, Wörter, Dezimalzahlen und Zufallszahlen funktionieren. Turtle-Grafik und Tastatureingabe brauchen Berkeley Logo.'
+            ) : lang === 'logo' && this.state.libraryProgram?.language !== 'logo' &&
             this.selectedLogoProfile() !== LOGO_BERKELEY_PROFILE ? local(
                 'Run compiles the compact console subset of Logo to C89 with logoc, builds it offline with ACK and shows its output in Controller. Words, procedures and integers from -32767 to 32767 work; turtle graphics, lists, floating point and input are refused with the line logoc reports.',
                 'Ausführen übersetzt die kompakte Konsolen-Teilmenge von Logo mit logoc nach C89, baut sie offline mit ACK und zeigt die Ausgabe im Controller. Wörter, Prozeduren und Ganzzahlen von -32767 bis 32767 funktionieren; Turtle-Grafik, Listen, Gleitkommazahlen und Eingabe lehnt logoc mit Zeilenangabe ab.'
@@ -11291,6 +11345,15 @@ class PseudocodeImporter extends React.Component {
                                 <Icon name="run" />{this.L.runLogo}
                             </button>
                         )}
+                        {this.state.lang === 'logo' && this.selectedLogoProfile() === LOGO_FTLC_PROFILE && (
+                            <button data-code-action="run" type="button" style={actionBtn} onClick={() => this.runConsoleLogo()}
+                                disabled={this.state.busy || this.state.running || !this.activeCode().trim()}
+                                data-testid={menu ? 'bw-code-logo-ftlc-run-menu' : 'bw-code-logo-ftlc-run'}>
+                                <Icon name="run" />{this.L.runLogo}
+                            </button>
+                        )}
+                        {this.needsFtlcPack() &&
+                            this.renderPackButton(FTLC_PACKAGE_ID, menu ? 'bw-install-ftlc-pack-menu' : 'bw-install-ftlc-pack', actionBtn)}
                         {this.state.lang === 'logo' && this.state.libraryProgram?.language === 'logo' && (
                             <button data-code-action="run" type="button" onClick={this.runLibraryProgram} style={actionBtn}
                                 disabled={this.state.busy || !this.activeCode().trim()}
@@ -11940,6 +12003,7 @@ class PseudocodeImporter extends React.Component {
                         </option>
                         {logoEmTargets.filter(id => logoEmAvailable(null, id)).map(id =>
                             <option key={id} value={logoEmProfile(id)}>{logoEmLabel(id)}</option>)}
+                        <option value={LOGO_FTLC_PROFILE}>{LOGO_FTLC_LABEL}</option>
                     </select>
                 </label>
                 {target && <button type="button" disabled={this.state.busy || this.state.running || !this.activeCode().trim()}
