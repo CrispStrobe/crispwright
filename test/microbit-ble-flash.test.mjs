@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {readFileSync} from 'node:fs';
 
-import {
-    DEVICE_INFO, PARTIAL_SERVICE, preparePartialImage, readFlashImage, flashPartialImage
-} from '../overlay/scratch-gui/src/lib/bw-microbit/partial-flash.js';
+import * as partialFlash from '../overlay/scratch-gui/src/lib/bw-microbit/partial-flash.js';
+import {balancedFrom} from './helpers/js-scope.mjs';
+
+const {DEVICE_INFO, PARTIAL_SERVICE, preparePartialImage, readFlashImage, flashPartialImage} = partialFlash;
 
 const record = (address, type, data = []) => {
     const bytes = [data.length, address >>> 8, address & 0xff, type, ...data];
@@ -166,4 +168,83 @@ test('reject corrupted, overlapping, truncated and bare-metal Intel HEX', () => 
     assert.throws(() => readFlashImage(record(0, 0, [4, 0, 0, 32])), /end record/);
     assert.throws(() => preparePartialImage(readFlashImage([record(0, 0, [4, 0, 0, 32]), record(0, 1)].join('\n'))),
         /partial-flashing support/);
+});
+
+const codeSource = file => readFileSync(new URL(
+    `../overlay/scratch-gui/src/components/tw-pseudocode/${file}.jsx`, import.meta.url), 'utf8');
+const importer = codeSource('pseudocode-importer');
+const actions = codeSource('pseudocode-importer-actions');
+const methodBody = (source, signature) => {
+    const start = source.indexOf(signature);
+    assert.ok(start >= 0);
+    return balancedFrom(source, start + signature.length, '{', '}', signature);
+};
+
+function codeEditor ({hex, requestDevice}) {
+    const action = 'async flashMicrobitHexViaBluetooth (hex, build)';
+    const writer = 'async writeFirmwareWhenAvailable (build, write)';
+    const modules = new Map([
+        ['@microbit/microbit-universal-hex', {isUniversalHex: () => false}],
+        ['../../lib/bw-microbit/partial-flash.js', partialFlash]
+    ]);
+    const activeActions = new Function('load', 'navigator', `return {
+        ${action} ${methodBody(actions, action).replaceAll('await import(', 'await load(')},
+        ${writer} ${methodBody(actions, writer)}
+    };`)(name => Promise.resolve(modules.get(name)), {bluetooth: {requestDevice}});
+    const signature = 'async flashMicrobitHexViaBluetooth ()';
+    const build = 'beginCodeBuild (readSource, {running = false, allowLanguageSwitch = false} = {})';
+    const pick = '_askForFirmware (build, {forBluetooth = false} = {})';
+    const input = {
+        files: hex === null ? [] : [{name: 'program.hex', size: hex.length, text: hex}],
+        click () { queueMicrotask(() => this.files.length ? this.onchange() : this.oncancel()); }
+    };
+    class Reader {
+        readAsText (file) {
+            this.result = file.text;
+            this.onload();
+        }
+    }
+    const invoke = (component, method, args) => activeActions[method].apply(component, args);
+    return Object.assign(new Function('document', 'FileReader', 'importerAction', `return {
+        ${signature} ${methodBody(importer, signature)},
+        ${build} ${methodBody(importer, build)},
+        ${pick} ${methodBody(importer, pick)},
+        ${writer} ${methodBody(actions, writer)},
+        currentDevice () { return 'microbit'; },
+        setState (update) { Object.assign(this.state, update); }
+    };`)({createElement: () => input}, Reader, invoke), {
+        state: {},
+        props: {vm: {runtime: {}}},
+        L: {
+            microbitBluetoothPick: 'pick',
+            microbitBluetoothCheck: 'check',
+            microbitBluetoothProgress: percent => String(percent),
+            microbitBluetoothDone: 'done',
+            flashFail: message => message
+        }
+    });
+}
+
+test('the Code editor sends a HEX selected in Files through the Bluetooth chooser', async () => {
+    const {device, packets} = simulatedBoard(boardOptions);
+    const editor = codeEditor({hex: makeCodeHex([2, ...appHash.slice(1)]),
+        requestDevice: async options => {
+            assert.ok(options.optionalServices.includes(PARTIAL_SERVICE));
+            return device;
+        }});
+    await editor.flashMicrobitHexViaBluetooth();
+    assert.equal(editor.state.busy, false);
+    assert.equal(editor.state.status, 'done');
+    assert.equal(packets.at(-1)[0], 2);
+});
+
+test('the Code editor releases a cancelled Files picker and rejects malformed HEX before discovery', async () => {
+    const requestDevice = () => assert.fail('invalid or absent HEX should never open Bluetooth discovery');
+    const cancelled = codeEditor({hex: null, requestDevice});
+    await cancelled.flashMicrobitHexViaBluetooth();
+    assert.equal(cancelled.state.busy, false);
+    const invalid = codeEditor({hex: ':02000004000200\n:00000001ff', requestDevice});
+    await invalid.flashMicrobitHexViaBluetooth();
+    assert.equal(invalid.state.busy, false);
+    assert.match(invalid.state.status, /checksum/);
 });
