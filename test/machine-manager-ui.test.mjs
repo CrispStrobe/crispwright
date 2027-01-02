@@ -74,11 +74,27 @@ test('the Machines dialog keeps the local Spectrum inputs available in restricte
     }
 });
 
-test('the bundled NES launches in Controller and has a fresh player on each run', () => {
+test('NES switches between two views of one machine and retires it on Stop', () => {
     const manager = O('components/tw-pseudocode/machine-manager.jsx');
     const gui = O('components/gui/gui.jsx');
+    const dock = O('components/gui/nes-dock.jsx');
     assert.match(manager, /nes: kind === 'nes' && onRunNes/);
     assert.match(manager, /data-testid="bw-mm-nes-run"[\s\S]*?onRunNes\(\);\s+closeManager\(\);/);
-    assert.match(gui, /onRunNes=\{\(\) => \{[\s\S]*?focusMachineController\(\);\s+setNesSession\(\{runtime: controllerRuntime, id: \+\+nesLaunchId.current\}\);\s+ownedControllerSession.current = \(\) => setNesSession\(null\)/);
-    assert.match(gui, /dockMode === 'controller' && nesSession && nesSession.runtime === controllerRuntime \?\s+<iframe key=\{nesSession.id\} src="\.\/static\/crispnes\/web\/player\.html\?embedded"/);
+    assert.match(gui, /setNesSession\(\{runtime: controllerRuntime, id: \+\+nesLaunchId.current\}\)/);
+    assert.match(gui, /ownedControllerSession.current = \(\) => \{\s+setNesSession\(null\);/);
+    assert.match(gui, /subscribeProjectStop\(controllerRuntime, stop\)/);
+    assert.match(gui, /<NesDock key=\{nesSession.id\} view=\{nesView\}/);
+    assert.match(gui, /circuitOwnsStage && !nesOwnsStage/);
+    assert.match(dock, /src=\{playerUrl\}/);
+    assert.match(dock, /crispnes-stop/);
+
+    const selector = dock.split('export const nesDockView = ')[1].split('export default')[0];
+    const select = new Function('return ' + selector)();
+    const runtime = {};
+    assert.equal(select('controller', {runtime}, runtime), 'controller');
+    assert.equal(select('right', {runtime}, runtime), 'debugger');
+    assert.equal(select('solo', {runtime}, runtime), 'debugger');
+    assert.equal(select('off', {runtime}, runtime), 'hidden');
+    assert.equal(select('right', {runtime}, {}), null);
+    assert.equal(select('right', null, runtime), null);
 });

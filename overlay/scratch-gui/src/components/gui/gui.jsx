@@ -107,6 +107,7 @@ import chromeStyles from './compact-chrome.css';
 import {editorOverflowStyles} from '../tw-pseudocode/editor-overflow-styles.js';
 import PaneDivider from './pane-divider.jsx';
 import PaneStrip from './pane-strip.jsx';
+import NesDock, {nesDockView} from './nes-dock.jsx';
 import {computePaneStyles, isCollapsed, isExplicitFraction} from '../../lib/pane-sizes.js';
 import {setPaneSize} from '../../reducers/pane-layout';
 import {setFullScreen} from '../../reducers/mode';
@@ -822,11 +823,16 @@ const GUIComponent = props => {
         for (const event of events) window.addEventListener(event, stop);
         const unsubscribe = subscribeProjectStop(controllerRuntime, stop);
         const projectAccepted = ({detail}) => { if (detail?.vm === props.vm) stop(); };
+        const codeChanged = event => {
+            if (controllerRouteRetiresSession(event.detail, props.vm, window.__bwPendingMedia?.detail)) stop(event);
+        };
+        window.addEventListener('bw-code-run-route-change', codeChanged);
         props.vm?.on('PROJECT_LOADED', stop);
         window.addEventListener('bw-project-vm-accepted', projectAccepted);
         return () => {
             unsubscribe();
             window.removeEventListener('bw-project-vm-accepted', projectAccepted);
+            window.removeEventListener('bw-code-run-route-change', codeChanged);
             props.vm?.removeListener('PROJECT_LOADED', stop);
             for (const event of events) window.removeEventListener(event, stop);
             releaseOwnedSession();
@@ -1460,6 +1466,8 @@ const GUIComponent = props => {
         return () => { current = false; };
     }, [machinesOpen]);
     const [standaloneMachine, setStandaloneMachine] = React.useState(false);
+    const nesView = nesDockView(dockMode, nesSession, controllerRuntime);
+    const nesOwnsStage = nesView && nesView !== 'hidden';
     const machineControllerOnly = standaloneMachine && dockMode === 'controller';
     const openWired386DX = lesson => async signal => {
         const runtime = vm.runtime;
@@ -1681,7 +1689,12 @@ const GUIComponent = props => {
                     setCodeDisplay(null);
                     focusMachineController();
                     setNesSession({runtime: controllerRuntime, id: ++nesLaunchId.current});
-                    ownedControllerSession.current = () => setNesSession(null);
+                    ownedControllerSession.current = () => {
+                        setNesSession(null);
+                        setStandaloneMachine(false);
+                    };
+                    window.dispatchEvent(new CustomEvent('bw-settings-change',
+                        {detail: {key: 'bw-debug-dock', value: 'controller'}}));
                 }}
                 onRunChip8={session => {
                     props.vm.stopAll();
@@ -2184,7 +2197,7 @@ const GUIComponent = props => {
                                 In controller mode the stage canvas is hidden
                                 so the panel owns the full column. */}
                             <div hidden={isFullScreen && ['controller', 'microbit'].includes(dockMode)}
-                                style={circuitOwnsStage || dockMode === 'controller' || dockMode === 'microbit' || dockMode === 'arcade' || dockMode === 'cpx' || dockMode === 'arduboy' || dockMode === 'makecode' || dockMode === 'spikearena' || dockMode === 'cad' || dockMode === 'robots' ? {maxHeight: 44, overflow: 'hidden', flexShrink: 0, borderBottom: '3px solid #475569', background: '#cbd5e1', boxShadow: '0 3px 6px rgba(0,0,0,0.22)', position: 'relative', zIndex: 5, boxSizing: 'border-box'} : undefined}>
+                                style={nesOwnsStage || circuitOwnsStage || dockMode === 'controller' || dockMode === 'microbit' || dockMode === 'arcade' || dockMode === 'cpx' || dockMode === 'arduboy' || dockMode === 'makecode' || dockMode === 'spikearena' || dockMode === 'cad' || dockMode === 'robots' ? {maxHeight: 44, overflow: 'hidden', flexShrink: 0, borderBottom: '3px solid #475569', background: '#cbd5e1', boxShadow: '0 3px 6px rgba(0,0,0,0.22)', position: 'relative', zIndex: 5, boxSizing: 'border-box'} : undefined}>
                                 <EditorErrorBoundary name="Stage"><StageWrapper
                                     isFullScreen={isFullScreen}
                                     isRendererSupported={isRendererSupported}
@@ -2193,15 +2206,17 @@ const GUIComponent = props => {
                                     vm={vm}
                                 /></EditorErrorBoundary>
                             </div>
-                            <div data-bw-circuit-stage-slot style={circuitOwnsStage ? {
+                            {nesView && <NesDock key={nesSession.id} view={nesView} fullScreenStyle={dockFullScreenStyle}
+                                onExitFullScreen={onExitFullScreen} />}
+                            <div data-bw-circuit-stage-slot style={circuitOwnsStage && !nesOwnsStage ? {
                                 position: 'relative', flex: '1 1 0', minHeight: 0, minWidth: 0
                             } : {display: 'none'}} />
-                            {gameControlKey && dockMode !== 'microbit' && dockMode !== 'arcade' && dockMode !== 'controller' ? (
+                            {!nesOwnsStage && gameControlKey && dockMode !== 'microbit' && dockMode !== 'arcade' && dockMode !== 'controller' ? (
                                 <React.Suspense fallback={null}>
                                     <GameTouchControls gameKey={gameControlKey} vm={vm} />
                                 </React.Suspense>
                             ) : null}
-                            {dockMode === 'cad' || dockMode === 'robots' ? (
+                            {nesOwnsStage ? null : dockMode === 'cad' || dockMode === 'robots' ? (
                                 <div data-bw-stage-dock={dockMode} key={dockMode}
                                     ref={dockMode === 'cad' ? setCadPaneSlot : setRobotsPaneSlot}
                                     style={dockFullScreenStyle || {position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', background: '#fff'}}>
@@ -2249,10 +2264,6 @@ const GUIComponent = props => {
                                                 <React.Suspense fallback={null}><MicrobitSimPane vm={vm} mountControllerSerial={mountSimulatorTerminal} /></React.Suspense>
                                             ) : null}
                                             simulatorWidget={
-                                                dockMode === 'controller' && nesSession && nesSession.runtime === controllerRuntime ?
-                                                    <iframe key={nesSession.id} src="./static/crispnes/web/player.html?embedded" title="CrispNES" allowFullScreen
-                                                        data-testid="bw-nes-player"
-                                                        style={{display: 'block', width: '100%', height: '100%', border: 0}} /> :
                                                 dockMode === 'controller' && wiredVideoSelected && wiredDisplay ?
                                                     <Wired386DXPicture display={wiredDisplay} lang={intl.locale} fit /> :
                                                 dockMode === 'arcade' ? <ArcadeDevicePane vm={vm} /> :

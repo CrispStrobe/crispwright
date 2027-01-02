@@ -27,3 +27,7 @@ output { min-height: 1.2em; }
 #debug input { font: inherit; padding: .25rem; }
 #debug output { display: block; font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
 #debug output:empty { display: none; }
+
+:root[data-crispnes-view="debugger"] main { grid-template-rows: auto 0 0 minmax(0, 1fr) auto; gap: .3rem; }
+:root[data-crispnes-view="debugger"] :is([data-controller-only], .picture, .pad) { display: none; }
+:root[data-crispnes-view="debugger"] #debug { overflow: auto; }

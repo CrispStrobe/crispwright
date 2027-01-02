@@ -118,8 +118,7 @@ async function load(label, read) {
         }
         cartridge?.close();
         cartridge = fresh;
-        keys.clear();
-        pointers.clear();
+        releaseInput();
         byId('pause').disabled = byId('reset').disabled = false;
         status.textContent = label;
         debugStatus.textContent = '';
@@ -130,6 +129,11 @@ async function load(label, read) {
     } catch (error) {
         if (id === loadId) status.textContent = error.message;
     }
+}
+
+function releaseInput() {
+    keys.clear();
+    pointers.clear();
 }
 
 function loadDemo() {
@@ -163,7 +167,23 @@ byId('reset').onclick = () => {
     canvas.focus();
 };
 const debugToggle = byId('debug-toggle');
-debugToggle.hidden = new URLSearchParams(location.search).has('embedded');
+const embedded = new URLSearchParams(location.search).has('embedded');
+debugToggle.hidden = embedded;
+const root = document.documentElement;
+if (embedded) {
+    // The host changes the presentation of this document in place. Cartridge
+    // state, pause state, breakpoints and user-loaded files stay in this realm.
+    const showDock = () => {
+        releaseInput();
+        const showDebugger = root.dataset.crispnesView === 'debugger';
+        debug.hidden = !showDebugger;
+        byId('player-title').textContent = showDebugger ? 'NES Debugger' : 'NES Controller';
+        inspect();
+    };
+    new MutationObserver(showDock).observe(root, {attributeFilter: ['data-crispnes-view']});
+    showDock();
+    document.addEventListener('crispnes-stop', stop, {once: true});
+}
 debugToggle.onclick = () => {
     debug.hidden = !debug.hidden;
     debugToggle.setAttribute('aria-expanded', String(!debug.hidden));
@@ -241,15 +261,19 @@ for (const button of document.querySelectorAll('[data-bit]')) {
 document.addEventListener('visibilitychange', () => {
     if (document.hidden && cartridge) pause(true);
 });
+function stop() {
+    ++loadId;
+    cancelAnimationFrame(frame);
+    releaseInput();
+    clearAudio();
+    cartridge?.close();
+    cartridge = null;
+    if (audio && audio.state !== 'closed') void audio.close();
+}
+
 window.addEventListener('pagehide', event => {
     if (event.persisted) {
         if (cartridge) pause(true);
-        return;
-    }
-    ++loadId;
-    cancelAnimationFrame(frame);
-    clearAudio();
-    cartridge?.close();
-    void audio?.close();
+    } else stop();
 });
 loadDemo();

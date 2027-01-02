@@ -29,3 +29,14 @@ services. Reuse the Arcade Linux source lowering where it fits, then test
 the NES runtime on its own. Budget CPU RAM, zero page, stack, PRG, CHR,
 sprites and vblank. Stock Arcade's runtime expects far more memory than the
 NES provides. Reject unsupported operations and assets at build time.
+
+## Dock lifecycle probe
+
+On macOS, with the GUI development dependencies available, run
+`node scripts/probes/nes-dock/host.mjs` from the repository root. An optional
+argument points to a GUI dependency store. The probe compiles the production
+dock component, serves pinned assets on a temporary loopback port and uses
+a non-activating WebKit view. It verifies the cartridge and iframe survive
+dock switches, that the guest sees controller input, and that project Stop
+retires the iframe and cartridge. The complete desktop flow begins from
+Machines → NES and is a separate acceptance check.
