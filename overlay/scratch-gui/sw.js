@@ -235,7 +235,8 @@ self.addEventListener('fetch', event => {
         // non-ok hit is still a hit. The `.ok` test has to be on BOTH paths out of the
         // cache or it is decoration: measured 2026-08-30, a 404 seeded into the current
         // cache for a hashed chunk was served while the server answered that URL 200.
-        if (cached && cached.ok) {
+        // 'reload' asks for the server's copy: the Assets Manager verifies what it keeps.
+        if (cached && cached.ok && req.cache !== 'reload') {
             // Stale-while-revalidate: serve the hit, refresh behind it. waitUntil keeps the
             // worker alive for the refresh after the response has already gone out.
             event.waitUntil(fromNetwork);

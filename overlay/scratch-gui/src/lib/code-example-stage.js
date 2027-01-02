@@ -11,7 +11,7 @@ import basic6502Lessons, {electronLessons, w65c02Lessons, z80Lessons} from './co
 import {basicCompactLessons, basicEmLessons, basicSdlLessons, extraBasicConsoleLessons} from './code-example-crispbasic.js';
 import {CRISPBASIC_CPM_PROFILE, crispBasicConsoleTargets, crispBasicConsoleLabel, crispBasicConsoleRoute} from './crispbasic-compiler.js';
 import {MICROBIT_BASIC_SOURCE_PROFILE} from './bw-debug/microbit-basic-firmware.js';
-import {BASIC_LLVM_PROFILE, llvmBasicAvailable} from './llvm-wasm/llvm-basic.js';
+import {BASIC_FTLC_PROFILE, BASIC_LLVM_PROFILE, llvmBasicAvailable} from './llvm-wasm/llvm-basic.js';
 import {LLVM_PROFILES} from './llvm-wasm/llvm-route.js';
 
 const lessons = [
@@ -376,6 +376,8 @@ export const codeExampleStage = [
         ...[...lessons, ...extraBasicConsoleLessons].map(lesson => entry(lesson, 'basic',
             numbered(lesson.basic + '\nEND'), null, 'stage', {profile: BASIC_LLVM_PROFILE}))
     ] : []),
+    ...[...lessons, ...extraBasicConsoleLessons].map(lesson => entry(lesson, 'basic',
+        numbered(lesson.basic + '\nEND'), null, 'stage', {profile: BASIC_FTLC_PROFILE})),
     ...lessons.flatMap(lesson => [
         ...(lesson.pseudocode ? [entry(lesson, 'pseudocode', stageScript(lesson.pseudocode))] : []),
         entry(lesson, 'python', lesson.python),

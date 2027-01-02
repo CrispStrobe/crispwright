@@ -5,7 +5,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import {connect} from 'react-redux';
 
-import {ASSET_PACKS, ASSET_PACK_CHANGED, assetDownloads, assetPack, favouritePacks, removeAssetPack, setFavouritePack}
+import {ASSET_PACK_CHANGED, assetDownloads, assetPack, favouritePacks, offeredPacks, removeAssetPack, setFavouritePack}
     from '../../lib/asset-packs/asset-catalog.js';
 import {makeT} from '../../lib/bw-i18n.js';
 import {remoteToolchainsAllowed} from '../../lib/distribution-policy.js';
@@ -74,7 +74,7 @@ class AssetManager extends React.Component {
         this.setState({open: true, items: assetDownloads().items(), favourites: favouritePacks()},
             () => this.dialog.current?.focus());
         // One at a time: checking a large pack reads every byte of it.
-        ASSET_PACKS.reduce((before, {id}) => before.then(() => this.inspect(id)), Promise.resolve());
+        offeredPacks().reduce((before, {id}) => before.then(() => this.inspect(id)), Promise.resolve());
     };
     handleClose = () => {
         // Downloads continue; closing a window is not a decision about them.
@@ -186,7 +186,7 @@ class AssetManager extends React.Component {
         const {open, items, packs, favourites, filter} = this.state;
         if (!open) return null;
         const queue = assetDownloads();
-        const shown = ASSET_PACKS.filter(({id}) => filter === 'all' ||
+        const shown = offeredPacks().filter(({id}) => filter === 'all' ||
             (filter === 'favourites' ? favourites.includes(id) : packs[id]?.installed));
         // Favourites first; otherwise the catalogue's order.
         shown.sort((a, b) => favourites.includes(b.id) - favourites.includes(a.id));

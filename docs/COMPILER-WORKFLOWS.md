@@ -141,6 +141,13 @@ whether the pack is on this device.
 - The star marks a favourite. Favourites come first, and **Favourites** shows
   only those.
 
+ACK is part of the app, but a browser keeps each of its files only after the
+first use. **Download** on the ACK row fetches them all ahead (17 MB), so ACK
+compiles and its EM consoles run without a connection. CP/M, DOS and the boards
+also need the simulator, which the browser keeps once you have used it. After an
+app update the row offers **Update**. The native apps have the files
+already and do not show the row.
+
 You can close the window while a download runs. After closing or reloading the
 app, unfinished downloads wait as paused. Every file is checked against the
 SHA-256 this app expects before a pack is used, and an update replaces the old
@@ -302,6 +309,14 @@ Know the limits:
 - The browser needs WebAssembly tail calls and exceptions (`exnref`). An older
   one shows a message instead of compiling.
 - A saved project keeps the FTLC profile, but not the compiler version.
+
+The same pack compiles two more languages on the Scratch stage:
+
+- **BASIC**: choose **CrispBASIC · compiled with FTLC (in the browser)**. It
+  compiles the same generated C as the profile with Clang.
+- **Logo**: choose **CrispLogo · compiled with FTLC (in the browser)**. Unlike
+  the compact route through ACK it has lists, decimals, large numbers and
+  `random`. Turtle graphics and keyboard input stay with Berkeley Logo.
 
 FTLC is new, and its authors call the WebAssembly target experimental. If a
 program misbehaves, try it with Clang too. [Measurements and build

@@ -3,7 +3,7 @@
  * Worker host for FTLC and for the programs it builds.
  *
  * In:  {request, load: {name, path, sha256, bytes}} or {request, module} for the first
- *      build, {request} afterwards; {run: bytes} for one program.
+ *      build, {request} afterwards; {run: bytes, encoding} for one program.
  * Out: {module} once after loading the installed pack, then {result} per build;
  *      {fd, output}… then {exit: {exitCode, truncated}} for a program;
  *      {error, code} for either.
@@ -37,7 +37,7 @@ self.onmessage = async ({data}) => {
     try {
         if (data.run) {
             const {exitCode, truncated} = runWasi(await WebAssembly.compile(data.run), {
-                files: new Map(), onOutput: (fd, output) => self.postMessage({fd, output})});
+                files: new Map(), encoding: data.encoding, onOutput: (fd, output) => self.postMessage({fd, output})});
             self.postMessage({exit: {exitCode, truncated}});
             return;
         }

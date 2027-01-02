@@ -79,6 +79,8 @@ const KNOWN_UNWIRED = {
     'verify-llvm-board-gallery.mjs': 'manual/local: served Code gallery runs LLVM board examples against their target hosts. Takes APP_URL.',
     'verify-llvm-console-gallery.mjs': 'manual/local: served Code gallery runs LLVM console examples. Takes APP_URL and its matching LLVM toolchain assets.',
     'verify-asset-manager.mjs': 'manual/local: Assets Manager in the assembled app: queue, pause, resume, stop, reorder, favourites, reload and removal, with throttled local packs. Takes --built or an app URL.',
+    'verify-ack-offline.mjs': 'manual/local: ACK kept by the Assets Manager in the assembled app, then C built and run on EM44 and EMVM without a server.',
+    'verify-ftlc-languages.mjs': 'manual/local: CrispBASIC and Logo consoles compiled with the FTLC pack in the assembled Code tab. Takes --built or an app URL.',
     'verify-ftlc-engine.mjs': 'manual/local: the FTLC pack, its installation and its Workers in one browser engine; serves its own page and accepts Chromium, Firefox or WebKitGTK.',
     'verify-ftlc-route.mjs': 'manual/local: FTLC console profiles in the assembled Code tab, including an offline reload. Takes --built or an app URL.',
     'verify-code-crispbasic-sdl-arcade-examples.mjs': 'manual/local: served SDL Arcade lessons with an optional compiled runner.',
